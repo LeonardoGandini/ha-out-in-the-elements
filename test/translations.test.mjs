@@ -20,7 +20,8 @@ test('every file in translations/ fits', () => {
 test('a file with a few words is fine, and the table says how far it is', () => {
   const few = { language: 'Deutsch', texts: { solar: { sky_clear: 'Klarer Himmel', sky_night: '' } } }, { notes, table } = check({ 'en.json': files['en.json'], 'de.json': json(few) });
   assert.deepEqual(notes, []); assert.equal(table[1].texts, 0); assert.equal(table[1].editor, 0); assert.ok(table[1].missing.some(([k]) => k === 'texts.solar.sky_night') && !table[1].missing.some(([k]) => k === 'texts.solar.sky_clear'));
-  assert.deepEqual([check(german()).table[1].texts, check(german()).table[1].editor], [100, 100]);
+  const copy = check(german((o) => { o.texts.solar.sky_clear = 'Klarer Himmel'; })).table[1], all = Object.values(words('en')).flatMap((p) => (typeof p === 'object' ? Object.values(p).flatMap(Object.keys) : [])).length;
+  assert.deepEqual([copy.texts, copy.editor, copy.same], [100, 100, all - 1]);
   /* Windows adds its own line ends and marks */
   assert.deepEqual(check(german(undefined, (t) => `\uFEFF${t.replace(/\n/g, '\r\n')}\r\n`)).notes, []);
 });

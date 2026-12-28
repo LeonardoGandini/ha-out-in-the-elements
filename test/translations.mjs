@@ -49,7 +49,7 @@ export function check(files) {
     else if (names.has(own.language)) wrong(line.language, `"${own.language}" is already the name of ${names.get(own.language)}. Write the name of your language, the way you write it.`);
     else names.set(own.language, file);
     for (const k of Object.keys(own)) if (!(k in en)) wrong(line[k], `en.json has no "${k}" here. Leave the names on the left as they are.`);
-    const row = { language: own.language, file, missing };
+    const row = { language: own.language, file, missing, same: 0 };
     for (const part of ['texts', 'editor']) {
       const cards = isPart(own[part]) ? own[part] : {}; let all = 0, done = 0;
       if (own[part] !== undefined && !isPart(own[part])) wrong(line[part], `"${part}" holds one part for each card. Compare it with en.json.`);
@@ -62,7 +62,7 @@ export function check(files) {
           const key = `${part}.${card}.${k}`, t = mine[k]; all++;
           if (t === undefined || t === '') { missing.push([key, english]); continue; }
           if (typeof t !== 'string') { wrong(at(k), 'This should be a text between straight quotes.'); continue; }
-          done++;
+          done++; if (t === english && file !== 'en.json') row.same++;
           const known = valuesOf(english), odd = valuesOf(t).filter((v) => !known.includes(v) && !(MORE[key] || []).includes(v.slice(1, -1))), gone = known.filter((v) => !t.includes(v)), [many, between] = LISTS[key] || [];
           if (/[<>]/.test(t)) wrong(at(k), 'Texts can\'t have < or > in them.');
           if (odd.length) wrong(at(k), `The card doesn't know ${odd.join(' and ')} here. ${known.length ? `It knows ${known.join(', ')}.` : 'This text has no values in curly brackets.'}`);
@@ -84,13 +84,13 @@ export const load = () => Object.fromEntries(readdirSync(FOLDER).filter((f) => !
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { notes, table } = check(load()), stop = notes.some((n) => n.stop), order = notes.sort((a, b) => b.stop - a.stop), word = (n) => `${n.stop ? '✗' : '!'} translations/${n.file}, line ${n.line}: ${n.say}`;
   const wide = Math.max(...table.map((r) => r.language.length));
-  for (const r of table) console.log(`${r.language.padEnd(wide)}  ${r.file.padEnd(12)} cards ${String(r.texts).padStart(3)}%  settings ${String(r.editor).padStart(3)}%`);
+  for (const r of table) console.log(`${r.language.padEnd(wide)}  ${r.file.padEnd(12)} cards ${String(r.texts).padStart(3)}%  settings ${String(r.editor).padStart(3)}%${r.same ? `  ${r.same} texts the same as in English` : ''}`);
   for (const n of order) console.log(word(n));
   if (process.env.GITHUB_ACTIONS) for (const n of order) console.log(`::${n.stop ? 'error' : 'warning'} file=translations/${n.file},line=${n.line},title=Translation::${n.say.replace(/%/g, '%25')}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const plain = (s) => String(s).replace(/[&<>|`]/g, (c) => `&#${c.charCodeAt(0)};`);
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
-      '## Translations', '', '| Language | File | On the cards | In the settings |', '| --- | --- | --- | --- |', ...table.map((r) => `| ${plain(r.language)} | ${r.file} | ${r.texts}% | ${r.editor}% |`), '',
+      '## Translations', '', '| Language | File | On the cards | In the settings | Same as in English |', '| --- | --- | --- | --- | --- |', ...table.map((r) => `| ${plain(r.language)} | ${r.file} | ${r.texts}% | ${r.editor}% | ${r.file === 'en.json' ? '' : r.same} |`), '',
       ...(order.length ? [stop ? '### Please fix' : '### Please have a look', '', ...order.map((n) => `- **${plain(n.file)}, line ${n.line}:** ${plain(n.say)}`), ''] : ['Everything fits.', '']),
       ...table.filter((r) => r.missing.length).flatMap((r) => [`<details><summary>${plain(r.language)}: ${r.missing.length} texts still show in English</summary>`, '', ...r.missing.map(([k, v]) => `- \`${k}\`: ${plain(v)}`), '', '</details>', '']),
     ].join('\n'));
