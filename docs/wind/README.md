@@ -14,7 +14,7 @@
 
 ![Three more looks: seven days of wind, the chart alone, and the colors of your theme](looks.png)
 
-Choose the rose, the hours, the values, the units and every text in the visual editor. **No code needed.** English and Italian included.
+Choose the rose, the hours, the values, the units and every text in the visual editor. **No code needed.**
 
 You need a wind speed sensor. Direction and gusts make it complete, pressure adds a small line at the bottom. It was made with an Ecowitt station in mind.
 

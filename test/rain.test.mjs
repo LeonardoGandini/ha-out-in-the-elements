@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { single } from '../build.mjs';
 
 // The card is a plain browser script. Give it the few globals it needs, with a canvas that checks its numbers.
 const registry = new Map();
@@ -21,7 +22,7 @@ const context = {
   document: { createElement: () => node('copy') }, getComputedStyle: () => ({ fontFamily: 'Roboto' }), matchMedia: () => ({ matches: true }), requestAnimationFrame: () => 0, cancelAnimationFrame() {},
   customElements: { get: (k) => registry.get(k), define: (k, v) => registry.set(k, v) },
 };
-vm.runInNewContext(readFileSync(new URL('../src/cards/mai-ha-rain-card.js', import.meta.url), 'utf8'), context);
+vm.runInNewContext(single('rain'), context);
 const Card = registry.get('mai-ha-rain-card'), L = Card.lib, MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 const demo = vm.runInNewContext(`${readFileSync(new URL('../dev/demo/rain.js', import.meta.url), 'utf8')};RainDemo`, { Intl, Date, Math });
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} is not close to ${b}`);
@@ -105,15 +106,11 @@ test('days start at midnight in the Home Assistant time zone, also when the cloc
   assert.equal(L.dayStart(Date.UTC(2027, 0, 1, 12), tz, -1), Date.UTC(2026, 11, 30, 23));
 });
 
-test('both languages have the same texts, and the editor knows every option', () => {
-  const keys = Object.keys(L.TEXTS.en);
-  assert.deepEqual(Object.keys(L.TEXTS.it), keys);
-  assert.deepEqual(Object.keys(L.EDITOR.it), Object.keys(L.EDITOR.en));
-  assert.deepEqual([...Object.values(L.TEXT_GROUPS).flat(), 'no_sensor'].sort(), [...keys].sort());
-  for (const k of keys) assert.deepEqual((L.TEXTS.it[k].match(/\{\w+\}/g) || []).sort(), (L.TEXTS.en[k].match(/\{\w+\}/g) || []).sort(), k);
+test('the editor knows every text and every option', () => {
+  assert.deepEqual([...Object.values(L.TEXT_GROUPS).flat(), 'no_sensor'].sort(), Object.keys(L.TEXTS.en).sort());
   const schema = (lang, layout) => JSON.stringify(L.editorSchema(L.EDITOR[lang], L.TEXTS[lang], { layout })), names = L.OPTIONS.layout.map((l) => schema('en', l)).join();
   for (const k of [...Object.keys(L.DEFAULTS), ...L.ENTITIES, 'rows', 'name']) assert.ok(names.includes(`"name":"${k}"`), k);
-  assert.ok(!names.includes('undefined') && !L.OPTIONS.layout.some((l) => schema('it', l).includes('undefined')));
+  assert.ok(!names.includes('undefined') && !Object.keys(L.TEXTS).some((lang) => L.OPTIONS.layout.some((l) => schema(lang, l).includes('undefined'))));
   assert.ok(schema('en', 'horizon').includes('"fields"') && !schema('en', 'layers').includes('"fields"') && !schema('en', 'horizon').includes('"rows"'));
 });
 

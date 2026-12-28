@@ -239,22 +239,7 @@ const BODY = `<ha-card><div class="alert" id="alert" hidden></div><div class="sc
 const WARNING = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 2.5l8 14.5H2zM10 8v4M10 14.4v.1"/></svg>';
 const ALARM = { yellow: ["#f4c430", "#3d2c00"], orange: ["#f08a3c", "#3f1a00"], red: ["#cf3a3a", "#ffffff"], purple: ["#7e4fc0", "#ffffff"], blue: ["#2f74b5", "#ffffff"] };
 
-/* Words that every weather card needs */
-const COMMON = {
-  en: {
-    name: "Title (empty = no title)", show_header: "Show title and time", language: "Language", units: "Units", auto: "Same as Home Assistant", look: "Look", layout: "Layout", fields: "Values",
-    motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None", plain: "Theme colors",
-    alert: "Show a warning bar on top", alert_color: "Bar color", level: "Follow the level", red: "Always red",
-    _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Warning bar", _default: "Default",
-  },
-  it: {
-    name: "Titolo (vuoto = nessun titolo)", show_header: "Mostra titolo e ora", language: "Lingua", units: "Unità", auto: "Come Home Assistant", look: "Aspetto", layout: "Disposizione", fields: "Valori",
-    motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno", plain: "Colori del tema",
-    alert: "Mostra una barra di avviso in alto", alert_color: "Colore della barra", level: "Segui il livello", red: "Sempre rosso",
-    _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra di avviso", _default: "Predefinito",
-  },
-};
-const LANGUAGES = ["auto", "en", "it"], MOTIONS = ["full", "calm", "still"];
+const MOTIONS = ["full", "calm", "still"];
 /* Forms and hand-written YAML may send "24" where the list of options has 24 */
 const asListed = (list, v) => { const one = (x) => { const k = (list || []).find((o) => String(o) === String(x)); return k === undefined ? x : k; }; return Array.isArray(v) ? v.map(one) : one(v); };
 
@@ -382,10 +367,9 @@ class WeatherCard extends HTMLElement {
   }
 
   /* ---- Words and numbers ---- */
-  _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
-  /* English (GB) keeps its own way of writing, unless the card speaks another language */
-  _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-  /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+  _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
+  _locale() { return localeOf(this._hass, this._lang()); }
+  /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
   _ampm() {
     const h = this._hass.locale || {}, f = h.time_format;
     if (f === "12" || f === "24") return f === "12";
@@ -509,7 +493,7 @@ function tidyConfig({ defaults, options }, value) {
 }
 /* The pieces every form is made of */
 function formParts(spec, lang) {
-  const E = { ...COMMON[lang], ...spec.editor[lang] }, X = spec.texts[lang], label = (name, v) => (name === "language" && v !== "auto" ? { en: "English", it: "Italiano" }[v] : E[`${name}_${v}`] || E[v] || X[`field_${v}`] || String(v));
+  const E = spec.editor[lang], X = spec.texts[lang], label = (name, v) => (name === "language" && v !== "auto" ? languageName(v) : E[`${name}_${v}`] || E[v] || X[`field_${v}`] || String(v));
   const pick = (list) => list.map((v) => ({ value: String(v), label: v }));
   return {
     E, X,
@@ -531,7 +515,7 @@ function editorOf(Card) {
     _place() { return (this._hass.config || {}).location_name || ""; }
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => {
@@ -571,7 +555,7 @@ function register(Card, lib) {
     const s = hass.states[id], found = discover(hass, S.sensors, id), offer = Object.entries(S.sensors).filter(([, w]) => w.main || w.offer).map(([k]) => found[k]);
     return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...found } } : null;
   };
-  Card.lib = { VERSION: S.version, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, ...lib };
+  Card.lib = { VERSION: S.version, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
   customElements.define(S.tag, Card);
   customElements.define(`${S.tag}-editor`, editorOf(Card));

@@ -14,7 +14,7 @@
 
 ![Three more looks: a spring morning as stripes, the last 24 hours of a frosty night, and the colors of your theme](looks.png)
 
-Choose the look, what to compare, the values, the units and every text in the visual editor. **No code needed.** English and Italian included.
+Choose the look, what to compare, the values, the units and every text in the visual editor. **No code needed.**
 
 You need a temperature sensor. Humidity, wind and a black globe make it complete. It was made with an Ecowitt station in mind, and without a globe it shows what you feel in the shade.
 

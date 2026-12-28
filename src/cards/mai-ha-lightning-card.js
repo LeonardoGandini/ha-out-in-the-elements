@@ -11,122 +11,9 @@
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      storm_close: "Storm very close",
-      storm_coming: "Storm coming closer",
-      storm_leaving: "Storm moving away",
-      storm_area: "Storm in the area",
-      storm_over: "Storm over",
-      quiet: "No lightning",
-      offline: "No data",
-      detail_count: "{last30} in 30 minutes",
-      detail_thunder: "Thunder {thunder} later",
-      detail_far: "Thunder too far to hear",
-      detail_last_today: "Last strike at {last}",
-      detail_last: "Last storm {date}",
-      detail_none: "Nothing measured so far",
-      detail_offline: "The sensor is not answering",
-      now_ago: "{min} min ago",
-      now_just: "just now",
-      now_storm: "in this storm",
-      now_today: "today",
-      now_quiet: "without storms",
-      strikes_one: "{n} strike",
-      strikes_many: "{n} strikes",
-      chart_90: "Last hour and a half",
-      chart_hours: "Last {hours} hours",
-      chart_days: "Storm days: {days}",
-      drift_in: "Toward you, {speed}",
-      drift_out: "Moving away, {speed}",
-      period_30: "Last 30 days",
-      period_90: "Last 3 months",
-      period_365: "Last 12 months",
-      axis_60: "1 hour ago",
-      axis_30: "30 min",
-      axis_now: "Now",
-      axis_today: "Today",
-      field_last30: "Last 30 min",
-      field_today: "Strikes today",
-      field_closest: "Closest today",
-      field_thunder: "Thunder",
-      field_speed: "Speed",
-      field_arrival: "Here around",
-      field_last: "Last strike",
-      field_year: "{period}",
-      field_days: "Storm days",
-      field_peak_day: "Stormiest day",
-      field_year_closest: "Closest",
-      thunder_far: "Too far",
-      alert_far: "Keep an eye on it",
-      alert_near: "Get ready to go inside",
-      alert_close: "Stay inside",
-      alert_clear: "All clear",
-      alert_arrival: "Here around {arrival}",
-      alert_wait: "Clear in {wait} min",
-      alert_clear_msg: "30 min without a close strike",
-      line_quiet: "{days} since the last storm",
-      no_sensor: "Choose the strikes sensor and the distance sensor in the card settings",
-    },
-    it: {
-      storm_close: "Temporale vicinissimo",
-      storm_coming: "Temporale in arrivo",
-      storm_leaving: "Il temporale si allontana",
-      storm_area: "Temporale in zona",
-      storm_over: "Temporale finito",
-      quiet: "Nessun fulmine",
-      offline: "Nessun dato",
-      detail_count: "{last30} in 30 minuti",
-      detail_thunder: "Tuono dopo {thunder}",
-      detail_far: "Tuono troppo lontano",
-      detail_last_today: "Ultimo fulmine alle {last}",
-      detail_last: "Ultimo temporale il {date}",
-      detail_none: "Nessuna misura finora",
-      detail_offline: "Il sensore non risponde",
-      now_ago: "{min} min fa",
-      now_just: "adesso",
-      now_storm: "in questo temporale",
-      now_today: "oggi",
-      now_quiet: "senza temporali",
-      strikes_one: "{n} fulmine",
-      strikes_many: "{n} fulmini",
-      chart_90: "Ultima ora e mezza",
-      chart_hours: "Ultime {hours} ore",
-      chart_days: "Giorni di temporale: {days}",
-      drift_in: "Verso di te, {speed}",
-      drift_out: "Si allontana, {speed}",
-      period_30: "Ultimi 30 giorni",
-      period_90: "Ultimi 3 mesi",
-      period_365: "Ultimi 12 mesi",
-      axis_60: "1 ora fa",
-      axis_30: "30 min",
-      axis_now: "Ora",
-      axis_today: "Oggi",
-      field_last30: "Ultimi 30 min",
-      field_today: "Fulmini oggi",
-      field_closest: "Più vicino oggi",
-      field_thunder: "Tuono",
-      field_speed: "Velocità",
-      field_arrival: "Qui verso le",
-      field_last: "Ultimo fulmine",
-      field_year: "{period}",
-      field_days: "Giorni di temporale",
-      field_peak_day: "Giorno peggiore",
-      field_year_closest: "Più vicino",
-      thunder_far: "Troppo lontano",
-      alert_far: "Tienilo d'occhio",
-      alert_near: "Preparati a rientrare",
-      alert_close: "Resta al chiuso",
-      alert_clear: "Via libera",
-      alert_arrival: "Qui verso le {arrival}",
-      alert_wait: "Via libera tra {wait} min",
-      alert_clear_msg: "30 min senza fulmini vicini",
-      line_quiet: "{days} dall'ultimo temporale",
-      no_sensor: "Scegli il sensore dei fulmini e quello della distanza nelle impostazioni della card",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("lightning");
 
   const TEXT_GROUPS = {
     storm: ["storm_close", "storm_coming", "storm_leaving", "storm_area", "storm_over", "quiet", "offline", "detail_count", "detail_thunder", "detail_far", "detail_last_today", "detail_last", "detail_none",
@@ -136,38 +23,8 @@
     alert: ["alert_far", "alert_near", "alert_close", "alert_clear", "alert_arrival", "alert_wait", "alert_clear_msg"],
   };
 
-  /* Labels used in the visual editor */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", language: "Language", units: "Units", auto: "Same as Home Assistant", km: "Kilometers", mi: "Miles",
-      strikes_entity: "Number of strikes", distance_entity: "Distance of the last strike", time_entity: "Time of the last strike (optional)",
-      look: "Look", soft: "Soft", flat: "Flat", line: "Line", stripes: "Stripes",
-      layout: "Layout", both: "Horizon and hanging bolts", horizon: "Horizon only", bolts: "Hanging bolts only",
-      light: "Light", sun: "Follow the sun", day: "Always day", sunset: "Always sunset", night: "Always night",
-      motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None",
-      quiet: "When there is no storm", card: "Whole card, with the last months", row: "One line", hidden: "Hide the card",
-      show_header: "Show title and time", fields: "Values during a storm", quiet_fields: "Values on quiet days",
-      alert: "Show a bar on top", alert_from: "Show it", any: "With every storm", near: "From 20 km", close: "From 10 km",
-      _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Bar on top", _t_storm: "Storm texts", _t_values: "Names of the values", _t_alert: "Bar texts", _default: "Default",
-      f_year: "Strikes, last 12 months", f_year_closest: "Closest, last 12 months",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", units: "Unità", auto: "Come Home Assistant", km: "Chilometri", mi: "Miglia",
-      strikes_entity: "Numero di fulmini", distance_entity: "Distanza dell'ultimo fulmine", time_entity: "Ora dell'ultimo fulmine (facoltativa)",
-      look: "Aspetto", soft: "Morbido", flat: "Piatto", line: "Linea", stripes: "Strisce",
-      layout: "Disposizione", both: "Orizzonte e fulmini appesi", horizon: "Solo orizzonte", bolts: "Solo fulmini appesi",
-      light: "Luce", sun: "Segui il sole", day: "Sempre giorno", sunset: "Sempre tramonto", night: "Sempre notte",
-      motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno",
-      quiet: "Quando non c'è temporale", card: "Card intera, con gli ultimi mesi", row: "Una riga", hidden: "Nascondi la card",
-      show_header: "Mostra titolo e ora", fields: "Valori durante il temporale", quiet_fields: "Valori nei giorni tranquilli",
-      alert: "Mostra una barra in alto", alert_from: "Mostrala", any: "A ogni temporale", near: "Da 20 km", close: "Da 10 km",
-      _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra in alto", _t_storm: "Testi temporale", _t_values: "Nomi dei valori", _t_alert: "Testi barra", _default: "Predefinito",
-      f_year: "Fulmini, ultimi 12 mesi", f_year_closest: "Più vicino, ultimi 12 mesi",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     units: ["auto", "km", "mi"],
     look: ["soft", "flat", "line", "stripes"],
     layout: ["both", "horizon", "bolts"],
@@ -871,10 +728,9 @@
     }
 
     /* ---- Words and numbers ---- */
-    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
+    _locale() { return localeOf(this._hass, this._lang()); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -1116,7 +972,7 @@
   /* ------------------------------------------------------------------ */
   function editorSchema(E, X, ready) {
     const sensor = (name, more = {}) => ({ name, selector: { entity: { filter: [{ domain: "sensor", ...more }] } } }), toggle = (name) => ({ name, selector: { boolean: {} } });
-    const choice = (name) => ({ name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : E[value] })) } } });
+    const choice = (name) => ({ name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: name === "language" && value !== "auto" ? languageName(value) : E[value] })) } } });
     const many = (name) => ({ name, selector: { select: { multiple: true, mode: "dropdown", options: FIELDS.map((value) => ({ value, label: E[`f_${value}`] || X[`field_${value}`] })) } } });
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
@@ -1145,7 +1001,7 @@
     _place() { return (this._hass.config || {}).location_name || ""; }
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => {

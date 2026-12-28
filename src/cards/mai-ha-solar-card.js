@@ -11,150 +11,15 @@
   const TAG = "mai-ha-solar-card";
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      sky_clear: "Clear sky",
-      sky_light_cloud: "Light cloud",
-      sky_cloudy: "Cloudy",
-      sky_overcast: "Heavy overcast",
-      sky_low_sun: "Low sun",
-      sky_twilight: "Twilight",
-      sky_night: "Sun is down",
-      sky_unknown: "Daylight",
-      detail_day: "{clarity}% of the sun you could have now",
-      detail_low_sun: "Only {elevation}° above the horizon",
-      detail_night: "Sunrise at {sunrise}",
-      detail_unknown: "Sunset at {sunset}",
-      chart_max: "Clear-sky max",
-      chart_measured: "{radiation} W/m² measured",
-      chart_possible: "{possible} possible",
-      horizon_now: "{radiation} W/m²",
-      horizon_max: "of {possible} possible",
-      field_sunrise: "Sunrise",
-      field_sunset: "Sunset",
-      field_dawn: "Dawn",
-      field_noon: "Solar noon",
-      field_dusk: "Dusk",
-      field_daylight: "Daylight",
-      field_azimuth: "Sun direction",
-      field_elevation: "Sun height",
-      field_moonrise: "Moonrise",
-      field_moonset: "Moonset",
-      field_moon_phase: "Moon",
-      moon_new: "New moon",
-      moon_waxing_crescent: "Waxing crescent",
-      moon_first_quarter: "First quarter",
-      moon_waxing_gibbous: "Waxing gibbous",
-      moon_full: "Full moon",
-      moon_waning_gibbous: "Waning gibbous",
-      moon_last_quarter: "Last quarter",
-      moon_waning_crescent: "Waning crescent",
-      light_label: "Light",
-      light_value: "{lux} lx, {light_state}",
-      light_dark: "dark",
-      light_twilight: "twilight",
-      light_dull: "dull daylight",
-      light_bright: "bright daylight",
-      light_direct: "direct sun",
-      mark_dusk: "Dusk",
-      mark_office: "Office",
-      mark_overcast: "Overcast",
-      mark_sun: "Full sun",
-      uv_label: "UV",
-      uv_low: "Low",
-      uv_moderate: "Moderate",
-      uv_high: "High",
-      uv_very_high: "Very high",
-      uv_extreme: "Extreme",
-      uv_low_msg: "No protection needed",
-      uv_moderate_msg: "Protection needed: hat and SPF 30",
-      uv_high_msg: "Protection needed: find shade around midday",
-      uv_very_high_msg: "Extra protection: avoid the midday sun",
-      uv_extreme_msg: "Extra protection: stay out of the sun",
-      uv_alert_title: "UV {uv}, {uv_level}",
-      uv_low_alert: "No protection needed",
-      uv_moderate_alert: "Hat and SPF 30",
-      uv_high_alert: "Find shade at midday",
-      uv_very_high_alert: "Avoid the midday sun",
-      uv_extreme_alert: "Stay out of the sun",
-      no_sensor: "Choose at least one sensor in the card settings",
-    },
-    it: {
-      sky_clear: "Cielo sereno",
-      sky_light_cloud: "Poco nuvoloso",
-      sky_cloudy: "Nuvoloso",
-      sky_overcast: "Molto coperto",
-      sky_low_sun: "Sole basso",
-      sky_twilight: "Crepuscolo",
-      sky_night: "Sole tramontato",
-      sky_unknown: "Giorno",
-      detail_day: "{clarity}% del sole possibile ora",
-      detail_low_sun: "Solo {elevation}° sopra l'orizzonte",
-      detail_night: "Alba alle {sunrise}",
-      detail_unknown: "Tramonto alle {sunset}",
-      chart_max: "Max a cielo sereno",
-      chart_measured: "{radiation} W/m² misurati",
-      chart_possible: "{possible} possibili",
-      horizon_now: "{radiation} W/m²",
-      horizon_max: "su {possible} possibili",
-      field_sunrise: "Alba",
-      field_sunset: "Tramonto",
-      field_dawn: "Aurora",
-      field_noon: "Mezzodì solare",
-      field_dusk: "Crepuscolo",
-      field_daylight: "Ore di luce",
-      field_azimuth: "Direzione sole",
-      field_elevation: "Altezza sole",
-      field_moonrise: "Sorge la luna",
-      field_moonset: "Tramonta la luna",
-      field_moon_phase: "Luna",
-      moon_new: "Luna nuova",
-      moon_waxing_crescent: "Falce crescente",
-      moon_first_quarter: "Primo quarto",
-      moon_waxing_gibbous: "Gibbosa crescente",
-      moon_full: "Luna piena",
-      moon_waning_gibbous: "Gibbosa calante",
-      moon_last_quarter: "Ultimo quarto",
-      moon_waning_crescent: "Falce calante",
-      light_label: "Luce",
-      light_value: "{lux} lx, {light_state}",
-      light_dark: "buio",
-      light_twilight: "crepuscolo",
-      light_dull: "luce debole",
-      light_bright: "luce intensa",
-      light_direct: "sole diretto",
-      mark_dusk: "Crepuscolo",
-      mark_office: "Ufficio",
-      mark_overcast: "Coperto",
-      mark_sun: "Pieno sole",
-      uv_label: "UV",
-      uv_low: "Basso",
-      uv_moderate: "Moderato",
-      uv_high: "Alto",
-      uv_very_high: "Molto alto",
-      uv_extreme: "Estremo",
-      uv_low_msg: "Nessuna protezione necessaria",
-      uv_moderate_msg: "Protezione necessaria: cappello e SPF 30",
-      uv_high_msg: "Protezione necessaria: ombra nelle ore centrali",
-      uv_very_high_msg: "Protezione extra: evita il sole nelle ore centrali",
-      uv_extreme_msg: "Protezione extra: evita di esporti al sole",
-      uv_alert_title: "UV {uv}, {uv_level}",
-      uv_low_alert: "Nessuna protezione",
-      uv_moderate_alert: "Cappello e SPF 30",
-      uv_high_alert: "Ombra nelle ore centrali",
-      uv_very_high_alert: "Evita le ore centrali",
-      uv_extreme_alert: "Non esporti al sole",
-      no_sensor: "Scegli almeno un sensore nelle impostazioni della card",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("solar");
 
   const TEXT_GROUPS = {
     sky: ["sky_clear", "sky_light_cloud", "sky_cloudy", "sky_overcast", "sky_low_sun", "sky_twilight", "sky_night",
       "detail_day", "detail_low_sun", "detail_night", "chart_max", "chart_measured", "chart_possible"],
     horizon: ["horizon_now", "horizon_max", "field_sunrise", "field_sunset", "field_dawn", "field_noon", "field_dusk",
-      "field_daylight", "field_azimuth", "field_elevation", "field_moonrise", "field_moonset",
+      "field_daylight", "field_azimuth", "points", "field_elevation", "field_moonrise", "field_moonset",
       "moon_new", "moon_waxing_crescent", "moon_first_quarter", "moon_waxing_gibbous", "moon_full",
       "moon_waning_gibbous", "moon_last_quarter", "moon_waning_crescent"],
     light: ["light_label", "light_value", "light_dark", "light_twilight", "light_dull", "light_bright",
@@ -164,46 +29,8 @@
     alert: ["uv_alert_title", "uv_low_alert", "uv_moderate_alert", "uv_high_alert", "uv_very_high_alert", "uv_extreme_alert"],
   };
 
-  /* Labels used in the visual editor */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", radiation_entity: "Solar radiation sensor (W/m²)",
-      lux_entity: "Lux sensor", uv_entity: "UV index sensor", language: "Language", chart: "Main chart",
-      light_style: "Light style", uv_style: "UV style", light_hide_below: "Hide light below (lx)", uv_hide_below: "Hide UV below", accent_color: "Accent color",
-      show_header: "Show title and time", latitude: "Latitude", longitude: "Longitude", time_zone: "Time zone",
-      _sky: "Sky and chart texts", _light: "Light texts", _uv: "UV texts and messages",
-      _loc: "Location (empty = Home Assistant location)", _default: "Default",
-      auto: "Same as Home Assistant", clarity: "Measured vs. clear sky", arc: "Sun arc", none: "Hidden",
-      segment_colors: "Segment colors", zones: "One color per zone", accent: "Shades of the accent color",
-      bar: "Bar", segments: "Segments", sky: "Sky strip", rays: "Sun rays",
-      uv_alert: "Show a warning bar on top", uv_alert_from: "Show it from UV index", uv_alert_color: "Bar color",
-      uv_alert_pulse: "Pulse the warning icon", uv_alert_hide_row: "Hide the UV row while the bar is on",
-      level: "Follow the UV level", red: "Always red", _al: "UV alert", _alert: "UV alert texts",
-      text: "Text only", pill: "Number and message", scale: "Color scale",
-      horizon: "Horizon", horizon_style: "Horizon look", horizon_fields: "Values under the horizon", moon: "Show the moon",
-      scene: "Sky colors", plain: "Plain, theme colors", _hor: "Horizon", _horizon: "Horizon and moon texts",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", radiation_entity: "Sensore radiazione solare (W/m²)",
-      lux_entity: "Sensore lux", uv_entity: "Sensore indice UV", language: "Lingua", chart: "Grafico principale",
-      light_style: "Stile luce", uv_style: "Stile UV", light_hide_below: "Nascondi luce sotto (lx)", uv_hide_below: "Nascondi UV sotto", accent_color: "Colore principale",
-      show_header: "Mostra titolo e ora", latitude: "Latitudine", longitude: "Longitudine", time_zone: "Fuso orario",
-      _sky: "Testi cielo e grafico", _light: "Testi luce", _uv: "Testi e messaggi UV",
-      _loc: "Posizione (vuoto = posizione di Home Assistant)", _default: "Predefinito",
-      auto: "Come Home Assistant", clarity: "Misurato e cielo sereno", arc: "Arco del sole", none: "Nascosto",
-      segment_colors: "Colori segmenti", zones: "Un colore per zona", accent: "Sfumature del colore principale",
-      bar: "Barra", segments: "Segmenti", sky: "Striscia cielo", rays: "Raggi di sole",
-      uv_alert: "Mostra una barra di avviso in alto", uv_alert_from: "Mostra da indice UV", uv_alert_color: "Colore della barra",
-      uv_alert_pulse: "Icona di avviso pulsante", uv_alert_hide_row: "Nascondi la riga UV quando c'è la barra",
-      level: "Segui il livello UV", red: "Sempre rosso", _al: "Avviso UV", _alert: "Testi avviso UV",
-      text: "Solo testo", pill: "Numero e messaggio", scale: "Scala a colori",
-      horizon: "Orizzonte", horizon_style: "Aspetto orizzonte", horizon_fields: "Valori sotto l'orizzonte", moon: "Mostra la luna",
-      scene: "Colori del cielo", plain: "Semplice, colori del tema", _hor: "Orizzonte", _horizon: "Testi orizzonte e luna",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     chart: ["horizon", "clarity", "arc", "none"],
     horizon_style: ["scene", "plain"],
     light_style: ["bar", "segments", "sky", "rays", "text", "none"],
@@ -706,19 +533,11 @@
       }
     }
 
-    _lang() {
-      const c = this._config.language;
-      const l = c && c !== "auto" ? c : this._hass.language || "en";
-      return l.startsWith("it") ? "it" : "en";
-    }
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
 
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() {
-      const l = (this._hass.locale || {}).language || this._hass.language || "";
-      return l.startsWith(this._lang()) ? l : this._lang();
-    }
+    _locale() { return localeOf(this._hass, this._lang()); }
 
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -893,7 +712,7 @@
 
     _fields(win, now, p, tr) {
       const time = (t) => () => this._time(t, p.tz), s = sun(now, p.lat, p.lon);
-      const points = this._lang() === "it" ? ["N", "NE", "E", "SE", "S", "SO", "O", "NO"] : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+      const points = tr("points").split(",");
       return {
         sunrise: time(win.rise), sunset: time(win.set), dawn: time(win.dawn), noon: time(win.noon), dusk: time(win.dusk),
         moonrise: time(win.moonrise), moonset: time(win.moonset),
@@ -1019,7 +838,7 @@
 
   function editorSchema(L, T) {
     const sensor = (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } });
-    const optionLabel = (name, value) => (name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : L[value]);
+    const optionLabel = (name, value) => (name === "language" && value !== "auto" ? languageName(value) : L[value]);
     const choice = (name) => ({
       name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: optionLabel(name, value) })) } },
     });
@@ -1068,7 +887,7 @@
 
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); this._changed(e.detail.value); });

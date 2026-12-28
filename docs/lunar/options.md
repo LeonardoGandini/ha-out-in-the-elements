@@ -111,7 +111,7 @@ visibility:
 | `motion`        | `calm`, `full`, `still`       | `calm`         | `calm` runs at full speed for 20 seconds, then slowly and with fewer frames, for wall tablets |
 | `clouds`        | boolean                       | `true`         | Draw the clouds |
 | `aurora_from`   | number                        | `0`            | Level that counts as visible. `0` is automatic: 20%, or the Kp needed at your latitude |
-| `language`      | `auto`, `en`, `it`            | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
+| `language`      | `auto`, or a [language](../../translations) such as `it` | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `latitude`, `longitude` | number                | Home Assistant | Set both to show another place |
 | `time_zone`     | for example `Europe/Rome`     | Home Assistant | Time zone for that place |
 | `texts`         | object                        |                | See below |
@@ -144,7 +144,7 @@ Leave a text out to keep the default in the chosen language. The visual editor l
 
 | Group       | Keys |
 | ----------- | ---- |
-| Moon        | `moon_` plus the phase, such as `moon_full`, then `detail_up`, `detail_down`, `lit`, `month_tonight`, `month_new`, `month_full`, `dark_none`, `age_days`, `cloud_note` |
+| Moon        | `moon_` plus the phase, such as `moon_full`, then `detail_up`, `detail_down`, `lit`, `month_tonight`, `month_new`, `month_full`, `month_back`, `month_forward`, `dark_none`, `age_days`, `cloud_note` |
 | Values      | `field_` plus the name of a value, such as `field_dark` |
 | Bar         | `bar_days`, `bar_today`, `bar_evening`, `bar_tonight`, `bar_all_day`, `bar_soon`, `bar_now`, `bar_preview`, `wiki_link` |
 | Event names | `ev_` plus the event, such as `ev_super`, `ev_lunar_total`, `ev_season_spring` |

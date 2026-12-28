@@ -84,7 +84,7 @@ layout: none
 | `alert_color` | `level`, `red`, a color                   | `level`       | Color of the bar |
 | `motion`      | `full`, `calm`, `still`                   | `full`        | `calm` moves less, `still` is a picture |
 | `units`       | `auto`, `C`, `F`                          | `auto`        | `auto` uses the unit of your sensor |
-| `language`    | `auto`, `en`, `it`                        | `auto`        | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
+| `language`    | `auto`, or a [language](../../translations) such as `it` | `auto`        | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `show_header` | boolean                                   | `true`        | `false` hides title and time, same as an empty title |
 | `texts`       | object                                    |               | See below |
 

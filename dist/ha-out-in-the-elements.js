@@ -1,5 +1,44 @@
 /*! Out in the Elements 0.1.0. Weather, sky and garden cards for Home Assistant. Testing project, built with AI: AI cooked, human recipe. Built with Claudio :) MIT license. */
 
+(() => {
+"use strict";
+
+const WORDS = {
+"en": {"language":"English","texts":{"solar":{"sky_clear":"Clear sky","sky_light_cloud":"Light cloud","sky_cloudy":"Cloudy","sky_overcast":"Heavy overcast","sky_low_sun":"Low sun","sky_twilight":"Twilight","sky_night":"Sun is down","sky_unknown":"Daylight","detail_day":"{clarity}% of the sun you could have now","detail_low_sun":"Only {elevation}° above the horizon","detail_night":"Sunrise at {sunrise}","detail_unknown":"Sunset at {sunset}","chart_max":"Clear-sky max","chart_measured":"{radiation} W/m² measured","chart_possible":"{possible} possible","horizon_now":"{radiation} W/m²","horizon_max":"of {possible} possible","field_sunrise":"Sunrise","field_sunset":"Sunset","field_dawn":"Dawn","field_noon":"Solar noon","field_dusk":"Dusk","field_daylight":"Daylight","field_azimuth":"Sun direction","field_elevation":"Sun height","field_moonrise":"Moonrise","field_moonset":"Moonset","field_moon_phase":"Moon","points":"N,NE,E,SE,S,SW,W,NW","moon_new":"New moon","moon_waxing_crescent":"Waxing crescent","moon_first_quarter":"First quarter","moon_waxing_gibbous":"Waxing gibbous","moon_full":"Full moon","moon_waning_gibbous":"Waning gibbous","moon_last_quarter":"Last quarter","moon_waning_crescent":"Waning crescent","light_label":"Light","light_value":"{lux} lx, {light_state}","light_dark":"dark","light_twilight":"twilight","light_dull":"dull daylight","light_bright":"bright daylight","light_direct":"direct sun","mark_dusk":"Dusk","mark_office":"Office","mark_overcast":"Overcast","mark_sun":"Full sun","uv_label":"UV","uv_low":"Low","uv_moderate":"Moderate","uv_high":"High","uv_very_high":"Very high","uv_extreme":"Extreme","uv_low_msg":"No protection needed","uv_moderate_msg":"Protection needed: hat and SPF 30","uv_high_msg":"Protection needed: find shade around midday","uv_very_high_msg":"Extra protection: avoid the midday sun","uv_extreme_msg":"Extra protection: stay out of the sun","uv_alert_title":"UV {uv}, {uv_level}","uv_low_alert":"No protection needed","uv_moderate_alert":"Hat and SPF 30","uv_high_alert":"Find shade at midday","uv_very_high_alert":"Avoid the midday sun","uv_extreme_alert":"Stay out of the sun","no_sensor":"Choose at least one sensor in the card settings"},"lunar":{"moon_new":"New moon","moon_waxing_crescent":"Waxing crescent","moon_first_quarter":"First quarter","moon_waxing_gibbous":"Waxing gibbous","moon_full":"Full moon","moon_waning_gibbous":"Waning gibbous","moon_last_quarter":"Last quarter","moon_waning_crescent":"Waning crescent","detail_up":"Up until {moonset}","detail_down":"Rises at {moonrise}","detail_always_up":"Up all day","detail_always_down":"Below the horizon all day","lit":"lit","field_moonrise":"Moonrise","field_moonset":"Moonset","field_dark":"Dark sky","field_highest":"Highest","field_elevation":"Moon height","field_azimuth":"Moon direction","field_distance":"Distance","field_age":"Moon age","field_new":"New moon","field_full":"Full moon","field_sunset":"Sunset","field_sunrise":"Sunrise","field_clouds":"Clouds","dark_none":"None","age_days":"{days} days","month_tonight":"Tonight","month_new":"New moon {date}","month_full":"Full moon {date}","month_back":"Back","month_forward":"Forward","bar_days":"{in}, {date}","bar_today":"Today at {start}","bar_evening":"Tonight at {start}","bar_tonight":"Tonight at {start}","bar_all_day":"Today, {time}","bar_soon":"In {minutes} min","bar_now":"Now, until {end}","bar_preview":"Preview","wiki_link":"Wikipedia: {page}","cloud_note":"Clouds {clouds}%, may be hidden","ev_lunar_total":"Total lunar eclipse","ev_lunar_partial":"Partial lunar eclipse","ev_solar":"Solar eclipse","ev_super":"Supermoon","ev_blue":"Blue moon","ev_black":"Black moon","ev_harvest":"Harvest moon","ev_shine":"Earthshine","ev_meteor":"{shower}","ev_pair":"{planet1} and {planet2}","ev_occ":"Moon covers {planet}","ev_aurora":"Northern lights","ev_aurora_south":"Southern lights","ev_iss":"Space station","ev_season_spring":"Spring equinox","ev_season_summer":"Summer solstice","ev_season_autumn":"Autumn equinox","ev_season_winter":"Winter solstice","lunar_blood":"Blood moon","lunar_before":"Starts at {start}","lunar_in":"Shadow moving in","lunar_total":"Total until {total_end}","lunar_out":"Shadow leaving","lunar_after":"Over at {end}","solar_before":"Starts at {start}","solar_during":"{covered}% of the sun covered","solar_after":"Over at {end}","super_a":"{percent}% wider than the smallest","super_b":"Rises at {moonrise}","blue_a":"Second full moon of the month","blue_b":"Rises at {moonrise}","black_a1":"The moon on its way around","black_a2":"The lit side faces away from us","black_b":"Dark from {start} to {end}","harvest_a":"{day}: rises at {rise}","harvest_b":"Rises at {moonrise}","shine_a":"Light from Earth on the dark side","shine_evening":"Look {direction} after sunset","shine_morning":"Look {direction} before sunrise","meteor_a":"Best from {start} to {end}","meteor_b":"Up to {rate} an hour, moon {moon_lit}% lit","pair_a":"{separation}° apart","pair_evening":"Look {direction} from {start}","pair_morning":"Look {direction} until {end}","occ_before":"Disappears at {start}","occ_hidden":"Hidden for {minutes} minutes","occ_after":"Back at {end}","aurora_a":"Activity {level}, needed here {needed}","aurora_b":"Look {direction}, away from city lights","iss_a":"{minutes} minutes, up to {height}° high","iss_ground":"Moving from {from} to {to}","iss_orbit":"About 420 km up, at 27,600 km/h","season_a":"Path of the sun over {name}","season_equal":"Day and night are almost equal","season_longest":"The longest day of the year","season_shortest":"The shortest day of the year","label_sun":"Sun","label_earth":"Earth","label_moon":"Moon","label_sunset":"Sunset","label_needed":"Needed here","label_dashed":"Dashed circle:","label_moon_size":"full moon size","label_highest":"{height}° at its highest","label_rises":"Rises","label_top":"Highest","label_fades":"Fades","planet_venus":"Venus","planet_mars":"Mars","planet_jupiter":"Jupiter","planet_saturn":"Saturn","shower_quadrantids":"Quadrantids","shower_lyrids":"Lyrids","shower_eta_aquariids":"Eta Aquariids","shower_perseids":"Perseids","shower_orionids":"Orionids","shower_leonids":"Leonids","shower_geminids":"Geminids","dir_n":"north","dir_ne":"northeast","dir_e":"east","dir_se":"southeast","dir_s":"south","dir_sw":"southwest","dir_w":"west","dir_nw":"northwest","points":"N,NE,E,SE,S,SW,W,NW"},"temperature":{"much_warmer":"Much warmer today","warmer":"Warmer today","same":"Like yesterday","colder":"Colder today","much_colder":"Much colder today","damper":"More humid today","drier":"Drier today","level_freezing":"Freezing","level_cold":"Cold","level_chilly":"Chilly","level_mild":"Mild","level_warm":"Warm","level_hot":"Hot","detail_more":"{diff} more than yesterday at this time","detail_less":"{diff} less than yesterday at this time","detail_same":"The same as yesterday at this time","detail_none":"No values from yesterday yet","note_air":"air","note_humidity":"humidity {humidity}","note_max":"max {max}","feels_like":"Feels like","feels_deadly_cold":"Dangerous cold","feels_very_cold":"Very cold","feels_cold":"Cold","feels_chilly":"Chilly","feels_cool":"Cool","feels_good":"Comfortable","feels_warm":"Warm","feels_hot":"Hot","feels_very_hot":"Very hot","feels_deadly_hot":"Dangerous heat","sun_adds":"the sun adds {n}","sky_takes":"the clear sky takes {n}","wind_takes":"the wind takes {n}","damp_adds":"humidity adds {n}","dry_takes":"dry air takes {n}","why_none":"About the same as the air","why_colder":"{n} colder than the air","why_warmer":"{n} warmer than the air","why_station":"As your station works it out","step_air":"Air","step_sun":"Sun","step_sky":"Night sky","step_humidity":"Humidity","step_wind":"Wind","day_0":"Today","day_1":"Yesterday","day_2":"{weekday}","last_0":"Last 24 h","last_1":"24 h before","last_2":"48 h before","humidity":"Humidity {humidity}","dew":"dew point {dew}","field_min":"Lowest today","field_max":"Highest today","field_average":"Average today","field_dew":"Dew point","field_humidity":"Humidity","field_yesterday":"Yesterday now","field_before":"{weekday} now","field_shade":"Feels, in the shade","field_sun":"Feels, in the sun","field_feels_max":"Felt at most","field_feels_min":"Felt at least","field_globe":"Black globe","field_wbgt":"WBGT","field_radiant":"Radiant heat","field_station":"Station says","field_wind":"Wind","now":"Now","alert_title":"Heat stress","alert_msg":"Drink, slow down. {shade} in the shade.","alert_title_cold":"Bitter cold","alert_msg_cold":"Cover your hands and face.","alert_title_frost":"Frost risk","alert_msg_frost":"{temperature} now. Cover the plants.","no_sensor":"Choose a temperature sensor in the card settings."},"wind":{"force_0":"Calm","force_1":"Light air","force_2":"Light breeze","force_3":"Gentle breeze","force_4":"Moderate breeze","force_5":"Fresh breeze","force_6":"Strong breeze","force_7":"Near gale","force_8":"Gale","force_9":"Strong gale","force_10":"Storm","force_11":"Violent storm","force_12":"Hurricane","detail":"From the {from}","detail_up":"From the {from}, picking up","detail_down":"From the {from}, easing","detail_calm":"Lately mostly from the {main}","detail_none":"No direction right now","gusts":"gusts {gust}","n":"north","ne":"northeast","e":"east","se":"southeast","s":"south","sw":"southwest","w":"west","nw":"northwest","field_speed":"Wind","field_gust":"Gusts","field_max":"Max today","field_average":"Average, {time}","field_direction":"Direction","field_main":"Mostly from","field_force":"Beaufort","field_name":"Wind name","letters":"N E S W","now":"Now","pressure":"Pressure","soon":"Usually means","soon_storm":"A storm","soon_more":"More wind","soon_less":"Calmer weather","soon_same":"No change","alert_title":"Strong gusts","alert_msg":"{gust} now. Secure what can fly away.","alert_title_storm":"Storm gusts","alert_msg_storm":"{gust} now. Stay away from trees.","alert_title_drop":"Wind on its way","alert_msg_drop":"Pressure fell {change} in 3 hours.","no_sensor":"Choose a wind speed sensor in the card settings."},"rain":{"rain_drizzle":"Drizzle","rain_light":"Light rain","rain_moderate":"Moderate rain","rain_heavy":"Heavy rain","rain_very_heavy":"Very heavy rain","rain_burst":"Cloudburst","rain_stopped":"Rain stopped","dry_for":"Dry for {time}","dry_unknown":"No rain","detail_since":"Raining since {start}","detail_today":"{today} so far today","detail_hour":"{hour} over the last hour","detail_stopped":"At {end}, after {event}","detail_last":"Last rain on {date}, {end}","detail_last_today":"Last rain at {end}","detail_last_day":"Last rain on {date}","detail_none":"Nothing measured lately","now_peak":"peak {peak} at {peak_time}","now_today":"today","field_rate":"Intensity","field_hour":"Last hour","field_today":"Today","field_h24":"24 hours","field_event":"This event","field_last_event":"Last event","field_week":"This week","field_month":"{month}","field_year":"{year}","field_total":"Total","field_peak":"Peak","short_days":"{days} d {hours} h","short_hours":"{hours} h","days_title":"Last 30 days","days_wet":"rain on {days} days","axis_now":"Now","axis_today":"Today","alert_title":"{rate}, {level}","alert_heavy":"intense","alert_heavy_msg":"Roads may be slippery","alert_very_heavy":"very intense","alert_very_heavy_msg":"Water on the roads","alert_burst":"extreme","alert_burst_msg":"Risk of flooding","no_sensor":"Choose the rain rate or the daily rain sensor in the card settings"},"lightning":{"storm_close":"Storm very close","storm_coming":"Storm coming closer","storm_leaving":"Storm moving away","storm_area":"Storm in the area","storm_over":"Storm over","quiet":"No lightning","offline":"No data","detail_count":"{last30} in 30 minutes","detail_thunder":"Thunder {thunder} later","detail_far":"Thunder too far to hear","detail_last_today":"Last strike at {last}","detail_last":"Last storm {date}","detail_none":"Nothing measured so far","detail_offline":"The sensor is not answering","now_ago":"{min} min ago","now_just":"just now","now_storm":"in this storm","now_today":"today","now_quiet":"without storms","strikes_one":"{n} strike","strikes_many":"{n} strikes","chart_90":"Last hour and a half","chart_hours":"Last {hours} hours","chart_days":"Storm days: {days}","drift_in":"Toward you, {speed}","drift_out":"Moving away, {speed}","period_30":"Last 30 days","period_90":"Last 3 months","period_365":"Last 12 months","axis_60":"1 hour ago","axis_30":"30 min","axis_now":"Now","axis_today":"Today","field_last30":"Last 30 min","field_today":"Strikes today","field_closest":"Closest today","field_thunder":"Thunder","field_speed":"Speed","field_arrival":"Here around","field_last":"Last strike","field_year":"{period}","field_days":"Storm days","field_peak_day":"Stormiest day","field_year_closest":"Closest","thunder_far":"Too far","alert_far":"Keep an eye on it","alert_near":"Get ready to go inside","alert_close":"Stay inside","alert_clear":"All clear","alert_arrival":"Here around {arrival}","alert_wait":"Clear in {wait} min","alert_clear_msg":"30 min without a close strike","line_quiet":"{days} since the last storm","no_sensor":"Choose the strikes sensor and the distance sensor in the card settings"},"plant":{"alert_names":"Needs water: {plants}","alert_count":"{count} plants need water","alert_dry":"Time to water","alert_urgent":"Water now","wet_names":"Too wet: {plants}","wet_count":"{count} plants are too wet","wet_message":"Let it dry","all_happy":"All happy","all_fine":"Doing fine","thirsty_one":"1 plant is thirsty","thirsty_many":"{count} plants are thirsty","thirsty_all":"All thirsty","soaked_one":"1 plant is too wet","soaked_many":"{count} plants are too wet","detail_many":"Driest: {driest}, {value}","detail_wet":"Wettest: {wettest}, {value}","detail_one":"Soil moisture {value}","detail_none":"No values from the sensors","state_withered":"Almost gone","state_wilting":"Thirsty","state_okay":"Doing fine","state_good":"Happy","state_thriving":"Thriving","state_soaked":"Too wet","state_unknown":"No answer","watered_on":"Watered {when}","watered_now":"Just now","watered_unknown":"No date yet","no_plants":"Add your first plant in the card settings"}},"editor":{"all":{"name":"Title (empty = no title)","show_header":"Show title and time","language":"Language","units":"Units","auto":"Same as Home Assistant","look":"Look","layout":"Layout","fields":"Values","motion":"Motion","full":"Full","calm":"Calm, for wall tablets","still":"None","plain":"Theme colors","alert":"Show a warning bar on top","alert_color":"Bar color","level":"Follow the level","red":"Always red","_sensors":"Sensors","_look":"Look","_show":"What to show","_alert":"Warning bar","_default":"Default","latitude":"Latitude","longitude":"Longitude","time_zone":"Time zone","_loc":"Location (empty = Home Assistant location)","horizon":"Horizon","wind_entity":"Wind speed","lines":"Lines","stripes":"Stripes","_t_values":"Names of the values","_t_alert":"Warning texts"},"solar":{"radiation_entity":"Solar radiation sensor (W/m²)","lux_entity":"Lux sensor","uv_entity":"UV index sensor","chart":"Main chart","light_style":"Light style","uv_style":"UV style","light_hide_below":"Hide light below (lx)","uv_hide_below":"Hide UV below","accent_color":"Accent color","_sky":"Sky and chart texts","_light":"Light texts","_uv":"UV texts and messages","clarity":"Measured vs. clear sky","arc":"Sun arc","none":"Hidden","segment_colors":"Segment colors","zones":"One color per zone","accent":"Shades of the accent color","bar":"Bar","segments":"Segments","sky":"Sky strip","rays":"Sun rays","uv_alert":"Show a warning bar on top","uv_alert_from":"Show it from UV index","uv_alert_color":"Bar color","uv_alert_pulse":"Pulse the warning icon","uv_alert_hide_row":"Hide the UV row while the bar is on","level":"Follow the UV level","_al":"UV alert","_alert":"UV alert texts","text":"Text only","pill":"Number and message","scale":"Color scale","horizon_style":"Horizon look","horizon_fields":"Values under the horizon","moon":"Show the moon","scene":"Sky colors","plain":"Plain, theme colors","_hor":"Horizon","_horizon":"Horizon and moon texts"},"lunar":{"_moon":"Moon and month","horizon":"Show the moon horizon","month":"Show the moon phases","month_style":"Moon phases style","strip":"Style 1: whole month","week":"Style 2: big moons, a week at a time","phases":"Style 3: main phases only","fields":"Values under the horizon","_ev":"Sky events","event_bar":"Countdown bar on top","wiki":"Wikipedia link at the bottom","event_days":"Announce events this many days before","diagram_days":"Open the diagram this many days before","event_view":"Where the event scene goes","replace":"In place of the horizon","stack":"Above the horizon","event_color":"Bar color","event":"Each event has its own","calm":"Calm: full for 20 seconds, then slow","still":"Still","preview_event":"Preview an event (turn off when done)","none":"Off","_pick":"What to show for each event","both":"Both: diagram, then effect","diagram":"Diagram only","effect":"Effect only","off":"Never","lunar":"Lunar eclipse","solar":"Solar eclipse","super":"Supermoon","blue":"Blue moon","black":"Black moon","harvest":"Harvest moon","shine":"Earthshine","meteor":"Meteor showers","pair":"Planets close together","occ":"Moon covers a planet","aurora":"Northern lights","iss":"Space station","season":"Equinox and solstice","field_icons":"Icons next to the values","_icons":"Icons","_live":"Live data (optional)","weather_entity":"Weather, for the clouds","clouds":"Draw clouds from the forecast","iss_entity":"Space station passes sensor","aurora_entity":"Northern lights sensor","aurora_from":"Northern lights from (0 = automatic)","_t_moon":"Moon and month texts","_t_events":"Event names and bar texts","_t_scenes":"Event scene texts","_t_words":"Labels, planets and directions"},"temperature":{"temp_entity":"Temperature","humidity_entity":"Humidity","globe_entity":"Black globe temperature (BGT)","feels_entity":"Feels like of your station (optional)","wbgt_entity":"WBGT (optional)","globe_size":"Size of the globe (mm)","feels":"Feels like","feels_sun":"In the sun, with the black globe","feels_shade":"In the shade","feels_station":"As my station says","feels_none":"Hidden","steps":"Show how it adds up: sun, humidity, wind","ridges":"Ridges","layout":"Chart","both":"Temperature and humidity","temperature":"Temperature only","humidity":"Humidity only","none":"No chart","window":"Compare","window_day":"Midnight to midnight","window_rolling":"The last 24 hours","units_C":"Celsius","units_F":"Fahrenheit","days":"The three days, with lowest and highest","field_before":"Two days ago now","heat_from":"Heat from (°C, perceived)","cold_from":"Cold from (°C, perceived)","frost":"Warn about frost, too","frost_from":"Frost from (°C, air)","_feels":"Feels like","_t_words":"Title texts","_t_feels":"Texts for feels like"},"wind":{"gust_entity":"Gusts","max_entity":"Strongest gust today (optional)","direction_entity":"Direction","pressure_entity":"Pressure (optional)","sky":"Sky","both":"Rose and chart","chart":"Chart only","layout_rose":"Rose only","rose":"Wind rose","petals":"Petals: how often it came from each side","trail":"Trail: how it turned, hour by hour","window":"Period","window_12":"12 hours","window_24":"24 hours","window_48":"2 days","window_168":"7 days","units_bft":"Beaufort","units_km/h":"km/h","units_m/s":"m/s","units_mph":"mph","units_kn":"Knots","field_average":"Average","alert_from":"Show it from gusts of (km/h)","drop_from":"Or when the pressure drops by (hPa in 3 hours)","_t_wind":"Wind texts"},"rain":{"mm":"Millimeters","in":"Inches","rate_entity":"Rain rate (intensity)","state_entity":"Raining now (on/off)","hourly_entity":"Last hour","daily_entity":"Today","h24_entity":"Last 24 hours","event_entity":"Rain event","weekly_entity":"Week","monthly_entity":"Month","yearly_entity":"Year","total_entity":"Total","layers":"Layers","both":"Horizon on layers","rain_style":"How the rain looks","drip":"Drips","drops":"Drops","dots":"Dots","reflection":"Wet ground that reflects","window":"Hours in the chart","rows":"Layers, from top to bottom","days":"Last 30 days","totals":"Week, month and year","alert_from":"Show it from (mm/h)","level":"Follow the intensity","_t_rain":"Rain texts","w_auto":"Follow the rain","w_3":"3 hours","w_12":"12 hours","w_24":"24 hours","w_72":"3 days","w_192":"8 days"},"lightning":{"km":"Kilometers","mi":"Miles","strikes_entity":"Number of strikes","distance_entity":"Distance of the last strike","time_entity":"Time of the last strike (optional)","soft":"Soft","flat":"Flat","line":"Line","both":"Horizon and hanging bolts","horizon":"Horizon only","bolts":"Hanging bolts only","light":"Light","sun":"Follow the sun","day":"Always day","sunset":"Always sunset","night":"Always night","quiet":"When there is no storm","card":"Whole card, with the last months","row":"One line","hidden":"Hide the card","fields":"Values during a storm","quiet_fields":"Values on quiet days","alert":"Show a bar on top","alert_from":"Show it","any":"With every storm","near":"From 20 km","close":"From 10 km","_alert":"Bar on top","_t_storm":"Storm texts","_t_alert":"Bar texts","f_year":"Strikes, last 12 months","f_year_closest":"Closest, last 12 months"},"plant":{"show_header":"Show the title and the summary","_plants":"Plants","_add":"Add a plant: choose its moisture sensor","_full":"Five plants is the maximum for one card. For more, add another card.","_up":"Move up","_down":"Move down","_remove":"Remove","entity":"Moisture sensor","plant_name":"Name","plant":"Plant or flower","place":"Where it stands","color":"Flower or fruit color","pot_color":"Pot color","message":"Message when it is dry (empty = the message of the card)","dry_below":"Dry below (%)","thriving_above":"Thriving above (%)","too_wet_above":"Too wet above (%)","_limits":"Moisture limits","_own":"Own moisture limits","_alert":"Banner","_t_alert":"Banner texts","_t_title":"Summary texts","_t_state":"One plant alone","_t_watered":"Last watering texts","_watered":"Last watering","_auto_kind":"From the name","look":"Background","scene":"Sky, day and night","plain":"None, theme colors","ground":"Ground","g_auto":"Soil outdoors, shelf when all are in pots","g_soil":"Soil","g_shelf":"Shelf","percent":"Percentage","below":"Under the plant","above":"Over the plant","none":"Hidden","states":"How plants change","s_5":"5 states","s_3":"3 states","s_smooth":"Smoothly, with every percent","full":"Gentle breeze","alert":"Show a banner when a plant is dry","alert_message":"Your message (empty = default)","alert_color":"Banner color","level":"By urgency: yellow, then red","alert_wet":"Show a banner when a plant is too wet","alert_wet_message":"Your message when it is too wet (empty = default)","alert_wet_color":"Banner color when it is too wet","watered":"Style","watering_rise":"It counts as watering when the moisture goes up by (points)","w_both":"Days and date","w_ago":"Days","w_date":"Date","w_weekday":"Weekday and date","w_date_time":"Date and time","w_calendar":"Calendar page","w_none":"Hidden","k_leafy":"Leafy plant","k_monstera":"Monstera","k_fern":"Fern","k_snake":"Snake plant","k_herb":"Basil and herbs","k_tomato":"Tomato","k_cactus":"Cactus","k_bonsai":"Bonsai","k_tulip":"Tulip","k_daisy":"Daisy","k_sunflower":"Sunflower","k_lavender":"Lavender","k_rose":"Rose","k_orchid":"Orchid","p_ground":"In the ground","p_pot":"Terracotta pot","p_ceramic":"Ceramic vase","p_glass":"Glass jar","p_box":"Wooden box","c_red":"Red","c_orange":"Orange","c_yellow":"Yellow","c_pink":"Pink","c_purple":"Purple","c_blue":"Blue","c_white":"White","c_terracotta":"Terracotta","c_cream":"Cream","c_indigo":"Indigo","c_sage":"Sage","c_black":"Black","c_custom":"Another color","_pick":"Pick the color"}}},
+"it": {"language":"Italiano","texts":{"solar":{"sky_clear":"Cielo sereno","sky_light_cloud":"Poco nuvoloso","sky_cloudy":"Nuvoloso","sky_overcast":"Molto coperto","sky_low_sun":"Sole basso","sky_twilight":"Crepuscolo","sky_night":"Sole tramontato","sky_unknown":"Giorno","detail_day":"{clarity}% del sole possibile ora","detail_low_sun":"Solo {elevation}° sopra l'orizzonte","detail_night":"Alba alle {sunrise}","detail_unknown":"Tramonto alle {sunset}","chart_max":"Max a cielo sereno","chart_measured":"{radiation} W/m² misurati","chart_possible":"{possible} possibili","horizon_now":"{radiation} W/m²","horizon_max":"su {possible} possibili","field_sunrise":"Alba","field_sunset":"Tramonto","field_dawn":"Aurora","field_noon":"Mezzodì solare","field_dusk":"Crepuscolo","field_daylight":"Ore di luce","field_azimuth":"Direzione sole","field_elevation":"Altezza sole","field_moonrise":"Sorge la luna","field_moonset":"Tramonta la luna","field_moon_phase":"Luna","points":"N,NE,E,SE,S,SO,O,NO","moon_new":"Luna nuova","moon_waxing_crescent":"Falce crescente","moon_first_quarter":"Primo quarto","moon_waxing_gibbous":"Gibbosa crescente","moon_full":"Luna piena","moon_waning_gibbous":"Gibbosa calante","moon_last_quarter":"Ultimo quarto","moon_waning_crescent":"Falce calante","light_label":"Luce","light_value":"{lux} lx, {light_state}","light_dark":"buio","light_twilight":"crepuscolo","light_dull":"luce debole","light_bright":"luce intensa","light_direct":"sole diretto","mark_dusk":"Crepuscolo","mark_office":"Ufficio","mark_overcast":"Coperto","mark_sun":"Pieno sole","uv_label":"UV","uv_low":"Basso","uv_moderate":"Moderato","uv_high":"Alto","uv_very_high":"Molto alto","uv_extreme":"Estremo","uv_low_msg":"Nessuna protezione necessaria","uv_moderate_msg":"Protezione necessaria: cappello e SPF 30","uv_high_msg":"Protezione necessaria: ombra nelle ore centrali","uv_very_high_msg":"Protezione extra: evita il sole nelle ore centrali","uv_extreme_msg":"Protezione extra: evita di esporti al sole","uv_alert_title":"UV {uv}, {uv_level}","uv_low_alert":"Nessuna protezione","uv_moderate_alert":"Cappello e SPF 30","uv_high_alert":"Ombra nelle ore centrali","uv_very_high_alert":"Evita le ore centrali","uv_extreme_alert":"Non esporti al sole","no_sensor":"Scegli almeno un sensore nelle impostazioni della card"},"lunar":{"moon_new":"Luna nuova","moon_waxing_crescent":"Falce crescente","moon_first_quarter":"Primo quarto","moon_waxing_gibbous":"Gibbosa crescente","moon_full":"Luna piena","moon_waning_gibbous":"Gibbosa calante","moon_last_quarter":"Ultimo quarto","moon_waning_crescent":"Falce calante","detail_up":"Visibile fino alle {moonset}","detail_down":"Sorge alle {moonrise}","detail_always_up":"Sopra l'orizzonte tutto il giorno","detail_always_down":"Sotto l'orizzonte tutto il giorno","lit":"illuminata","field_moonrise":"Sorge","field_moonset":"Tramonta","field_dark":"Cielo buio","field_highest":"Più alta","field_elevation":"Altezza luna","field_azimuth":"Direzione luna","field_distance":"Distanza","field_age":"Età della luna","field_new":"Luna nuova","field_full":"Luna piena","field_sunset":"Tramonto","field_sunrise":"Alba","field_clouds":"Nuvole","dark_none":"Assente","age_days":"{days} giorni","month_tonight":"Stasera","month_new":"Luna nuova {date}","month_full":"Luna piena {date}","month_back":"Indietro","month_forward":"Avanti","bar_days":"{in}, {date}","bar_today":"Oggi alle {start}","bar_evening":"Stasera alle {start}","bar_tonight":"Stanotte alle {start}","bar_all_day":"Oggi, {time}","bar_soon":"Tra {minutes} min","bar_now":"Adesso, fino alle {end}","bar_preview":"Anteprima","wiki_link":"Wikipedia: {page}","cloud_note":"Nuvole {clouds}%, forse non si vede","ev_lunar_total":"Eclissi totale di luna","ev_lunar_partial":"Eclissi parziale di luna","ev_solar":"Eclissi di sole","ev_super":"Superluna","ev_blue":"Luna blu","ev_black":"Luna nera","ev_harvest":"Luna del raccolto","ev_shine":"Luce cinerea","ev_meteor":"{shower}","ev_pair":"{planet1} e {planet2}","ev_occ":"La luna copre {planet}","ev_aurora":"Aurora boreale","ev_aurora_south":"Aurora australe","ev_iss":"Stazione spaziale","ev_season_spring":"Equinozio di primavera","ev_season_summer":"Solstizio d'estate","ev_season_autumn":"Equinozio d'autunno","ev_season_winter":"Solstizio d'inverno","lunar_blood":"Luna di sangue","lunar_before":"Inizia alle {start}","lunar_in":"L'ombra avanza","lunar_total":"Totale fino alle {total_end}","lunar_out":"L'ombra si ritira","lunar_after":"Finisce alle {end}","solar_before":"Inizia alle {start}","solar_during":"Sole coperto al {covered}%","solar_after":"Finisce alle {end}","super_a":"{percent}% più larga della più piccola","super_b":"Sorge alle {moonrise}","blue_a":"Seconda luna piena del mese","blue_b":"Sorge alle {moonrise}","black_a1":"La luna nel suo giro","black_a2":"Il lato illuminato è dall'altra parte","black_b":"Buio dalle {start} alle {end}","harvest_a":"{day}: sorge alle {rise}","harvest_b":"Sorge alle {moonrise}","shine_a":"La luce della Terra sul lato buio","shine_evening":"Guarda a {direction} dopo il tramonto","shine_morning":"Guarda a {direction} prima dell'alba","meteor_a":"Meglio dalle {start} alle {end}","meteor_b":"Fino a {rate} all'ora, luna al {moon_lit}%","pair_a":"A {separation}° di distanza","pair_evening":"Guarda a {direction} dalle {start}","pair_morning":"Guarda a {direction} fino alle {end}","occ_before":"Sparisce alle {start}","occ_hidden":"Nascosto per {minutes} minuti","occ_after":"Torna alle {end}","aurora_a":"Attività {level}, qui serve {needed}","aurora_b":"Guarda a {direction}, lontano dalle luci","iss_a":"{minutes} minuti, fino a {height}° di altezza","iss_ground":"Passa da {from} a {to}","iss_orbit":"A circa 420 km, a 27.600 km/h","season_a":"Percorso del sole su {name}","season_equal":"Giorno e notte quasi uguali","season_longest":"Il giorno più lungo dell'anno","season_shortest":"Il giorno più corto dell'anno","label_sun":"Sole","label_earth":"Terra","label_moon":"Luna","label_sunset":"Tramonto","label_needed":"Serve qui","label_dashed":"Cerchio tratteggiato:","label_moon_size":"luna piena","label_highest":"{height}° al massimo","label_rises":"Sorge","label_top":"Più alta","label_fades":"Svanisce","planet_venus":"Venere","planet_mars":"Marte","planet_jupiter":"Giove","planet_saturn":"Saturno","shower_quadrantids":"Quadrantidi","shower_lyrids":"Liridi","shower_eta_aquariids":"Eta Aquaridi","shower_perseids":"Perseidi","shower_orionids":"Orionidi","shower_leonids":"Leonidi","shower_geminids":"Geminidi","dir_n":"nord","dir_ne":"nord-est","dir_e":"est","dir_se":"sud-est","dir_s":"sud","dir_sw":"sud-ovest","dir_w":"ovest","dir_nw":"nord-ovest","points":"N,NE,E,SE,S,SO,O,NO"},"temperature":{"much_warmer":"Oggi molto più caldo","warmer":"Oggi più caldo","same":"Come ieri","colder":"Oggi più freddo","much_colder":"Oggi molto più freddo","damper":"Oggi più umido","drier":"Oggi più secco","level_freezing":"Sotto zero","level_cold":"Freddo","level_chilly":"Fresco","level_mild":"Mite","level_warm":"Caldo","level_hot":"Molto caldo","detail_more":"{diff} in più di ieri a quest'ora","detail_less":"{diff} in meno di ieri a quest'ora","detail_same":"Uguale a ieri a quest'ora","detail_none":"Ancora nessun valore di ieri","note_air":"aria","note_humidity":"umidità {humidity}","note_max":"massima {max}","feels_like":"Percepita","feels_deadly_cold":"Freddo pericoloso","feels_very_cold":"Molto freddo","feels_cold":"Freddo","feels_chilly":"Freddino","feels_cool":"Fresco","feels_good":"Piacevole","feels_warm":"Tiepido","feels_hot":"Caldo","feels_very_hot":"Molto caldo","feels_deadly_hot":"Caldo pericoloso","sun_adds":"il sole aggiunge {n}","sky_takes":"il cielo sereno toglie {n}","wind_takes":"il vento toglie {n}","damp_adds":"l'umidità aggiunge {n}","dry_takes":"l'aria secca toglie {n}","why_none":"Più o meno come l'aria","why_colder":"{n} più freddo dell'aria","why_warmer":"{n} più caldo dell'aria","why_station":"Calcolata dalla tua stazione","step_air":"Aria","step_sun":"Sole","step_sky":"Cielo notturno","step_humidity":"Umidità","step_wind":"Vento","day_0":"Oggi","day_1":"Ieri","day_2":"{weekday}","last_0":"Ultime 24 h","last_1":"24 h prima","last_2":"48 h prima","humidity":"Umidità {humidity}","dew":"punto di rugiada {dew}","field_min":"Minima oggi","field_max":"Massima oggi","field_average":"Media oggi","field_dew":"Punto di rugiada","field_humidity":"Umidità","field_yesterday":"Ieri a quest'ora","field_before":"{weekday} a quest'ora","field_shade":"Percepita all'ombra","field_sun":"Percepita al sole","field_feels_max":"Percepita massima","field_feels_min":"Percepita minima","field_globe":"Globo nero","field_wbgt":"WBGT","field_radiant":"Calore radiante","field_station":"Per la stazione","field_wind":"Vento","now":"Ora","alert_title":"Stress da caldo","alert_msg":"Bevi, rallenta. {shade} all'ombra.","alert_title_cold":"Freddo pungente","alert_msg_cold":"Copri mani e viso.","alert_title_frost":"Rischio gelo","alert_msg_frost":"{temperature} adesso. Copri le piante.","no_sensor":"Scegli un sensore di temperatura nelle impostazioni della card."},"wind":{"force_0":"Calma","force_1":"Bava di vento","force_2":"Brezza leggera","force_3":"Brezza tesa","force_4":"Vento moderato","force_5":"Vento teso","force_6":"Vento fresco","force_7":"Vento forte","force_8":"Burrasca","force_9":"Burrasca forte","force_10":"Tempesta","force_11":"Tempesta violenta","force_12":"Uragano","detail":"{name} da {from}","detail_up":"{name} da {from}, in aumento","detail_down":"{name} da {from}, in calo","detail_calm":"Ultimamente soprattutto da {main}","detail_none":"Nessuna direzione al momento","gusts":"raffiche {gust}","n":"nord","ne":"nord-est","e":"est","se":"sud-est","s":"sud","sw":"sud-ovest","w":"ovest","nw":"nord-ovest","field_speed":"Vento","field_gust":"Raffiche","field_max":"Massima oggi","field_average":"Media, {time}","field_direction":"Direzione","field_main":"Soprattutto da","field_force":"Beaufort","field_name":"Nome del vento","letters":"N E S O","now":"Ora","pressure":"Pressione","soon":"Di solito annuncia","soon_storm":"Una tempesta","soon_more":"Più vento","soon_less":"Tempo più calmo","soon_same":"Nessun cambio","alert_title":"Raffiche forti","alert_msg":"{gust} adesso. Fissa ciò che può volare.","alert_title_storm":"Raffiche di burrasca","alert_msg_storm":"{gust} adesso. Stai lontano dagli alberi.","alert_title_drop":"Vento in arrivo","alert_msg_drop":"Pressione scesa di {change} in 3 ore.","no_sensor":"Scegli un sensore di velocità del vento nelle impostazioni della card."},"rain":{"rain_drizzle":"Pioviggine","rain_light":"Pioggia debole","rain_moderate":"Pioggia moderata","rain_heavy":"Pioggia forte","rain_very_heavy":"Pioggia molto forte","rain_burst":"Nubifragio","rain_stopped":"Pioggia finita","dry_for":"Asciutto da {time}","dry_unknown":"Niente pioggia","detail_since":"Piove dalle {start}","detail_today":"{today} finora oggi","detail_hour":"{hour} nell'ultima ora","detail_stopped":"Alle {end}, dopo {event}","detail_last":"Ultima pioggia il {date}, {end}","detail_last_today":"Ultima pioggia alle {end}","detail_last_day":"Ultima pioggia il {date}","detail_none":"Nessuna misura recente","now_peak":"picco {peak} alle {peak_time}","now_today":"oggi","field_rate":"Intensità","field_hour":"Ultima ora","field_today":"Oggi","field_h24":"24 ore","field_event":"Questo evento","field_last_event":"Ultimo evento","field_week":"Settimana","field_month":"{month}","field_year":"{year}","field_total":"Totale","field_peak":"Picco","short_days":"{days} g {hours} h","short_hours":"{hours} h","days_title":"Ultimi 30 giorni","days_wet":"pioggia in {days} giorni","axis_now":"Ora","axis_today":"Oggi","alert_title":"{rate}, {level}","alert_heavy":"intensa","alert_heavy_msg":"Strade scivolose","alert_very_heavy":"molto intensa","alert_very_heavy_msg":"Acqua sulle strade","alert_burst":"estrema","alert_burst_msg":"Rischio allagamenti","no_sensor":"Scegli il sensore dell'intensità o della pioggia di oggi nelle impostazioni della card"},"lightning":{"storm_close":"Temporale vicinissimo","storm_coming":"Temporale in arrivo","storm_leaving":"Il temporale si allontana","storm_area":"Temporale in zona","storm_over":"Temporale finito","quiet":"Nessun fulmine","offline":"Nessun dato","detail_count":"{last30} in 30 minuti","detail_thunder":"Tuono dopo {thunder}","detail_far":"Tuono troppo lontano","detail_last_today":"Ultimo fulmine alle {last}","detail_last":"Ultimo temporale il {date}","detail_none":"Nessuna misura finora","detail_offline":"Il sensore non risponde","now_ago":"{min} min fa","now_just":"adesso","now_storm":"in questo temporale","now_today":"oggi","now_quiet":"senza temporali","strikes_one":"{n} fulmine","strikes_many":"{n} fulmini","chart_90":"Ultima ora e mezza","chart_hours":"Ultime {hours} ore","chart_days":"Giorni di temporale: {days}","drift_in":"Verso di te, {speed}","drift_out":"Si allontana, {speed}","period_30":"Ultimi 30 giorni","period_90":"Ultimi 3 mesi","period_365":"Ultimi 12 mesi","axis_60":"1 ora fa","axis_30":"30 min","axis_now":"Ora","axis_today":"Oggi","field_last30":"Ultimi 30 min","field_today":"Fulmini oggi","field_closest":"Più vicino oggi","field_thunder":"Tuono","field_speed":"Velocità","field_arrival":"Qui verso le","field_last":"Ultimo fulmine","field_year":"{period}","field_days":"Giorni di temporale","field_peak_day":"Giorno peggiore","field_year_closest":"Più vicino","thunder_far":"Troppo lontano","alert_far":"Tienilo d'occhio","alert_near":"Preparati a rientrare","alert_close":"Resta al chiuso","alert_clear":"Via libera","alert_arrival":"Qui verso le {arrival}","alert_wait":"Via libera tra {wait} min","alert_clear_msg":"30 min senza fulmini vicini","line_quiet":"{days} dall'ultimo temporale","no_sensor":"Scegli il sensore dei fulmini e quello della distanza nelle impostazioni della card"},"plant":{"alert_names":"Serve acqua: {plants}","alert_count":"{count} piante hanno bisogno d'acqua","alert_dry":"È ora di annaffiare","alert_urgent":"Annaffia subito","wet_names":"Troppa acqua: {plants}","wet_count":"{count} piante hanno troppa acqua","wet_message":"Lascia asciugare","all_happy":"Tutte felici","all_fine":"Tutto bene","thirsty_one":"1 pianta ha sete","thirsty_many":"{count} piante hanno sete","thirsty_all":"Hanno tutte sete","soaked_one":"1 pianta ha troppa acqua","soaked_many":"{count} piante hanno troppa acqua","detail_many":"La più asciutta: {driest}, {value}","detail_wet":"La più bagnata: {wettest}, {value}","detail_one":"Umidità del terreno {value}","detail_none":"Nessun valore dai sensori","state_withered":"Quasi secca","state_wilting":"Ha sete","state_okay":"Se la cava","state_good":"Sta bene","state_thriving":"In gran forma","state_soaked":"Troppa acqua","state_unknown":"Non risponde","watered_on":"Annaffiata {when}","watered_now":"Adesso","watered_unknown":"Nessuna data","no_plants":"Aggiungi la prima pianta nelle impostazioni della card"}},"editor":{"all":{"name":"Titolo (vuoto = nessun titolo)","show_header":"Mostra titolo e ora","language":"Lingua","units":"Unità","auto":"Come Home Assistant","look":"Aspetto","layout":"Disposizione","fields":"Valori","motion":"Movimento","full":"Completo","calm":"Calmo, per tablet a muro","still":"Nessuno","plain":"Colori del tema","alert":"Mostra una barra di avviso in alto","alert_color":"Colore della barra","level":"Segui il livello","red":"Sempre rosso","_sensors":"Sensori","_look":"Aspetto","_show":"Cosa mostrare","_alert":"Barra di avviso","_default":"Predefinito","latitude":"Latitudine","longitude":"Longitudine","time_zone":"Fuso orario","_loc":"Posizione (vuoto = posizione di Home Assistant)","horizon":"Orizzonte","wind_entity":"Velocità del vento","lines":"Linee","stripes":"Strisce","_t_values":"Nomi dei valori","_t_alert":"Testi avviso"},"solar":{"radiation_entity":"Sensore radiazione solare (W/m²)","lux_entity":"Sensore lux","uv_entity":"Sensore indice UV","chart":"Grafico principale","light_style":"Stile luce","uv_style":"Stile UV","light_hide_below":"Nascondi luce sotto (lx)","uv_hide_below":"Nascondi UV sotto","accent_color":"Colore principale","_sky":"Testi cielo e grafico","_light":"Testi luce","_uv":"Testi e messaggi UV","clarity":"Misurato e cielo sereno","arc":"Arco del sole","none":"Nascosto","segment_colors":"Colori segmenti","zones":"Un colore per zona","accent":"Sfumature del colore principale","bar":"Barra","segments":"Segmenti","sky":"Striscia cielo","rays":"Raggi di sole","uv_alert":"Mostra una barra di avviso in alto","uv_alert_from":"Mostra da indice UV","uv_alert_color":"Colore della barra","uv_alert_pulse":"Icona di avviso pulsante","uv_alert_hide_row":"Nascondi la riga UV quando c'è la barra","level":"Segui il livello UV","_al":"Avviso UV","_alert":"Testi avviso UV","text":"Solo testo","pill":"Numero e messaggio","scale":"Scala a colori","horizon_style":"Aspetto orizzonte","horizon_fields":"Valori sotto l'orizzonte","moon":"Mostra la luna","scene":"Colori del cielo","plain":"Semplice, colori del tema","_hor":"Orizzonte","_horizon":"Testi orizzonte e luna"},"lunar":{"_moon":"Luna e mese","horizon":"Mostra l'orizzonte lunare","month":"Mostra le fasi lunari","month_style":"Stile delle fasi lunari","strip":"Stile 1: tutto il mese","week":"Stile 2: lune grandi, una settimana alla volta","phases":"Stile 3: solo le fasi principali","fields":"Valori sotto l'orizzonte","_ev":"Eventi del cielo","event_bar":"Barra con il conto alla rovescia","wiki":"Link a Wikipedia in basso","event_days":"Annuncia gli eventi quanti giorni prima","diagram_days":"Apri il diagramma quanti giorni prima","event_view":"Dove va la scena dell'evento","replace":"Al posto dell'orizzonte","stack":"Sopra l'orizzonte","event_color":"Colore della barra","event":"Ogni evento ha il suo","calm":"Calmo: completo per 20 secondi, poi lento","still":"Fermo","preview_event":"Anteprima di un evento (da spegnere dopo)","none":"Spenta","_pick":"Cosa mostrare per ogni evento","both":"Entrambi: diagramma, poi effetto","diagram":"Solo diagramma","effect":"Solo effetto","off":"Mai","lunar":"Eclissi di luna","solar":"Eclissi di sole","super":"Superluna","blue":"Luna blu","black":"Luna nera","harvest":"Luna del raccolto","shine":"Luce cinerea","meteor":"Stelle cadenti","pair":"Pianeti vicini","occ":"La luna copre un pianeta","aurora":"Aurora boreale","iss":"Stazione spaziale","season":"Equinozi e solstizi","field_icons":"Icone accanto ai valori","_icons":"Icone","_live":"Dati in tempo reale (facoltativi)","weather_entity":"Meteo, per le nuvole","clouds":"Disegna le nuvole previste","iss_entity":"Sensore passaggi stazione spaziale","aurora_entity":"Sensore aurora boreale","aurora_from":"Aurora boreale da (0 = automatico)","_t_moon":"Testi luna e mese","_t_events":"Nomi degli eventi e testi della barra","_t_scenes":"Testi delle scene","_t_words":"Etichette, pianeti e direzioni"},"temperature":{"temp_entity":"Temperatura","humidity_entity":"Umidità","globe_entity":"Temperatura del globo nero (BGT)","feels_entity":"Percepita della stazione (facoltativa)","wbgt_entity":"WBGT (facoltativo)","globe_size":"Diametro del globo (mm)","feels":"Percepita","feels_sun":"Al sole, con il globo nero","feels_shade":"All'ombra","feels_station":"Come dice la stazione","feels_none":"Nascosta","steps":"Mostra come si arriva al valore: sole, umidità, vento","ridges":"Crinali","layout":"Grafico","both":"Temperatura e umidità","temperature":"Solo temperatura","humidity":"Solo umidità","none":"Nessun grafico","window":"Confronta","window_day":"Da mezzanotte a mezzanotte","window_rolling":"Le ultime 24 ore","units_C":"Celsius","units_F":"Fahrenheit","days":"I tre giorni, con minima e massima","field_before":"Due giorni fa a quest'ora","heat_from":"Caldo da (°C, percepiti)","cold_from":"Freddo da (°C, percepiti)","frost":"Avvisa anche per il gelo","frost_from":"Gelo da (°C, aria)","_feels":"Percepita","_t_words":"Testi del titolo","_t_feels":"Testi della percepita"},"wind":{"gust_entity":"Raffiche","max_entity":"Raffica più forte di oggi (facoltativa)","direction_entity":"Direzione","pressure_entity":"Pressione (facoltativa)","sky":"Cielo","both":"Rosa e grafico","chart":"Solo grafico","layout_rose":"Solo rosa","rose":"Rosa dei venti","petals":"Petali: quante volte è arrivato da ogni lato","trail":"Scia: come è girato, ora per ora","window":"Periodo","window_12":"12 ore","window_24":"24 ore","window_48":"2 giorni","window_168":"7 giorni","units_bft":"Beaufort","units_km/h":"km/h","units_m/s":"m/s","units_mph":"mph","units_kn":"Nodi","field_average":"Media","alert_from":"Mostra da raffiche di (km/h)","drop_from":"O quando la pressione scende di (hPa in 3 ore)","_t_wind":"Testi vento"},"rain":{"mm":"Millimetri","in":"Pollici","rate_entity":"Intensità della pioggia","state_entity":"Sta piovendo (on/off)","hourly_entity":"Ultima ora","daily_entity":"Oggi","h24_entity":"Ultime 24 ore","event_entity":"Evento di pioggia","weekly_entity":"Settimana","monthly_entity":"Mese","yearly_entity":"Anno","total_entity":"Totale","layers":"Strati","both":"Orizzonte sugli strati","rain_style":"Aspetto della pioggia","drip":"Colature","drops":"Gocce","dots":"Puntini","reflection":"Terreno bagnato che riflette","window":"Ore nel grafico","rows":"Strati, dall'alto in basso","days":"Ultimi 30 giorni","totals":"Settimana, mese e anno","alert_from":"Mostra da (mm/h)","level":"Segui l'intensità","_t_rain":"Testi pioggia","w_auto":"Segui la pioggia","w_3":"3 ore","w_12":"12 ore","w_24":"24 ore","w_72":"3 giorni","w_192":"8 giorni"},"lightning":{"km":"Chilometri","mi":"Miglia","strikes_entity":"Numero di fulmini","distance_entity":"Distanza dell'ultimo fulmine","time_entity":"Ora dell'ultimo fulmine (facoltativa)","soft":"Morbido","flat":"Piatto","line":"Linea","both":"Orizzonte e fulmini appesi","horizon":"Solo orizzonte","bolts":"Solo fulmini appesi","light":"Luce","sun":"Segui il sole","day":"Sempre giorno","sunset":"Sempre tramonto","night":"Sempre notte","quiet":"Quando non c'è temporale","card":"Card intera, con gli ultimi mesi","row":"Una riga","hidden":"Nascondi la card","fields":"Valori durante il temporale","quiet_fields":"Valori nei giorni tranquilli","alert":"Mostra una barra in alto","alert_from":"Mostrala","any":"A ogni temporale","near":"Da 20 km","close":"Da 10 km","_alert":"Barra in alto","_t_storm":"Testi temporale","_t_alert":"Testi barra","f_year":"Fulmini, ultimi 12 mesi","f_year_closest":"Più vicino, ultimi 12 mesi"},"plant":{"show_header":"Mostra il titolo e il riassunto","_plants":"Piante","_add":"Aggiungi una pianta: scegli il suo sensore di umidità","_full":"Cinque piante sono il massimo per una card. Per averne altre, aggiungi un'altra card.","_up":"Sposta su","_down":"Sposta giù","_remove":"Rimuovi","entity":"Sensore di umidità","plant_name":"Nome","plant":"Pianta o fiore","place":"Dove si trova","color":"Colore di fiori o frutti","pot_color":"Colore del vaso","message":"Messaggio quando è asciutta (vuoto = messaggio della card)","dry_below":"Asciutta sotto (%)","thriving_above":"In gran forma sopra (%)","too_wet_above":"Troppa acqua sopra (%)","_limits":"Limiti di umidità","_own":"Limiti di umidità propri","_alert":"Banner","_t_alert":"Testi del banner","_t_title":"Testi del riassunto","_t_state":"Una pianta da sola","_t_watered":"Testi dell'ultima annaffiatura","_watered":"Ultima annaffiatura","_auto_kind":"Dal nome","look":"Sfondo","scene":"Cielo, giorno e notte","plain":"Nessuno, colori del tema","ground":"Terreno","g_auto":"Terra all'aperto, mensola se sono tutte in vaso","g_soil":"Terra","g_shelf":"Mensola","percent":"Percentuale","below":"Sotto la pianta","above":"Sopra la pianta","none":"Nascosta","states":"Come cambiano le piante","s_5":"5 stati","s_3":"3 stati","s_smooth":"Gradualmente, a ogni punto","full":"Brezza leggera","alert":"Mostra un banner quando una pianta è asciutta","alert_message":"Il tuo messaggio (vuoto = predefinito)","alert_color":"Colore del banner","level":"Per urgenza: giallo, poi rosso","alert_wet":"Mostra un banner quando una pianta ha troppa acqua","alert_wet_message":"Il tuo messaggio quando ha troppa acqua (vuoto = predefinito)","alert_wet_color":"Colore del banner quando ha troppa acqua","watered":"Stile","watering_rise":"Vale come annaffiatura quando l'umidità sale di (punti)","w_both":"Giorni e data","w_ago":"Giorni","w_date":"Data","w_weekday":"Giorno della settimana e data","w_date_time":"Data e ora","w_calendar":"Foglio di calendario","w_none":"Nascosta","k_leafy":"Pianta verde","k_monstera":"Monstera","k_fern":"Felce","k_snake":"Sansevieria","k_herb":"Basilico ed erbe","k_tomato":"Pomodoro","k_cactus":"Cactus","k_bonsai":"Bonsai","k_tulip":"Tulipano","k_daisy":"Margherita","k_sunflower":"Girasole","k_lavender":"Lavanda","k_rose":"Rosa","k_orchid":"Orchidea","p_ground":"In terra","p_pot":"Vaso di terracotta","p_ceramic":"Vaso di ceramica","p_glass":"Vaso di vetro","p_box":"Cassetta di legno","c_red":"Rosso","c_orange":"Arancione","c_yellow":"Giallo","c_pink":"Rosa","c_purple":"Viola","c_blue":"Blu","c_white":"Bianco","c_terracotta":"Terracotta","c_cream":"Crema","c_indigo":"Indaco","c_sage":"Salvia","c_black":"Nero","c_custom":"Un altro colore","_pick":"Scegli il colore"}}},
+};
+
+/* The words of all cards. WORDS comes from translations/, one file per language, English first: the build writes it in front of this.
+   What a language does not have yet shows in English. */
+
+/* The choices for the option `language`, and what each language calls itself */
+const LANGUAGES = ["auto", ...Object.keys(WORDS)];
+const languageName = (code) => WORDS[code].language;
+
+/* The language that comes closest to a wish: "it-CH" gets Italian, but "zh-Hant" gets no simplified Chinese. Without one, English. */
+const languageOf = (() => {
+  const known = new Map(), full = (code) => { try { return new Intl.Locale(code).maximize(); } catch { return {}; } };
+  const find = (wish) => {
+    const w = full(wish), near = LANGUAGES.slice(1).filter((code) => { const l = full(code); return l.language === w.language && l.script === w.script; });
+    return near.find((code) => code.toLowerCase() === String(wish).toLowerCase()) || near.find((code) => full(code).region === w.region) || near.find((code) => !code.includes("-")) || near[0] || "en";
+  };
+  return (wish) => { if (!known.has(wish)) known.set(wish, find(wish)); return known.get(wish); };
+})();
+
+/* How dates and hours are written: English (GB) keeps its own way, unless the card speaks another language */
+const localeOf = (hass, lang) => { const l = (hass.locale || {}).language || hass.language || ""; return l.split("-")[0] === lang.split("-")[0] && languageOf(l) === lang ? l : lang; };
+
+/* The texts of a card and the words of its settings, in every language. All settings share the words under `all`. */
+function wordsOf(card) {
+  const { texts, editor } = WORDS.en, TEXTS = {}, EDITOR = {}, fill = (en, own = {}) => Object.fromEntries(Object.entries(en).map(([k, v]) => [k, own[k] || v]));
+  for (const code of LANGUAGES.slice(1)) {
+    const own = { texts: {}, editor: {}, ...WORDS[code] };
+    TEXTS[code] = fill(texts[card], own.texts[card]);
+    EDITOR[code] = { ...fill(editor.all, own.editor.all), ...fill(editor[card], own.editor[card]) };
+  }
+  return { TEXTS, EDITOR };
+}
+
 /*
  * mAI HA Solar Card
  * Sun horizon, solar radiation, lux and UV index for Home Assistant, with a
@@ -13,150 +52,15 @@
   const TAG = "mai-ha-solar-card";
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      sky_clear: "Clear sky",
-      sky_light_cloud: "Light cloud",
-      sky_cloudy: "Cloudy",
-      sky_overcast: "Heavy overcast",
-      sky_low_sun: "Low sun",
-      sky_twilight: "Twilight",
-      sky_night: "Sun is down",
-      sky_unknown: "Daylight",
-      detail_day: "{clarity}% of the sun you could have now",
-      detail_low_sun: "Only {elevation}° above the horizon",
-      detail_night: "Sunrise at {sunrise}",
-      detail_unknown: "Sunset at {sunset}",
-      chart_max: "Clear-sky max",
-      chart_measured: "{radiation} W/m² measured",
-      chart_possible: "{possible} possible",
-      horizon_now: "{radiation} W/m²",
-      horizon_max: "of {possible} possible",
-      field_sunrise: "Sunrise",
-      field_sunset: "Sunset",
-      field_dawn: "Dawn",
-      field_noon: "Solar noon",
-      field_dusk: "Dusk",
-      field_daylight: "Daylight",
-      field_azimuth: "Sun direction",
-      field_elevation: "Sun height",
-      field_moonrise: "Moonrise",
-      field_moonset: "Moonset",
-      field_moon_phase: "Moon",
-      moon_new: "New moon",
-      moon_waxing_crescent: "Waxing crescent",
-      moon_first_quarter: "First quarter",
-      moon_waxing_gibbous: "Waxing gibbous",
-      moon_full: "Full moon",
-      moon_waning_gibbous: "Waning gibbous",
-      moon_last_quarter: "Last quarter",
-      moon_waning_crescent: "Waning crescent",
-      light_label: "Light",
-      light_value: "{lux} lx, {light_state}",
-      light_dark: "dark",
-      light_twilight: "twilight",
-      light_dull: "dull daylight",
-      light_bright: "bright daylight",
-      light_direct: "direct sun",
-      mark_dusk: "Dusk",
-      mark_office: "Office",
-      mark_overcast: "Overcast",
-      mark_sun: "Full sun",
-      uv_label: "UV",
-      uv_low: "Low",
-      uv_moderate: "Moderate",
-      uv_high: "High",
-      uv_very_high: "Very high",
-      uv_extreme: "Extreme",
-      uv_low_msg: "No protection needed",
-      uv_moderate_msg: "Protection needed: hat and SPF 30",
-      uv_high_msg: "Protection needed: find shade around midday",
-      uv_very_high_msg: "Extra protection: avoid the midday sun",
-      uv_extreme_msg: "Extra protection: stay out of the sun",
-      uv_alert_title: "UV {uv}, {uv_level}",
-      uv_low_alert: "No protection needed",
-      uv_moderate_alert: "Hat and SPF 30",
-      uv_high_alert: "Find shade at midday",
-      uv_very_high_alert: "Avoid the midday sun",
-      uv_extreme_alert: "Stay out of the sun",
-      no_sensor: "Choose at least one sensor in the card settings",
-    },
-    it: {
-      sky_clear: "Cielo sereno",
-      sky_light_cloud: "Poco nuvoloso",
-      sky_cloudy: "Nuvoloso",
-      sky_overcast: "Molto coperto",
-      sky_low_sun: "Sole basso",
-      sky_twilight: "Crepuscolo",
-      sky_night: "Sole tramontato",
-      sky_unknown: "Giorno",
-      detail_day: "{clarity}% del sole possibile ora",
-      detail_low_sun: "Solo {elevation}° sopra l'orizzonte",
-      detail_night: "Alba alle {sunrise}",
-      detail_unknown: "Tramonto alle {sunset}",
-      chart_max: "Max a cielo sereno",
-      chart_measured: "{radiation} W/m² misurati",
-      chart_possible: "{possible} possibili",
-      horizon_now: "{radiation} W/m²",
-      horizon_max: "su {possible} possibili",
-      field_sunrise: "Alba",
-      field_sunset: "Tramonto",
-      field_dawn: "Aurora",
-      field_noon: "Mezzodì solare",
-      field_dusk: "Crepuscolo",
-      field_daylight: "Ore di luce",
-      field_azimuth: "Direzione sole",
-      field_elevation: "Altezza sole",
-      field_moonrise: "Sorge la luna",
-      field_moonset: "Tramonta la luna",
-      field_moon_phase: "Luna",
-      moon_new: "Luna nuova",
-      moon_waxing_crescent: "Falce crescente",
-      moon_first_quarter: "Primo quarto",
-      moon_waxing_gibbous: "Gibbosa crescente",
-      moon_full: "Luna piena",
-      moon_waning_gibbous: "Gibbosa calante",
-      moon_last_quarter: "Ultimo quarto",
-      moon_waning_crescent: "Falce calante",
-      light_label: "Luce",
-      light_value: "{lux} lx, {light_state}",
-      light_dark: "buio",
-      light_twilight: "crepuscolo",
-      light_dull: "luce debole",
-      light_bright: "luce intensa",
-      light_direct: "sole diretto",
-      mark_dusk: "Crepuscolo",
-      mark_office: "Ufficio",
-      mark_overcast: "Coperto",
-      mark_sun: "Pieno sole",
-      uv_label: "UV",
-      uv_low: "Basso",
-      uv_moderate: "Moderato",
-      uv_high: "Alto",
-      uv_very_high: "Molto alto",
-      uv_extreme: "Estremo",
-      uv_low_msg: "Nessuna protezione necessaria",
-      uv_moderate_msg: "Protezione necessaria: cappello e SPF 30",
-      uv_high_msg: "Protezione necessaria: ombra nelle ore centrali",
-      uv_very_high_msg: "Protezione extra: evita il sole nelle ore centrali",
-      uv_extreme_msg: "Protezione extra: evita di esporti al sole",
-      uv_alert_title: "UV {uv}, {uv_level}",
-      uv_low_alert: "Nessuna protezione",
-      uv_moderate_alert: "Cappello e SPF 30",
-      uv_high_alert: "Ombra nelle ore centrali",
-      uv_very_high_alert: "Evita le ore centrali",
-      uv_extreme_alert: "Non esporti al sole",
-      no_sensor: "Scegli almeno un sensore nelle impostazioni della card",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("solar");
 
   const TEXT_GROUPS = {
     sky: ["sky_clear", "sky_light_cloud", "sky_cloudy", "sky_overcast", "sky_low_sun", "sky_twilight", "sky_night",
       "detail_day", "detail_low_sun", "detail_night", "chart_max", "chart_measured", "chart_possible"],
     horizon: ["horizon_now", "horizon_max", "field_sunrise", "field_sunset", "field_dawn", "field_noon", "field_dusk",
-      "field_daylight", "field_azimuth", "field_elevation", "field_moonrise", "field_moonset",
+      "field_daylight", "field_azimuth", "points", "field_elevation", "field_moonrise", "field_moonset",
       "moon_new", "moon_waxing_crescent", "moon_first_quarter", "moon_waxing_gibbous", "moon_full",
       "moon_waning_gibbous", "moon_last_quarter", "moon_waning_crescent"],
     light: ["light_label", "light_value", "light_dark", "light_twilight", "light_dull", "light_bright",
@@ -166,46 +70,8 @@
     alert: ["uv_alert_title", "uv_low_alert", "uv_moderate_alert", "uv_high_alert", "uv_very_high_alert", "uv_extreme_alert"],
   };
 
-  /* Labels used in the visual editor */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", radiation_entity: "Solar radiation sensor (W/m²)",
-      lux_entity: "Lux sensor", uv_entity: "UV index sensor", language: "Language", chart: "Main chart",
-      light_style: "Light style", uv_style: "UV style", light_hide_below: "Hide light below (lx)", uv_hide_below: "Hide UV below", accent_color: "Accent color",
-      show_header: "Show title and time", latitude: "Latitude", longitude: "Longitude", time_zone: "Time zone",
-      _sky: "Sky and chart texts", _light: "Light texts", _uv: "UV texts and messages",
-      _loc: "Location (empty = Home Assistant location)", _default: "Default",
-      auto: "Same as Home Assistant", clarity: "Measured vs. clear sky", arc: "Sun arc", none: "Hidden",
-      segment_colors: "Segment colors", zones: "One color per zone", accent: "Shades of the accent color",
-      bar: "Bar", segments: "Segments", sky: "Sky strip", rays: "Sun rays",
-      uv_alert: "Show a warning bar on top", uv_alert_from: "Show it from UV index", uv_alert_color: "Bar color",
-      uv_alert_pulse: "Pulse the warning icon", uv_alert_hide_row: "Hide the UV row while the bar is on",
-      level: "Follow the UV level", red: "Always red", _al: "UV alert", _alert: "UV alert texts",
-      text: "Text only", pill: "Number and message", scale: "Color scale",
-      horizon: "Horizon", horizon_style: "Horizon look", horizon_fields: "Values under the horizon", moon: "Show the moon",
-      scene: "Sky colors", plain: "Plain, theme colors", _hor: "Horizon", _horizon: "Horizon and moon texts",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", radiation_entity: "Sensore radiazione solare (W/m²)",
-      lux_entity: "Sensore lux", uv_entity: "Sensore indice UV", language: "Lingua", chart: "Grafico principale",
-      light_style: "Stile luce", uv_style: "Stile UV", light_hide_below: "Nascondi luce sotto (lx)", uv_hide_below: "Nascondi UV sotto", accent_color: "Colore principale",
-      show_header: "Mostra titolo e ora", latitude: "Latitudine", longitude: "Longitudine", time_zone: "Fuso orario",
-      _sky: "Testi cielo e grafico", _light: "Testi luce", _uv: "Testi e messaggi UV",
-      _loc: "Posizione (vuoto = posizione di Home Assistant)", _default: "Predefinito",
-      auto: "Come Home Assistant", clarity: "Misurato e cielo sereno", arc: "Arco del sole", none: "Nascosto",
-      segment_colors: "Colori segmenti", zones: "Un colore per zona", accent: "Sfumature del colore principale",
-      bar: "Barra", segments: "Segmenti", sky: "Striscia cielo", rays: "Raggi di sole",
-      uv_alert: "Mostra una barra di avviso in alto", uv_alert_from: "Mostra da indice UV", uv_alert_color: "Colore della barra",
-      uv_alert_pulse: "Icona di avviso pulsante", uv_alert_hide_row: "Nascondi la riga UV quando c'è la barra",
-      level: "Segui il livello UV", red: "Sempre rosso", _al: "Avviso UV", _alert: "Testi avviso UV",
-      text: "Solo testo", pill: "Numero e messaggio", scale: "Scala a colori",
-      horizon: "Orizzonte", horizon_style: "Aspetto orizzonte", horizon_fields: "Valori sotto l'orizzonte", moon: "Mostra la luna",
-      scene: "Colori del cielo", plain: "Semplice, colori del tema", _hor: "Orizzonte", _horizon: "Testi orizzonte e luna",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     chart: ["horizon", "clarity", "arc", "none"],
     horizon_style: ["scene", "plain"],
     light_style: ["bar", "segments", "sky", "rays", "text", "none"],
@@ -708,19 +574,11 @@
       }
     }
 
-    _lang() {
-      const c = this._config.language;
-      const l = c && c !== "auto" ? c : this._hass.language || "en";
-      return l.startsWith("it") ? "it" : "en";
-    }
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
 
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() {
-      const l = (this._hass.locale || {}).language || this._hass.language || "";
-      return l.startsWith(this._lang()) ? l : this._lang();
-    }
+    _locale() { return localeOf(this._hass, this._lang()); }
 
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -895,7 +753,7 @@
 
     _fields(win, now, p, tr) {
       const time = (t) => () => this._time(t, p.tz), s = sun(now, p.lat, p.lon);
-      const points = this._lang() === "it" ? ["N", "NE", "E", "SE", "S", "SO", "O", "NO"] : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+      const points = tr("points").split(",");
       return {
         sunrise: time(win.rise), sunset: time(win.set), dawn: time(win.dawn), noon: time(win.noon), dusk: time(win.dusk),
         moonrise: time(win.moonrise), moonset: time(win.moonset),
@@ -1021,7 +879,7 @@
 
   function editorSchema(L, T) {
     const sensor = (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } });
-    const optionLabel = (name, value) => (name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : L[value]);
+    const optionLabel = (name, value) => (name === "language" && value !== "auto" ? languageName(value) : L[value]);
     const choice = (name) => ({
       name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: optionLabel(name, value) })) } },
     });
@@ -1070,7 +928,7 @@
 
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); this._changed(e.detail.value); });
@@ -1128,256 +986,9 @@
   const TAG = "mai-ha-lunar-card";
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      moon_new: "New moon",
-      moon_waxing_crescent: "Waxing crescent",
-      moon_first_quarter: "First quarter",
-      moon_waxing_gibbous: "Waxing gibbous",
-      moon_full: "Full moon",
-      moon_waning_gibbous: "Waning gibbous",
-      moon_last_quarter: "Last quarter",
-      moon_waning_crescent: "Waning crescent",
-      detail_up: "Up until {moonset}",
-      detail_down: "Rises at {moonrise}",
-      detail_always_up: "Up all day",
-      detail_always_down: "Below the horizon all day",
-      lit: "lit",
-      field_moonrise: "Moonrise",
-      field_moonset: "Moonset",
-      field_dark: "Dark sky",
-      field_highest: "Highest",
-      field_elevation: "Moon height",
-      field_azimuth: "Moon direction",
-      field_distance: "Distance",
-      field_age: "Moon age",
-      field_new: "New moon",
-      field_full: "Full moon",
-      field_sunset: "Sunset",
-      field_sunrise: "Sunrise",
-      field_clouds: "Clouds",
-      dark_none: "None",
-      age_days: "{days} days",
-      month_tonight: "Tonight",
-      month_new: "New moon {date}",
-      month_full: "Full moon {date}",
-      bar_days: "{in}, {date}",
-      bar_today: "Today at {start}",
-      bar_evening: "Tonight at {start}",
-      bar_tonight: "Tonight at {start}",
-      bar_all_day: "Today, {time}",
-      bar_soon: "In {minutes} min",
-      bar_now: "Now, until {end}",
-      bar_preview: "Preview",
-      wiki_link: "Wikipedia: {page}",
-      cloud_note: "Clouds {clouds}%, may be hidden",
-      ev_lunar_total: "Total lunar eclipse",
-      ev_lunar_partial: "Partial lunar eclipse",
-      ev_solar: "Solar eclipse",
-      ev_super: "Supermoon",
-      ev_blue: "Blue moon",
-      ev_black: "Black moon",
-      ev_harvest: "Harvest moon",
-      ev_shine: "Earthshine",
-      ev_meteor: "{shower}",
-      ev_pair: "{planet1} and {planet2}",
-      ev_occ: "Moon covers {planet}",
-      ev_aurora: "Northern lights",
-      ev_aurora_south: "Southern lights",
-      ev_iss: "Space station",
-      ev_season_spring: "Spring equinox",
-      ev_season_summer: "Summer solstice",
-      ev_season_autumn: "Autumn equinox",
-      ev_season_winter: "Winter solstice",
-      lunar_blood: "Blood moon",
-      lunar_before: "Starts at {start}",
-      lunar_in: "Shadow moving in",
-      lunar_total: "Total until {total_end}",
-      lunar_out: "Shadow leaving",
-      lunar_after: "Over at {end}",
-      solar_before: "Starts at {start}",
-      solar_during: "{covered}% of the sun covered",
-      solar_after: "Over at {end}",
-      super_a: "{percent}% wider than the smallest",
-      super_b: "Rises at {moonrise}",
-      blue_a: "Second full moon of the month",
-      blue_b: "Rises at {moonrise}",
-      black_a1: "The moon on its way around",
-      black_a2: "The lit side faces away from us",
-      black_b: "Dark from {start} to {end}",
-      harvest_a: "{day}: rises at {rise}",
-      harvest_b: "Rises at {moonrise}",
-      shine_a: "Light from Earth on the dark side",
-      shine_evening: "Look {direction} after sunset",
-      shine_morning: "Look {direction} before sunrise",
-      meteor_a: "Best from {start} to {end}",
-      meteor_b: "Up to {rate} an hour, moon {moon_lit}% lit",
-      pair_a: "{separation}° apart",
-      pair_evening: "Look {direction} from {start}",
-      pair_morning: "Look {direction} until {end}",
-      occ_before: "Disappears at {start}",
-      occ_hidden: "Hidden for {minutes} minutes",
-      occ_after: "Back at {end}",
-      aurora_a: "Activity {level}, needed here {needed}",
-      aurora_b: "Look {direction}, away from city lights",
-      iss_a: "{minutes} minutes, up to {height}° high",
-      iss_ground: "Moving from {from} to {to}",
-      iss_orbit: "About 420 km up, at 27,600 km/h",
-      season_a: "Path of the sun over {name}",
-      season_equal: "Day and night are almost equal",
-      season_longest: "The longest day of the year",
-      season_shortest: "The shortest day of the year",
-      label_sun: "Sun",
-      label_earth: "Earth",
-      label_moon: "Moon",
-      label_sunset: "Sunset",
-      label_needed: "Needed here",
-      label_dashed: "Dashed circle:",
-      label_moon_size: "full moon size",
-      label_highest: "{height}° at its highest",
-      label_rises: "Rises",
-      label_top: "Highest",
-      label_fades: "Fades",
-      planet_venus: "Venus",
-      planet_mars: "Mars",
-      planet_jupiter: "Jupiter",
-      planet_saturn: "Saturn",
-      shower_quadrantids: "Quadrantids",
-      shower_lyrids: "Lyrids",
-      shower_eta_aquariids: "Eta Aquariids",
-      shower_perseids: "Perseids",
-      shower_orionids: "Orionids",
-      shower_leonids: "Leonids",
-      shower_geminids: "Geminids",
-      dir_n: "north", dir_ne: "northeast", dir_e: "east", dir_se: "southeast", dir_s: "south", dir_sw: "southwest", dir_w: "west", dir_nw: "northwest",
-      points: "N,NE,E,SE,S,SW,W,NW",
-    },
-    it: {
-      moon_new: "Luna nuova",
-      moon_waxing_crescent: "Falce crescente",
-      moon_first_quarter: "Primo quarto",
-      moon_waxing_gibbous: "Gibbosa crescente",
-      moon_full: "Luna piena",
-      moon_waning_gibbous: "Gibbosa calante",
-      moon_last_quarter: "Ultimo quarto",
-      moon_waning_crescent: "Falce calante",
-      detail_up: "Visibile fino alle {moonset}",
-      detail_down: "Sorge alle {moonrise}",
-      detail_always_up: "Sopra l'orizzonte tutto il giorno",
-      detail_always_down: "Sotto l'orizzonte tutto il giorno",
-      lit: "illuminata",
-      field_moonrise: "Sorge",
-      field_moonset: "Tramonta",
-      field_dark: "Cielo buio",
-      field_highest: "Più alta",
-      field_elevation: "Altezza luna",
-      field_azimuth: "Direzione luna",
-      field_distance: "Distanza",
-      field_age: "Età della luna",
-      field_new: "Luna nuova",
-      field_full: "Luna piena",
-      field_sunset: "Tramonto",
-      field_sunrise: "Alba",
-      field_clouds: "Nuvole",
-      dark_none: "Assente",
-      age_days: "{days} giorni",
-      month_tonight: "Stasera",
-      month_new: "Luna nuova {date}",
-      month_full: "Luna piena {date}",
-      bar_days: "{in}, {date}",
-      bar_today: "Oggi alle {start}",
-      bar_evening: "Stasera alle {start}",
-      bar_tonight: "Stanotte alle {start}",
-      bar_all_day: "Oggi, {time}",
-      bar_soon: "Tra {minutes} min",
-      bar_now: "Adesso, fino alle {end}",
-      bar_preview: "Anteprima",
-      wiki_link: "Wikipedia: {page}",
-      cloud_note: "Nuvole {clouds}%, forse non si vede",
-      ev_lunar_total: "Eclissi totale di luna",
-      ev_lunar_partial: "Eclissi parziale di luna",
-      ev_solar: "Eclissi di sole",
-      ev_super: "Superluna",
-      ev_blue: "Luna blu",
-      ev_black: "Luna nera",
-      ev_harvest: "Luna del raccolto",
-      ev_shine: "Luce cinerea",
-      ev_meteor: "{shower}",
-      ev_pair: "{planet1} e {planet2}",
-      ev_occ: "La luna copre {planet}",
-      ev_aurora: "Aurora boreale",
-      ev_aurora_south: "Aurora australe",
-      ev_iss: "Stazione spaziale",
-      ev_season_spring: "Equinozio di primavera",
-      ev_season_summer: "Solstizio d'estate",
-      ev_season_autumn: "Equinozio d'autunno",
-      ev_season_winter: "Solstizio d'inverno",
-      lunar_blood: "Luna di sangue",
-      lunar_before: "Inizia alle {start}",
-      lunar_in: "L'ombra avanza",
-      lunar_total: "Totale fino alle {total_end}",
-      lunar_out: "L'ombra si ritira",
-      lunar_after: "Finisce alle {end}",
-      solar_before: "Inizia alle {start}",
-      solar_during: "Sole coperto al {covered}%",
-      solar_after: "Finisce alle {end}",
-      super_a: "{percent}% più larga della più piccola",
-      super_b: "Sorge alle {moonrise}",
-      blue_a: "Seconda luna piena del mese",
-      blue_b: "Sorge alle {moonrise}",
-      black_a1: "La luna nel suo giro",
-      black_a2: "Il lato illuminato è dall'altra parte",
-      black_b: "Buio dalle {start} alle {end}",
-      harvest_a: "{day}: sorge alle {rise}",
-      harvest_b: "Sorge alle {moonrise}",
-      shine_a: "La luce della Terra sul lato buio",
-      shine_evening: "Guarda a {direction} dopo il tramonto",
-      shine_morning: "Guarda a {direction} prima dell'alba",
-      meteor_a: "Meglio dalle {start} alle {end}",
-      meteor_b: "Fino a {rate} all'ora, luna al {moon_lit}%",
-      pair_a: "A {separation}° di distanza",
-      pair_evening: "Guarda a {direction} dalle {start}",
-      pair_morning: "Guarda a {direction} fino alle {end}",
-      occ_before: "Sparisce alle {start}",
-      occ_hidden: "Nascosto per {minutes} minuti",
-      occ_after: "Torna alle {end}",
-      aurora_a: "Attività {level}, qui serve {needed}",
-      aurora_b: "Guarda a {direction}, lontano dalle luci",
-      iss_a: "{minutes} minuti, fino a {height}° di altezza",
-      iss_ground: "Passa da {from} a {to}",
-      iss_orbit: "A circa 420 km, a 27.600 km/h",
-      season_a: "Percorso del sole su {name}",
-      season_equal: "Giorno e notte quasi uguali",
-      season_longest: "Il giorno più lungo dell'anno",
-      season_shortest: "Il giorno più corto dell'anno",
-      label_sun: "Sole",
-      label_earth: "Terra",
-      label_moon: "Luna",
-      label_sunset: "Tramonto",
-      label_needed: "Serve qui",
-      label_dashed: "Cerchio tratteggiato:",
-      label_moon_size: "luna piena",
-      label_highest: "{height}° al massimo",
-      label_rises: "Sorge",
-      label_top: "Più alta",
-      label_fades: "Svanisce",
-      planet_venus: "Venere",
-      planet_mars: "Marte",
-      planet_jupiter: "Giove",
-      planet_saturn: "Saturno",
-      shower_quadrantids: "Quadrantidi",
-      shower_lyrids: "Liridi",
-      shower_eta_aquariids: "Eta Aquaridi",
-      shower_perseids: "Perseidi",
-      shower_orionids: "Orionidi",
-      shower_leonids: "Leonidi",
-      shower_geminids: "Geminidi",
-      dir_n: "nord", dir_ne: "nord-est", dir_e: "est", dir_se: "sud-est", dir_s: "sud", dir_sw: "sud-ovest", dir_w: "ovest", dir_nw: "nord-ovest",
-      points: "N,NE,E,SE,S,SO,O,NO",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("lunar");
 
   const keys = (test) => Object.keys(TEXTS.en).filter((k) => test.test(k));
   const TEXT_GROUPS = {
@@ -1387,38 +998,8 @@
     words: keys(/^(label|planet|shower|dir|points)/),
   };
 
-  /* Labels used in the visual editor */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", language: "Language", latitude: "Latitude", longitude: "Longitude", time_zone: "Time zone",
-      _loc: "Location (empty = Home Assistant location)", _default: "Default", auto: "Same as Home Assistant",
-      _moon: "Moon and month", show_header: "Show title and time", horizon: "Show the moon horizon", month: "Show the moon phases", month_style: "Moon phases style", strip: "Style 1: whole month", week: "Style 2: big moons, a week at a time", phases: "Style 3: main phases only", fields: "Values under the horizon",
-      _ev: "Sky events", event_bar: "Countdown bar on top", wiki: "Wikipedia link at the bottom", event_days: "Announce events this many days before", diagram_days: "Open the diagram this many days before",
-      event_view: "Where the event scene goes", replace: "In place of the horizon", stack: "Above the horizon", event_color: "Bar color", event: "Each event has its own",
-      motion: "Motion", full: "Full", calm: "Calm: full for 20 seconds, then slow", still: "Still", preview_event: "Preview an event (turn off when done)", none: "Off",
-      _pick: "What to show for each event", both: "Both: diagram, then effect", diagram: "Diagram only", effect: "Effect only", off: "Never",
-      lunar: "Lunar eclipse", solar: "Solar eclipse", super: "Supermoon", blue: "Blue moon", black: "Black moon", harvest: "Harvest moon", shine: "Earthshine", meteor: "Meteor showers",
-      pair: "Planets close together", occ: "Moon covers a planet", aurora: "Northern lights", iss: "Space station", season: "Equinox and solstice",
-      field_icons: "Icons next to the values", _icons: "Icons", _live: "Live data (optional)", weather_entity: "Weather, for the clouds", clouds: "Draw clouds from the forecast", iss_entity: "Space station passes sensor", aurora_entity: "Northern lights sensor", aurora_from: "Northern lights from (0 = automatic)",
-      _t_moon: "Moon and month texts", _t_events: "Event names and bar texts", _t_scenes: "Event scene texts", _t_words: "Labels, planets and directions",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", latitude: "Latitudine", longitude: "Longitudine", time_zone: "Fuso orario",
-      _loc: "Posizione (vuoto = posizione di Home Assistant)", _default: "Predefinito", auto: "Come Home Assistant",
-      _moon: "Luna e mese", show_header: "Mostra titolo e ora", horizon: "Mostra l'orizzonte lunare", month: "Mostra le fasi lunari", month_style: "Stile delle fasi lunari", strip: "Stile 1: tutto il mese", week: "Stile 2: lune grandi, una settimana alla volta", phases: "Stile 3: solo le fasi principali", fields: "Valori sotto l'orizzonte",
-      _ev: "Eventi del cielo", event_bar: "Barra con il conto alla rovescia", wiki: "Link a Wikipedia in basso", event_days: "Annuncia gli eventi quanti giorni prima", diagram_days: "Apri il diagramma quanti giorni prima",
-      event_view: "Dove va la scena dell'evento", replace: "Al posto dell'orizzonte", stack: "Sopra l'orizzonte", event_color: "Colore della barra", event: "Ogni evento ha il suo",
-      motion: "Movimento", full: "Completo", calm: "Calmo: completo per 20 secondi, poi lento", still: "Fermo", preview_event: "Anteprima di un evento (da spegnere dopo)", none: "Spenta",
-      _pick: "Cosa mostrare per ogni evento", both: "Entrambi: diagramma, poi effetto", diagram: "Solo diagramma", effect: "Solo effetto", off: "Mai",
-      lunar: "Eclissi di luna", solar: "Eclissi di sole", super: "Superluna", blue: "Luna blu", black: "Luna nera", harvest: "Luna del raccolto", shine: "Luce cinerea", meteor: "Stelle cadenti",
-      pair: "Pianeti vicini", occ: "La luna copre un pianeta", aurora: "Aurora boreale", iss: "Stazione spaziale", season: "Equinozi e solstizi",
-      field_icons: "Icone accanto ai valori", _icons: "Icone", _live: "Dati in tempo reale (facoltativi)", weather_entity: "Meteo, per le nuvole", clouds: "Disegna le nuvole previste", iss_entity: "Sensore passaggi stazione spaziale", aurora_entity: "Sensore aurora boreale", aurora_from: "Aurora boreale da (0 = automatico)",
-      _t_moon: "Testi luna e mese", _t_events: "Nomi degli eventi e testi della barra", _t_scenes: "Testi delle scene", _t_words: "Etichette, pianeti e direzioni",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     month_style: ["strip", "week", "phases"],
     event_view: ["replace", "stack"],
     motion: ["calm", "full", "still"],
@@ -2917,13 +2498,9 @@
     }
 
     /* ---- Words and numbers ---- */
-    _lang() {
-      const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en";
-      return l.startsWith("it") ? "it" : "en";
-    }
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
+    _locale() { return localeOf(this._hass, this._lang()); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -3125,10 +2702,9 @@
       if (main) put(mid, `<b>${esc([...names(pos), phase(at)].join(", "))}</b><span>${esc(`${long(at.t)}, ${this._time(at.t, p.tz)}, ${this._inDays(at.day)}`)}</span>`);
       else put(mid, `<b>${esc(pos ? long(at.t) : this._raw("month_tonight"))}</b><span>${esc(read(pos))}</span>`);
       prev.disabled = pos === 0; next.disabled = pos === list.length - 1;
-      const [back, on] = this._lang() === "it" ? ["Indietro", "Avanti"] : ["Back", "Forward"];
-      prev.setAttribute("aria-label", back); next.setAttribute("aria-label", on);
+      prev.setAttribute("aria-label", this._raw("month_back")); next.setAttribute("aria-label", this._raw("month_forward"));
 
-      const label = `${this._raw("month_new").replace(/\s*\{.*/, "")}, ${this._raw("month_full").replace(/\s*\{.*/, "")}`;
+      const label = ["month_new", "month_full"].map((k) => this._tr(k, { date: "" }).trim()).join(", ");
       strip.hidden = style !== "strip"; reel.hidden = style === "strip";
       if (style === "strip") {
         strip.setAttribute("aria-valuemin", 1); strip.setAttribute("aria-valuemax", 30); strip.setAttribute("aria-valuenow", pos + 1); strip.setAttribute("aria-valuetext", `${long(at.t)}, ${read(pos)}`);
@@ -3344,7 +2920,7 @@
   function editorSchema(E, X) {
     const toggle = (name) => ({ name, selector: { boolean: {} } }), days = (name, max) => ({ name, selector: { number: { min: 0, max, step: 1, mode: "box" } } });
     const entity = (name, domain) => ({ name, selector: { entity: { filter: [{ domain }] } } });
-    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value, label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : E[value] })) } } });
+    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value, label: name === "language" && value !== "auto" ? languageName(value) : E[value] })) } } });
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
       { name: "name", selector: { text: {} } },
@@ -3390,7 +2966,7 @@
 
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => {
@@ -3454,137 +3030,20 @@
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      rain_drizzle: "Drizzle",
-      rain_light: "Light rain",
-      rain_moderate: "Moderate rain",
-      rain_heavy: "Heavy rain",
-      rain_very_heavy: "Very heavy rain",
-      rain_burst: "Cloudburst",
-      rain_stopped: "Rain stopped",
-      dry_for: "Dry for {time}",
-      dry_unknown: "No rain",
-      detail_since: "Raining since {start}",
-      detail_today: "{today} so far today",
-      detail_hour: "{hour} over the last hour",
-      detail_stopped: "At {end}, after {event}",
-      detail_last: "Last rain on {date}, {end}",
-      detail_last_today: "Last rain at {end}",
-      detail_last_day: "Last rain on {date}",
-      detail_none: "Nothing measured lately",
-      now_peak: "peak {peak} at {peak_time}",
-      now_today: "today",
-      field_rate: "Intensity",
-      field_hour: "Last hour",
-      field_today: "Today",
-      field_h24: "24 hours",
-      field_event: "This event",
-      field_last_event: "Last event",
-      field_week: "This week",
-      field_month: "{month}",
-      field_year: "{year}",
-      field_total: "Total",
-      field_peak: "Peak",
-      days_title: "Last 30 days",
-      days_wet: "rain on {days} days",
-      axis_now: "Now",
-      axis_today: "Today",
-      alert_title: "{rate}, {level}",
-      alert_heavy: "intense",
-      alert_heavy_msg: "Roads may be slippery",
-      alert_very_heavy: "very intense",
-      alert_very_heavy_msg: "Water on the roads",
-      alert_burst: "extreme",
-      alert_burst_msg: "Risk of flooding",
-      no_sensor: "Choose the rain rate or the daily rain sensor in the card settings",
-    },
-    it: {
-      rain_drizzle: "Pioviggine",
-      rain_light: "Pioggia debole",
-      rain_moderate: "Pioggia moderata",
-      rain_heavy: "Pioggia forte",
-      rain_very_heavy: "Pioggia molto forte",
-      rain_burst: "Nubifragio",
-      rain_stopped: "Pioggia finita",
-      dry_for: "Asciutto da {time}",
-      dry_unknown: "Niente pioggia",
-      detail_since: "Piove dalle {start}",
-      detail_today: "{today} finora oggi",
-      detail_hour: "{hour} nell'ultima ora",
-      detail_stopped: "Alle {end}, dopo {event}",
-      detail_last: "Ultima pioggia il {date}, {end}",
-      detail_last_today: "Ultima pioggia alle {end}",
-      detail_last_day: "Ultima pioggia il {date}",
-      detail_none: "Nessuna misura recente",
-      now_peak: "picco {peak} alle {peak_time}",
-      now_today: "oggi",
-      field_rate: "Intensità",
-      field_hour: "Ultima ora",
-      field_today: "Oggi",
-      field_h24: "24 ore",
-      field_event: "Questo evento",
-      field_last_event: "Ultimo evento",
-      field_week: "Settimana",
-      field_month: "{month}",
-      field_year: "{year}",
-      field_total: "Totale",
-      field_peak: "Picco",
-      days_title: "Ultimi 30 giorni",
-      days_wet: "pioggia in {days} giorni",
-      axis_now: "Ora",
-      axis_today: "Oggi",
-      alert_title: "{rate}, {level}",
-      alert_heavy: "intensa",
-      alert_heavy_msg: "Strade scivolose",
-      alert_very_heavy: "molto intensa",
-      alert_very_heavy_msg: "Acqua sulle strade",
-      alert_burst: "estrema",
-      alert_burst_msg: "Rischio allagamenti",
-      no_sensor: "Scegli il sensore dell'intensità o della pioggia di oggi nelle impostazioni della card",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("rain");
 
   const TEXT_GROUPS = {
     rain: ["rain_drizzle", "rain_light", "rain_moderate", "rain_heavy", "rain_very_heavy", "rain_burst", "rain_stopped", "dry_for", "dry_unknown",
       "detail_since", "detail_today", "detail_hour", "detail_stopped", "detail_last", "detail_last_today", "detail_last_day", "detail_none", "now_peak", "now_today"],
-    values: ["field_rate", "field_hour", "field_today", "field_h24", "field_event", "field_last_event", "field_week", "field_month", "field_year", "field_total", "field_peak",
+    values: ["field_rate", "field_hour", "field_today", "field_h24", "field_event", "field_last_event", "field_week", "field_month", "field_year", "field_total", "field_peak", "short_days", "short_hours",
       "days_title", "days_wet", "axis_now", "axis_today"],
     alert: ["alert_title", "alert_heavy", "alert_heavy_msg", "alert_very_heavy", "alert_very_heavy_msg", "alert_burst", "alert_burst_msg"],
   };
 
-  /* Labels used in the visual editor */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", language: "Language", units: "Units", auto: "Same as Home Assistant", mm: "Millimeters", in: "Inches",
-      rate_entity: "Rain rate (intensity)", state_entity: "Raining now (on/off)", hourly_entity: "Last hour", daily_entity: "Today", h24_entity: "Last 24 hours",
-      event_entity: "Rain event", weekly_entity: "Week", monthly_entity: "Month", yearly_entity: "Year", total_entity: "Total",
-      layout: "Layout", horizon: "Horizon", layers: "Layers", both: "Horizon on layers",
-      rain_style: "How the rain looks", drip: "Drips", drops: "Drops", dots: "Dots", lines: "Lines",
-      reflection: "Wet ground that reflects", motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None",
-      window: "Hours in the chart", show_header: "Show title and time", fields: "Values", rows: "Layers, from top to bottom", days: "Last 30 days", totals: "Week, month and year",
-      alert: "Show a warning bar on top", alert_from: "Show it from (mm/h)", alert_color: "Bar color", level: "Follow the intensity", red: "Always red",
-      _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Warning bar", _t_rain: "Rain texts", _t_values: "Names of the values", _t_alert: "Warning texts", _default: "Default",
-      w_auto: "Follow the rain", w_3: "3 hours", w_12: "12 hours", w_24: "24 hours", w_72: "3 days", w_192: "8 days",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", units: "Unità", auto: "Come Home Assistant", mm: "Millimetri", in: "Pollici",
-      rate_entity: "Intensità della pioggia", state_entity: "Sta piovendo (on/off)", hourly_entity: "Ultima ora", daily_entity: "Oggi", h24_entity: "Ultime 24 ore",
-      event_entity: "Evento di pioggia", weekly_entity: "Settimana", monthly_entity: "Mese", yearly_entity: "Anno", total_entity: "Totale",
-      layout: "Disposizione", horizon: "Orizzonte", layers: "Strati", both: "Orizzonte sugli strati",
-      rain_style: "Aspetto della pioggia", drip: "Colature", drops: "Gocce", dots: "Puntini", lines: "Linee",
-      reflection: "Terreno bagnato che riflette", motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno",
-      window: "Ore nel grafico", show_header: "Mostra titolo e ora", fields: "Valori", rows: "Strati, dall'alto in basso", days: "Ultimi 30 giorni", totals: "Settimana, mese e anno",
-      alert: "Mostra una barra di avviso in alto", alert_from: "Mostra da (mm/h)", alert_color: "Colore della barra", level: "Segui l'intensità", red: "Sempre rosso",
-      _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra di avviso", _t_rain: "Testi pioggia", _t_values: "Nomi dei valori", _t_alert: "Testi avviso", _default: "Predefinito",
-      w_auto: "Segui la pioggia", w_3: "3 ore", w_12: "12 ore", w_24: "24 ore", w_72: "3 giorni", w_192: "8 giorni",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     units: ["auto", "mm", "in"],
     layout: ["layers", "both", "horizon"],
     rain_style: ["drops", "drip", "dots", "lines"],
@@ -4082,10 +3541,9 @@
     }
 
     /* ---- Words and numbers ---- */
-    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
+    _locale() { return localeOf(this._hass, this._lang()); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -4109,7 +3567,7 @@
     /* "6 days", "5 hours" */
     _long(ms) { return ms >= DAY ? this._unit(Math.floor(ms / DAY), "day") : ms >= HOUR ? this._unit(Math.floor(ms / HOUR), "hour") : this._unit(Math.max(1, Math.floor(ms / MIN)), "minute"); }
     /* "6 d 17 h" */
-    _short(ms) { const d = Math.floor(ms / DAY), h = Math.floor((ms % DAY) / HOUR); return d ? `${d} ${this._lang() === "it" ? "g" : "d"} ${h} h` : `${h} h`; }
+    _short(ms) { const d = Math.floor(ms / DAY), h = Math.floor((ms % DAY) / HOUR); return this._raw(d ? "short_days" : "short_hours").replace("{days}", d).replace("{hours}", h); }
 
     /* ---- Building the card ---- */
     _update() {
@@ -4450,7 +3908,7 @@
   function editorSchema(E, X, c = {}) {
     const layout = c.layout || DEFAULTS.layout, horizon = layout === "horizon", ready = !!(c.rate_entity || c.daily_entity);
     const sensor = (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } }), toggle = (name) => ({ name, selector: { boolean: {} } });
-    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value: String(value), label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : name === "window" ? E[`w_${value}`] : E[value] })) } } });
+    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value: String(value), label: name === "language" && value !== "auto" ? languageName(value) : name === "window" ? E[`w_${value}`] : E[value] })) } } });
     const many = (name, list) => ({ name, selector: { select: { multiple: true, mode: "dropdown", options: list.map((value) => ({ value, label: { month: E.monthly_entity, year: E.yearly_entity }[value] || X[`field_${value}`] })) } } });
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
@@ -4481,7 +3939,7 @@
     _place() { return (this._hass.config || {}).location_name || ""; }
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => {
@@ -4550,122 +4008,9 @@
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      storm_close: "Storm very close",
-      storm_coming: "Storm coming closer",
-      storm_leaving: "Storm moving away",
-      storm_area: "Storm in the area",
-      storm_over: "Storm over",
-      quiet: "No lightning",
-      offline: "No data",
-      detail_count: "{last30} in 30 minutes",
-      detail_thunder: "Thunder {thunder} later",
-      detail_far: "Thunder too far to hear",
-      detail_last_today: "Last strike at {last}",
-      detail_last: "Last storm {date}",
-      detail_none: "Nothing measured so far",
-      detail_offline: "The sensor is not answering",
-      now_ago: "{min} min ago",
-      now_just: "just now",
-      now_storm: "in this storm",
-      now_today: "today",
-      now_quiet: "without storms",
-      strikes_one: "{n} strike",
-      strikes_many: "{n} strikes",
-      chart_90: "Last hour and a half",
-      chart_hours: "Last {hours} hours",
-      chart_days: "Storm days: {days}",
-      drift_in: "Toward you, {speed}",
-      drift_out: "Moving away, {speed}",
-      period_30: "Last 30 days",
-      period_90: "Last 3 months",
-      period_365: "Last 12 months",
-      axis_60: "1 hour ago",
-      axis_30: "30 min",
-      axis_now: "Now",
-      axis_today: "Today",
-      field_last30: "Last 30 min",
-      field_today: "Strikes today",
-      field_closest: "Closest today",
-      field_thunder: "Thunder",
-      field_speed: "Speed",
-      field_arrival: "Here around",
-      field_last: "Last strike",
-      field_year: "{period}",
-      field_days: "Storm days",
-      field_peak_day: "Stormiest day",
-      field_year_closest: "Closest",
-      thunder_far: "Too far",
-      alert_far: "Keep an eye on it",
-      alert_near: "Get ready to go inside",
-      alert_close: "Stay inside",
-      alert_clear: "All clear",
-      alert_arrival: "Here around {arrival}",
-      alert_wait: "Clear in {wait} min",
-      alert_clear_msg: "30 min without a close strike",
-      line_quiet: "{days} since the last storm",
-      no_sensor: "Choose the strikes sensor and the distance sensor in the card settings",
-    },
-    it: {
-      storm_close: "Temporale vicinissimo",
-      storm_coming: "Temporale in arrivo",
-      storm_leaving: "Il temporale si allontana",
-      storm_area: "Temporale in zona",
-      storm_over: "Temporale finito",
-      quiet: "Nessun fulmine",
-      offline: "Nessun dato",
-      detail_count: "{last30} in 30 minuti",
-      detail_thunder: "Tuono dopo {thunder}",
-      detail_far: "Tuono troppo lontano",
-      detail_last_today: "Ultimo fulmine alle {last}",
-      detail_last: "Ultimo temporale il {date}",
-      detail_none: "Nessuna misura finora",
-      detail_offline: "Il sensore non risponde",
-      now_ago: "{min} min fa",
-      now_just: "adesso",
-      now_storm: "in questo temporale",
-      now_today: "oggi",
-      now_quiet: "senza temporali",
-      strikes_one: "{n} fulmine",
-      strikes_many: "{n} fulmini",
-      chart_90: "Ultima ora e mezza",
-      chart_hours: "Ultime {hours} ore",
-      chart_days: "Giorni di temporale: {days}",
-      drift_in: "Verso di te, {speed}",
-      drift_out: "Si allontana, {speed}",
-      period_30: "Ultimi 30 giorni",
-      period_90: "Ultimi 3 mesi",
-      period_365: "Ultimi 12 mesi",
-      axis_60: "1 ora fa",
-      axis_30: "30 min",
-      axis_now: "Ora",
-      axis_today: "Oggi",
-      field_last30: "Ultimi 30 min",
-      field_today: "Fulmini oggi",
-      field_closest: "Più vicino oggi",
-      field_thunder: "Tuono",
-      field_speed: "Velocità",
-      field_arrival: "Qui verso le",
-      field_last: "Ultimo fulmine",
-      field_year: "{period}",
-      field_days: "Giorni di temporale",
-      field_peak_day: "Giorno peggiore",
-      field_year_closest: "Più vicino",
-      thunder_far: "Troppo lontano",
-      alert_far: "Tienilo d'occhio",
-      alert_near: "Preparati a rientrare",
-      alert_close: "Resta al chiuso",
-      alert_clear: "Via libera",
-      alert_arrival: "Qui verso le {arrival}",
-      alert_wait: "Via libera tra {wait} min",
-      alert_clear_msg: "30 min senza fulmini vicini",
-      line_quiet: "{days} dall'ultimo temporale",
-      no_sensor: "Scegli il sensore dei fulmini e quello della distanza nelle impostazioni della card",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("lightning");
 
   const TEXT_GROUPS = {
     storm: ["storm_close", "storm_coming", "storm_leaving", "storm_area", "storm_over", "quiet", "offline", "detail_count", "detail_thunder", "detail_far", "detail_last_today", "detail_last", "detail_none",
@@ -4675,38 +4020,8 @@
     alert: ["alert_far", "alert_near", "alert_close", "alert_clear", "alert_arrival", "alert_wait", "alert_clear_msg"],
   };
 
-  /* Labels used in the visual editor */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", language: "Language", units: "Units", auto: "Same as Home Assistant", km: "Kilometers", mi: "Miles",
-      strikes_entity: "Number of strikes", distance_entity: "Distance of the last strike", time_entity: "Time of the last strike (optional)",
-      look: "Look", soft: "Soft", flat: "Flat", line: "Line", stripes: "Stripes",
-      layout: "Layout", both: "Horizon and hanging bolts", horizon: "Horizon only", bolts: "Hanging bolts only",
-      light: "Light", sun: "Follow the sun", day: "Always day", sunset: "Always sunset", night: "Always night",
-      motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None",
-      quiet: "When there is no storm", card: "Whole card, with the last months", row: "One line", hidden: "Hide the card",
-      show_header: "Show title and time", fields: "Values during a storm", quiet_fields: "Values on quiet days",
-      alert: "Show a bar on top", alert_from: "Show it", any: "With every storm", near: "From 20 km", close: "From 10 km",
-      _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Bar on top", _t_storm: "Storm texts", _t_values: "Names of the values", _t_alert: "Bar texts", _default: "Default",
-      f_year: "Strikes, last 12 months", f_year_closest: "Closest, last 12 months",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", units: "Unità", auto: "Come Home Assistant", km: "Chilometri", mi: "Miglia",
-      strikes_entity: "Numero di fulmini", distance_entity: "Distanza dell'ultimo fulmine", time_entity: "Ora dell'ultimo fulmine (facoltativa)",
-      look: "Aspetto", soft: "Morbido", flat: "Piatto", line: "Linea", stripes: "Strisce",
-      layout: "Disposizione", both: "Orizzonte e fulmini appesi", horizon: "Solo orizzonte", bolts: "Solo fulmini appesi",
-      light: "Luce", sun: "Segui il sole", day: "Sempre giorno", sunset: "Sempre tramonto", night: "Sempre notte",
-      motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno",
-      quiet: "Quando non c'è temporale", card: "Card intera, con gli ultimi mesi", row: "Una riga", hidden: "Nascondi la card",
-      show_header: "Mostra titolo e ora", fields: "Valori durante il temporale", quiet_fields: "Valori nei giorni tranquilli",
-      alert: "Mostra una barra in alto", alert_from: "Mostrala", any: "A ogni temporale", near: "Da 20 km", close: "Da 10 km",
-      _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra in alto", _t_storm: "Testi temporale", _t_values: "Nomi dei valori", _t_alert: "Testi barra", _default: "Predefinito",
-      f_year: "Fulmini, ultimi 12 mesi", f_year_closest: "Più vicino, ultimi 12 mesi",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     units: ["auto", "km", "mi"],
     look: ["soft", "flat", "line", "stripes"],
     layout: ["both", "horizon", "bolts"],
@@ -5410,10 +4725,9 @@
     }
 
     /* ---- Words and numbers ---- */
-    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
+    _locale() { return localeOf(this._hass, this._lang()); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -5655,7 +4969,7 @@
   /* ------------------------------------------------------------------ */
   function editorSchema(E, X, ready) {
     const sensor = (name, more = {}) => ({ name, selector: { entity: { filter: [{ domain: "sensor", ...more }] } } }), toggle = (name) => ({ name, selector: { boolean: {} } });
-    const choice = (name) => ({ name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : E[value] })) } } });
+    const choice = (name) => ({ name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: name === "language" && value !== "auto" ? languageName(value) : E[value] })) } } });
     const many = (name) => ({ name, selector: { select: { multiple: true, mode: "dropdown", options: FIELDS.map((value) => ({ value, label: E[`f_${value}`] || X[`field_${value}`] })) } } });
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
@@ -5684,7 +4998,7 @@
     _place() { return (this._hass.config || {}).location_name || ""; }
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => {
@@ -5750,72 +5064,9 @@
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      alert_names: "Needs water: {plants}",
-      alert_count: "{count} plants need water",
-      alert_dry: "Time to water",
-      alert_urgent: "Water now",
-      wet_names: "Too wet: {plants}",
-      wet_count: "{count} plants are too wet",
-      wet_message: "Let it dry",
-      all_happy: "All happy",
-      all_fine: "Doing fine",
-      thirsty_one: "1 plant is thirsty",
-      thirsty_many: "{count} plants are thirsty",
-      thirsty_all: "All thirsty",
-      soaked_one: "1 plant is too wet",
-      soaked_many: "{count} plants are too wet",
-      detail_many: "Driest: {driest}, {value}",
-      detail_wet: "Wettest: {wettest}, {value}",
-      detail_one: "Soil moisture {value}",
-      detail_none: "No values from the sensors",
-      state_withered: "Almost gone",
-      state_wilting: "Thirsty",
-      state_okay: "Doing fine",
-      state_good: "Happy",
-      state_thriving: "Thriving",
-      state_soaked: "Too wet",
-      state_unknown: "No answer",
-      watered_on: "Watered {when}",
-      watered_now: "Just now",
-      watered_unknown: "No date yet",
-      no_plants: "Add your first plant in the card settings",
-    },
-    it: {
-      alert_names: "Serve acqua: {plants}",
-      alert_count: "{count} piante hanno bisogno d'acqua",
-      alert_dry: "È ora di annaffiare",
-      alert_urgent: "Annaffia subito",
-      wet_names: "Troppa acqua: {plants}",
-      wet_count: "{count} piante hanno troppa acqua",
-      wet_message: "Lascia asciugare",
-      all_happy: "Tutte felici",
-      all_fine: "Tutto bene",
-      thirsty_one: "1 pianta ha sete",
-      thirsty_many: "{count} piante hanno sete",
-      thirsty_all: "Hanno tutte sete",
-      soaked_one: "1 pianta ha troppa acqua",
-      soaked_many: "{count} piante hanno troppa acqua",
-      detail_many: "La più asciutta: {driest}, {value}",
-      detail_wet: "La più bagnata: {wettest}, {value}",
-      detail_one: "Umidità del terreno {value}",
-      detail_none: "Nessun valore dai sensori",
-      state_withered: "Quasi secca",
-      state_wilting: "Ha sete",
-      state_okay: "Se la cava",
-      state_good: "Sta bene",
-      state_thriving: "In gran forma",
-      state_soaked: "Troppa acqua",
-      state_unknown: "Non risponde",
-      watered_on: "Annaffiata {when}",
-      watered_now: "Adesso",
-      watered_unknown: "Nessuna data",
-      no_plants: "Aggiungi la prima pianta nelle impostazioni della card",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("plant");
   const TEXT_GROUPS = {
     alert: ["alert_names", "alert_count", "alert_dry", "alert_urgent", "wet_names", "wet_count", "wet_message"],
     title: ["all_happy", "all_fine", "thirsty_one", "thirsty_many", "thirsty_all", "soaked_one", "soaked_many", "detail_many", "detail_wet", "detail_one", "detail_none"],
@@ -5823,42 +5074,8 @@
     watered: ["watered_on", "watered_now", "watered_unknown"],
   };
 
-  /* Labels used in the visual editor and in the playground */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", show_header: "Show the title and the summary", language: "Language", auto: "Same as Home Assistant",
-      _plants: "Plants", _add: "Add a plant: choose its moisture sensor", _full: "Five plants is the maximum for one card. For more, add another card.", _up: "Move up", _down: "Move down", _remove: "Remove",
-      entity: "Moisture sensor", plant_name: "Name", plant: "Plant or flower", place: "Where it stands", color: "Flower or fruit color", pot_color: "Pot color", message: "Message when it is dry (empty = the message of the card)",
-      dry_below: "Dry below (%)", thriving_above: "Thriving above (%)", too_wet_above: "Too wet above (%)", _limits: "Moisture limits", _own: "Own moisture limits", _look: "Look", _alert: "Banner", _t_alert: "Banner texts", _t_title: "Summary texts", _t_state: "One plant alone", _t_watered: "Last watering texts", _watered: "Last watering", _default: "Default", _auto_kind: "From the name",
-      look: "Background", scene: "Sky, day and night", plain: "None, theme colors", ground: "Ground", g_auto: "Soil outdoors, shelf when all are in pots", g_soil: "Soil", g_shelf: "Shelf",
-      percent: "Percentage", below: "Under the plant", above: "Over the plant", none: "Hidden", states: "How plants change", s_5: "5 states", s_3: "3 states", s_smooth: "Smoothly, with every percent", motion: "Motion", full: "Gentle breeze", still: "None",
-      alert: "Show a banner when a plant is dry", alert_message: "Your message (empty = default)", alert_color: "Banner color", level: "By urgency: yellow, then red", red: "Always red",
-      alert_wet: "Show a banner when a plant is too wet", alert_wet_message: "Your message when it is too wet (empty = default)", alert_wet_color: "Banner color when it is too wet",
-      watered: "Style", watering_rise: "It counts as watering when the moisture goes up by (points)",
-      w_both: "Days and date", w_ago: "Days", w_date: "Date", w_weekday: "Weekday and date", w_date_time: "Date and time", w_calendar: "Calendar page", w_none: "Hidden",
-      k_leafy: "Leafy plant", k_monstera: "Monstera", k_fern: "Fern", k_snake: "Snake plant", k_herb: "Basil and herbs", k_tomato: "Tomato", k_cactus: "Cactus", k_bonsai: "Bonsai", k_tulip: "Tulip", k_daisy: "Daisy", k_sunflower: "Sunflower", k_lavender: "Lavender", k_rose: "Rose", k_orchid: "Orchid",
-      p_ground: "In the ground", p_pot: "Terracotta pot", p_ceramic: "Ceramic vase", p_glass: "Glass jar", p_box: "Wooden box",
-      c_red: "Red", c_orange: "Orange", c_yellow: "Yellow", c_pink: "Pink", c_purple: "Purple", c_blue: "Blue", c_white: "White", c_terracotta: "Terracotta", c_cream: "Cream", c_indigo: "Indigo", c_sage: "Sage", c_black: "Black", c_custom: "Another color", _pick: "Pick the color",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", show_header: "Mostra il titolo e il riassunto", language: "Lingua", auto: "Come Home Assistant",
-      _plants: "Piante", _add: "Aggiungi una pianta: scegli il suo sensore di umidità", _full: "Cinque piante sono il massimo per una card. Per averne altre, aggiungi un'altra card.", _up: "Sposta su", _down: "Sposta giù", _remove: "Rimuovi",
-      entity: "Sensore di umidità", plant_name: "Nome", plant: "Pianta o fiore", place: "Dove si trova", color: "Colore di fiori o frutti", pot_color: "Colore del vaso", message: "Messaggio quando è asciutta (vuoto = messaggio della card)",
-      dry_below: "Asciutta sotto (%)", thriving_above: "In gran forma sopra (%)", too_wet_above: "Troppa acqua sopra (%)", _limits: "Limiti di umidità", _own: "Limiti di umidità propri", _look: "Aspetto", _alert: "Banner", _t_alert: "Testi del banner", _t_title: "Testi del riassunto", _t_state: "Una pianta da sola", _t_watered: "Testi dell'ultima annaffiatura", _watered: "Ultima annaffiatura", _default: "Predefinito", _auto_kind: "Dal nome",
-      look: "Sfondo", scene: "Cielo, giorno e notte", plain: "Nessuno, colori del tema", ground: "Terreno", g_auto: "Terra all'aperto, mensola se sono tutte in vaso", g_soil: "Terra", g_shelf: "Mensola",
-      percent: "Percentuale", below: "Sotto la pianta", above: "Sopra la pianta", none: "Nascosta", states: "Come cambiano le piante", s_5: "5 stati", s_3: "3 stati", s_smooth: "Gradualmente, a ogni punto", motion: "Movimento", full: "Brezza leggera", still: "Nessuno",
-      alert: "Mostra un banner quando una pianta è asciutta", alert_message: "Il tuo messaggio (vuoto = predefinito)", alert_color: "Colore del banner", level: "Per urgenza: giallo, poi rosso", red: "Sempre rosso",
-      alert_wet: "Mostra un banner quando una pianta ha troppa acqua", alert_wet_message: "Il tuo messaggio quando ha troppa acqua (vuoto = predefinito)", alert_wet_color: "Colore del banner quando ha troppa acqua",
-      watered: "Stile", watering_rise: "Vale come annaffiatura quando l'umidità sale di (punti)",
-      w_both: "Giorni e data", w_ago: "Giorni", w_date: "Data", w_weekday: "Giorno della settimana e data", w_date_time: "Data e ora", w_calendar: "Foglio di calendario", w_none: "Nascosta",
-      k_leafy: "Pianta verde", k_monstera: "Monstera", k_fern: "Felce", k_snake: "Sansevieria", k_herb: "Basilico ed erbe", k_tomato: "Pomodoro", k_cactus: "Cactus", k_bonsai: "Bonsai", k_tulip: "Tulipano", k_daisy: "Margherita", k_sunflower: "Girasole", k_lavender: "Lavanda", k_rose: "Rosa", k_orchid: "Orchidea",
-      p_ground: "In terra", p_pot: "Vaso di terracotta", p_ceramic: "Vaso di ceramica", p_glass: "Vaso di vetro", p_box: "Cassetta di legno",
-      c_red: "Rosso", c_orange: "Arancione", c_yellow: "Giallo", c_pink: "Rosa", c_purple: "Viola", c_blue: "Blu", c_white: "Bianco", c_terracotta: "Terracotta", c_cream: "Crema", c_indigo: "Indaco", c_sage: "Salvia", c_black: "Nero", c_custom: "Un altro colore", _pick: "Scegli il colore",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     look: ["scene", "plain"],
     ground: ["auto", "soil", "shelf"],
     percent: ["below", "above", "none"],
@@ -6507,7 +5724,7 @@
     .tag{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:9px 3px 0;text-align:center;color:#fff;pointer-events:auto;box-sizing:border-box}
     .tag span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px}
     .tag b,.over{font-size:17px;font-weight:500;line-height:24px;font-variant-numeric:tabular-nums;border-radius:12px;padding:0 8px;margin-bottom:2px}
-    .tag .when{display:flex;flex-direction:column;align-items:center;margin-top:2px;max-width:100%;font-size:12px;line-height:16px;opacity:.86}.when i{font-style:normal;white-space:nowrap}.tight .when{font-size:11px;letter-spacing:-.01em}.tight .when svg{display:none}.when svg{vertical-align:-1.5px;margin-right:3px}
+    .tag .when{display:flex;flex-direction:column;align-items:center;margin-top:2px;max-width:100%;font-size:12px;line-height:16px;opacity:.86}.when i{font-style:normal;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.tight .when{font-size:11px;letter-spacing:-.01em}.tight .when svg{display:none}.when svg{vertical-align:-1.5px;margin-right:3px}
     .page{display:grid;width:36px;margin-top:3px;border-radius:5px;overflow:hidden;background:#fff;color:#23302c;text-align:center;font-style:normal}.page i{font-style:normal;background:#5fb4d8;color:#0b2a38;font-size:10px;line-height:13px;font-weight:500}.page em{font-style:normal;font-size:16px;line-height:21px;font-weight:500}
     .over{position:absolute;transform:translate(-50%,-100%);margin:0;background:rgba(255,255,255,.94);color:#123f42;font-size:15px;transition:top .9s ease}
     .plain .over{background:var(--secondary-background-color,#eee);color:var(--primary-text-color)}
@@ -6581,16 +5798,15 @@
     disconnectedCallback() { if (this._ro) this._ro.disconnect(); cancelAnimationFrame(this._raf); this._raf = 0; clearTimeout(this._dry); clearInterval(this._timer); }
 
     /* ---- Words and numbers ---- */
-    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
     _raw(k) { return this._config.texts[k] || TEXTS[this._lang()][k]; }
     _tr(k, vars) { return this._fill(this._raw(k), vars); }
     _fill(text, vars) { return String(text).replace(/\{(\w+)\}/g, (a, v) => (v in vars ? vars[v] : a)); }
     _percent(v) { return v === null ? "-" : `${Math.round(v)}%`; }
     _title() { const c = this._config; return String((c.name === undefined ? (this._hass.config || {}).location_name : c.name) || "").trim(); }
 
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _locale() { return localeOf(this._hass, this._lang()); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -6732,7 +5948,10 @@
       const over = c.percent === "above", col = (p) => { if (!p.dry && !p.wet) return ""; const a = p.wet ? wetColors(c) : alertColors(c, p.urgent); return ` style="background:${a.bg};color:${a.ink}"`; };
       put($.tags, list.map((p, i) => `<div class="tag" data-e="${esc(p.entity || "")}" role="button" tabindex="0" aria-label="${esc(`${p.name}, ${this._percent(p.value)}, ${this._tr(`state_${p.state}`, { ...vars, plants: p.name })}${p.watered ? `, ${this._tr("watered_on", { when: `${this._day(p.watered)}, ${this._time(p.watered)}` })}` : ""}`)}" title="${esc(p.name + (p.watered ? `. ${this._tr("watered_on", { when: `${this._day(p.watered)}, ${this._time(p.watered)}` })}` : ""))}" style="left:${n1(L.xs[i] - L.slot / 2)}px;width:${n1(L.slot)}px;height:${L.strip}px">${c.percent === "below" ? `<b${col(p)}>${esc(this._percent(p.value))}</b>` : ""}<span>${esc(p.name)}</span>${this._when(p)}</div>`).join("")
         + (over ? list.map((p, i) => `<div class="over" data-i="${i}"${col(p).replace('style="', `style="left:${n1(L.xs[i])}px;`) || ` style="left:${n1(L.xs[i])}px"`} aria-hidden="true">${esc(this._percent(p.value))}</div>`).join("") : ""));
-      this._over = over ? [...($.tags.querySelectorAll ? $.tags.querySelectorAll(".over") : [])] : [];
+      const find = (s) => ($.tags.querySelectorAll ? [...$.tags.querySelectorAll(s)] : []);
+      this._over = over ? find(".over") : [];
+      /* Long words in some languages get smaller letters and no drop in front */
+      if (find(".when i").some((n) => n.scrollWidth > n.clientWidth)) $.scene.classList.add("tight");
 
       this._list = list;
       this._water();
@@ -6835,7 +6054,7 @@
         { name: "alert_wet", selector: { boolean: {} } }, { name: "alert_wet_message", selector: { text: {} } }, ...colorField(E, "alert_wet_color", c.alert_wet_color)] },
       { type: "expandable", title: E._look, icon: "mdi:flower-tulip-outline", schema: [{ type: "grid", name: "", schema: [
         select("states", labelsOf(E, "s_", OPTIONS.states)), select("percent", OPTIONS.percent.map((v) => ({ value: v, label: E[v] }))), select("look", OPTIONS.look.map((v) => ({ value: v, label: E[v] }))), select("ground", labelsOf(E, "g_", OPTIONS.ground)),
-        select("motion", OPTIONS.motion.map((v) => ({ value: v, label: E[v === "still" ? "still" : "full"] }))), select("language", [{ value: "auto", label: E.auto }, { value: "en", label: "English" }, { value: "it", label: "Italiano" }]),
+        select("motion", OPTIONS.motion.map((v) => ({ value: v, label: E[v === "still" ? "still" : "full"] }))), select("language", LANGUAGES.map((v) => ({ value: v, label: v === "auto" ? E.auto : languageName(v) }))),
       ] }] },
       texts("alert", "mdi:message-alert-outline"), texts("title", "mdi:format-title"), texts("state", "mdi:sprout-outline"), texts("watered", "mdi:watering-can-outline"),
     ];
@@ -6885,7 +6104,7 @@
 
     _render() {
       if (!this._config || !this._hass) return;
-      const ui = (this._hass.language || "en").startsWith("it") ? "it" : "en", c = this._config, plants = c.plants;
+      const ui = languageOf(this._hass.language), c = this._config, plants = c.plants;
       if (!this._made || this._ui !== ui) {
         this._ui = ui; this._E = EDITOR[ui]; this._made = true; this._count = -1;
         this.innerHTML = `<style>${EDITOR_CSS}</style><div class="top"></div><div class="h"><div>${esc(this._E._plants)}</div><span></span></div><div class="list"></div><div class="add"></div><p class="full" hidden>${esc(this._E._full)}</p><div class="rest"></div>`;
@@ -7207,22 +6426,7 @@ const BODY = `<ha-card><div class="alert" id="alert" hidden></div><div class="sc
 const WARNING = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 2.5l8 14.5H2zM10 8v4M10 14.4v.1"/></svg>';
 const ALARM = { yellow: ["#f4c430", "#3d2c00"], orange: ["#f08a3c", "#3f1a00"], red: ["#cf3a3a", "#ffffff"], purple: ["#7e4fc0", "#ffffff"], blue: ["#2f74b5", "#ffffff"] };
 
-/* Words that every weather card needs */
-const COMMON = {
-  en: {
-    name: "Title (empty = no title)", show_header: "Show title and time", language: "Language", units: "Units", auto: "Same as Home Assistant", look: "Look", layout: "Layout", fields: "Values",
-    motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None", plain: "Theme colors",
-    alert: "Show a warning bar on top", alert_color: "Bar color", level: "Follow the level", red: "Always red",
-    _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Warning bar", _default: "Default",
-  },
-  it: {
-    name: "Titolo (vuoto = nessun titolo)", show_header: "Mostra titolo e ora", language: "Lingua", units: "Unità", auto: "Come Home Assistant", look: "Aspetto", layout: "Disposizione", fields: "Valori",
-    motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno", plain: "Colori del tema",
-    alert: "Mostra una barra di avviso in alto", alert_color: "Colore della barra", level: "Segui il livello", red: "Sempre rosso",
-    _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra di avviso", _default: "Predefinito",
-  },
-};
-const LANGUAGES = ["auto", "en", "it"], MOTIONS = ["full", "calm", "still"];
+const MOTIONS = ["full", "calm", "still"];
 /* Forms and hand-written YAML may send "24" where the list of options has 24 */
 const asListed = (list, v) => { const one = (x) => { const k = (list || []).find((o) => String(o) === String(x)); return k === undefined ? x : k; }; return Array.isArray(v) ? v.map(one) : one(v); };
 
@@ -7350,10 +6554,9 @@ class WeatherCard extends HTMLElement {
   }
 
   /* ---- Words and numbers ---- */
-  _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
-  /* English (GB) keeps its own way of writing, unless the card speaks another language */
-  _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-  /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+  _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
+  _locale() { return localeOf(this._hass, this._lang()); }
+  /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
   _ampm() {
     const h = this._hass.locale || {}, f = h.time_format;
     if (f === "12" || f === "24") return f === "12";
@@ -7477,7 +6680,7 @@ function tidyConfig({ defaults, options }, value) {
 }
 /* The pieces every form is made of */
 function formParts(spec, lang) {
-  const E = { ...COMMON[lang], ...spec.editor[lang] }, X = spec.texts[lang], label = (name, v) => (name === "language" && v !== "auto" ? { en: "English", it: "Italiano" }[v] : E[`${name}_${v}`] || E[v] || X[`field_${v}`] || String(v));
+  const E = spec.editor[lang], X = spec.texts[lang], label = (name, v) => (name === "language" && v !== "auto" ? languageName(v) : E[`${name}_${v}`] || E[v] || X[`field_${v}`] || String(v));
   const pick = (list) => list.map((v) => ({ value: String(v), label: v }));
   return {
     E, X,
@@ -7499,7 +6702,7 @@ function editorOf(Card) {
     _place() { return (this._hass.config || {}).location_name || ""; }
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => {
@@ -7539,7 +6742,7 @@ function register(Card, lib) {
     const s = hass.states[id], found = discover(hass, S.sensors, id), offer = Object.entries(S.sensors).filter(([, w]) => w.main || w.offer).map(([k]) => found[k]);
     return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...found } } : null;
   };
-  Card.lib = { VERSION: S.version, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, ...lib };
+  Card.lib = { VERSION: S.version, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
   customElements.define(S.tag, Card);
   customElements.define(`${S.tag}-editor`, editorOf(Card));
@@ -7554,42 +6757,7 @@ function register(Card, lib) {
  * from sun (black globe), wind and humidity.
  */
 {
-  const TEXTS = {
-    en: {
-      much_warmer: "Much warmer today", warmer: "Warmer today", same: "Like yesterday", colder: "Colder today", much_colder: "Much colder today",
-      damper: "More humid today", drier: "Drier today",
-      level_freezing: "Freezing", level_cold: "Cold", level_chilly: "Chilly", level_mild: "Mild", level_warm: "Warm", level_hot: "Hot",
-      detail_more: "{diff} more than yesterday at this time", detail_less: "{diff} less than yesterday at this time", detail_same: "The same as yesterday at this time", detail_none: "No values from yesterday yet",
-      note_air: "air", note_humidity: "humidity {humidity}", note_max: "max {max}",
-      feels_like: "Feels like", feels_deadly_cold: "Dangerous cold", feels_very_cold: "Very cold", feels_cold: "Cold", feels_chilly: "Chilly", feels_cool: "Cool", feels_good: "Comfortable", feels_warm: "Warm", feels_hot: "Hot", feels_very_hot: "Very hot", feels_deadly_hot: "Dangerous heat",
-      sun_adds: "the sun adds {n}", sky_takes: "the clear sky takes {n}", wind_takes: "the wind takes {n}", damp_adds: "humidity adds {n}", dry_takes: "dry air takes {n}", why_none: "About the same as the air", why_colder: "{n} colder than the air", why_warmer: "{n} warmer than the air", why_station: "As your station works it out",
-      step_air: "Air", step_sun: "Sun", step_sky: "Night sky", step_humidity: "Humidity", step_wind: "Wind",
-      day_0: "Today", day_1: "Yesterday", day_2: "{weekday}", last_0: "Last 24 h", last_1: "24 h before", last_2: "48 h before",
-      humidity: "Humidity {humidity}", dew: "dew point {dew}",
-      field_min: "Lowest today", field_max: "Highest today", field_average: "Average today", field_dew: "Dew point", field_humidity: "Humidity", field_yesterday: "Yesterday now", field_before: "{weekday} now",
-      field_shade: "Feels, in the shade", field_sun: "Feels, in the sun", field_feels_max: "Felt at most", field_feels_min: "Felt at least", field_globe: "Black globe", field_wbgt: "WBGT", field_radiant: "Radiant heat", field_station: "Station says", field_wind: "Wind",
-      now: "Now",
-      alert_title: "Heat stress", alert_msg: "Drink, slow down. {shade} in the shade.", alert_title_cold: "Bitter cold", alert_msg_cold: "Cover your hands and face.", alert_title_frost: "Frost risk", alert_msg_frost: "{temperature} now. Cover the plants.",
-      no_sensor: "Choose a temperature sensor in the card settings.",
-    },
-    it: {
-      much_warmer: "Oggi molto più caldo", warmer: "Oggi più caldo", same: "Come ieri", colder: "Oggi più freddo", much_colder: "Oggi molto più freddo",
-      damper: "Oggi più umido", drier: "Oggi più secco",
-      level_freezing: "Sotto zero", level_cold: "Freddo", level_chilly: "Fresco", level_mild: "Mite", level_warm: "Caldo", level_hot: "Molto caldo",
-      detail_more: "{diff} in più di ieri a quest'ora", detail_less: "{diff} in meno di ieri a quest'ora", detail_same: "Uguale a ieri a quest'ora", detail_none: "Ancora nessun valore di ieri",
-      note_air: "aria", note_humidity: "umidità {humidity}", note_max: "massima {max}",
-      feels_like: "Percepita", feels_deadly_cold: "Freddo pericoloso", feels_very_cold: "Molto freddo", feels_cold: "Freddo", feels_chilly: "Freddino", feels_cool: "Fresco", feels_good: "Piacevole", feels_warm: "Tiepido", feels_hot: "Caldo", feels_very_hot: "Molto caldo", feels_deadly_hot: "Caldo pericoloso",
-      sun_adds: "il sole aggiunge {n}", sky_takes: "il cielo sereno toglie {n}", wind_takes: "il vento toglie {n}", damp_adds: "l'umidità aggiunge {n}", dry_takes: "l'aria secca toglie {n}", why_none: "Più o meno come l'aria", why_colder: "{n} più freddo dell'aria", why_warmer: "{n} più caldo dell'aria", why_station: "Calcolata dalla tua stazione",
-      step_air: "Aria", step_sun: "Sole", step_sky: "Cielo notturno", step_humidity: "Umidità", step_wind: "Vento",
-      day_0: "Oggi", day_1: "Ieri", day_2: "{weekday}", last_0: "Ultime 24 h", last_1: "24 h prima", last_2: "48 h prima",
-      humidity: "Umidità {humidity}", dew: "punto di rugiada {dew}",
-      field_min: "Minima oggi", field_max: "Massima oggi", field_average: "Media oggi", field_dew: "Punto di rugiada", field_humidity: "Umidità", field_yesterday: "Ieri a quest'ora", field_before: "{weekday} a quest'ora",
-      field_shade: "Percepita all'ombra", field_sun: "Percepita al sole", field_feels_max: "Percepita massima", field_feels_min: "Percepita minima", field_globe: "Globo nero", field_wbgt: "WBGT", field_radiant: "Calore radiante", field_station: "Per la stazione", field_wind: "Vento",
-      now: "Ora",
-      alert_title: "Stress da caldo", alert_msg: "Bevi, rallenta. {shade} all'ombra.", alert_title_cold: "Freddo pungente", alert_msg_cold: "Copri mani e viso.", alert_title_frost: "Rischio gelo", alert_msg_frost: "{temperature} adesso. Copri le piante.",
-      no_sensor: "Scegli un sensore di temperatura nelle impostazioni della card.",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("temperature");
   /* Up to which perceived temperature each word goes. Close to the classes of thermal stress used in Europe (UTCI). */
   const FEELS = [[-27, "deadly_cold"], [-13, "very_cold"], [0, "cold"], [9, "chilly"], [16, "cool"], [26, "good"], [30, "warm"], [35, "hot"], [41, "very_hot"], [Infinity, "deadly_hot"]];
   const FIELDS = ["min", "max", "average", "dew", "humidity", "yesterday", "before", "shade", "sun", "feels_max", "feels_min", "globe", "wbgt", "radiant", "station", "wind"];
@@ -7598,24 +6766,6 @@ function register(Card, lib) {
     feels: ["feels_like", ...FEELS.map(([, k]) => `feels_${k}`), "sun_adds", "sky_takes", "wind_takes", "damp_adds", "dry_takes", "why_none", "why_colder", "why_warmer", "why_station", "step_air", "step_sun", "step_sky", "step_humidity", "step_wind"],
     values: ["day_0", "day_1", "day_2", "last_0", "last_1", "last_2", "humidity", "dew", ...FIELDS.map((k) => `field_${k}`), "now"],
     alert: ["alert_title", "alert_msg", "alert_title_cold", "alert_msg_cold", "alert_title_frost", "alert_msg_frost"],
-  };
-  const EDITOR = {
-    en: {
-      temp_entity: "Temperature", humidity_entity: "Humidity", wind_entity: "Wind speed", globe_entity: "Black globe temperature (BGT)", feels_entity: "Feels like of your station (optional)", wbgt_entity: "WBGT (optional)", globe_size: "Size of the globe (mm)",
-      feels: "Feels like", feels_sun: "In the sun, with the black globe", feels_shade: "In the shade", feels_station: "As my station says", feels_none: "Hidden", steps: "Show how it adds up: sun, humidity, wind",
-      ridges: "Ridges", lines: "Lines", stripes: "Stripes", layout: "Chart", both: "Temperature and humidity", temperature: "Temperature only", humidity: "Humidity only", none: "No chart",
-      window: "Compare", window_day: "Midnight to midnight", window_rolling: "The last 24 hours", units_C: "Celsius", units_F: "Fahrenheit", days: "The three days, with lowest and highest",
-      field_before: "Two days ago now", heat_from: "Heat from (°C, perceived)", cold_from: "Cold from (°C, perceived)", frost: "Warn about frost, too", frost_from: "Frost from (°C, air)",
-      _feels: "Feels like", _t_words: "Title texts", _t_feels: "Texts for feels like", _t_values: "Names of the values", _t_alert: "Warning texts",
-    },
-    it: {
-      temp_entity: "Temperatura", humidity_entity: "Umidità", wind_entity: "Velocità del vento", globe_entity: "Temperatura del globo nero (BGT)", feels_entity: "Percepita della stazione (facoltativa)", wbgt_entity: "WBGT (facoltativo)", globe_size: "Diametro del globo (mm)",
-      feels: "Percepita", feels_sun: "Al sole, con il globo nero", feels_shade: "All'ombra", feels_station: "Come dice la stazione", feels_none: "Nascosta", steps: "Mostra come si arriva al valore: sole, umidità, vento",
-      ridges: "Crinali", lines: "Linee", stripes: "Strisce", layout: "Grafico", both: "Temperatura e umidità", temperature: "Solo temperatura", humidity: "Solo umidità", none: "Nessun grafico",
-      window: "Confronta", window_day: "Da mezzanotte a mezzanotte", window_rolling: "Le ultime 24 ore", units_C: "Celsius", units_F: "Fahrenheit", days: "I tre giorni, con minima e massima",
-      field_before: "Due giorni fa a quest'ora", heat_from: "Caldo da (°C, percepiti)", cold_from: "Freddo da (°C, percepiti)", frost: "Avvisa anche per il gelo", frost_from: "Gelo da (°C, aria)",
-      _feels: "Percepita", _t_words: "Testi del titolo", _t_feels: "Testi della percepita", _t_values: "Nomi dei valori", _t_alert: "Testi avviso",
-    },
   };
   const OPTIONS = {
     feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
@@ -7893,32 +7043,7 @@ function register(Card, lib) {
  * and one small line about the pressure: when it drops, more wind is on its way.
  */
 {
-  const TEXTS = {
-    en: {
-      force_0: "Calm", force_1: "Light air", force_2: "Light breeze", force_3: "Gentle breeze", force_4: "Moderate breeze", force_5: "Fresh breeze", force_6: "Strong breeze",
-      force_7: "Near gale", force_8: "Gale", force_9: "Strong gale", force_10: "Storm", force_11: "Violent storm", force_12: "Hurricane",
-      detail: "From the {from}", detail_up: "From the {from}, picking up", detail_down: "From the {from}, easing", detail_calm: "Lately mostly from the {main}", detail_none: "No direction right now",
-      gusts: "gusts {gust}",
-      n: "north", ne: "northeast", e: "east", se: "southeast", s: "south", sw: "southwest", w: "west", nw: "northwest",
-      field_speed: "Wind", field_gust: "Gusts", field_max: "Max today", field_average: "Average, {time}", field_direction: "Direction", field_main: "Mostly from", field_force: "Beaufort", field_name: "Wind name",
-      letters: "N E S W", now: "Now",
-      pressure: "Pressure", soon: "Usually means", soon_storm: "A storm", soon_more: "More wind", soon_less: "Calmer weather", soon_same: "No change",
-      alert_title: "Strong gusts", alert_msg: "{gust} now. Secure what can fly away.", alert_title_storm: "Storm gusts", alert_msg_storm: "{gust} now. Stay away from trees.", alert_title_drop: "Wind on its way", alert_msg_drop: "Pressure fell {change} in 3 hours.",
-      no_sensor: "Choose a wind speed sensor in the card settings.",
-    },
-    it: {
-      force_0: "Calma", force_1: "Bava di vento", force_2: "Brezza leggera", force_3: "Brezza tesa", force_4: "Vento moderato", force_5: "Vento teso", force_6: "Vento fresco",
-      force_7: "Vento forte", force_8: "Burrasca", force_9: "Burrasca forte", force_10: "Tempesta", force_11: "Tempesta violenta", force_12: "Uragano",
-      detail: "{name} da {from}", detail_up: "{name} da {from}, in aumento", detail_down: "{name} da {from}, in calo", detail_calm: "Ultimamente soprattutto da {main}", detail_none: "Nessuna direzione al momento",
-      gusts: "raffiche {gust}",
-      n: "nord", ne: "nord-est", e: "est", se: "sud-est", s: "sud", sw: "sud-ovest", w: "ovest", nw: "nord-ovest",
-      field_speed: "Vento", field_gust: "Raffiche", field_max: "Massima oggi", field_average: "Media, {time}", field_direction: "Direzione", field_main: "Soprattutto da", field_force: "Beaufort", field_name: "Nome del vento",
-      letters: "N E S O", now: "Ora",
-      pressure: "Pressione", soon: "Di solito annuncia", soon_storm: "Una tempesta", soon_more: "Più vento", soon_less: "Tempo più calmo", soon_same: "Nessun cambio",
-      alert_title: "Raffiche forti", alert_msg: "{gust} adesso. Fissa ciò che può volare.", alert_title_storm: "Raffiche di burrasca", alert_msg_storm: "{gust} adesso. Stai lontano dagli alberi.", alert_title_drop: "Vento in arrivo", alert_msg_drop: "Pressione scesa di {change} in 3 ore.",
-      no_sensor: "Scegli un sensore di velocità del vento nelle impostazioni della card.",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("wind");
   const FORCES = [...Array(13).keys()].map((i) => `force_${i}`), POINTS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"], FIELDS = ["speed", "gust", "max", "average", "direction", "main", "force", "name"];
   /* The names of the Mediterranean wind rose, the same in every language */
   const NAMES = ["Tramontana", "Grecale", "Levante", "Scirocco", "Ostro", "Libeccio", "Ponente", "Maestrale"];
@@ -7926,22 +7051,6 @@ function register(Card, lib) {
     wind: [...FORCES, "detail", "detail_up", "detail_down", "detail_calm", "detail_none", "gusts", ...POINTS],
     values: [...FIELDS.map((k) => `field_${k}`), "letters", "now", "pressure", "soon", "soon_storm", "soon_more", "soon_less", "soon_same"],
     alert: ["alert_title", "alert_msg", "alert_title_storm", "alert_msg_storm", "alert_title_drop", "alert_msg_drop"],
-  };
-  const EDITOR = {
-    en: {
-      wind_entity: "Wind speed", gust_entity: "Gusts", max_entity: "Strongest gust today (optional)", direction_entity: "Direction", pressure_entity: "Pressure (optional)",
-      sky: "Sky", both: "Rose and chart", chart: "Chart only", layout_rose: "Rose only",
-      rose: "Wind rose", petals: "Petals: how often it came from each side", trail: "Trail: how it turned, hour by hour", window: "Period", window_12: "12 hours", window_24: "24 hours", window_48: "2 days", window_168: "7 days",
-      units_bft: "Beaufort", "units_km/h": "km/h", "units_m/s": "m/s", units_mph: "mph", units_kn: "Knots",
-      field_average: "Average", alert_from: "Show it from gusts of (km/h)", drop_from: "Or when the pressure drops by (hPa in 3 hours)", _t_wind: "Wind texts", _t_values: "Names of the values", _t_alert: "Warning texts",
-    },
-    it: {
-      wind_entity: "Velocità del vento", gust_entity: "Raffiche", max_entity: "Raffica più forte di oggi (facoltativa)", direction_entity: "Direzione", pressure_entity: "Pressione (facoltativa)",
-      sky: "Cielo", both: "Rosa e grafico", chart: "Solo grafico", layout_rose: "Solo rosa",
-      rose: "Rosa dei venti", petals: "Petali: quante volte è arrivato da ogni lato", trail: "Scia: come è girato, ora per ora", window: "Periodo", window_12: "12 ore", window_24: "24 ore", window_48: "2 giorni", window_168: "7 giorni",
-      units_bft: "Beaufort", "units_km/h": "km/h", "units_m/s": "m/s", units_mph: "mph", units_kn: "Nodi",
-      field_average: "Media", alert_from: "Mostra da raffiche di (km/h)", drop_from: "O quando la pressione scende di (hPa in 3 ore)", _t_wind: "Testi vento", _t_values: "Nomi dei valori", _t_alert: "Testi avviso",
-    },
   };
   const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS };
   const DEFAULTS = { look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level" };
@@ -8227,3 +7336,5 @@ function register(Card, lib) {
   register(MaiHaWindCard, { beaufort, point, push, roseOf, meanDirection, directions, trendOf, comingOf, Air, NAMES });
 }
 }
+
+})();

@@ -4,7 +4,7 @@
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const here = (path) => new URL(path, import.meta.url), read = (path) => readFileSync(here(path), 'utf8');
 export const bundle = JSON.parse(read('bundle.json'));
 
 /* Cards that are complete on their own, in the order of the card picker */
@@ -12,17 +12,29 @@ export const CARDS = ['solar', 'lunar', 'rain', 'lightning', 'plant'];
 /* Cards that share src/weather/shared.js */
 export const WEATHER = ['temperature', 'wind'];
 
-export function build() {
+/* Every language with a file in translations/, English first */
+export const LANGUAGES = readdirSync(here('translations/')).filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -5)).sort((a, b) => (b === 'en') - (a === 'en') || (a < b ? -1 : 1));
+export const words = (language) => JSON.parse(read(`translations/${language}.json`).replace(/^\uFEFF/, ''));
+const everyWord = () => Object.fromEntries(LANGUAGES.map((language) => [language, words(language)]));
+
+/* The words of all languages in front, everything in one block: nothing leaks into the page, and the same strict rules everywhere */
+const block = (all, ...parts) => [
+  '(() => {\n"use strict";',
+  `const WORDS = {\n${Object.entries(all).map(([language, own]) => `${JSON.stringify(language)}: ${JSON.stringify(own)},`).join('\n')}\n};`,
+  read('src/words.js').trim(), ...parts, '})();',
+].join('\n\n') + '\n';
+const source = (name) => read(`src/cards/mai-ha-${name}-card.js`).trim();
+
+export function build(all = everyWord()) {
   const weather = ['shared.js', ...WEATHER.map((name) => `mai-ha-${name}-card.js`)].map((file) => read(`src/weather/${file}`).trim()).join('\n\n');
-  return [
-    `/*! ${bundle.name} ${bundle.version}. ${bundle.subtitle}. Testing project, built with AI: AI cooked, human recipe. Built with Claudio :) MIT license. */`,
-    ...CARDS.map((name) => read(`src/cards/mai-ha-${name}-card.js`).trim()),
-    `{\n${weather}\n}`,
-  ].join('\n\n') + '\n';
+  return `/*! ${bundle.name} ${bundle.version}. ${bundle.subtitle}. Testing project, built with AI: AI cooked, human recipe. Built with Claudio :) MIT license. */\n\n${block(all, ...CARDS.map(source), `{\n${weather}\n}`)}`;
 }
+/* One of the CARDS on its own, for the tests */
+export const single = (name) => block(everyWord(), source(name));
 export const hacs = () => `${JSON.stringify({ name: bundle.name, filename: bundle.file, homeassistant: bundle.homeassistant }, null, 2)}\n`;
 
-const here = (path) => new URL(path, import.meta.url);
+/* The README names the languages, each the way it calls itself */
+export const readme = () => read('README.md').replace(/(<!-- languages -->)[^]*?(<!-- \/languages -->)/, (all, from, to) => `${from}${Object.values(everyWord()).map((w) => w.language).join(', ')}${to}`);
 
 /* The playground without its repo around it */
 function site() {
@@ -39,6 +51,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const file of readdirSync(dist)) if (file.endsWith('.js') && file !== bundle.file) unlinkSync(new URL(file, dist));
   writeFileSync(new URL(bundle.file, dist), code);
   writeFileSync(here('hacs.json'), hacs());
+  writeFileSync(here('README.md'), readme());
   writeFileSync(here('dev/index.html'), read('dev/index.html').replace(/"\.\.\/dist\/[^"]+"/, `"../dist/${bundle.file}"`));
   if (process.argv.includes('--site')) site();
   console.log(`dist/${bundle.file} ${bundle.version}, ${Math.round(code.length / 1024)} KB`);

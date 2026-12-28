@@ -4,32 +4,7 @@
  * and one small line about the pressure: when it drops, more wind is on its way.
  */
 {
-  const TEXTS = {
-    en: {
-      force_0: "Calm", force_1: "Light air", force_2: "Light breeze", force_3: "Gentle breeze", force_4: "Moderate breeze", force_5: "Fresh breeze", force_6: "Strong breeze",
-      force_7: "Near gale", force_8: "Gale", force_9: "Strong gale", force_10: "Storm", force_11: "Violent storm", force_12: "Hurricane",
-      detail: "From the {from}", detail_up: "From the {from}, picking up", detail_down: "From the {from}, easing", detail_calm: "Lately mostly from the {main}", detail_none: "No direction right now",
-      gusts: "gusts {gust}",
-      n: "north", ne: "northeast", e: "east", se: "southeast", s: "south", sw: "southwest", w: "west", nw: "northwest",
-      field_speed: "Wind", field_gust: "Gusts", field_max: "Max today", field_average: "Average, {time}", field_direction: "Direction", field_main: "Mostly from", field_force: "Beaufort", field_name: "Wind name",
-      letters: "N E S W", now: "Now",
-      pressure: "Pressure", soon: "Usually means", soon_storm: "A storm", soon_more: "More wind", soon_less: "Calmer weather", soon_same: "No change",
-      alert_title: "Strong gusts", alert_msg: "{gust} now. Secure what can fly away.", alert_title_storm: "Storm gusts", alert_msg_storm: "{gust} now. Stay away from trees.", alert_title_drop: "Wind on its way", alert_msg_drop: "Pressure fell {change} in 3 hours.",
-      no_sensor: "Choose a wind speed sensor in the card settings.",
-    },
-    it: {
-      force_0: "Calma", force_1: "Bava di vento", force_2: "Brezza leggera", force_3: "Brezza tesa", force_4: "Vento moderato", force_5: "Vento teso", force_6: "Vento fresco",
-      force_7: "Vento forte", force_8: "Burrasca", force_9: "Burrasca forte", force_10: "Tempesta", force_11: "Tempesta violenta", force_12: "Uragano",
-      detail: "{name} da {from}", detail_up: "{name} da {from}, in aumento", detail_down: "{name} da {from}, in calo", detail_calm: "Ultimamente soprattutto da {main}", detail_none: "Nessuna direzione al momento",
-      gusts: "raffiche {gust}",
-      n: "nord", ne: "nord-est", e: "est", se: "sud-est", s: "sud", sw: "sud-ovest", w: "ovest", nw: "nord-ovest",
-      field_speed: "Vento", field_gust: "Raffiche", field_max: "Massima oggi", field_average: "Media, {time}", field_direction: "Direzione", field_main: "Soprattutto da", field_force: "Beaufort", field_name: "Nome del vento",
-      letters: "N E S O", now: "Ora",
-      pressure: "Pressione", soon: "Di solito annuncia", soon_storm: "Una tempesta", soon_more: "Più vento", soon_less: "Tempo più calmo", soon_same: "Nessun cambio",
-      alert_title: "Raffiche forti", alert_msg: "{gust} adesso. Fissa ciò che può volare.", alert_title_storm: "Raffiche di burrasca", alert_msg_storm: "{gust} adesso. Stai lontano dagli alberi.", alert_title_drop: "Vento in arrivo", alert_msg_drop: "Pressione scesa di {change} in 3 ore.",
-      no_sensor: "Scegli un sensore di velocità del vento nelle impostazioni della card.",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("wind");
   const FORCES = [...Array(13).keys()].map((i) => `force_${i}`), POINTS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"], FIELDS = ["speed", "gust", "max", "average", "direction", "main", "force", "name"];
   /* The names of the Mediterranean wind rose, the same in every language */
   const NAMES = ["Tramontana", "Grecale", "Levante", "Scirocco", "Ostro", "Libeccio", "Ponente", "Maestrale"];
@@ -37,22 +12,6 @@
     wind: [...FORCES, "detail", "detail_up", "detail_down", "detail_calm", "detail_none", "gusts", ...POINTS],
     values: [...FIELDS.map((k) => `field_${k}`), "letters", "now", "pressure", "soon", "soon_storm", "soon_more", "soon_less", "soon_same"],
     alert: ["alert_title", "alert_msg", "alert_title_storm", "alert_msg_storm", "alert_title_drop", "alert_msg_drop"],
-  };
-  const EDITOR = {
-    en: {
-      wind_entity: "Wind speed", gust_entity: "Gusts", max_entity: "Strongest gust today (optional)", direction_entity: "Direction", pressure_entity: "Pressure (optional)",
-      sky: "Sky", both: "Rose and chart", chart: "Chart only", layout_rose: "Rose only",
-      rose: "Wind rose", petals: "Petals: how often it came from each side", trail: "Trail: how it turned, hour by hour", window: "Period", window_12: "12 hours", window_24: "24 hours", window_48: "2 days", window_168: "7 days",
-      units_bft: "Beaufort", "units_km/h": "km/h", "units_m/s": "m/s", units_mph: "mph", units_kn: "Knots",
-      field_average: "Average", alert_from: "Show it from gusts of (km/h)", drop_from: "Or when the pressure drops by (hPa in 3 hours)", _t_wind: "Wind texts", _t_values: "Names of the values", _t_alert: "Warning texts",
-    },
-    it: {
-      wind_entity: "Velocità del vento", gust_entity: "Raffiche", max_entity: "Raffica più forte di oggi (facoltativa)", direction_entity: "Direzione", pressure_entity: "Pressione (facoltativa)",
-      sky: "Cielo", both: "Rosa e grafico", chart: "Solo grafico", layout_rose: "Solo rosa",
-      rose: "Rosa dei venti", petals: "Petali: quante volte è arrivato da ogni lato", trail: "Scia: come è girato, ora per ora", window: "Periodo", window_12: "12 ore", window_24: "24 ore", window_48: "2 giorni", window_168: "7 giorni",
-      units_bft: "Beaufort", "units_km/h": "km/h", "units_m/s": "m/s", units_mph: "mph", units_kn: "Nodi",
-      field_average: "Media", alert_from: "Mostra da raffiche di (km/h)", drop_from: "O quando la pressione scende di (hPa in 3 ore)", _t_wind: "Testi vento", _t_values: "Nomi dei valori", _t_alert: "Testi avviso",
-    },
   };
   const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS };
   const DEFAULTS = { look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level" };

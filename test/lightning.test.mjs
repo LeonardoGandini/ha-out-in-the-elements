@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { single } from '../build.mjs';
 
 // The card is a plain browser script. Give it the few globals it needs, with a canvas that checks its numbers and colors.
 const registry = new Map();
@@ -26,7 +27,7 @@ const context = {
   document: { createElement: () => node('copy') }, getComputedStyle: () => ({ backgroundColor: '#ffffff', color: '#212121' }), matchMedia: () => ({ matches: false }), requestAnimationFrame: () => 0, cancelAnimationFrame() {},
   customElements: { get: (k) => registry.get(k), define: (k, v) => registry.set(k, v) },
 };
-vm.runInNewContext(readFileSync(new URL('../src/cards/mai-ha-lightning-card.js', import.meta.url), 'utf8'), context);
+vm.runInNewContext(single('lightning'), context);
 const Card = registry.get('mai-ha-lightning-card'), L = Card.lib, MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 const demo = vm.runInNewContext(`${readFileSync(new URL('../dev/demo/lightning.js', import.meta.url), 'utf8')};LightningDemo`, { Intl, Date, Math });
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} is not close to ${b}`), rest = () => new Promise((r) => setTimeout(r, 0));
@@ -119,12 +120,9 @@ test('no more than three flashes in a second', () => {
   for (const f of [L.flicker, L.softly, L.afterglow]) { const l = peaks((t) => Math.max(...[0, 0.85, 1.7].map((b) => f(t - b)))); assert.ok(l.length >= 3 && l.every((t, i) => !(l[i + 3] - t < 1)), l.join(', ')); }
 });
 
-test('both languages have the same texts, and the editor knows every option', () => {
-  const keys = Object.keys(L.TEXTS.en);
-  assert.deepEqual(Object.keys(L.TEXTS.it), keys); assert.deepEqual(Object.keys(L.EDITOR.it), Object.keys(L.EDITOR.en));
-  assert.deepEqual([...Object.values(L.TEXT_GROUPS).flat(), 'no_sensor'].sort(), [...keys].sort());
-  for (const k of keys) assert.deepEqual((L.TEXTS.it[k].match(/\{\w+\}/g) || []).sort(), (L.TEXTS.en[k].match(/\{\w+\}/g) || []).sort(), k);
-  for (const lang of ['en', 'it']) { const s = JSON.stringify(L.editorSchema(L.EDITOR[lang], L.TEXTS[lang], true)); for (const k of [...Object.keys(L.DEFAULTS), ...L.ENTITIES, 'name']) assert.ok(s.includes(`"name":"${k}"`), k); assert.ok(!s.includes('undefined') && !/"label":"(field_)?"/.test(s) && !s.includes('{period}'), lang); assert.equal((s.match(/"label"/g) || []).length, Object.values(L.OPTIONS).flat().length + 2 * L.FIELDS.length, lang); }
+test('the editor knows every text and every option', () => {
+  assert.deepEqual([...Object.values(L.TEXT_GROUPS).flat(), 'no_sensor'].sort(), Object.keys(L.TEXTS.en).sort());
+  for (const lang of Object.keys(L.TEXTS)) { const s = JSON.stringify(L.editorSchema(L.EDITOR[lang], L.TEXTS[lang], true)); for (const k of [...Object.keys(L.DEFAULTS), ...L.ENTITIES, 'name']) assert.ok(s.includes(`"name":"${k}"`), k); assert.ok(!s.includes('undefined') && !/"label":"(field_)?"/.test(s) && !s.includes('{period}'), lang); assert.equal((s.match(/"label"/g) || []).length, Object.values(L.OPTIONS).flat().length + 2 * L.FIELDS.length, lang); }
 });
 
 test('the YAML stays short', () => {

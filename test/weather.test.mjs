@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { near, open, read, rest, same, station } from './browser.mjs';
+import { build } from '../build.mjs';
+import { near, open, rest, same, station } from './browser.mjs';
 
 const NAMES = ['wind', 'temperature'];
-const { registry } = open(`{\n${['shared', ...NAMES.map((n) => `mai-ha-${n}-card`)].map((f) => read(`../src/weather/${f}.js`)).join('\n')}\n}`);
+const { registry } = open(build());
 const CARD = Object.fromEntries(NAMES.map((n) => [n, registry.get(`mai-ha-${n}-card`)])), LIB = Object.fromEntries(NAMES.map((n) => [n, CARD[n].lib])), A = LIB.wind;
 const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
@@ -205,12 +206,8 @@ test('gaps up to an hour are bridged, longer ones stay open', () => {
 });
 
 /* ---- Editor and YAML ---- */
-test('both languages have the same words', () => {
-  for (const name of NAMES) {
-    const L = LIB[name], keys = Object.keys(L.TEXTS.en);
-    assert.deepEqual(Object.keys(L.TEXTS.it), keys, name); assert.deepEqual(Object.keys(L.EDITOR.it), Object.keys(L.EDITOR.en), name); assert.deepEqual([...Object.values(L.TEXT_GROUPS).flat(), 'no_sensor'].sort(), [...keys].sort(), name);
-    for (const k of keys) { const vars = (l) => [...new Set(L.TEXTS[l][k].match(/\{\w+\}/g) || [])].sort(); if (name !== 'wind' || !k.startsWith('detail')) assert.deepEqual(vars('it'), vars('en'), `${name} ${k}`); }
-  }
+test('every text has its place in the editor', () => {
+  for (const name of NAMES) assert.deepEqual([...Object.values(LIB[name].TEXT_GROUPS).flat(), 'no_sensor'].sort(), Object.keys(LIB[name].TEXTS.en).sort(), name);
 });
 
 test('the editor knows every option', () => {

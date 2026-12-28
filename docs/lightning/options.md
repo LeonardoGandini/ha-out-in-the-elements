@@ -74,7 +74,7 @@ texts:
 | `alert_from`   | `any`, `near`, `close`              | `any`                         | Show the bar with every storm, from 20 km or from 10 km |
 | `motion`       | `full`, `calm`, `still`             | `full`                        | `calm` has no flicker and less work for a wall tablet, `still` is a picture |
 | `units`        | `auto`, `km`, `mi`                  | `auto`                        | `auto` uses the unit of your sensor |
-| `language`     | `auto`, `en`, `it`                  | `auto`                        | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
+| `language`     | `auto`, or a [language](../../translations) such as `it` | `auto`                        | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `show_header`  | boolean                             | `true`                        | `false` hides title and time, same as an empty title |
 | `texts`        | object                              |                               | See below |
 

@@ -20,7 +20,7 @@
 
 Each event comes with a short link to its Wikipedia page. [Meet them all](events.md).
 
-Choose one of three styles for the moon phases, plus events, values, icons, colors and texts, in the visual editor. **No code needed.** English and Italian included.
+Choose one of three styles for the moon phases, plus events, values, icons, colors and texts, in the visual editor. **No code needed.**
 
 It works with no sensor at all. Your weather adds the clouds, and two optional sensors add the northern lights and the space station.
 

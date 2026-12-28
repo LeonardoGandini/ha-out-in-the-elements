@@ -11,256 +11,9 @@
   const TAG = "mai-ha-lunar-card";
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      moon_new: "New moon",
-      moon_waxing_crescent: "Waxing crescent",
-      moon_first_quarter: "First quarter",
-      moon_waxing_gibbous: "Waxing gibbous",
-      moon_full: "Full moon",
-      moon_waning_gibbous: "Waning gibbous",
-      moon_last_quarter: "Last quarter",
-      moon_waning_crescent: "Waning crescent",
-      detail_up: "Up until {moonset}",
-      detail_down: "Rises at {moonrise}",
-      detail_always_up: "Up all day",
-      detail_always_down: "Below the horizon all day",
-      lit: "lit",
-      field_moonrise: "Moonrise",
-      field_moonset: "Moonset",
-      field_dark: "Dark sky",
-      field_highest: "Highest",
-      field_elevation: "Moon height",
-      field_azimuth: "Moon direction",
-      field_distance: "Distance",
-      field_age: "Moon age",
-      field_new: "New moon",
-      field_full: "Full moon",
-      field_sunset: "Sunset",
-      field_sunrise: "Sunrise",
-      field_clouds: "Clouds",
-      dark_none: "None",
-      age_days: "{days} days",
-      month_tonight: "Tonight",
-      month_new: "New moon {date}",
-      month_full: "Full moon {date}",
-      bar_days: "{in}, {date}",
-      bar_today: "Today at {start}",
-      bar_evening: "Tonight at {start}",
-      bar_tonight: "Tonight at {start}",
-      bar_all_day: "Today, {time}",
-      bar_soon: "In {minutes} min",
-      bar_now: "Now, until {end}",
-      bar_preview: "Preview",
-      wiki_link: "Wikipedia: {page}",
-      cloud_note: "Clouds {clouds}%, may be hidden",
-      ev_lunar_total: "Total lunar eclipse",
-      ev_lunar_partial: "Partial lunar eclipse",
-      ev_solar: "Solar eclipse",
-      ev_super: "Supermoon",
-      ev_blue: "Blue moon",
-      ev_black: "Black moon",
-      ev_harvest: "Harvest moon",
-      ev_shine: "Earthshine",
-      ev_meteor: "{shower}",
-      ev_pair: "{planet1} and {planet2}",
-      ev_occ: "Moon covers {planet}",
-      ev_aurora: "Northern lights",
-      ev_aurora_south: "Southern lights",
-      ev_iss: "Space station",
-      ev_season_spring: "Spring equinox",
-      ev_season_summer: "Summer solstice",
-      ev_season_autumn: "Autumn equinox",
-      ev_season_winter: "Winter solstice",
-      lunar_blood: "Blood moon",
-      lunar_before: "Starts at {start}",
-      lunar_in: "Shadow moving in",
-      lunar_total: "Total until {total_end}",
-      lunar_out: "Shadow leaving",
-      lunar_after: "Over at {end}",
-      solar_before: "Starts at {start}",
-      solar_during: "{covered}% of the sun covered",
-      solar_after: "Over at {end}",
-      super_a: "{percent}% wider than the smallest",
-      super_b: "Rises at {moonrise}",
-      blue_a: "Second full moon of the month",
-      blue_b: "Rises at {moonrise}",
-      black_a1: "The moon on its way around",
-      black_a2: "The lit side faces away from us",
-      black_b: "Dark from {start} to {end}",
-      harvest_a: "{day}: rises at {rise}",
-      harvest_b: "Rises at {moonrise}",
-      shine_a: "Light from Earth on the dark side",
-      shine_evening: "Look {direction} after sunset",
-      shine_morning: "Look {direction} before sunrise",
-      meteor_a: "Best from {start} to {end}",
-      meteor_b: "Up to {rate} an hour, moon {moon_lit}% lit",
-      pair_a: "{separation}° apart",
-      pair_evening: "Look {direction} from {start}",
-      pair_morning: "Look {direction} until {end}",
-      occ_before: "Disappears at {start}",
-      occ_hidden: "Hidden for {minutes} minutes",
-      occ_after: "Back at {end}",
-      aurora_a: "Activity {level}, needed here {needed}",
-      aurora_b: "Look {direction}, away from city lights",
-      iss_a: "{minutes} minutes, up to {height}° high",
-      iss_ground: "Moving from {from} to {to}",
-      iss_orbit: "About 420 km up, at 27,600 km/h",
-      season_a: "Path of the sun over {name}",
-      season_equal: "Day and night are almost equal",
-      season_longest: "The longest day of the year",
-      season_shortest: "The shortest day of the year",
-      label_sun: "Sun",
-      label_earth: "Earth",
-      label_moon: "Moon",
-      label_sunset: "Sunset",
-      label_needed: "Needed here",
-      label_dashed: "Dashed circle:",
-      label_moon_size: "full moon size",
-      label_highest: "{height}° at its highest",
-      label_rises: "Rises",
-      label_top: "Highest",
-      label_fades: "Fades",
-      planet_venus: "Venus",
-      planet_mars: "Mars",
-      planet_jupiter: "Jupiter",
-      planet_saturn: "Saturn",
-      shower_quadrantids: "Quadrantids",
-      shower_lyrids: "Lyrids",
-      shower_eta_aquariids: "Eta Aquariids",
-      shower_perseids: "Perseids",
-      shower_orionids: "Orionids",
-      shower_leonids: "Leonids",
-      shower_geminids: "Geminids",
-      dir_n: "north", dir_ne: "northeast", dir_e: "east", dir_se: "southeast", dir_s: "south", dir_sw: "southwest", dir_w: "west", dir_nw: "northwest",
-      points: "N,NE,E,SE,S,SW,W,NW",
-    },
-    it: {
-      moon_new: "Luna nuova",
-      moon_waxing_crescent: "Falce crescente",
-      moon_first_quarter: "Primo quarto",
-      moon_waxing_gibbous: "Gibbosa crescente",
-      moon_full: "Luna piena",
-      moon_waning_gibbous: "Gibbosa calante",
-      moon_last_quarter: "Ultimo quarto",
-      moon_waning_crescent: "Falce calante",
-      detail_up: "Visibile fino alle {moonset}",
-      detail_down: "Sorge alle {moonrise}",
-      detail_always_up: "Sopra l'orizzonte tutto il giorno",
-      detail_always_down: "Sotto l'orizzonte tutto il giorno",
-      lit: "illuminata",
-      field_moonrise: "Sorge",
-      field_moonset: "Tramonta",
-      field_dark: "Cielo buio",
-      field_highest: "Più alta",
-      field_elevation: "Altezza luna",
-      field_azimuth: "Direzione luna",
-      field_distance: "Distanza",
-      field_age: "Età della luna",
-      field_new: "Luna nuova",
-      field_full: "Luna piena",
-      field_sunset: "Tramonto",
-      field_sunrise: "Alba",
-      field_clouds: "Nuvole",
-      dark_none: "Assente",
-      age_days: "{days} giorni",
-      month_tonight: "Stasera",
-      month_new: "Luna nuova {date}",
-      month_full: "Luna piena {date}",
-      bar_days: "{in}, {date}",
-      bar_today: "Oggi alle {start}",
-      bar_evening: "Stasera alle {start}",
-      bar_tonight: "Stanotte alle {start}",
-      bar_all_day: "Oggi, {time}",
-      bar_soon: "Tra {minutes} min",
-      bar_now: "Adesso, fino alle {end}",
-      bar_preview: "Anteprima",
-      wiki_link: "Wikipedia: {page}",
-      cloud_note: "Nuvole {clouds}%, forse non si vede",
-      ev_lunar_total: "Eclissi totale di luna",
-      ev_lunar_partial: "Eclissi parziale di luna",
-      ev_solar: "Eclissi di sole",
-      ev_super: "Superluna",
-      ev_blue: "Luna blu",
-      ev_black: "Luna nera",
-      ev_harvest: "Luna del raccolto",
-      ev_shine: "Luce cinerea",
-      ev_meteor: "{shower}",
-      ev_pair: "{planet1} e {planet2}",
-      ev_occ: "La luna copre {planet}",
-      ev_aurora: "Aurora boreale",
-      ev_aurora_south: "Aurora australe",
-      ev_iss: "Stazione spaziale",
-      ev_season_spring: "Equinozio di primavera",
-      ev_season_summer: "Solstizio d'estate",
-      ev_season_autumn: "Equinozio d'autunno",
-      ev_season_winter: "Solstizio d'inverno",
-      lunar_blood: "Luna di sangue",
-      lunar_before: "Inizia alle {start}",
-      lunar_in: "L'ombra avanza",
-      lunar_total: "Totale fino alle {total_end}",
-      lunar_out: "L'ombra si ritira",
-      lunar_after: "Finisce alle {end}",
-      solar_before: "Inizia alle {start}",
-      solar_during: "Sole coperto al {covered}%",
-      solar_after: "Finisce alle {end}",
-      super_a: "{percent}% più larga della più piccola",
-      super_b: "Sorge alle {moonrise}",
-      blue_a: "Seconda luna piena del mese",
-      blue_b: "Sorge alle {moonrise}",
-      black_a1: "La luna nel suo giro",
-      black_a2: "Il lato illuminato è dall'altra parte",
-      black_b: "Buio dalle {start} alle {end}",
-      harvest_a: "{day}: sorge alle {rise}",
-      harvest_b: "Sorge alle {moonrise}",
-      shine_a: "La luce della Terra sul lato buio",
-      shine_evening: "Guarda a {direction} dopo il tramonto",
-      shine_morning: "Guarda a {direction} prima dell'alba",
-      meteor_a: "Meglio dalle {start} alle {end}",
-      meteor_b: "Fino a {rate} all'ora, luna al {moon_lit}%",
-      pair_a: "A {separation}° di distanza",
-      pair_evening: "Guarda a {direction} dalle {start}",
-      pair_morning: "Guarda a {direction} fino alle {end}",
-      occ_before: "Sparisce alle {start}",
-      occ_hidden: "Nascosto per {minutes} minuti",
-      occ_after: "Torna alle {end}",
-      aurora_a: "Attività {level}, qui serve {needed}",
-      aurora_b: "Guarda a {direction}, lontano dalle luci",
-      iss_a: "{minutes} minuti, fino a {height}° di altezza",
-      iss_ground: "Passa da {from} a {to}",
-      iss_orbit: "A circa 420 km, a 27.600 km/h",
-      season_a: "Percorso del sole su {name}",
-      season_equal: "Giorno e notte quasi uguali",
-      season_longest: "Il giorno più lungo dell'anno",
-      season_shortest: "Il giorno più corto dell'anno",
-      label_sun: "Sole",
-      label_earth: "Terra",
-      label_moon: "Luna",
-      label_sunset: "Tramonto",
-      label_needed: "Serve qui",
-      label_dashed: "Cerchio tratteggiato:",
-      label_moon_size: "luna piena",
-      label_highest: "{height}° al massimo",
-      label_rises: "Sorge",
-      label_top: "Più alta",
-      label_fades: "Svanisce",
-      planet_venus: "Venere",
-      planet_mars: "Marte",
-      planet_jupiter: "Giove",
-      planet_saturn: "Saturno",
-      shower_quadrantids: "Quadrantidi",
-      shower_lyrids: "Liridi",
-      shower_eta_aquariids: "Eta Aquaridi",
-      shower_perseids: "Perseidi",
-      shower_orionids: "Orionidi",
-      shower_leonids: "Leonidi",
-      shower_geminids: "Geminidi",
-      dir_n: "nord", dir_ne: "nord-est", dir_e: "est", dir_se: "sud-est", dir_s: "sud", dir_sw: "sud-ovest", dir_w: "ovest", dir_nw: "nord-ovest",
-      points: "N,NE,E,SE,S,SO,O,NO",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("lunar");
 
   const keys = (test) => Object.keys(TEXTS.en).filter((k) => test.test(k));
   const TEXT_GROUPS = {
@@ -270,38 +23,8 @@
     words: keys(/^(label|planet|shower|dir|points)/),
   };
 
-  /* Labels used in the visual editor */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", language: "Language", latitude: "Latitude", longitude: "Longitude", time_zone: "Time zone",
-      _loc: "Location (empty = Home Assistant location)", _default: "Default", auto: "Same as Home Assistant",
-      _moon: "Moon and month", show_header: "Show title and time", horizon: "Show the moon horizon", month: "Show the moon phases", month_style: "Moon phases style", strip: "Style 1: whole month", week: "Style 2: big moons, a week at a time", phases: "Style 3: main phases only", fields: "Values under the horizon",
-      _ev: "Sky events", event_bar: "Countdown bar on top", wiki: "Wikipedia link at the bottom", event_days: "Announce events this many days before", diagram_days: "Open the diagram this many days before",
-      event_view: "Where the event scene goes", replace: "In place of the horizon", stack: "Above the horizon", event_color: "Bar color", event: "Each event has its own",
-      motion: "Motion", full: "Full", calm: "Calm: full for 20 seconds, then slow", still: "Still", preview_event: "Preview an event (turn off when done)", none: "Off",
-      _pick: "What to show for each event", both: "Both: diagram, then effect", diagram: "Diagram only", effect: "Effect only", off: "Never",
-      lunar: "Lunar eclipse", solar: "Solar eclipse", super: "Supermoon", blue: "Blue moon", black: "Black moon", harvest: "Harvest moon", shine: "Earthshine", meteor: "Meteor showers",
-      pair: "Planets close together", occ: "Moon covers a planet", aurora: "Northern lights", iss: "Space station", season: "Equinox and solstice",
-      field_icons: "Icons next to the values", _icons: "Icons", _live: "Live data (optional)", weather_entity: "Weather, for the clouds", clouds: "Draw clouds from the forecast", iss_entity: "Space station passes sensor", aurora_entity: "Northern lights sensor", aurora_from: "Northern lights from (0 = automatic)",
-      _t_moon: "Moon and month texts", _t_events: "Event names and bar texts", _t_scenes: "Event scene texts", _t_words: "Labels, planets and directions",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", latitude: "Latitudine", longitude: "Longitudine", time_zone: "Fuso orario",
-      _loc: "Posizione (vuoto = posizione di Home Assistant)", _default: "Predefinito", auto: "Come Home Assistant",
-      _moon: "Luna e mese", show_header: "Mostra titolo e ora", horizon: "Mostra l'orizzonte lunare", month: "Mostra le fasi lunari", month_style: "Stile delle fasi lunari", strip: "Stile 1: tutto il mese", week: "Stile 2: lune grandi, una settimana alla volta", phases: "Stile 3: solo le fasi principali", fields: "Valori sotto l'orizzonte",
-      _ev: "Eventi del cielo", event_bar: "Barra con il conto alla rovescia", wiki: "Link a Wikipedia in basso", event_days: "Annuncia gli eventi quanti giorni prima", diagram_days: "Apri il diagramma quanti giorni prima",
-      event_view: "Dove va la scena dell'evento", replace: "Al posto dell'orizzonte", stack: "Sopra l'orizzonte", event_color: "Colore della barra", event: "Ogni evento ha il suo",
-      motion: "Movimento", full: "Completo", calm: "Calmo: completo per 20 secondi, poi lento", still: "Fermo", preview_event: "Anteprima di un evento (da spegnere dopo)", none: "Spenta",
-      _pick: "Cosa mostrare per ogni evento", both: "Entrambi: diagramma, poi effetto", diagram: "Solo diagramma", effect: "Solo effetto", off: "Mai",
-      lunar: "Eclissi di luna", solar: "Eclissi di sole", super: "Superluna", blue: "Luna blu", black: "Luna nera", harvest: "Luna del raccolto", shine: "Luce cinerea", meteor: "Stelle cadenti",
-      pair: "Pianeti vicini", occ: "La luna copre un pianeta", aurora: "Aurora boreale", iss: "Stazione spaziale", season: "Equinozi e solstizi",
-      field_icons: "Icone accanto ai valori", _icons: "Icone", _live: "Dati in tempo reale (facoltativi)", weather_entity: "Meteo, per le nuvole", clouds: "Disegna le nuvole previste", iss_entity: "Sensore passaggi stazione spaziale", aurora_entity: "Sensore aurora boreale", aurora_from: "Aurora boreale da (0 = automatico)",
-      _t_moon: "Testi luna e mese", _t_events: "Nomi degli eventi e testi della barra", _t_scenes: "Testi delle scene", _t_words: "Etichette, pianeti e direzioni",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     month_style: ["strip", "week", "phases"],
     event_view: ["replace", "stack"],
     motion: ["calm", "full", "still"],
@@ -1800,13 +1523,9 @@
     }
 
     /* ---- Words and numbers ---- */
-    _lang() {
-      const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en";
-      return l.startsWith("it") ? "it" : "en";
-    }
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
+    _locale() { return localeOf(this._hass, this._lang()); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -2008,10 +1727,9 @@
       if (main) put(mid, `<b>${esc([...names(pos), phase(at)].join(", "))}</b><span>${esc(`${long(at.t)}, ${this._time(at.t, p.tz)}, ${this._inDays(at.day)}`)}</span>`);
       else put(mid, `<b>${esc(pos ? long(at.t) : this._raw("month_tonight"))}</b><span>${esc(read(pos))}</span>`);
       prev.disabled = pos === 0; next.disabled = pos === list.length - 1;
-      const [back, on] = this._lang() === "it" ? ["Indietro", "Avanti"] : ["Back", "Forward"];
-      prev.setAttribute("aria-label", back); next.setAttribute("aria-label", on);
+      prev.setAttribute("aria-label", this._raw("month_back")); next.setAttribute("aria-label", this._raw("month_forward"));
 
-      const label = `${this._raw("month_new").replace(/\s*\{.*/, "")}, ${this._raw("month_full").replace(/\s*\{.*/, "")}`;
+      const label = ["month_new", "month_full"].map((k) => this._tr(k, { date: "" }).trim()).join(", ");
       strip.hidden = style !== "strip"; reel.hidden = style === "strip";
       if (style === "strip") {
         strip.setAttribute("aria-valuemin", 1); strip.setAttribute("aria-valuemax", 30); strip.setAttribute("aria-valuenow", pos + 1); strip.setAttribute("aria-valuetext", `${long(at.t)}, ${read(pos)}`);
@@ -2227,7 +1945,7 @@
   function editorSchema(E, X) {
     const toggle = (name) => ({ name, selector: { boolean: {} } }), days = (name, max) => ({ name, selector: { number: { min: 0, max, step: 1, mode: "box" } } });
     const entity = (name, domain) => ({ name, selector: { entity: { filter: [{ domain }] } } });
-    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value, label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : E[value] })) } } });
+    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value, label: name === "language" && value !== "auto" ? languageName(value) : E[value] })) } } });
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
       { name: "name", selector: { text: {} } },
@@ -2273,7 +1991,7 @@
 
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => {

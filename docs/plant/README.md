@@ -19,7 +19,7 @@
 
 ![Fourteen plants and flowers, in the ground, in pots, in vases, in a glass jar and in a wooden box](plants.png)
 
-Eight plants and six flowers, in the ground or in a pot, vase, jar or box. Choose them in the visual editor. **No code needed.** English and Italian included.
+Eight plants and six flowers, in the ground or in a pot, vase, jar or box. Choose them in the visual editor. **No code needed.**
 
 It works with any sensor that measures soil moisture in percent.
 

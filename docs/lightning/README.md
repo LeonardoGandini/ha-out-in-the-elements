@@ -20,7 +20,7 @@ New strikes flash while you watch. The light follows the sun at your home.
 
 ![Six more versions: flat, line and stripes, and the hanging bolts alone in three looks](looks.png)
 
-Choose the look, the layout, the values, an optional bar on top and every text in the visual editor. **No code needed.** English and Italian included.
+Choose the look, the layout, the values, an optional bar on top and every text in the visual editor. **No code needed.**
 
 You need a sensor that counts strikes and one with the distance of the last one. It was made with an Ecowitt station in mind.
 

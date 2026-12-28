@@ -18,7 +18,7 @@
 
 ![Six ways to show the light level](light.png)
 
-Choose the chart, colors, values and texts in the visual editor. **No code needed.** English and Italian included.
+Choose the chart, colors, values and texts in the visual editor. **No code needed.**
 
 It works with any weather station that measures solar radiation, lux or UV, and even with no sensor at all, as a sun and moon card.
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { single } from '../build.mjs';
 
 // The card is a plain browser script. Give it the few globals it needs.
 const registry = new Map();
@@ -17,7 +18,7 @@ const context = {
   HTMLElement: FakeElement, CustomEvent: class {}, window: {}, console: { info() {}, warn() {} }, Intl, Date, Math, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, Promise, matchMedia: () => ({ matches: true }), requestAnimationFrame: () => 0, cancelAnimationFrame() {},
   customElements: { get: (k) => registry.get(k), define: (k, v) => registry.set(k, v) },
 };
-vm.runInNewContext(readFileSync(new URL('../src/cards/mai-ha-plant-card.js', import.meta.url), 'utf8'), context);
+vm.runInNewContext(single('plant'), context);
 const Card = registry.get('mai-ha-plant-card'), L = Card.lib;
 const demo = vm.runInNewContext(`${readFileSync(new URL('../dev/demo/plant.js', import.meta.url), 'utf8')};PlantDemo`, { Math, Date });
 const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
@@ -190,12 +191,9 @@ test('damp soil is higher where there is more moisture', () => {
   assert.ok(L.damp(S, list, S.xs[1]) < L.damp(S, list, S.xs[0]) - 20); assert.ok(S.garden); assert.ok(!L.layout({ width: 356, plants: [{ place: 'pot' }] }).garden);
 });
 
-test('both languages have the same texts, and the editor knows every option', () => {
-  const keys = Object.keys(L.TEXTS.en);
-  assert.deepEqual(Object.keys(L.TEXTS.it), keys); assert.deepEqual(Object.keys(L.EDITOR.it), Object.keys(L.EDITOR.en));
-  assert.deepEqual([...Object.values(L.TEXT_GROUPS).flat(), 'no_plants'].sort(), [...keys].sort());
-  for (const k of keys) assert.deepEqual((L.TEXTS.it[k].match(/\{\w+\}/g) || []).sort(), (L.TEXTS.en[k].match(/\{\w+\}/g) || []).sort(), k);
-  for (const lang of ['en', 'it']) {
+test('the editor knows every text and every option', () => {
+  assert.deepEqual([...Object.values(L.TEXT_GROUPS).flat(), 'no_plants'].sort(), Object.keys(L.TEXTS.en).sort());
+  for (const lang of Object.keys(L.TEXTS)) {
     const all = JSON.stringify([L.topSchema(), L.editorSchema(L.EDITOR[lang]), L.plantSchema(L.EDITOR[lang], { place: 'pot' }, 'rose')]);
     for (const k of [...Object.keys(L.DEFAULTS), 'name', 'alert_message', 'alert_wet_message', 'entity', 'plant', 'place', 'color', 'pot_color', 'message']) assert.ok(all.includes(`"name":"${k}"`), k);
     assert.ok(!all.includes('undefined'));

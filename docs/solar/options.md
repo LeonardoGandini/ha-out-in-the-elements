@@ -91,7 +91,7 @@ texts:
 | `uv_alert_color` | `level`, `red`, or any CSS color                                    | `level`        | `level` follows the UV level: yellow, orange, red, violet |
 | `uv_alert_pulse` | boolean                                                             | `false`        | Slow pulse on the warning icon. Stays still with reduced motion |
 | `uv_alert_hide_row` | boolean                                                          | `true`         | Hide the UV row at the bottom while the bar is on      |
-| `language`      | `auto`, `en`, `it`                                                   | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
+| `language`      | `auto`, or a [language](../../translations) such as `it`             | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `accent_color`  | any CSS color, or `[r, g, b]`                                        | `#ef9f27`      | Main color                                             |
 | `show_header`   | boolean                                                              | `true`         | `false` hides the top line even if there is a title    |
 | `history`       | boolean                                                              | `true`         | Fill the chart with today's values from the recorder   |
@@ -110,7 +110,7 @@ Leave a text out to keep the default in the chosen language.
 | Headline  | `sky_clear`, `sky_light_cloud`, `sky_cloudy`, `sky_overcast`, `sky_low_sun`, `sky_twilight`, `sky_night`, `sky_unknown` |
 | Detail    | `detail_day`, `detail_low_sun`, `detail_night`, `detail_unknown` |
 | Chart     | `chart_max`, `chart_measured`, `chart_possible` |
-| Horizon   | `horizon_now`, `horizon_max`, and `field_` plus the name of a value, such as `field_dawn` (the moon phase uses the names below) |
+| Horizon   | `horizon_now`, `horizon_max`, and `field_` plus the name of a value, such as `field_dawn` (the moon phase uses the names below), and `points` for the compass letters |
 | Moon      | `moon_new`, `moon_waxing_crescent`, `moon_first_quarter`, `moon_waxing_gibbous`, `moon_full`, `moon_waning_gibbous`, `moon_last_quarter`, `moon_waning_crescent` |
 | Light     | `light_label`, `light_value`, `light_dark`, `light_twilight`, `light_dull`, `light_bright`, `light_direct` |
 | Landmarks | `mark_dusk`, `mark_office`, `mark_overcast`, `mark_sun` |

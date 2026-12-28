@@ -27,6 +27,7 @@ jobs:
         run: |
           VERSION="v$(node -p "require('./bundle.json').version")"
           [ "$VERSION" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match $VERSION"; exit 1; }
+      - run: node build.mjs
       - run: npm test
       - name: Attach the file to the release
         env:

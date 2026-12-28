@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { single } from '../build.mjs';
 
 // The card is a plain browser script. These stand-ins let the whole card run and draw without a browser.
 const paint = () => new Proxy({}, {
@@ -26,7 +26,7 @@ const context = {
   getComputedStyle: () => ({ fontFamily: 'sans-serif' }), requestAnimationFrame: () => 1, cancelAnimationFrame() {}, setTimeout: () => 0, clearTimeout() {}, Intl, Date, Math,
   customElements: { get: (k) => registry.get(k), define: (k, v) => registry.set(k, v) },
 };
-vm.runInNewContext(readFileSync(new URL('../src/cards/mai-ha-lunar-card.js', import.meta.url), 'utf8'), context);
+vm.runInNewContext(single('lunar'), context);
 const Card = registry.get('mai-ha-lunar-card');
 const { TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, EVENTS, FIELDS, DEFAULTS, MODES, ICONS, COLORS, WIKI, wikiPage, editorSchema, moon, moonPhase, moonTimes, phases, night, darkSky, lunarEclipse, findEvents, phaseOf, pickEvent, nextPass, kpNeeded, bite, tidy } = Card.lib;
 
@@ -219,16 +219,8 @@ test('activity needed for northern lights', () => {
   assert.equal(kpNeeded(...MILANO), 9);
 });
 
-test('English and Italian have the same texts, values and editor labels', () => {
-  const values = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
-  assert.equal(Object.keys(TEXTS.en).join(), Object.keys(TEXTS.it).join());
-  for (const k of Object.keys(TEXTS.en)) assert.equal(values(TEXTS.en[k]), values(TEXTS.it[k]), k);
-  assert.equal(Object.keys(EDITOR.en).join(), Object.keys(EDITOR.it).join());
+test('every text has its place in the editor', () => {
   assert.equal(Object.values(TEXT_GROUPS).flatMap((g) => [...g]).sort().join(), Object.keys(TEXTS.en).sort().join());
-});
-
-test('no unfinished text and no long dashes on any card', () => {
-  assert.ok(!/\u2014/.test(JSON.stringify([TEXTS, EDITOR])));
 });
 
 test('every event draws its diagram and its effect, in both languages', () => {

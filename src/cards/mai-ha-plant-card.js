@@ -12,72 +12,9 @@
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      alert_names: "Needs water: {plants}",
-      alert_count: "{count} plants need water",
-      alert_dry: "Time to water",
-      alert_urgent: "Water now",
-      wet_names: "Too wet: {plants}",
-      wet_count: "{count} plants are too wet",
-      wet_message: "Let it dry",
-      all_happy: "All happy",
-      all_fine: "Doing fine",
-      thirsty_one: "1 plant is thirsty",
-      thirsty_many: "{count} plants are thirsty",
-      thirsty_all: "All thirsty",
-      soaked_one: "1 plant is too wet",
-      soaked_many: "{count} plants are too wet",
-      detail_many: "Driest: {driest}, {value}",
-      detail_wet: "Wettest: {wettest}, {value}",
-      detail_one: "Soil moisture {value}",
-      detail_none: "No values from the sensors",
-      state_withered: "Almost gone",
-      state_wilting: "Thirsty",
-      state_okay: "Doing fine",
-      state_good: "Happy",
-      state_thriving: "Thriving",
-      state_soaked: "Too wet",
-      state_unknown: "No answer",
-      watered_on: "Watered {when}",
-      watered_now: "Just now",
-      watered_unknown: "No date yet",
-      no_plants: "Add your first plant in the card settings",
-    },
-    it: {
-      alert_names: "Serve acqua: {plants}",
-      alert_count: "{count} piante hanno bisogno d'acqua",
-      alert_dry: "È ora di annaffiare",
-      alert_urgent: "Annaffia subito",
-      wet_names: "Troppa acqua: {plants}",
-      wet_count: "{count} piante hanno troppa acqua",
-      wet_message: "Lascia asciugare",
-      all_happy: "Tutte felici",
-      all_fine: "Tutto bene",
-      thirsty_one: "1 pianta ha sete",
-      thirsty_many: "{count} piante hanno sete",
-      thirsty_all: "Hanno tutte sete",
-      soaked_one: "1 pianta ha troppa acqua",
-      soaked_many: "{count} piante hanno troppa acqua",
-      detail_many: "La più asciutta: {driest}, {value}",
-      detail_wet: "La più bagnata: {wettest}, {value}",
-      detail_one: "Umidità del terreno {value}",
-      detail_none: "Nessun valore dai sensori",
-      state_withered: "Quasi secca",
-      state_wilting: "Ha sete",
-      state_okay: "Se la cava",
-      state_good: "Sta bene",
-      state_thriving: "In gran forma",
-      state_soaked: "Troppa acqua",
-      state_unknown: "Non risponde",
-      watered_on: "Annaffiata {when}",
-      watered_now: "Adesso",
-      watered_unknown: "Nessuna data",
-      no_plants: "Aggiungi la prima pianta nelle impostazioni della card",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("plant");
   const TEXT_GROUPS = {
     alert: ["alert_names", "alert_count", "alert_dry", "alert_urgent", "wet_names", "wet_count", "wet_message"],
     title: ["all_happy", "all_fine", "thirsty_one", "thirsty_many", "thirsty_all", "soaked_one", "soaked_many", "detail_many", "detail_wet", "detail_one", "detail_none"],
@@ -85,42 +22,8 @@
     watered: ["watered_on", "watered_now", "watered_unknown"],
   };
 
-  /* Labels used in the visual editor and in the playground */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", show_header: "Show the title and the summary", language: "Language", auto: "Same as Home Assistant",
-      _plants: "Plants", _add: "Add a plant: choose its moisture sensor", _full: "Five plants is the maximum for one card. For more, add another card.", _up: "Move up", _down: "Move down", _remove: "Remove",
-      entity: "Moisture sensor", plant_name: "Name", plant: "Plant or flower", place: "Where it stands", color: "Flower or fruit color", pot_color: "Pot color", message: "Message when it is dry (empty = the message of the card)",
-      dry_below: "Dry below (%)", thriving_above: "Thriving above (%)", too_wet_above: "Too wet above (%)", _limits: "Moisture limits", _own: "Own moisture limits", _look: "Look", _alert: "Banner", _t_alert: "Banner texts", _t_title: "Summary texts", _t_state: "One plant alone", _t_watered: "Last watering texts", _watered: "Last watering", _default: "Default", _auto_kind: "From the name",
-      look: "Background", scene: "Sky, day and night", plain: "None, theme colors", ground: "Ground", g_auto: "Soil outdoors, shelf when all are in pots", g_soil: "Soil", g_shelf: "Shelf",
-      percent: "Percentage", below: "Under the plant", above: "Over the plant", none: "Hidden", states: "How plants change", s_5: "5 states", s_3: "3 states", s_smooth: "Smoothly, with every percent", motion: "Motion", full: "Gentle breeze", still: "None",
-      alert: "Show a banner when a plant is dry", alert_message: "Your message (empty = default)", alert_color: "Banner color", level: "By urgency: yellow, then red", red: "Always red",
-      alert_wet: "Show a banner when a plant is too wet", alert_wet_message: "Your message when it is too wet (empty = default)", alert_wet_color: "Banner color when it is too wet",
-      watered: "Style", watering_rise: "It counts as watering when the moisture goes up by (points)",
-      w_both: "Days and date", w_ago: "Days", w_date: "Date", w_weekday: "Weekday and date", w_date_time: "Date and time", w_calendar: "Calendar page", w_none: "Hidden",
-      k_leafy: "Leafy plant", k_monstera: "Monstera", k_fern: "Fern", k_snake: "Snake plant", k_herb: "Basil and herbs", k_tomato: "Tomato", k_cactus: "Cactus", k_bonsai: "Bonsai", k_tulip: "Tulip", k_daisy: "Daisy", k_sunflower: "Sunflower", k_lavender: "Lavender", k_rose: "Rose", k_orchid: "Orchid",
-      p_ground: "In the ground", p_pot: "Terracotta pot", p_ceramic: "Ceramic vase", p_glass: "Glass jar", p_box: "Wooden box",
-      c_red: "Red", c_orange: "Orange", c_yellow: "Yellow", c_pink: "Pink", c_purple: "Purple", c_blue: "Blue", c_white: "White", c_terracotta: "Terracotta", c_cream: "Cream", c_indigo: "Indigo", c_sage: "Sage", c_black: "Black", c_custom: "Another color", _pick: "Pick the color",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", show_header: "Mostra il titolo e il riassunto", language: "Lingua", auto: "Come Home Assistant",
-      _plants: "Piante", _add: "Aggiungi una pianta: scegli il suo sensore di umidità", _full: "Cinque piante sono il massimo per una card. Per averne altre, aggiungi un'altra card.", _up: "Sposta su", _down: "Sposta giù", _remove: "Rimuovi",
-      entity: "Sensore di umidità", plant_name: "Nome", plant: "Pianta o fiore", place: "Dove si trova", color: "Colore di fiori o frutti", pot_color: "Colore del vaso", message: "Messaggio quando è asciutta (vuoto = messaggio della card)",
-      dry_below: "Asciutta sotto (%)", thriving_above: "In gran forma sopra (%)", too_wet_above: "Troppa acqua sopra (%)", _limits: "Limiti di umidità", _own: "Limiti di umidità propri", _look: "Aspetto", _alert: "Banner", _t_alert: "Testi del banner", _t_title: "Testi del riassunto", _t_state: "Una pianta da sola", _t_watered: "Testi dell'ultima annaffiatura", _watered: "Ultima annaffiatura", _default: "Predefinito", _auto_kind: "Dal nome",
-      look: "Sfondo", scene: "Cielo, giorno e notte", plain: "Nessuno, colori del tema", ground: "Terreno", g_auto: "Terra all'aperto, mensola se sono tutte in vaso", g_soil: "Terra", g_shelf: "Mensola",
-      percent: "Percentuale", below: "Sotto la pianta", above: "Sopra la pianta", none: "Nascosta", states: "Come cambiano le piante", s_5: "5 stati", s_3: "3 stati", s_smooth: "Gradualmente, a ogni punto", motion: "Movimento", full: "Brezza leggera", still: "Nessuno",
-      alert: "Mostra un banner quando una pianta è asciutta", alert_message: "Il tuo messaggio (vuoto = predefinito)", alert_color: "Colore del banner", level: "Per urgenza: giallo, poi rosso", red: "Sempre rosso",
-      alert_wet: "Mostra un banner quando una pianta ha troppa acqua", alert_wet_message: "Il tuo messaggio quando ha troppa acqua (vuoto = predefinito)", alert_wet_color: "Colore del banner quando ha troppa acqua",
-      watered: "Stile", watering_rise: "Vale come annaffiatura quando l'umidità sale di (punti)",
-      w_both: "Giorni e data", w_ago: "Giorni", w_date: "Data", w_weekday: "Giorno della settimana e data", w_date_time: "Data e ora", w_calendar: "Foglio di calendario", w_none: "Nascosta",
-      k_leafy: "Pianta verde", k_monstera: "Monstera", k_fern: "Felce", k_snake: "Sansevieria", k_herb: "Basilico ed erbe", k_tomato: "Pomodoro", k_cactus: "Cactus", k_bonsai: "Bonsai", k_tulip: "Tulipano", k_daisy: "Margherita", k_sunflower: "Girasole", k_lavender: "Lavanda", k_rose: "Rosa", k_orchid: "Orchidea",
-      p_ground: "In terra", p_pot: "Vaso di terracotta", p_ceramic: "Vaso di ceramica", p_glass: "Vaso di vetro", p_box: "Cassetta di legno",
-      c_red: "Rosso", c_orange: "Arancione", c_yellow: "Giallo", c_pink: "Rosa", c_purple: "Viola", c_blue: "Blu", c_white: "Bianco", c_terracotta: "Terracotta", c_cream: "Crema", c_indigo: "Indaco", c_sage: "Salvia", c_black: "Nero", c_custom: "Un altro colore", _pick: "Scegli il colore",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     look: ["scene", "plain"],
     ground: ["auto", "soil", "shelf"],
     percent: ["below", "above", "none"],
@@ -769,7 +672,7 @@
     .tag{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:9px 3px 0;text-align:center;color:#fff;pointer-events:auto;box-sizing:border-box}
     .tag span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px}
     .tag b,.over{font-size:17px;font-weight:500;line-height:24px;font-variant-numeric:tabular-nums;border-radius:12px;padding:0 8px;margin-bottom:2px}
-    .tag .when{display:flex;flex-direction:column;align-items:center;margin-top:2px;max-width:100%;font-size:12px;line-height:16px;opacity:.86}.when i{font-style:normal;white-space:nowrap}.tight .when{font-size:11px;letter-spacing:-.01em}.tight .when svg{display:none}.when svg{vertical-align:-1.5px;margin-right:3px}
+    .tag .when{display:flex;flex-direction:column;align-items:center;margin-top:2px;max-width:100%;font-size:12px;line-height:16px;opacity:.86}.when i{font-style:normal;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.tight .when{font-size:11px;letter-spacing:-.01em}.tight .when svg{display:none}.when svg{vertical-align:-1.5px;margin-right:3px}
     .page{display:grid;width:36px;margin-top:3px;border-radius:5px;overflow:hidden;background:#fff;color:#23302c;text-align:center;font-style:normal}.page i{font-style:normal;background:#5fb4d8;color:#0b2a38;font-size:10px;line-height:13px;font-weight:500}.page em{font-style:normal;font-size:16px;line-height:21px;font-weight:500}
     .over{position:absolute;transform:translate(-50%,-100%);margin:0;background:rgba(255,255,255,.94);color:#123f42;font-size:15px;transition:top .9s ease}
     .plain .over{background:var(--secondary-background-color,#eee);color:var(--primary-text-color)}
@@ -843,16 +746,15 @@
     disconnectedCallback() { if (this._ro) this._ro.disconnect(); cancelAnimationFrame(this._raf); this._raf = 0; clearTimeout(this._dry); clearInterval(this._timer); }
 
     /* ---- Words and numbers ---- */
-    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
     _raw(k) { return this._config.texts[k] || TEXTS[this._lang()][k]; }
     _tr(k, vars) { return this._fill(this._raw(k), vars); }
     _fill(text, vars) { return String(text).replace(/\{(\w+)\}/g, (a, v) => (v in vars ? vars[v] : a)); }
     _percent(v) { return v === null ? "-" : `${Math.round(v)}%`; }
     _title() { const c = this._config; return String((c.name === undefined ? (this._hass.config || {}).location_name : c.name) || "").trim(); }
 
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _locale() { return localeOf(this._hass, this._lang()); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -994,7 +896,10 @@
       const over = c.percent === "above", col = (p) => { if (!p.dry && !p.wet) return ""; const a = p.wet ? wetColors(c) : alertColors(c, p.urgent); return ` style="background:${a.bg};color:${a.ink}"`; };
       put($.tags, list.map((p, i) => `<div class="tag" data-e="${esc(p.entity || "")}" role="button" tabindex="0" aria-label="${esc(`${p.name}, ${this._percent(p.value)}, ${this._tr(`state_${p.state}`, { ...vars, plants: p.name })}${p.watered ? `, ${this._tr("watered_on", { when: `${this._day(p.watered)}, ${this._time(p.watered)}` })}` : ""}`)}" title="${esc(p.name + (p.watered ? `. ${this._tr("watered_on", { when: `${this._day(p.watered)}, ${this._time(p.watered)}` })}` : ""))}" style="left:${n1(L.xs[i] - L.slot / 2)}px;width:${n1(L.slot)}px;height:${L.strip}px">${c.percent === "below" ? `<b${col(p)}>${esc(this._percent(p.value))}</b>` : ""}<span>${esc(p.name)}</span>${this._when(p)}</div>`).join("")
         + (over ? list.map((p, i) => `<div class="over" data-i="${i}"${col(p).replace('style="', `style="left:${n1(L.xs[i])}px;`) || ` style="left:${n1(L.xs[i])}px"`} aria-hidden="true">${esc(this._percent(p.value))}</div>`).join("") : ""));
-      this._over = over ? [...($.tags.querySelectorAll ? $.tags.querySelectorAll(".over") : [])] : [];
+      const find = (s) => ($.tags.querySelectorAll ? [...$.tags.querySelectorAll(s)] : []);
+      this._over = over ? find(".over") : [];
+      /* Long words in some languages get smaller letters and no drop in front */
+      if (find(".when i").some((n) => n.scrollWidth > n.clientWidth)) $.scene.classList.add("tight");
 
       this._list = list;
       this._water();
@@ -1097,7 +1002,7 @@
         { name: "alert_wet", selector: { boolean: {} } }, { name: "alert_wet_message", selector: { text: {} } }, ...colorField(E, "alert_wet_color", c.alert_wet_color)] },
       { type: "expandable", title: E._look, icon: "mdi:flower-tulip-outline", schema: [{ type: "grid", name: "", schema: [
         select("states", labelsOf(E, "s_", OPTIONS.states)), select("percent", OPTIONS.percent.map((v) => ({ value: v, label: E[v] }))), select("look", OPTIONS.look.map((v) => ({ value: v, label: E[v] }))), select("ground", labelsOf(E, "g_", OPTIONS.ground)),
-        select("motion", OPTIONS.motion.map((v) => ({ value: v, label: E[v === "still" ? "still" : "full"] }))), select("language", [{ value: "auto", label: E.auto }, { value: "en", label: "English" }, { value: "it", label: "Italiano" }]),
+        select("motion", OPTIONS.motion.map((v) => ({ value: v, label: E[v === "still" ? "still" : "full"] }))), select("language", LANGUAGES.map((v) => ({ value: v, label: v === "auto" ? E.auto : languageName(v) }))),
       ] }] },
       texts("alert", "mdi:message-alert-outline"), texts("title", "mdi:format-title"), texts("state", "mdi:sprout-outline"), texts("watered", "mdi:watering-can-outline"),
     ];
@@ -1147,7 +1052,7 @@
 
     _render() {
       if (!this._config || !this._hass) return;
-      const ui = (this._hass.language || "en").startsWith("it") ? "it" : "en", c = this._config, plants = c.plants;
+      const ui = languageOf(this._hass.language), c = this._config, plants = c.plants;
       if (!this._made || this._ui !== ui) {
         this._ui = ui; this._E = EDITOR[ui]; this._made = true; this._count = -1;
         this.innerHTML = `<style>${EDITOR_CSS}</style><div class="top"></div><div class="h"><div>${esc(this._E._plants)}</div><span></span></div><div class="list"></div><div class="add"></div><p class="full" hidden>${esc(this._E._full)}</p><div class="rest"></div>`;

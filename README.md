@@ -29,7 +29,7 @@
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/lightning/icon.png" width="48" alt=""> | [**Lightning**](docs/lightning/README.md) | The storm around your home, strike by strike, and whether it's coming or leaving. |
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/plant/icon.png" width="48" alt=""> | [**Plants**](docs/plant/README.md) | See who is thirsty: soil moisture as plants that stand up, or don't. |
 
-Each card has its own page with more pictures. Choose looks, values, colors and texts in the visual editor. **No code needed.** English and Italian included.
+Each card has its own page with more pictures. Choose looks, values, colors and texts in the visual editor. **No code needed.**
 
 ## Install
 
@@ -46,6 +46,10 @@ If the button doesn't work, go to **Settings > Marketplace > Add from link** and
 The cards were made with an Ecowitt station in mind, but they take any sensor that measures the same thing. Written for Home Assistant 2024.11 or newer.
 
 **The lightning card is not a safety device.** When you hear thunder, go inside.
+
+## Your language
+
+The cards speak <!-- languages -->English, Italiano<!-- /languages -->. Yours is missing? [Add it](CONTRIBUTING.md): one file with texts to translate, no coding.
 
 ## Want to know more?
 

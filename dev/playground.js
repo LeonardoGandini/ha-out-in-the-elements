@@ -35,7 +35,8 @@
     frost: { n: ["Frosty night", "Notte di gelo"], w: { date: "2026-12-23", hour: 22, season: "frost", cloud: 5, temp: -3.5, humid: 88, wind: 4, gust: 7, from: 40, pressure: 1021, trend: 1.5, yesterday: 4, before: 5.5, kind: "dry", rate: 20, wet: "winter", storm: false, day: 5 } },
   };
   const BASE = { minutes: 55, minute: 66, pass: 5, more: 2, flood: false, globe: true, kp: 0, iss: false }, weatherOf = (k) => ({ ...BASE, ...SCENES[k].w });
-  const it = () => S.lang === "it", say = (n) => n[it() ? 1 : 0], num = (v, d = 0, sign) => new Intl.NumberFormat(S.lang, { maximumFractionDigits: d, signDisplay: sign ? "exceptZero" : "auto" }).format(v).replace("-", "\u2212");
+  /* The page itself speaks English and Italian, the cards every language they have */
+  const t = () => T[S.lang] || T.en, say = (n) => n[S.lang === "it" ? 1 : 0], num = (v, d = 0, sign) => new Intl.NumberFormat(S.lang, { maximumFractionDigits: d, signDisplay: sign ? "exceptZero" : "auto" }).format(v).replace("-", "\u2212");
   const speed = (v) => (S.us ? `${num(v / 1.609344)} mph` : `${num(v)} km/h`), degrees = (v) => (S.us ? `${num(v * 1.8 + 32)}°F` : `${num(v, 1)}°C`), apart = (v) => `${num(S.us ? v * 1.8 : v, 1, true)}°`, rain = (v) => (v / 100) ** 2 * 80;
   /* Sliders: name, from, to, step, how to write the value. Switches have only a name, choices have a list. */
   const CTL = {
@@ -47,16 +48,16 @@
   };
 
   /* ---- What the page remembers ---- */
-  const KEY = "elements-1", fresh = () => ({ lang: /^it/i.test(navigator.language || "") ? "it" : "en", place: "edinburgh", us: false, dark: false, font: "", scene: "summer", w: weatherOf("summer"), width: 400, look: {}, cfg: {} });
+  const KEY = "elements-1", fresh = () => ({ lang: classOf("wind").lib.languageOf(navigator.language), place: "edinburgh", us: false, dark: false, font: "", scene: "summer", w: weatherOf("summer"), width: 400, look: {}, cfg: {} });
   let S = fresh(), view = "";
-  const take = (old) => { if (old && old.w && old.cfg) S = { ...S, ...old, w: { ...S.w, ...old.w } }; };
+  const take = (old) => { if (old && old.w && old.cfg) S = { ...S, ...old, lang: classOf("wind").lib.languageOf(old.lang), w: { ...S.w, ...old.w } }; };
   try { take(JSON.parse(localStorage.getItem(KEY) || "null")); } catch { /* no storage here */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* no storage here */ } };
 
   /* ---- A pretend Home Assistant for each card ---- */
   const home = () => StationDemo.PLACES[S.place], memo = {}, once = (name, key, make) => { const k = JSON.stringify(key); if (!memo[name] || memo[name].k !== k) memo[name] = { k, v: make() }; return memo[name].v; };
   const L = (id) => classOf(id).lib, day = () => { const [y, m, d] = S.w.date.split("-").map(Number); return Date.UTC(y, m - 1, d); }, moment = () => Math.round((L("wind").dayStart(day() + 12 * HOUR, home().time_zone) + S.w.hour * HOUR) / 6e4) * 6e4;
-  const locale = () => ({ language: it() ? "it" : S.us ? "en-US" : "en-GB", number_format: "language", time_format: S.us ? "12" : "24" });
+  const locale = () => ({ language: S.lang !== "en" ? S.lang : S.us ? "en-US" : "en-GB", number_format: "language", time_format: S.us ? "12" : "24" });
   function sample(id) {
     const w = S.w, at = moment(), all = [S.lang, S.place, S.us, S.dark], own = { language: S.lang, locale: locale(), dark: S.dark, config: home() }, sun = () => L("wind").sunAt(at, home().latitude, home().longitude).height;
     const dressed = (d) => ({ now: d.now, hass: { ...d.hass, language: S.lang, locale: locale(), themes: { darkMode: S.dark } } });
@@ -139,20 +140,20 @@
   /* ---- Drawing the page ---- */
   const seg = (id, name, list, now) => { $(id).innerHTML = list.map(([v, n]) => `<label><input type="radio" name="${name}" id="${name}_${v}" value="${v}"${v === now ? " checked" : ""}><span>${n}</span></label>`).join(""); };
   function speak() {
-    const t = T[S.lang]; document.documentElement.lang = S.lang;
-    document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t[n.dataset.t]; });
-    $("lang").innerHTML = [["en", "English"], ["it", "Italiano"]].map(([v, n]) => `<option value="${v}"${v === S.lang ? " selected" : ""}>${n}</option>`).join(""); seg("place", "place", Object.entries(PLACES), S.place); seg("units", "units", [["c", "°C"], ["f", "°F"]], S.us ? "f" : "c");
-    $("cards").setAttribute("aria-label", t.all); $("scenes").setAttribute("aria-label", t.scenes); $("note").textContent = t.note; $("font").placeholder = t.font; $("font").setAttribute("aria-label", "Font"); $("fonts").innerHTML = FONTS.map((f) => `<option value="${f}">`).join("");
-    $("cards").innerHTML = [{ id: "all", n: [T.en.all, T.it.all] }, ...CARDS].map((c) => `<a href="#${c.id}"><img src="${ICONS}/${c.id === "all" ? "" : `${c.id}/`}icon.svg" alt="" width="62" height="62">${esc(say(c.n))}${c.fresh ? `<em>${t.fresh}</em>` : ""}</a>`).join("");
+    document.documentElement.lang = S.lang;
+    document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t()[n.dataset.t]; });
+    $("lang").innerHTML = L("wind").OPTIONS.language.slice(1).map((v) => `<option value="${v}"${v === S.lang ? " selected" : ""}>${esc(L("wind").languageName(v))}</option>`).join(""); seg("place", "place", Object.entries(PLACES), S.place); seg("units", "units", [["c", "°C"], ["f", "°F"]], S.us ? "f" : "c");
+    $("cards").setAttribute("aria-label", t().all); $("scenes").setAttribute("aria-label", t().scenes); $("note").textContent = t().note; $("font").placeholder = t().font; $("font").setAttribute("aria-label", "Font"); $("fonts").innerHTML = FONTS.map((f) => `<option value="${f}">`).join("");
+    $("cards").innerHTML = [{ id: "all", n: [T.en.all, T.it.all] }, ...CARDS].map((c) => `<a href="#${c.id}"><img src="${ICONS}/${c.id === "all" ? "" : `${c.id}/`}icon.svg" alt="" width="62" height="62">${esc(say(c.n))}${c.fresh ? `<em>${t().fresh}</em>` : ""}</a>`).join("");
     $("scenes").innerHTML = Object.entries(SCENES).map(([k, s]) => `<button data-k="${k}">${esc(say(s.n))}</button>`).join("");
-    for (const q of wall) if (q.box) { q.box.querySelector("h3").textContent = say(CARD[q.id].n); const a = q.box.querySelector("a"); a.textContent = t.open; a.setAttribute("aria-label", `${t.open}: ${say(CARD[q.id].n)}`); }
+    for (const q of wall) if (q.box) { q.box.querySelector("h3").textContent = say(CARD[q.id].n); const a = q.box.querySelector("a"); a.textContent = t().open; a.setAttribute("aria-label", `${t().open}: ${say(CARD[q.id].n)}`); }
   }
   let events = null;
   function controls(id) {
-    const t = T[S.lang], box = $("ctl");
-    box.innerHTML = `<label class="r wide" for="c_width"><span>${t.width}<output></output></span><input type="range" id="c_width" min="260" max="600" step="4"></label>` + CARD[id].ctl.map((k) => {
-      if (k === "date") return `<label for="c_date">${t.date}<input type="date" id="c_date" min="2026-01-02" max="2028-12-30"></label>`;
-      if (k === "event") { events = LunarDemo.events(Date.now(), home(), S.lang); const f = new Intl.DateTimeFormat(S.lang, { day: "numeric", month: "short", year: "numeric", timeZone: home().time_zone }); return `<label for="c_event">${t.event}<select id="c_event"><option value="">${t.choose}</option>${events.map((e, i) => `<option value="${i}">${f.format(e.t)}: ${esc(e.name)}</option>`).join("")}</select></label>`; }
+    const box = $("ctl");
+    box.innerHTML = `<label class="r wide" for="c_width"><span>${t().width}<output></output></span><input type="range" id="c_width" min="260" max="600" step="4"></label>` + CARD[id].ctl.map((k) => {
+      if (k === "date") return `<label for="c_date">${t().date}<input type="date" id="c_date" min="2026-01-02" max="2028-12-30"></label>`;
+      if (k === "event") { events = LunarDemo.events(Date.now(), home(), S.lang); const f = new Intl.DateTimeFormat(S.lang, { day: "numeric", month: "short", year: "numeric", timeZone: home().time_zone }); return `<label for="c_event">${t().event}<select id="c_event"><option value="">${t().choose}</option>${events.map((e, i) => `<option value="${i}">${f.format(e.t)}: ${esc(e.name)}</option>`).join("")}</select></label>`; }
       const [n, a, b, s] = CTL[k];
       if (Array.isArray(a)) return `<label for="c_${k}" class="wide">${say(n)}<select id="c_${k}">${a.map(([v, w]) => `<option value="${v}">${say(w)}</option>`).join("")}</select></label>`;
       return a === undefined ? `<label class="tick wide" for="c_${k}"><input type="checkbox" id="c_${k}"> ${say(n)}</label>` : `<label class="r" for="c_${k}"><span>${say(n)}<output></output></span><input type="range" id="c_${k}" min="${a}" max="${b}" step="${s}"></label>`;
@@ -190,7 +191,7 @@
     values();
     $("presets").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", !S.cfg[view] && i === (S.look[view] || 0)));
     $("yaml").textContent = main.wrong || yaml(view);
-    const own = fontName(); $("fontNote").hidden = !own; $("fontNote").innerHTML = `${esc(T[S.lang].theme)} <code>elements-font: ${esc(own)}</code>`; save();
+    const own = fontName(); $("fontNote").hidden = !own; $("fontNote").innerHTML = `${esc(t().theme)} <code>elements-font: ${esc(own)}</code>`; save();
   }
   let wait = 0; const refresh = () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; draw(); }); };
 
@@ -219,8 +220,8 @@
   $("presets").onclick = (e) => { const i = e.target.dataset.i; if (i === undefined) return; delete S.cfg[view]; S.look[view] = +i; draw(); edit(view); };
   $("reset").onclick = () => { delete S.cfg[view]; delete S.look[view]; draw(); edit(view); };
   $("copy").onclick = async () => {
-    const t = T[S.lang], b = $("copy"), tell = (s) => { b.textContent = s; $("said").textContent = s; setTimeout(() => { b.textContent = T[S.lang].copy; }, 2200); };
-    try { await navigator.clipboard.writeText($("yaml").textContent); tell(t.copied); } catch { getSelection().selectAllChildren($("yaml")); $("yaml").focus(); tell(t.select); }
+    const b = $("copy"), tell = (s) => { b.textContent = s; $("said").textContent = s; setTimeout(() => { b.textContent = t().copy; }, 2200); };
+    try { await navigator.clipboard.writeText($("yaml").textContent); tell(t().copied); } catch { getSelection().selectAllChildren($("yaml")); $("yaml").focus(); tell(t().select); }
   };
 
   const start = (data) => { take(data && data.S); columns(); speak(); route(); if (S.font) font(); new ResizeObserver(stick).observe($("hold")); };

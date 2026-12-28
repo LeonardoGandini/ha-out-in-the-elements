@@ -2,13 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
-import { CARDS, WEATHER, build, bundle, hacs } from '../build.mjs';
+import { CARDS, WEATHER, build, bundle, hacs, readme, single } from '../build.mjs';
 import { open, read, rest, same, station } from './browser.mjs';
 
 const ALL = [...CARDS, ...WEATHER], TAGS = ALL.map((name) => `mai-ha-${name}-card`), HOME = `LeonardoGandini/${bundle.repository}`, RAW = `https://raw.githubusercontent.com/${HOME}/main/`;
 
-test('dist is up to date: run node build.mjs after a change', () => {
-  assert.equal(read(`../dist/${bundle.file}`), build()); assert.equal(read('../hacs.json'), hacs());
+/* A pull request may leave this to GitHub, which builds after the merge */
+test('dist and the languages in the README are up to date: run node build.mjs after a change', { skip: process.env.DIST === 'later' }, () => {
+  assert.equal(read(`../dist/${bundle.file}`), build()); assert.equal(read('../README.md'), readme());
+});
+
+test('the Marketplace and the playground find the file', () => {
+  assert.equal(read('../hacs.json'), hacs());
   assert.ok(read('../dev/index.html').includes(`"../dist/${bundle.file}"`), 'the playground loads the same file'); assert.match(bundle.version, /^\d+\.\d+\.\d+$/); assert.equal(bundle.file, `${bundle.repository}.js`);
 });
 
@@ -25,8 +30,7 @@ test('every card and its editor, offered once in the card picker', () => {
 });
 
 test('no trouble next to the single cards you may still have', () => {
-  const single = read('../src/cards/mai-ha-solar-card.js'), code = build();
-  const { window } = open(single, code, code); assert.equal(window.customCards.filter((c) => c.type === 'mai-ha-solar-card').length, 1); assert.equal(window.customCards.length, TAGS.length);
+  const code = build(), { window } = open(single('solar'), code, code); assert.equal(window.customCards.filter((c) => c.type === 'mai-ha-solar-card').length, 1); assert.equal(window.customCards.length, TAGS.length);
 });
 
 test('a weather card from the bundle draws', async () => {
@@ -55,7 +59,7 @@ test('the docs of the weather cards know every option, value and text', () => {
     const { OPTIONS, DEFAULTS, SENSORS, TEXTS } = registry.get(`mai-ha-${name}-card`).lib, page = read(`../docs/${name}/options.md`), row = (k) => page.split('\n').find((l) => l.startsWith(`| \`${k}\``));
     for (const k of [...Object.keys(DEFAULTS), ...Object.keys(SENSORS), ...OPTIONS.fields]) assert.ok(row(k), `${name}: ${k}`);
     for (const [k, v] of Object.entries(DEFAULTS)) { const cell = row(k).split('|')[3].trim(); assert.equal(cell, Array.isArray(v) ? `\`[${v.join(', ')}]\`` : `\`${v}\``, `${name}: default of ${k}`); }
-    for (const [k, list] of Object.entries(OPTIONS)) if (k !== 'fields') for (const v of list) assert.ok(row(k).split('|')[2].includes(`\`${v}\``), `${name}: ${k} ${v}`);
+    for (const [k, list] of Object.entries(OPTIONS)) if (k !== 'fields') for (const v of k === 'language' ? ['auto'] : list) assert.ok(row(k).split('|')[2].includes(`\`${v}\``), `${name}: ${k} ${v}`);
     for (const k of Object.keys(TEXTS.en)) if (!/^(field_|force_|no_sensor)/.test(k)) assert.ok(page.includes(`\`${k}\``), `${name}: text ${k}`);
   }
 });

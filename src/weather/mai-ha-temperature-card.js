@@ -4,42 +4,7 @@
  * from sun (black globe), wind and humidity.
  */
 {
-  const TEXTS = {
-    en: {
-      much_warmer: "Much warmer today", warmer: "Warmer today", same: "Like yesterday", colder: "Colder today", much_colder: "Much colder today",
-      damper: "More humid today", drier: "Drier today",
-      level_freezing: "Freezing", level_cold: "Cold", level_chilly: "Chilly", level_mild: "Mild", level_warm: "Warm", level_hot: "Hot",
-      detail_more: "{diff} more than yesterday at this time", detail_less: "{diff} less than yesterday at this time", detail_same: "The same as yesterday at this time", detail_none: "No values from yesterday yet",
-      note_air: "air", note_humidity: "humidity {humidity}", note_max: "max {max}",
-      feels_like: "Feels like", feels_deadly_cold: "Dangerous cold", feels_very_cold: "Very cold", feels_cold: "Cold", feels_chilly: "Chilly", feels_cool: "Cool", feels_good: "Comfortable", feels_warm: "Warm", feels_hot: "Hot", feels_very_hot: "Very hot", feels_deadly_hot: "Dangerous heat",
-      sun_adds: "the sun adds {n}", sky_takes: "the clear sky takes {n}", wind_takes: "the wind takes {n}", damp_adds: "humidity adds {n}", dry_takes: "dry air takes {n}", why_none: "About the same as the air", why_colder: "{n} colder than the air", why_warmer: "{n} warmer than the air", why_station: "As your station works it out",
-      step_air: "Air", step_sun: "Sun", step_sky: "Night sky", step_humidity: "Humidity", step_wind: "Wind",
-      day_0: "Today", day_1: "Yesterday", day_2: "{weekday}", last_0: "Last 24 h", last_1: "24 h before", last_2: "48 h before",
-      humidity: "Humidity {humidity}", dew: "dew point {dew}",
-      field_min: "Lowest today", field_max: "Highest today", field_average: "Average today", field_dew: "Dew point", field_humidity: "Humidity", field_yesterday: "Yesterday now", field_before: "{weekday} now",
-      field_shade: "Feels, in the shade", field_sun: "Feels, in the sun", field_feels_max: "Felt at most", field_feels_min: "Felt at least", field_globe: "Black globe", field_wbgt: "WBGT", field_radiant: "Radiant heat", field_station: "Station says", field_wind: "Wind",
-      now: "Now",
-      alert_title: "Heat stress", alert_msg: "Drink, slow down. {shade} in the shade.", alert_title_cold: "Bitter cold", alert_msg_cold: "Cover your hands and face.", alert_title_frost: "Frost risk", alert_msg_frost: "{temperature} now. Cover the plants.",
-      no_sensor: "Choose a temperature sensor in the card settings.",
-    },
-    it: {
-      much_warmer: "Oggi molto più caldo", warmer: "Oggi più caldo", same: "Come ieri", colder: "Oggi più freddo", much_colder: "Oggi molto più freddo",
-      damper: "Oggi più umido", drier: "Oggi più secco",
-      level_freezing: "Sotto zero", level_cold: "Freddo", level_chilly: "Fresco", level_mild: "Mite", level_warm: "Caldo", level_hot: "Molto caldo",
-      detail_more: "{diff} in più di ieri a quest'ora", detail_less: "{diff} in meno di ieri a quest'ora", detail_same: "Uguale a ieri a quest'ora", detail_none: "Ancora nessun valore di ieri",
-      note_air: "aria", note_humidity: "umidità {humidity}", note_max: "massima {max}",
-      feels_like: "Percepita", feels_deadly_cold: "Freddo pericoloso", feels_very_cold: "Molto freddo", feels_cold: "Freddo", feels_chilly: "Freddino", feels_cool: "Fresco", feels_good: "Piacevole", feels_warm: "Tiepido", feels_hot: "Caldo", feels_very_hot: "Molto caldo", feels_deadly_hot: "Caldo pericoloso",
-      sun_adds: "il sole aggiunge {n}", sky_takes: "il cielo sereno toglie {n}", wind_takes: "il vento toglie {n}", damp_adds: "l'umidità aggiunge {n}", dry_takes: "l'aria secca toglie {n}", why_none: "Più o meno come l'aria", why_colder: "{n} più freddo dell'aria", why_warmer: "{n} più caldo dell'aria", why_station: "Calcolata dalla tua stazione",
-      step_air: "Aria", step_sun: "Sole", step_sky: "Cielo notturno", step_humidity: "Umidità", step_wind: "Vento",
-      day_0: "Oggi", day_1: "Ieri", day_2: "{weekday}", last_0: "Ultime 24 h", last_1: "24 h prima", last_2: "48 h prima",
-      humidity: "Umidità {humidity}", dew: "punto di rugiada {dew}",
-      field_min: "Minima oggi", field_max: "Massima oggi", field_average: "Media oggi", field_dew: "Punto di rugiada", field_humidity: "Umidità", field_yesterday: "Ieri a quest'ora", field_before: "{weekday} a quest'ora",
-      field_shade: "Percepita all'ombra", field_sun: "Percepita al sole", field_feels_max: "Percepita massima", field_feels_min: "Percepita minima", field_globe: "Globo nero", field_wbgt: "WBGT", field_radiant: "Calore radiante", field_station: "Per la stazione", field_wind: "Vento",
-      now: "Ora",
-      alert_title: "Stress da caldo", alert_msg: "Bevi, rallenta. {shade} all'ombra.", alert_title_cold: "Freddo pungente", alert_msg_cold: "Copri mani e viso.", alert_title_frost: "Rischio gelo", alert_msg_frost: "{temperature} adesso. Copri le piante.",
-      no_sensor: "Scegli un sensore di temperatura nelle impostazioni della card.",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("temperature");
   /* Up to which perceived temperature each word goes. Close to the classes of thermal stress used in Europe (UTCI). */
   const FEELS = [[-27, "deadly_cold"], [-13, "very_cold"], [0, "cold"], [9, "chilly"], [16, "cool"], [26, "good"], [30, "warm"], [35, "hot"], [41, "very_hot"], [Infinity, "deadly_hot"]];
   const FIELDS = ["min", "max", "average", "dew", "humidity", "yesterday", "before", "shade", "sun", "feels_max", "feels_min", "globe", "wbgt", "radiant", "station", "wind"];
@@ -48,24 +13,6 @@
     feels: ["feels_like", ...FEELS.map(([, k]) => `feels_${k}`), "sun_adds", "sky_takes", "wind_takes", "damp_adds", "dry_takes", "why_none", "why_colder", "why_warmer", "why_station", "step_air", "step_sun", "step_sky", "step_humidity", "step_wind"],
     values: ["day_0", "day_1", "day_2", "last_0", "last_1", "last_2", "humidity", "dew", ...FIELDS.map((k) => `field_${k}`), "now"],
     alert: ["alert_title", "alert_msg", "alert_title_cold", "alert_msg_cold", "alert_title_frost", "alert_msg_frost"],
-  };
-  const EDITOR = {
-    en: {
-      temp_entity: "Temperature", humidity_entity: "Humidity", wind_entity: "Wind speed", globe_entity: "Black globe temperature (BGT)", feels_entity: "Feels like of your station (optional)", wbgt_entity: "WBGT (optional)", globe_size: "Size of the globe (mm)",
-      feels: "Feels like", feels_sun: "In the sun, with the black globe", feels_shade: "In the shade", feels_station: "As my station says", feels_none: "Hidden", steps: "Show how it adds up: sun, humidity, wind",
-      ridges: "Ridges", lines: "Lines", stripes: "Stripes", layout: "Chart", both: "Temperature and humidity", temperature: "Temperature only", humidity: "Humidity only", none: "No chart",
-      window: "Compare", window_day: "Midnight to midnight", window_rolling: "The last 24 hours", units_C: "Celsius", units_F: "Fahrenheit", days: "The three days, with lowest and highest",
-      field_before: "Two days ago now", heat_from: "Heat from (°C, perceived)", cold_from: "Cold from (°C, perceived)", frost: "Warn about frost, too", frost_from: "Frost from (°C, air)",
-      _feels: "Feels like", _t_words: "Title texts", _t_feels: "Texts for feels like", _t_values: "Names of the values", _t_alert: "Warning texts",
-    },
-    it: {
-      temp_entity: "Temperatura", humidity_entity: "Umidità", wind_entity: "Velocità del vento", globe_entity: "Temperatura del globo nero (BGT)", feels_entity: "Percepita della stazione (facoltativa)", wbgt_entity: "WBGT (facoltativo)", globe_size: "Diametro del globo (mm)",
-      feels: "Percepita", feels_sun: "Al sole, con il globo nero", feels_shade: "All'ombra", feels_station: "Come dice la stazione", feels_none: "Nascosta", steps: "Mostra come si arriva al valore: sole, umidità, vento",
-      ridges: "Crinali", lines: "Linee", stripes: "Strisce", layout: "Grafico", both: "Temperatura e umidità", temperature: "Solo temperatura", humidity: "Solo umidità", none: "Nessun grafico",
-      window: "Confronta", window_day: "Da mezzanotte a mezzanotte", window_rolling: "Le ultime 24 ore", units_C: "Celsius", units_F: "Fahrenheit", days: "I tre giorni, con minima e massima",
-      field_before: "Due giorni fa a quest'ora", heat_from: "Caldo da (°C, percepiti)", cold_from: "Freddo da (°C, percepiti)", frost: "Avvisa anche per il gelo", frost_from: "Gelo da (°C, aria)",
-      _feels: "Percepita", _t_words: "Testi del titolo", _t_feels: "Testi della percepita", _t_values: "Nomi dei valori", _t_alert: "Testi avviso",
-    },
   };
   const OPTIONS = {
     feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],

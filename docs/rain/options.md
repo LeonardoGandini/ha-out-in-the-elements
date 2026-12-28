@@ -100,7 +100,7 @@ Any other mix works too.
 | `alert_from`  | 0 to 100                           | `30`                  | Show the bar from this intensity, in mm/h |
 | `alert_color` | `level`, `red`, or any CSS color   | `level`               | `level` follows the intensity: yellow, orange, red |
 | `units`       | `auto`, `mm`, `in`                 | `auto`                | `auto` uses the unit of your sensors |
-| `language`    | `auto`, `en`, `it`                 | `auto`                | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
+| `language`    | `auto`, or a [language](../../translations) such as `it` | `auto`                | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `show_header` | boolean                            | `true`                | `false` hides title and time, same as an empty title |
 | `texts`       | object                             |                       | See below |
 
@@ -116,7 +116,7 @@ Leave a text out to keep the default in the chosen language. The visual editor l
 | --------- | ---- |
 | Headline  | `rain_drizzle`, `rain_light`, `rain_moderate`, `rain_heavy`, `rain_very_heavy`, `rain_burst`, `rain_stopped`, `dry_for`, `dry_unknown` |
 | Detail    | `detail_since`, `detail_today`, `detail_hour`, `detail_stopped`, `detail_last`, `detail_last_today`, `detail_last_day`, `detail_none`, `now_peak`, `now_today` |
-| Values    | `field_` plus the name of a value, such as `field_today`, and `field_last_event` |
+| Values    | `field_` plus the name of a value, such as `field_today`, `field_last_event`, and `short_days` and `short_hours` for a length of time |
 | Chart     | `days_title`, `days_wet`, `axis_now`, `axis_today` |
 | Warning   | `alert_title`, `alert_heavy`, `alert_very_heavy`, `alert_burst`, and the same three with `_msg` for the text on the right |
 

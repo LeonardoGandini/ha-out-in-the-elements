@@ -97,7 +97,7 @@ Colors: `red`, `orange`, `yellow`, `pink`, `purple`, `blue`, `white`, `terracott
 | `look`           | `scene`, `plain`                   | `scene`          | Sky with day and night, or the colors of your theme |
 | `ground`         | `auto`, `soil`, `shelf`            | `auto`           | `auto` is a shelf when all plants are in pots |
 | `motion`         | `full`, `still`                    | `full`           | A light breeze, or a picture |
-| `language`       | `auto`, `en`, `it`                 | `auto`           | `auto` follows Home Assistant |
+| `language`       | `auto`, or a [language](../../translations) such as `it` | `auto`           | `auto` follows Home Assistant |
 | `texts`          | object                             |                  | See below |
 
 ### Last watering

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { single } from '../build.mjs';
 
 // The card is a plain browser script, so give it the few globals it needs to load.
 const registry = new Map();
@@ -9,7 +9,7 @@ const context = {
   HTMLElement: class {}, CustomEvent: class {}, window: {}, console: { info() {}, warn() {} }, Intl, Date, Math,
   customElements: { get: (k) => registry.get(k), define: (k, v) => registry.set(k, v) },
 };
-vm.runInNewContext(readFileSync(new URL('../src/cards/mai-ha-solar-card.js', import.meta.url), 'utf8'), context);
+vm.runInNewContext(single('solar'), context);
 const Card = registry.get('mai-ha-solar-card');
 const { TEXTS, TEXT_GROUPS, elevation, clearSky, sunDay, sunWindow, moon, moonPhase, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow, DEFAULTS } = Card.lib;
 
@@ -78,10 +78,7 @@ test('light states', () => {
     'light_twilight', 'light_twilight', 'light_dull', 'light_bright', 'light_direct']);
 });
 
-test('English and Italian have the same texts and values', () => {
-  const values = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
-  assert.equal(Object.keys(TEXTS.en).join(), Object.keys(TEXTS.it).join());
-  for (const k of Object.keys(TEXTS.en)) assert.equal(values(TEXTS.en[k]), values(TEXTS.it[k]), k);
+test('the editor only offers texts that the card has', () => {
   for (const k of Object.values(TEXT_GROUPS).flat()) assert.ok(TEXTS.en[k], k);
 });
 

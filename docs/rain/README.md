@@ -20,7 +20,7 @@ When the rain stops the water calms down. After that the card counts the dry day
 
 ![Six more looks: beads on a window, drops on strings, drips, a dot screen, wet ground and slanted lines](looks.png)
 
-Choose the look, values, units and texts in the visual editor. **No code needed.** English and Italian included.
+Choose the look, values, units and texts in the visual editor. **No code needed.**
 
 It works with any rain gauge that measures the intensity or the rain of the day. It was made with an Ecowitt station in mind, with a classic gauge or a piezo one.
 

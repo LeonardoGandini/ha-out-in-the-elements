@@ -1,5 +1,6 @@
 name: Validate
 
+# Tests every push and pull request. After a merge into main it also builds dist/ and saves it.
 on:
   push:
   pull_request:
@@ -15,7 +16,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm test
+      - name: Check the translations
+        run: node test/translations.mjs
+      - name: Test the cards
+        env:
+          DIST: later
+        run: npm test
 
   hacs:
     runs-on: ubuntu-latest
@@ -23,3 +29,29 @@ jobs:
       - uses: hacs/action@main
         with:
           category: plugin
+
+  build:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: build
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node build.mjs
+      - name: Save what changed
+        run: |
+          git add --all dist dev/index.html hacs.json README.md
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "Build the cards"
+          git push

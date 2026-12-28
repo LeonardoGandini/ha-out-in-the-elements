@@ -11,137 +11,20 @@
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
   /* ------------------------------------------------------------------ */
-  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const TEXTS = {
-    en: {
-      rain_drizzle: "Drizzle",
-      rain_light: "Light rain",
-      rain_moderate: "Moderate rain",
-      rain_heavy: "Heavy rain",
-      rain_very_heavy: "Very heavy rain",
-      rain_burst: "Cloudburst",
-      rain_stopped: "Rain stopped",
-      dry_for: "Dry for {time}",
-      dry_unknown: "No rain",
-      detail_since: "Raining since {start}",
-      detail_today: "{today} so far today",
-      detail_hour: "{hour} over the last hour",
-      detail_stopped: "At {end}, after {event}",
-      detail_last: "Last rain on {date}, {end}",
-      detail_last_today: "Last rain at {end}",
-      detail_last_day: "Last rain on {date}",
-      detail_none: "Nothing measured lately",
-      now_peak: "peak {peak} at {peak_time}",
-      now_today: "today",
-      field_rate: "Intensity",
-      field_hour: "Last hour",
-      field_today: "Today",
-      field_h24: "24 hours",
-      field_event: "This event",
-      field_last_event: "Last event",
-      field_week: "This week",
-      field_month: "{month}",
-      field_year: "{year}",
-      field_total: "Total",
-      field_peak: "Peak",
-      days_title: "Last 30 days",
-      days_wet: "rain on {days} days",
-      axis_now: "Now",
-      axis_today: "Today",
-      alert_title: "{rate}, {level}",
-      alert_heavy: "intense",
-      alert_heavy_msg: "Roads may be slippery",
-      alert_very_heavy: "very intense",
-      alert_very_heavy_msg: "Water on the roads",
-      alert_burst: "extreme",
-      alert_burst_msg: "Risk of flooding",
-      no_sensor: "Choose the rain rate or the daily rain sensor in the card settings",
-    },
-    it: {
-      rain_drizzle: "Pioviggine",
-      rain_light: "Pioggia debole",
-      rain_moderate: "Pioggia moderata",
-      rain_heavy: "Pioggia forte",
-      rain_very_heavy: "Pioggia molto forte",
-      rain_burst: "Nubifragio",
-      rain_stopped: "Pioggia finita",
-      dry_for: "Asciutto da {time}",
-      dry_unknown: "Niente pioggia",
-      detail_since: "Piove dalle {start}",
-      detail_today: "{today} finora oggi",
-      detail_hour: "{hour} nell'ultima ora",
-      detail_stopped: "Alle {end}, dopo {event}",
-      detail_last: "Ultima pioggia il {date}, {end}",
-      detail_last_today: "Ultima pioggia alle {end}",
-      detail_last_day: "Ultima pioggia il {date}",
-      detail_none: "Nessuna misura recente",
-      now_peak: "picco {peak} alle {peak_time}",
-      now_today: "oggi",
-      field_rate: "Intensità",
-      field_hour: "Ultima ora",
-      field_today: "Oggi",
-      field_h24: "24 ore",
-      field_event: "Questo evento",
-      field_last_event: "Ultimo evento",
-      field_week: "Settimana",
-      field_month: "{month}",
-      field_year: "{year}",
-      field_total: "Totale",
-      field_peak: "Picco",
-      days_title: "Ultimi 30 giorni",
-      days_wet: "pioggia in {days} giorni",
-      axis_now: "Ora",
-      axis_today: "Oggi",
-      alert_title: "{rate}, {level}",
-      alert_heavy: "intensa",
-      alert_heavy_msg: "Strade scivolose",
-      alert_very_heavy: "molto intensa",
-      alert_very_heavy_msg: "Acqua sulle strade",
-      alert_burst: "estrema",
-      alert_burst_msg: "Rischio allagamenti",
-      no_sensor: "Scegli il sensore dell'intensità o della pioggia di oggi nelle impostazioni della card",
-    },
-  };
+  const { TEXTS, EDITOR } = wordsOf("rain");
 
   const TEXT_GROUPS = {
     rain: ["rain_drizzle", "rain_light", "rain_moderate", "rain_heavy", "rain_very_heavy", "rain_burst", "rain_stopped", "dry_for", "dry_unknown",
       "detail_since", "detail_today", "detail_hour", "detail_stopped", "detail_last", "detail_last_today", "detail_last_day", "detail_none", "now_peak", "now_today"],
-    values: ["field_rate", "field_hour", "field_today", "field_h24", "field_event", "field_last_event", "field_week", "field_month", "field_year", "field_total", "field_peak",
+    values: ["field_rate", "field_hour", "field_today", "field_h24", "field_event", "field_last_event", "field_week", "field_month", "field_year", "field_total", "field_peak", "short_days", "short_hours",
       "days_title", "days_wet", "axis_now", "axis_today"],
     alert: ["alert_title", "alert_heavy", "alert_heavy_msg", "alert_very_heavy", "alert_very_heavy_msg", "alert_burst", "alert_burst_msg"],
   };
 
-  /* Labels used in the visual editor */
-  const EDITOR = {
-    en: {
-      name: "Title (empty = no title)", language: "Language", units: "Units", auto: "Same as Home Assistant", mm: "Millimeters", in: "Inches",
-      rate_entity: "Rain rate (intensity)", state_entity: "Raining now (on/off)", hourly_entity: "Last hour", daily_entity: "Today", h24_entity: "Last 24 hours",
-      event_entity: "Rain event", weekly_entity: "Week", monthly_entity: "Month", yearly_entity: "Year", total_entity: "Total",
-      layout: "Layout", horizon: "Horizon", layers: "Layers", both: "Horizon on layers",
-      rain_style: "How the rain looks", drip: "Drips", drops: "Drops", dots: "Dots", lines: "Lines",
-      reflection: "Wet ground that reflects", motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None",
-      window: "Hours in the chart", show_header: "Show title and time", fields: "Values", rows: "Layers, from top to bottom", days: "Last 30 days", totals: "Week, month and year",
-      alert: "Show a warning bar on top", alert_from: "Show it from (mm/h)", alert_color: "Bar color", level: "Follow the intensity", red: "Always red",
-      _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Warning bar", _t_rain: "Rain texts", _t_values: "Names of the values", _t_alert: "Warning texts", _default: "Default",
-      w_auto: "Follow the rain", w_3: "3 hours", w_12: "12 hours", w_24: "24 hours", w_72: "3 days", w_192: "8 days",
-    },
-    it: {
-      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", units: "Unità", auto: "Come Home Assistant", mm: "Millimetri", in: "Pollici",
-      rate_entity: "Intensità della pioggia", state_entity: "Sta piovendo (on/off)", hourly_entity: "Ultima ora", daily_entity: "Oggi", h24_entity: "Ultime 24 ore",
-      event_entity: "Evento di pioggia", weekly_entity: "Settimana", monthly_entity: "Mese", yearly_entity: "Anno", total_entity: "Totale",
-      layout: "Disposizione", horizon: "Orizzonte", layers: "Strati", both: "Orizzonte sugli strati",
-      rain_style: "Aspetto della pioggia", drip: "Colature", drops: "Gocce", dots: "Puntini", lines: "Linee",
-      reflection: "Terreno bagnato che riflette", motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno",
-      window: "Ore nel grafico", show_header: "Mostra titolo e ora", fields: "Valori", rows: "Strati, dall'alto in basso", days: "Ultimi 30 giorni", totals: "Settimana, mese e anno",
-      alert: "Mostra una barra di avviso in alto", alert_from: "Mostra da (mm/h)", alert_color: "Colore della barra", level: "Segui l'intensità", red: "Sempre rosso",
-      _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra di avviso", _t_rain: "Testi pioggia", _t_values: "Nomi dei valori", _t_alert: "Testi avviso", _default: "Predefinito",
-      w_auto: "Segui la pioggia", w_3: "3 ore", w_12: "12 ore", w_24: "24 ore", w_72: "3 giorni", w_192: "8 giorni",
-    },
-  };
-
   const OPTIONS = {
-    language: ["auto", "en", "it"],
+    language: LANGUAGES,
     units: ["auto", "mm", "in"],
     layout: ["layers", "both", "horizon"],
     rain_style: ["drops", "drip", "dots", "lines"],
@@ -639,10 +522,9 @@
     }
 
     /* ---- Words and numbers ---- */
-    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
-    /* English (GB) keeps its own way of writing, unless the card speaks another language */
-    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
-    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _lang() { const c = this._config.language; return languageOf(c && c !== "auto" ? c : this._hass.language); }
+    _locale() { return localeOf(this._hass, this._lang()); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
     _ampm() {
       const h = this._hass.locale || {}, f = h.time_format;
       if (f === "12" || f === "24") return f === "12";
@@ -666,7 +548,7 @@
     /* "6 days", "5 hours" */
     _long(ms) { return ms >= DAY ? this._unit(Math.floor(ms / DAY), "day") : ms >= HOUR ? this._unit(Math.floor(ms / HOUR), "hour") : this._unit(Math.max(1, Math.floor(ms / MIN)), "minute"); }
     /* "6 d 17 h" */
-    _short(ms) { const d = Math.floor(ms / DAY), h = Math.floor((ms % DAY) / HOUR); return d ? `${d} ${this._lang() === "it" ? "g" : "d"} ${h} h` : `${h} h`; }
+    _short(ms) { const d = Math.floor(ms / DAY), h = Math.floor((ms % DAY) / HOUR); return this._raw(d ? "short_days" : "short_hours").replace("{days}", d).replace("{hours}", h); }
 
     /* ---- Building the card ---- */
     _update() {
@@ -1007,7 +889,7 @@
   function editorSchema(E, X, c = {}) {
     const layout = c.layout || DEFAULTS.layout, horizon = layout === "horizon", ready = !!(c.rate_entity || c.daily_entity);
     const sensor = (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } }), toggle = (name) => ({ name, selector: { boolean: {} } });
-    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value: String(value), label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : name === "window" ? E[`w_${value}`] : E[value] })) } } });
+    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value: String(value), label: name === "language" && value !== "auto" ? languageName(value) : name === "window" ? E[`w_${value}`] : E[value] })) } } });
     const many = (name, list) => ({ name, selector: { select: { multiple: true, mode: "dropdown", options: list.map((value) => ({ value, label: { month: E.monthly_entity, year: E.yearly_entity }[value] || X[`field_${value}`] })) } } });
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
@@ -1038,7 +920,7 @@
     _place() { return (this._hass.config || {}).location_name || ""; }
     _render() {
       if (!this._config || !this._hass) return;
-      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      const lang = languageOf(this._hass.language);
       if (!this._form) {
         this._form = document.createElement("ha-form");
         this._form.addEventListener("value-changed", (e) => {
