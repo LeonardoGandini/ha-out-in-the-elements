@@ -36,6 +36,23 @@ plants:
     too_wet_above: 60
 ```
 
+Hanging plants, one of them on a wall shelf, and a fern on a plant stand:
+
+```yaml
+type: custom:mai-ha-plant-card
+name: Living room
+plants:
+  - entity: sensor.soil_moisture_1
+    name: Pothos
+  - entity: sensor.soil_moisture_2
+    name: Ivy
+    mount: shelf
+    place: ceramic
+  - entity: sensor.soil_moisture_3
+    name: Fern
+    mount: stand
+```
+
 A red banner with your own message, the percentage over the plants and a calendar page for the last watering:
 
 ```yaml
@@ -61,7 +78,8 @@ plants:
 | `entity`         | sensor                                       | required            | Soil moisture in percent |
 | `name`           | text                                         | name of the sensor  | Shown under the plant |
 | `plant`          | see below                                    | from the name       | The drawing. "Basil" or "Basilico" gets the herb, a name the card doesn't know gets the leafy plant |
-| `place`          | `ground`, `pot`, `ceramic`, `glass`, `box`   | `ground`            | In the ground, terracotta pot, ceramic vase, glass jar, wooden box |
+| `place`          | `ground`, `pot`, `ceramic`, `glass`, `box`   | `pot` for hanging plants, `ground` for the others | In the ground, terracotta pot, ceramic vase, glass jar, wooden box |
+| `mount`          | `none`, `cords`, `shelf`, `stand`            | `cords` for hanging plants, `none` for the others | Standing, hanging on cords, on a wall shelf, on a plant stand. Not used in the ground |
 | `color`          | color                                        | depends on the plant | Flowers, tomatoes, or the flower of the cactus |
 | `pot_color`      | color                                        | depends on the pot  | Not used in the ground |
 | `dry_below`      | 0 to 99                                      | same as the card    | Own limit for this plant |
@@ -72,6 +90,7 @@ plants:
 | Plants | Flowers |
 | ------ | ------- |
 | `leafy`, `monstera`, `fern`, `snake`, `herb`, `tomato`, `cactus`, `bonsai` | `tulip`, `daisy`, `sunflower`, `lavender`, `rose`, `orchid` |
+| Hanging: `pothos`, `ivy`, `pearls`, `hearts`, `spider`, `tradescantia` | Hanging: `petunia`, `fuchsia` |
 
 Colors: `red`, `orange`, `yellow`, `pink`, `purple`, `blue`, `white`, `terracotta`, `cream`, `indigo`, `sage`, `black`, or any CSS color.
 

@@ -130,6 +130,7 @@
 
   /* The drawing that fits a name, in English and Italian */
   const GUESS = [
+    ["pothos", /pot(h)?os\b|photos\b|scindaps|epipremn|philodendr|filodendr/], ["ivy", /\bivy\b|\bedera\b|\bhedera\b/], ["pearls", /pearls|\bperle\b|senecio/], ["hearts", /of hearts|di cuori|ceropegia/], ["spider", /spider|clorofito|chloroph|falangio/], ["tradescantia", /tradescant|wandering|\bmiseria\b/], ["petunia", /petuni|surfini/], ["fuchsia", /fuchsi|fucsi/],
     ["monstera", /monstera/], ["fern", /fern\b|ferns\b|felc[ei]/], ["snake", /snake|sansev|suocera/], ["tomato", /tomato|pomodor|pepper|peperon|chil[il]/], ["cactus", /cact|succulent|grass[ae]\b|aloe/],
     ["tulip", /tulip/], ["daisy", /dais|margherit|c[h]?amom/], ["sunflower", /sunflower|girasol/], ["lavender", /lavend|lavand/], ["orchid", /orchid/], ["rose", /\bros(e|es|a|aio|ai)\b/],
     ["herb", /basil|\bmint\b|\bmenta\b|parsley|prezzemol|herb|\berb[ae]\b|oregan|thyme|\btimo\b|\bsage\b|salvia|rosemary|rosmarin|coriand/], ["bonsai", /bonsai|\btree\b|alber|olive\b|uliv|oliv[oi]\b|lemon|limon/],
@@ -186,8 +187,13 @@
 
   const BROWN = "#8b6239", STRAW = "#cba441", LIME = "#a9b53f", DEEP = "#0b4038", SUN = "#d9ee82";
 
+  /* Any angle as -180 to 180 */
+  const turned = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
+
   class Sketch {
-    constructor(health, { seed = 1, color, soak = 0, floor = () => -2 } = {}) {
+    /* `drop` is the room under the rim of the pot, for the plants that hang */
+    constructor(health, { seed = 1, color, soak = 0, drop = 60, floor = () => -2 } = {}) {
+      this.drop = drop;
       const h = (this.h = clamp(health)), k = (this.soak = clamp(soak));
       this.d = Math.max(Math.pow(1 - h, 1.65), 0.44 * k); this.greens = 0; this.size = lerp(0.88, 1.03, h); this.plump = lerp(0.52, 1, Math.pow(h, 0.75)); this.bloom = clamp((h - 0.08) / 0.85) * (1 - 0.5 * k);
       this.seed = seed; this.color = color; this.floor = floor; this.out = ""; this.top = -20; this.lost = 0;
@@ -226,6 +232,21 @@
       pts.forEach((q) => this.see(q));
       return pts;
     }
+    /* An arm that climbs over the rim and hangs. `to` is where it falls, `up` how high it rises first, `len` its part of the way to the ground.
+       The drier, the shorter, and the closer to the pot. */
+    vine({ x = 0, to, up = 12, len = 0.8, i = 0, wave = 2, n = 0 }) {
+      const h = this.h, s = to < 0 ? -1 : 1, k = 1 - this.d, ph = i * 2.1 + this.seed * 1.3, X = to * lerp(0.8, 1, k), U = up * lerp(0.3, 1, k), end = Math.max(4, len * this.drop * lerp(0.56, 1, Math.sqrt(h))), way = [];
+      for (let j = 0; j <= 14; j++) { const t = j / 14, u = 1 - t, b = (p, q, r, v) => u * u * u * p + 3 * u * u * t * q + 3 * u * t * t * r + t * t * t * v; way.push([b(x, lerp(x, X, 0.3), X, X), b(0, -U * 1.35, -U * 1.3, 3)]); }
+      for (let y = 6; y <= end; y += 3) way.push([X + s * 2.2 * (y / 60) + wave * Math.sin(y / 13 + ph) * clamp(y / 26), y]);
+      /* On the ground it goes on sideways */
+      let over = 0; for (const p of way) if (p[1] > this.drop) { over += p[1] - this.drop; p[1] = this.drop; p[0] += s * Math.min(26, over * 0.5); }
+      const far = [0]; for (let j = 1; j < way.length; j++) far.push(far[j - 1] + Math.hypot(way[j][0] - way[j - 1][0], way[j][1] - way[j - 1][1]));
+      const all = far[far.length - 1], N = n || Math.max(8, Math.round(all / 6)), pts = [];
+      for (let j = 0, m = 0; j <= N; j++) { const f = (all * j) / N; while (m < far.length - 2 && far[m + 1] < f) m++; const q = clamp((f - far[m]) / (far[m + 1] - far[m] || 1)); pts.push([lerp(way[m][0], way[m + 1][0], q), lerp(way[m][1], way[m + 1][1], q), 0, j / N]); }
+      let last = s * 40; pts.forEach((p, j) => { const a = pts[Math.max(0, j - 1)], b = pts[Math.min(N, j + 1)]; let ang = Math.atan2(b[0] - a[0], a[1] - b[1]) / RAD; while (ang - last > 180) ang -= 360; while (ang - last < -180) ang += 360; p[2] = last = ang; this.see(p); });
+      return pts;
+    }
+    long(pts) { let l = 0; for (let j = 1; j < pts.length; j++) l += Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]); return l; }
     on(pts, q) { const i = clamp(q) * (pts.length - 1), a = Math.min(pts.length - 2, Math.floor(i)), k = i - a, A = pts[a], B = pts[a + 1]; return [lerp(A[0], B[0], k), lerp(A[1], B[1], k), lerp(A[2], B[2], k)]; }
     /* A long shape along a stem, `w(q)` wide */
     ribbon(pts, w) {
@@ -241,7 +262,7 @@
     }
 
     /* One leaf: a flat shape with a darker half */
-    leaf(p, a, len, w, { c = "#2f9b57", tone = 0, rib = 0, limp = 0.78, shape = "oval", lost } = {}) {
+    leaf(p, a, len, w, { c = "#2f9b57", tone = 0, rib = 0, limp = 0.78, shape = "oval", stripe, lost } = {}) {
       if (lost !== undefined && !this.keep(lost)) return;
       w *= this.plump / 2; len *= lerp(0.86, 1, this.h); a = this.hang(p, a, this.d * limp, len);
       const s = a < 0 ? -1 : 1, curl = s * (0.06 + this.d * 0.3), P = (u, v) => xy(from(p[0], p[1], a, u * len, v * w + u * u * curl * len * 0.5));
@@ -250,7 +271,7 @@
       this.see(from(p[0], p[1], a, len));
       this.fill(`M${P(0, 0)}${half(-s)}${back}Z`, col);
       this.fill(`M${P(0, 0)}${half(s)}${back}Z`, mix(col, this.h < 0.3 ? "#4a2f1c" : DEEP, 0.24));
-      if (rib) this.line(`M${P(0, 0)}Q${P(0.5, 0)} ${P(0.86, 0)}`, mix(col, SUN, 0.45), rib);
+      if (rib) this.line(`M${P(0, 0)}Q${P(0.5, 0)} ${P(0.86, 0)}`, stripe || mix(col, SUN, 0.45), rib);
     }
     /* Dry leaves on the ground */
     fallen(c = BROWN, wide = 30) {
@@ -442,6 +463,141 @@
         pad(28, -43, 38, -0.04, 1); pad(-26, -55, 42, 0.02, 2); pad(1, -70, 48, 0.1, 3);
       },
     },
+    /* ---- Hanging plants: long arms over the rim of the pot ---- */
+    pothos: {
+      type: "plant", trail: true,
+      draw(g) {
+        const c = "#3a9d52";
+        [[-10, -34, 15, 0.7, -0.2], [11, 35, 16, 0.8, -0.2], [-6, -39, 21, 0.96, 0], [7, 40, 20, 0.62, 0.02], [-3, -23, 11, 0.26, 0.08], [5, 21, 11, 0.4, 0.1]].forEach(([x, to, up, len, tone], i) => {
+          const pts = g.vine({ x, to, up, len, i }), long = g.long(pts), n = Math.max(3, Math.round(long / 12.5));
+          g.line(soft(pts), g.green("#5f9a48", tone - 0.06), 2);
+          for (let k = 0; k < n; k++) { const q = lerp(0.2, 0.95, k / (n - 1)), p = g.on(pts, q), s = (k + i) % 2 ? 1 : -1; g.leaf(p, turned(p[2] + s * 50), lerp(19, 13, q), lerp(18, 13, q), { c, tone: tone + (k % 3 ? 0 : 0.1), rib: i > 1 ? 1.1 : 0, shape: "heart", limp: 0.4, lost: i * 11 + k }); }
+          const p = pts[pts.length - 1]; g.leaf(p, turned(p[2]), 11, 9, { c, tone: tone + 0.3 * g.h, shape: "heart", limp: 0 });
+        });
+        [[-70, 21, -0.14], [68, 22, -0.14], [-40, 23, 0], [38, 22, 0.02], [-6, 25, 0.12]].forEach(([a, len, tone], i) => g.leaf([a * 0.12, -2], a, len, 19, { c, tone, rib: 1.1, shape: "heart", limp: 0.62, lost: 90 + i }));
+      },
+    },
+    ivy: {
+      type: "plant", trail: true,
+      draw(g) {
+        const c = "#1f7a4d", star = (p, a, size, tone, lost) => {
+          if (!g.keep(lost)) return;
+          const len = size * lerp(0.8, 1, g.h), w = len * lerp(0.6, 1, g.plump);
+          a = g.hang(p, turned(a), g.d * 0.4, len);
+          /* Five points, two on each side and the tip */
+          const P = (u, v) => xy(from(p[0], p[1], a, u * len, v * w)), side = (k) => `Q${P(-0.24, 0.2 * k)} ${P(-0.16, 0.56 * k)}Q${P(0.06, 0.52 * k)} ${P(0.17, 0.36 * k)}Q${P(0.3, 0.62 * k)} ${P(0.52, 0.64 * k)}Q${P(0.52, 0.36 * k)} ${P(0.58, 0.24 * k)}Q${P(0.8, 0.16 * k)} ${P(1, 0)}`;
+          const s = a < 0 ? -1 : 1, col = g.green(c, tone), all = `M${P(0, 0)}${side(1)}L${P(0, 0)}${side(-1)}Z`;
+          g.line(all, g.green("#dbe3a6", tone < 0 ? tone : 0), 1.7); g.fill(all, col); g.fill(`M${P(0, 0)}${side(s)}Z`, mix(col, g.h < 0.3 ? "#4a2f1c" : DEEP, 0.24));
+          g.line(`M${P(0.02, 0)}L${P(0.8, 0)}M${P(0.05, 0)}L${P(0.4, 0.46)}M${P(0.05, 0)}L${P(0.4, -0.46)}`, mix(col, SUN, 0.4), 0.7);
+          g.see(from(p[0], p[1], a, len));
+        };
+        [[-11, -31, 12, 0.78, -0.2], [11, 33, 13, 0.9, -0.2], [-7, -39, 18, 0.94, 0], [8, 40, 18, 0.7, 0], [-3, -23, 10, 0.5, 0.06], [2, 6, 8, 0.24, 0.12], [6, 21, 10, 0.42, 0.08]].forEach(([x, to, up, len, tone], i) => {
+          const pts = g.vine({ x, to, up, len, i, wave: 2.6 }), n = Math.max(3, Math.round(g.long(pts) / 9.5));
+          g.line(soft(pts), g.green("#6a7f4a", tone - 0.1), 1.5);
+          for (let k = 0; k < n; k++) { const q = lerp(0.14, 1, k / (n - 1)), p = g.on(pts, q), s = (k + i) % 2 ? 1 : -1, last = k === n - 1; star(p, p[2] + (last ? 0 : s * 62), lerp(13.5, 9.5, q), tone + (last ? 0.2 * g.h : k % 3 ? 0 : 0.08), i * 13 + k); }
+        });
+        [[-62, 15, -0.1], [60, 15, -0.1], [-26, 17, 0], [28, 16, 0.05], [2, 17, 0.12]].forEach(([a, len, tone], i) => star([a * 0.16, -1], a, len, tone, 120 + i));
+      },
+    },
+    pearls: {
+      type: "plant", trail: true,
+      draw(g) {
+        const c = "#5cab62", beads = (list, tone) => {
+          const col = g.green(c, tone), all = (dx, dy, k) => list.map(([x, y, r]) => { const R = n1(r * k); return `M${n1(x + dx * r - R)} ${n1(y + dy * r)}a${R} ${R} 0 1 0 ${n1(R * 2)} 0a${R} ${R} 0 1 0 ${n1(-R * 2)} 0Z`; }).join("");
+          g.fill(all(0, 0, 1), mix(col, g.h < 0.3 ? "#4a2f1c" : DEEP, 0.26)); g.fill(all(-0.16, -0.16, 0.8), col); g.fill(all(-0.34, -0.36, 0.24), mix(col, "#f4ffd8", 0.62));
+        };
+        [[-12, -27, 9, 0.62, -0.2], [12, 28, 9, 0.74, -0.2], [-9, -33, 12, 0.96, -0.08], [9, 34, 12, 0.88, -0.08], [-7, -39, 15, 0.72, 0.04], [7, 40, 15, 0.6, 0.04], [-4, -19, 8, 0.44, 0], [4, 14, 8, 0.6, 0], [-1, -8, 7, 0.68, 0.06], [2, 4, 7, 0.34, 0.1], [6, 23, 9, 0.4, 0.1]].forEach(([x, to, up, len, tone], i) => {
+          const pts = g.vine({ x, to, up, len, i, wave: 1.1 }), n = Math.max(3, Math.round(g.long(pts) / 5.6)), list = [];
+          g.line(soft(pts), g.green("#6f9a5c", tone - 0.1), 0.9);
+          for (let k = 0; k < n; k++) { const q = lerp(0.06, 1, k / (n - 1)), p = g.on(pts, q); if (g.keep(i * 17 + k)) list.push([p[0] + (k % 2 ? 1.3 : -1.3), p[1], lerp(3.5, 2.4, q) * lerp(0.55, 1, g.plump)]); }
+          beads(list, tone);
+        });
+        beads(Array.from({ length: 24 }, (_, i) => { const u = (i % 8) / 7 - 0.5, row = Math.floor(i / 8); return [u * (36 - row * 9) + row, -1 - row * 3.6 * lerp(0.6, 1, g.h) - (0.25 - u * u) * 8, 3.6 * lerp(0.55, 1, g.plump)]; }), 0.05); g.see([0, -16]);
+      },
+    },
+    hearts: {
+      type: "plant", trail: true,
+      draw(g) {
+        const c = "#3c7f69";
+        [[-10, -30, 10, 0.84, -0.16], [10, 31, 11, 0.94, -0.16], [-7, -38, 15, 0.97, 0], [7, 39, 15, 0.78, 0], [-3, -21, 9, 0.62, 0.04], [4, 20, 9, 0.7, 0.04], [-1, -8, 8, 0.4, 0.08], [2, 8, 8, 0.54, 0.08]].forEach(([x, to, up, len, tone], i) => {
+          const pts = g.vine({ x, to, up, len, i, wave: 1.8 }), n = Math.max(2, Math.round(g.long(pts) / 14));
+          g.line(soft(pts), g.petal("#7d3f60", tone), 1.1);
+          for (let k = 0; k < n; k++) {
+            const q = lerp(0.16, 0.97, k / (n - 1)), p = g.on(pts, q), z = lerp(10.5, 7.5, q);
+            for (const s of [-1, 1]) g.leaf(p, turned(p[2] + s * 54), z, z * 1.12, { c: (k + i + (s > 0)) % 5 ? c : "#a8527f", tone, rib: 0.9, shape: "heart", limp: 0.3, lost: i * 9 + k * 2 + (s > 0) });
+          }
+        });
+        [[-66, 13], [64, 13], [-34, 14], [30, 14], [0, 15]].forEach(([a, len], i) => g.leaf([a * 0.14, 0], a, len, len * 1.1, { c, tone: i > 2 ? 0.1 : -0.06, rib: 0.9, shape: "heart", limp: 0.6, lost: 80 + i }));
+      },
+    },
+    spider: {
+      type: "plant", trail: true,
+      draw(g) {
+        const c = "#4aa353", blade = (pts, w, tone) => { const shape = (k) => (q) => k * w * lerp(0.6, 1, g.plump) * Math.pow(Math.sin(Math.PI * clamp(0.22 + q * 0.78)), 0.8) + 0.3; g.fill(g.ribbon(pts, shape(1)), g.green(c, tone)); g.fill(g.ribbon(pts, shape(0.36)), g.green("#eef0bd", Math.min(0, tone))); };
+        /* Young plants at the end of long arms */
+        [[-5, -37, 27, 0.8, -1], [6, 38, 30, 0.66, 1], [3, 20, 20, 0.86, 1]].forEach(([x, to, up, len, s], i) => {
+          const pts = g.vine({ x, to, up, len, i, wave: 1.4 }), p = pts[pts.length - 1];
+          g.line(soft(pts), g.green("#c3bd68"), 1.5);
+          for (const [b, l, t] of [[-96, 14, -0.16], [96, 14, -0.16], [-58, 18, -0.04], [58, 18, -0.04], [-24, 17, 0.08], [22, 18, 0.08]]) { if (!g.keep(i * 6 + b)) continue; const q = g.stem({ x: p[0], y: p[1], a: b, len: l, bend: b * 0.9, limp: 0.3, n: 6 }); blade(q, 4, t); }
+          if (g.h > 0.6) for (const q of [0.62, 0.8]) { const f = g.on(pts, q); g.head([f[0] + s * 3, f[1], 0], 3.4, (z) => { g.ring(6, z, z * 0.6, g.petal("#ffffff")); g.dot([0, 0], z * 0.26, "#ffc62e"); }); }
+        });
+        [[-9, -37, 19, 0.36, -0.22], [9, 38, 20, 0.34, -0.22], [-6, -30, 25, 0.24, -0.1], [6, 31, 26, 0.22, -0.1], [-4, -39, 31, 0.14, 0], [4, 38, 33, 0.12, 0], [-7, -23, 16, 0.3, 0.04], [7, 24, 16, 0.26, 0.04], [-1, -13, 32, 0.02, 0.06], [2, 14, 35, 0, 0.1], [-2, -10, 14, 0.2, 0.12]].forEach(([x, to, up, len, tone], i) => { if (i < 8 || g.keep(60 + i)) blade(g.vine({ x, to, up, len, i, wave: 0, n: 12 }), 6.4, tone); });
+      },
+    },
+    tradescantia: {
+      type: "plant", trail: true,
+      draw(g) {
+        const c = "#7a4a94", stripe = g.green("#b9d3b4");
+        [[-11, -32, 13, 0.6, -0.2], [11, 33, 14, 0.76, -0.2], [-7, -39, 19, 0.86, -0.04], [8, 40, 19, 0.56, -0.04], [-4, -22, 12, 0.46, 0.04], [5, 20, 12, 0.36, 0.06], [0, -4, 9, 0.24, 0.1]].forEach(([x, to, up, len, tone], i) => {
+          const pts = g.vine({ x, to, up, len, i, wave: 2 }), n = Math.max(3, Math.round(g.long(pts) / 9));
+          g.line(soft(pts), g.green("#9a6a9c", tone), 2);
+          for (let k = 0; k < n; k++) { const q = lerp(0.14, 0.96, k / (n - 1)), p = g.on(pts, q), s = (k + i) % 2 ? 1 : -1; g.leaf(p, turned(p[2] + s * 46), lerp(20, 14, q), lerp(12, 9.5, q), { c, tone: tone + (k % 3 ? 0 : 0.07), rib: 1.5, stripe, shape: "round", limp: 0.4, lost: i * 11 + k }); }
+          const p = pts[pts.length - 1]; g.leaf(p, turned(p[2]), 14, 9, { c, tone: tone + 0.08, rib: 1.4, stripe, limp: 0 });
+        });
+        [[-68, 20], [66, 20], [-38, 23], [36, 23], [-4, 24]].forEach(([a, len], i) => g.leaf([a * 0.13, 0], a, len, 13, { c, tone: i * 0.03 - 0.06, rib: 1.6, stripe, limp: 0.6, lost: 90 + i }));
+      },
+    },
+    petunia: {
+      type: "flower", color: "#e85a9b", trail: true,
+      draw(g) {
+        const c = "#4b9d4b", flower = (p, r, tone, lost) => {
+          if (g.h < 0.45 && hash(lost * 2.7 + g.seed) > g.h * 1.5) { g.lost++; return; }
+          /* A wide trumpet: five soft petals around a pale star */
+          g.head([p[0], p[1], 0], r, (z) => { const open = lerp(0.72, 1, g.bloom); z *= open; for (let i = 0; i < 5; i++) g.dot(from(0, 0, i * 72, z * 0.52), z * 0.53, g.petal(g.color, tone - (i === 1 || i === 2 ? 0.16 : 0.03))); g.ring(5, z * 0.86, z * 0.3, g.petal(g.color, 0.5)); g.dot([0, 0], z * 0.25, g.petal(g.color, -0.4)); g.dot([0, 0], z * 0.11, g.h < 0.3 ? "#a07a3a" : "#ffe27a"); });
+        };
+        const blooms = [];
+        [[-11, -32, 13, 0.56, -0.2], [11, 33, 14, 0.72, -0.2], [-7, -40, 19, 0.82, 0], [8, 40, 19, 0.5, 0], [-4, -21, 12, 0.4, 0.05], [5, 18, 12, 0.32, 0.08]].forEach(([x, to, up, len, tone], i) => {
+          const pts = g.vine({ x, to, up, len, i, wave: 2.4 }), n = Math.max(3, Math.round(g.long(pts) / 8));
+          g.line(soft(pts), g.green("#6a9a4a", tone - 0.05), 1.7);
+          for (let k = 0; k < n; k++) { const q = lerp(0.12, 1, k / (n - 1)), p = g.on(pts, q), s = (k + i) % 2 ? 1 : -1; g.leaf(p, turned(p[2] + s * 58), lerp(13, 9.5, q), 8.5, { c, tone: tone + (k % 3 ? 0 : 0.1), limp: 0.4, lost: i * 11 + k }); if (k % 3 === 1) blooms.push([from(p[0], p[1], p[2], 0, s * 3), lerp(9.4, 7, q), i < 2 ? -0.12 : 0.06, i * 7 + k]); }
+        });
+        [[-64, 17], [62, 17], [-32, 18], [30, 18], [0, 18]].forEach(([a, len], i) => g.leaf([a * 0.15, 0], a, len, 11, { c, tone: i * 0.04 - 0.1, limp: 0.6, lost: 90 + i }));
+        blooms.forEach((b) => flower(...b));
+        [[-17, -11, 9], [16, -12, 9.4], [0, -17, 10], [-7, -5, 8.6], [9, -3, 8.4]].forEach(([x, y, r], i) => flower([x, y * lerp(0.4, 1, g.h)], r, i % 2 ? 0.1 : 0, 70 + i));
+      },
+    },
+    fuchsia: {
+      type: "flower", color: "#e23d6d", trail: true,
+      draw(g) {
+        const c = "#3f9150", bells = [], bell = (p, z, lost) => {
+          if (g.h < 0.45 && hash(lost * 2.7 + g.seed) > g.h * 1.5) { g.lost++; return; }
+          z *= lerp(0.72, 1, g.h);
+          const open = lerp(0.4, 1, g.bloom), x = p[0], y = Math.min(p[1] + z * 0.5, g.drop - z * 1.8), P = (a, b) => xy([x + a * z, y + b * z]);
+          g.line(`M${xy(p)}L${P(0, 0.1)}`, g.petal(g.color, -0.16), 1);
+          g.line(`M${P(-0.12, 1)}V${n1(y + z * 1.72)}M${P(0.1, 1)}V${n1(y + z * 1.56)}M${P(0, 1)}V${n1(y + z * 1.95)}`, g.petal(g.color, 0.2), 0.8);
+          g.fill(`M${P(-0.26, 0.55)}C${P(-0.5, 0.9)} ${P(-0.46, 1.2)} ${P(-0.34, 1.32)}Q${P(-0.17, 1.2)} ${P(0, 1.36)}Q${P(0.17, 1.2)} ${P(0.34, 1.32)}C${P(0.46, 1.2)} ${P(0.5, 0.9)} ${P(0.26, 0.55)}Z`, g.petal("#6b3fa0", 0.08)); g.fill(`M${P(0.06, 0.55)}L${P(0.08, 1.29)}Q${P(0.2, 1.22)} ${P(0.34, 1.32)}C${P(0.46, 1.2)} ${P(0.5, 0.9)} ${P(0.26, 0.55)}Z`, g.petal("#6b3fa0", -0.2));
+          for (const s of [-1, 1]) g.fill(`M${P(0, 0)}C${P(0.2 * s, 0.1)} ${P(0.24 * s, 0.4)} ${P(0.4 * s, 0.6)}Q${P(0.7 * s, 0.86 - 0.16 * open)} ${P((0.5 + 0.44 * open) * s, 0.96 - 0.5 * open)}Q${P(0.72 * s, 1.02 - 0.1 * open)} ${P(0.3 * s, 0.92)}Q${P(0.1 * s, 0.8)} ${P(0, 0.66)}Z`, g.petal(g.color, s < 0 ? 0.12 : -0.1));
+          g.fill(`M${P(0, 0.2)}Q${P(0.2, 0.6)} ${P(0, 1.02)}Q${P(-0.2, 0.6)} ${P(0, 0.2)}Z`, g.petal(g.color, 0.24));
+        };
+        [[-10, -31, 18, 0.5, -0.2], [10, 32, 20, 0.62, -0.2], [-6, -40, 26, 0.68, 0], [7, 40, 27, 0.42, 0], [-3, -20, 18, 0.3, 0.05], [4, 17, 19, 0.22, 0.08]].forEach(([x, to, up, len, tone], i) => {
+          const pts = g.vine({ x, to, up, len, i, wave: 1.4 }), n = Math.max(3, Math.round(g.long(pts) / 12));
+          g.line(soft(pts), g.petal("#9a5a4a", tone), 1.8);
+          for (let k = 0; k < n; k++) { const q = lerp(0.18, 1, k / (n - 1)), p = g.on(pts, q); for (const s of [-1, 1]) g.leaf(p, turned(p[2] + s * 56), lerp(16, 11, q), 9, { c, tone: tone + (k % 2 ? 0 : 0.08), rib: i > 1 ? 0.7 : 0, limp: 0.4, lost: i * 11 + k * 2 + (s > 0) }); if (k % 2 || k === n - 1) bells.push([[p[0] + ((k + i) % 4 < 2 ? -3 : 3), p[1] + 1], i < 2 ? 9 : 11, i * 7 + k]); }
+        });
+        [[-60, 18], [58, 18], [-28, 21], [26, 21], [0, 22]].forEach(([a, len], i) => g.leaf([a * 0.15, 0], a, len, 11, { c, tone: i * 0.04 - 0.1, rib: 0.7, limp: 0.6, lost: 90 + i }));
+        bells.forEach((b) => bell(...b));
+      },
+    },
     /* ---- Flowers ---- */
     tulip: {
       type: "flower", color: "#e8474c",
@@ -580,6 +736,24 @@
     },
   };
 
+  /* Ways to hold a pot up. `lift` is the height of its bottom, `back` is behind the pot and `front` before it. `top` is the height of the rail. */
+  const WOOD = "#ecd9b4", CORD = "#e6d3ae";
+  const MOUNTS = {
+    none: { lift: 0, back: () => "", front: () => "" },
+    cords: {
+      lift: 88,
+      back: (P, top) => { const y = -88 - P.h; return `<path d="M0 ${n1(-top)}L${-P.r} ${n1(y + 2)}M0 ${n1(-top)}L${P.r} ${n1(y + 2)}" fill="none" stroke="${CORD}" stroke-width="1.6"/><path d="M0 ${n1(-top - 3)}V${n1(-top + 7)}" stroke="${CORD}" stroke-width="3.4" stroke-linecap="round"/>`; },
+      front: (P) => { const y = -88 - P.h, r = P.r; return `<path d="M${-r} ${n1(y + 2)}C${-r} ${n1(y + P.h * 0.7)} ${n1(-r * 0.5)} -86 0 -82M${r} ${n1(y + 2)}C${r} ${n1(y + P.h * 0.7)} ${n1(r * 0.5)} -86 0 -82" fill="none" stroke="${CORD}" stroke-width="1.6"/><path d="M-1.8 -80L-4 -66M0 -80V-63M1.8 -80L4 -66" stroke="${CORD}" stroke-width="1.5" stroke-linecap="round"/><circle cy="-81.5" r="3.2" fill="${CORD}"/>`; },
+    },
+    shelf: { lift: 88, back: (P) => { const w = P.r + 11; return `<path d="M${-w + 7} -83H${-w + 19}L${-w + 7} -68ZM${w - 7} -83H${w - 19}L${w - 7} -68Z" fill="#123f42"/><rect x="${-w}" y="-88" width="${w * 2}" height="5.4" rx="1" fill="${WOOD}"/><path d="M${-w} -83.4H${w}V-82A1 1 0 0 1 ${w - 1} -81H${-w + 1}A1 1 0 0 1 ${-w} -82Z" fill="#b9a273"/>`; }, front: () => "" },
+    stand: { lift: 70, back: (P) => { const w = P.r + 1; return `<path d="M${-w + 7} -66L${-w - 4} 0M${w - 7} -66L${w + 4} 0" stroke="#b98350" stroke-width="4.4" stroke-linecap="round"/><path d="M0 -66V-3" stroke="#8a5c36" stroke-width="4" stroke-linecap="round"/><path d="M${-w + 1} -26H${w - 1}" stroke="#8a5c36" stroke-width="2.6"/><rect x="${-w - 2}" y="-70" width="${w * 2 + 4}" height="6" rx="2" fill="#c8935e"/><path d="M4 -70H${w}A2 2 0 0 1 ${w + 2} -68V-66A2 2 0 0 1 ${w} -64H4Z" fill="#a06f42"/>`; }, front: () => "" },
+  };
+  /* Where a plant lives when the options don't say it: the hanging ones in a pot on cords, the others in the ground */
+  const homeOf = (plant, p = {}) => { const hangs = (KINDS[plant] || KINDS.leafy).trail, place = p.place || (hangs || (p.mount && p.mount !== "none") ? "pot" : "ground"); return { place, mount: place === "ground" ? "none" : p.mount || (hangs ? "cords" : "none") }; };
+  const mountOf = (p) => MOUNTS[p.mount] || MOUNTS.none;
+  /* How high a plant can get, with everything under it */
+  const roomFor = (p) => { const P = PLACES[p.place] || PLACES.ground, K = KINDS[p.plant] || KINDS.leafy, up = mountOf(p).lift + P.h; return p.mount === "cords" ? up + (K.trail ? 66 : 112 * P.scale + 14) : up + (K.trail ? 38 : 112) * P.scale; };
+
   /* Water that the soil can't take: a flat puddle in front of the plant, `w` from 0 to 1 */
   function puddle(x, y, k, w, place = "ground") {
     if (!(w > 0)) return "";
@@ -588,13 +762,14 @@
   }
 
   /* One plant with its pot, standing on 0,0. `moisture` is 0 to 1. Returns the drawing and the height of its top. */
-  function drawPlant({ plant = "leafy", place = "ground", health = 1, soak = 0, moisture = health, color, pot_color, seed = 1, flip = false }) {
-    const K = KINDS[plant] || KINDS.leafy, P = PLACES[place] || PLACES.ground, z = P.scale;
-    const g = new Sketch(health, { seed, soak, color: color ? toHexColor(COLORS[color] || color, K.color) : K.color, floor: (x) => (P.h && Math.abs(x) * z > P.r + 1 ? (P.h - 5) / z : -2) });
+  function drawPlant({ plant = "leafy", place = "ground", health = 1, soak = 0, moisture = health, color, pot_color, seed = 1, flip = false, mount = "none", rail = 0 }) {
+    const K = KINDS[plant] || KINDS.leafy, P = PLACES[place] || PLACES.ground, z = P.scale, M = MOUNTS[mount] || MOUNTS.none, up = M.lift + P.h, deep = up / z - 2;
+    const g = new Sketch(health, { seed, soak, color: color ? toHexColor(COLORS[color] || color, K.color) : K.color, drop: Math.max(6, deep), floor: K.trail ? () => deep : (x) => (P.h && Math.abs(x) * z > P.r + 1 ? (up - 5) / z : -2) });
     K.draw(g);
-    const plantOnly = g.out; g.out = ""; if (!P.h || g.lost > 3) { const f = g.floor; g.floor = () => (P.h ? P.h / z : 0) - 1; g.fallen(undefined, P.h ? 40 : 32); g.floor = f; }
+    const plantOnly = g.out; g.out = ""; if (!P.h || g.lost > 3) { const f = g.floor; g.floor = () => (P.h ? up / z : 0) - (M.lift ? 2.6 : 1); g.fallen(undefined, P.h ? 40 : 32); g.floor = f; }
     const s = flip ? -1 : 1, pot = P.draw(clamp(moisture), pot_color ? toHexColor(COLORS[pot_color] || pot_color, P.color) : P.color);
-    return { svg: `${pot}<g transform="translate(0 ${-P.h - (P.h ? 2.4 : 0)}) scale(${n1(s * z * 100) / 100} ${n1(z * 100) / 100})">${g.out}<g class="sway">${plantOnly}</g></g>`, top: -P.h + g.top * z };
+    const at = `translate(0 ${n1(-up - (P.h ? 2.4 : 0))}) scale(${n1(s * z * 100) / 100} ${n1(z * 100) / 100})`, held = M.lift ? `<g transform="translate(0 ${-M.lift})">${pot}</g>` : pot;
+    return { svg: `${M.back(P, rail || roomFor({ plant, place, mount }))}${held}${M.front(P)}<g transform="${at}">${g.out}<g class="sway">${plantOnly}</g></g>`, top: -up + g.top * z };
   }
 
   /* ------------------------------------------------------------------ */
@@ -606,10 +781,10 @@
   /* Sizes in card pixels. More plants, smaller plants. */
   function layout({ width, head = 0, plants, percent = "below", ground = "auto", watered = "none" }) {
     const n = Math.max(1, plants.length), garden = ground === "soil" || (ground === "auto" && plants.some((p) => (p.place || "ground") === "ground")), side = 10, slot = (width - side * 2) / n;
-    const k = clamp(slot / 94, 0.5, 1.26), tall = Math.max(...plants.map((p) => { const P = PLACES[p.place] || PLACES.ground; return P.h + 112 * P.scale; }), 100) * k;
+    const k = clamp(slot / 94, 0.5, 1.26), rail = Math.max(...plants.map(roomFor), 100), tall = rail * k;
     const base = Math.round(head + tall + (percent === "above" ? 34 : 8)), deep = garden ? 42 : 9, lines = { none: 0, both: slot < 150 ? 2 : 1, date_time: slot < 104 ? 2 : 1, calendar: 2.4 }[watered] ?? 1;
     const strip = Math.round((percent === "below" ? 64 : 44) + (lines ? lines * 16 + 3 : 0));
-    return { width, garden, slot, lines, k, base, deep, strip, line: base + deep, height: base + deep + strip, xs: plants.map((_, i) => side + slot * (i + 0.5)) };
+    return { width, garden, slot, lines, k, rail: plants.some((p) => p.mount === "cords") ? rail : 0, base, deep, strip, line: base + deep, height: base + deep + strip, xs: plants.map((_, i) => side + slot * (i + 0.5)) };
   }
   const surface = (L, x) => L.base + (L.garden ? 2.4 * Math.sin((x / L.width) * 7.5 + 0.6) : 0);
 
@@ -624,6 +799,7 @@
   function groundSvg(L, plants) {
     const w = L.width, H = L.height, N = Math.max(12, Math.round(w / 8)), X = (i) => (i * w) / N, across = (f) => Array.from({ length: N + 1 }, (_, i) => xy([X(i), f(X(i))])).join("L");
     const pools = plants.map((p) => puddle(p.x, surface(L, p.x) + 3, L.k, p.w, p.place)).join("");
+    if (L.rail) { const y = L.base - L.rail * L.k; return `<rect y="${n1(y - 2)}" width="${w}" height="4" fill="${WOOD}"/><rect y="${n1(y + 2)}" width="${w}" height="1.6" fill="#0a2b2e" opacity=".35"/>` + groundSvg({ ...L, rail: 0 }, plants); }
     if (!L.garden) return `<rect y="${n1(L.base)}" width="${w}" height="${H - L.base}" fill="${STRIP.shelf}"/><rect y="${n1(L.base)}" width="${w}" height="6" fill="#ecd9b4"/><rect y="${n1(L.base + 6)}" width="${w}" height="3" fill="#0a2b2e"/>${pools}`;
     const own = plants.filter((p) => p.place === "ground").map((p) => ({ x: p.x, m: p.m, h: p.h, w: p.w, seed: p.seed })), wet = (x) => damp(L, own, x), k = L.k;
     let out = `<path d="M0 ${H}L${across((x) => surface(L, x))}L${w} ${H}Z" fill="${DRY_SOIL}"/><path d="M${across((x) => surface(L, x) + 1)}" fill="none" stroke="#d3a677" stroke-width="2"/>`;
@@ -715,7 +891,7 @@
       const check = (key, value, list) => { if (value !== undefined && value !== null && value !== "" && !list.includes(String(value))) throw new Error(`${key}: "${value}" is not valid. Use one of: ${list.join(", ")}`); };
       for (const key of Object.keys(OPTIONS)) check(key, config[key], OPTIONS[key]);
       const plants = plantsOf(config);
-      plants.forEach((p) => { check("plant", p.plant, Object.keys(KINDS)); check("place", p.place, Object.keys(PLACES)); });
+      plants.forEach((p) => { check("plant", p.plant, Object.keys(KINDS)); check("place", p.place, Object.keys(PLACES)); check("mount", p.mount, Object.keys(MOUNTS)); });
       const clean = Object.fromEntries(Object.entries(config).filter(([, v]) => v !== undefined && v !== null && v !== ""));
       const ids = (l) => l.map((p) => p.entity).join(), old = this._config;
       /* No title setting means the location name, an empty one means no title */
@@ -830,7 +1006,7 @@
       return c.plants.map((p, i) => {
         const s = p.entity && H[p.entity], v = s ? parseFloat(s.state) : NaN, value = Number.isNaN(v) ? null : v, limits = limitsOf(c, p);
         const name = p.name || shortName((s && (s.attributes || {}).friendly_name) || p.entity || "?"), plant = p.plant || guess(`${name} ${p.entity || ""}`.replace(/_/g, " "));
-        return { ...p, i, name, plant, place: p.place || "ground", value, limits, state: stateOf(value, limits, c.states), health: healthOf(value, limits, c.states), soak: soakOf(value, limits, c.states), watered: c.watered === "none" ? null : this._last(p.entity), wet: value !== null && value > limits.wet, dry: value !== null && value < limits.dry, urgent: value !== null && value < limits.dry / 2, seed: i + 1 };
+        return { ...p, i, name, plant, ...homeOf(plant, p), value, limits, state: stateOf(value, limits, c.states), health: healthOf(value, limits, c.states), soak: soakOf(value, limits, c.states), watered: c.watered === "none" ? null : this._last(p.entity), wet: value !== null && value > limits.wet, dry: value !== null && value < limits.dry, urgent: value !== null && value < limits.dry / 2, seed: i + 1 };
       });
     }
 
@@ -922,7 +1098,7 @@
       const on = this._list.filter((p, i) => this._pour[i] && now - this._pour[i] < 3400), key = on.map((p) => `${p.i}:${this._pour[p.i]}`).join();
       if (key === this._raining) return;
       this._raining = key;
-      put(this._G.water, on.map((p) => { const x = L.xs[p.i], y = surface(L, x) - PLACES[p.place].h * L.k - 6; return Array.from({ length: 9 }, (_, j) => { const dx = (hash(j + p.i * 7) - 0.5) * 66 * L.k, dy = -hash(j + 40) * 44 * L.k, r = 2.1 + hash(j + 9) * 1.2; return `<g transform="translate(${n1(x + dx)} ${n1(y + dy)})"><path class="drop" style="animation-delay:${n1(hash(j + 3) * 9) / 10}s" d="M0 ${n1(-r * 2.7)}C${n1(r * 0.3)} ${n1(-r * 1.5)} ${n1(r)} ${n1(-r * 0.75)} ${n1(r)} 0A${n1(r)} ${n1(r)} 0 0 1 ${n1(-r)} 0C${n1(-r)} ${n1(-r * 0.75)} ${n1(-r * 0.3)} ${n1(-r * 1.5)} 0 ${n1(-r * 2.7)}Z" fill="${c.look === "plain" ? "#4aa9d6" : "#e4f8fc"}"/></g>`; }).join(""); }).join(""));
+      put(this._G.water, on.map((p) => { const x = L.xs[p.i], y = surface(L, x) - (PLACES[p.place].h + mountOf(p).lift) * L.k - 6; return Array.from({ length: 9 }, (_, j) => { const dx = (hash(j + p.i * 7) - 0.5) * 66 * L.k, dy = -hash(j + 40) * 44 * L.k, r = 2.1 + hash(j + 9) * 1.2; return `<g transform="translate(${n1(x + dx)} ${n1(y + dy)})"><path class="drop" style="animation-delay:${n1(hash(j + 3) * 9) / 10}s" d="M0 ${n1(-r * 2.7)}C${n1(r * 0.3)} ${n1(-r * 1.5)} ${n1(r)} ${n1(-r * 0.75)} ${n1(r)} 0A${n1(r)} ${n1(r)} 0 0 1 ${n1(-r)} 0C${n1(-r)} ${n1(-r * 0.75)} ${n1(-r * 0.3)} ${n1(-r * 1.5)} 0 ${n1(-r * 2.7)}Z" fill="${c.look === "plain" ? "#4aa9d6" : "#e4f8fc"}"/></g>`; }).join(""); }).join(""));
       clearTimeout(this._dry);
       if (on.length) this._dry = setTimeout(() => { this._raining = ""; if (this._G) put(this._G.water, ""); }, 4200);
     }
@@ -953,9 +1129,9 @@
     _paint() {
       const L = this._L, G = this._G, list = this._list, S = this._shown;
       list.forEach((p, i) => {
-        const key = [p.plant, p.place, p.color, p.pot_color, n1(S[i].h * 100), n1(S[i].m * 100), n1(S[i].w * 100)].join();
+        const key = [p.plant, p.place, p.mount, L.rail, p.color, p.pot_color, n1(S[i].h * 100), n1(S[i].m * 100), n1(S[i].w * 100)].join();
         if (this._drawn[i] && this._drawn[i].key === key) return;
-        const d = drawPlant({ plant: p.plant, place: p.place, health: S[i].h, soak: S[i].w, moisture: S[i].m, color: p.color, pot_color: p.pot_color, seed: p.seed, flip: i > 0 && (i % 2 === 1 || i === list.length - 1) });
+        const d = drawPlant({ plant: p.plant, place: p.place, mount: p.mount, rail: L.rail, health: S[i].h, soak: S[i].w, moisture: S[i].m, color: p.color, pot_color: p.pot_color, seed: p.seed, flip: i > 0 && (i % 2 === 1 || i === list.length - 1) });
         this._drawn[i] = { key, top: d.top };
         if (G.spots[i]) { G.spots[i].innerHTML = d.svg; if (G.spots[i].style.setProperty) { G.spots[i].style.setProperty("--s", `${n1(lerp(3, 11, S[i].h)) / 10}deg`); } const s = G.spots[i].querySelector && G.spots[i].querySelector(".sway"); if (s && s.style) s.style.animationDelay = `${-1.3 * i}s`; }
       });
@@ -980,13 +1156,14 @@
   const number = (name) => ({ name, selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } });
 
   function plantSchema(E, p, kind) {
-    const has = KINDS[p.plant || kind] || KINDS.leafy, flowers = [...Object.keys(KINDS)];
+    const has = KINDS[p.plant || kind] || KINDS.leafy, home = homeOf(p.plant || kind, p), flowers = [...Object.keys(KINDS)];
     return [
       { name: "entity", required: true, selector: { entity: { filter: [{ domain: "sensor" }] } } },
       { name: "name", selector: { text: {} } },
       { type: "grid", name: "", schema: [
         select("plant", [{ value: "auto", label: `${E._auto_kind}: ${E[`k_${kind}`]}` }, ...labelsOf(E, "k_", flowers)]), select("place", labelsOf(E, "p_", Object.keys(PLACES))),
-        ...(has.color ? colorField(E, "color", p.color) : []), ...(p.place && p.place !== "ground" ? colorField(E, "pot_color", p.pot_color) : []),
+        ...(home.place !== "ground" ? [select("mount", labelsOf(E, "m_", Object.keys(MOUNTS)))] : []),
+        ...(has.color ? colorField(E, "color", p.color) : []), ...(home.place !== "ground" ? colorField(E, "pot_color", p.pot_color) : []),
       ] },
       { type: "expandable", title: E._own, icon: "mdi:water-percent", schema: [{ type: "grid", name: "", schema: [number("dry_below"), number("thriving_above"), number("too_wet_above")] }] },
       { name: "message", selector: { text: {} } },
@@ -1008,6 +1185,17 @@
     ];
   }
 
+  /* One plant from the form: what it would get anyway stays out, and a new plant doesn't keep the old one's home */
+  function plantFrom(v, old, kind) {
+    const q = { ...v }, name = (p) => (p.plant && p.plant !== "auto" ? p.plant : kind), was = homeOf(name(old), old), first = homeOf(name(old));
+    if (name(q) !== name(old)) { if (q.place === was.place && was.place === first.place) delete q.place; if (q.mount === was.mount && was.mount === homeOf(name(old), { place: was.place }).mount) delete q.mount; }
+    if (q.mount && q.mount === homeOf(name(q), { place: q.place }).mount) delete q.mount;
+    if (q.place && q.place === homeOf(name(q), { mount: q.mount }).place) delete q.place;
+    if (homeOf(name(q), q).place === "ground") { delete q.mount; delete q.pot_color; }
+    /* A plant that hangs only by its name gets its kind written down, so its own settings always fit it */
+    if (KINDS[kind].trail && name(q) === kind && (q.place === "ground" || q.pot_color)) q.plant = kind;
+    return q;
+  }
   /* Keep the YAML short: drop empty fields and defaults. Only an empty title means something: no title. */
   function tidy(value) {
     const keep = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined));
@@ -1015,7 +1203,7 @@
     if (!Object.keys(config.texts).length) delete config.texts;
     if (value.name === "") config.name = "";
     for (const [k, v] of Object.entries(DEFAULTS)) if (String(config[k]) === String(v)) delete config[k];
-    const list = (plants || []).map((p) => { const q = keep(p); if (q.plant === "auto") delete q.plant; if (q.place === "ground") delete q.place; if (!q.place) delete q.pot_color; return q; });
+    const list = (plants || []).map((p) => { const q = keep(p); if (q.plant === "auto") delete q.plant; const hangs = KINDS[q.plant || guess(`${q.name || ""} ${q.entity || ""}`.replace(/_/g, " "))].trail; if (q.place === "ground" && !hangs) delete q.place; if (!q.place && !q.mount && !hangs) delete q.pot_color; return q; });
     /* Type first, then the plants, then the rest */
     const { type, name, ...others } = config;
     return { ...(type ? { type } : {}), ...(name !== undefined ? { name } : {}), plants: list, ...others };
@@ -1084,19 +1272,20 @@
             this._open = -1; this._again = true; this._send({ ...this._config, plants: next });
           });
           this._list.append(d);
-          const form = this._form(d, (v) => { const next = [...this._config.plants]; if (!v.entity) return; next[i] = v; this._send({ ...this._config, plants: next }); });
+          const form = this._form(d, (v) => { const next = [...this._config.plants]; if (!v.entity) return; next[i] = plantFrom(v, next[i], this._rows[i].kind); this._send({ ...this._config, plants: next }); });
           form.computeLabel = (s) => (s.name === "name" ? this._E.plant_name : this._label(s));
           return { d, form };
         });
       }
       plants.forEach((p, i) => {
-        const r = this._rows[i], s = this._hass.states[p.entity], auto = shortName((s && (s.attributes || {}).friendly_name) || p.entity || "?"), name = p.name || auto, kind = guess(`${name} ${p.entity || ""}`.replace(/_/g, " ")), v = s ? parseFloat(s.state) : NaN, E = this._E;
+        const r = this._rows[i], s = this._hass.states[p.entity], auto = shortName((s && (s.attributes || {}).friendly_name) || p.entity || "?"), name = p.name || auto, kind = guess(`${name} ${p.entity || ""}`.replace(/_/g, " ")), v = s ? parseFloat(s.state) : NaN, E = this._E, home = homeOf(p.plant || kind, p);
+        r.kind = kind;
         r.d.querySelector("b").textContent = name;
-        r.d.querySelector("small").textContent = [Number.isNaN(v) ? "-" : `${Math.round(v)}%`, E[`k_${p.plant || kind}`], E[`p_${p.place || "ground"}`]].join(", ");
-        const key = [p.plant || kind, p.place, p.color, p.pot_color].join(), form = [p.plant || kind, p.place, isOther("color", p.color), isOther("pot_color", p.pot_color), kind].join();
-        if (r.key !== key) { r.key = key; r.d.querySelector(".mini").innerHTML = drawPlant({ plant: p.plant || kind, place: p.place, health: 1, moisture: 0.6, color: p.color, pot_color: p.pot_color }).svg; }
+        r.d.querySelector("small").textContent = [Number.isNaN(v) ? "-" : `${Math.round(v)}%`, E[`k_${p.plant || kind}`], E[`p_${home.place}`], ...(home.mount === "none" ? [] : [E[`m_${home.mount}`]])].join(", ");
+        const key = [p.plant || kind, home.place, p.color, p.pot_color].join(), form = [p.plant || kind, home.place, isOther("color", p.color), isOther("pot_color", p.pot_color), kind].join();
+        if (r.key !== key) { r.key = key; r.d.querySelector(".mini").innerHTML = drawPlant({ plant: p.plant || kind, place: home.place, health: 1, moisture: 0.6, color: p.color, pot_color: p.pot_color }).svg; }
         if (r.shape !== form) { r.shape = form; r.form.schema = plantSchema(E, p, kind); }
-        r.form.hass = this._hass; r.form.data = { ...toForm(p), name: p.name || "", plant: p.plant || "auto", place: p.place || "ground" };
+        r.form.hass = this._hass; r.form.data = { ...toForm(p), name: p.name || "", plant: p.plant || "auto", ...home };
       });
       this._note.textContent = `${plants.length} / ${MAX}`;
       this._full.hidden = plants.length < MAX; this._addBox.hidden = plants.length >= MAX;
@@ -1116,7 +1305,7 @@
     return s && isSoil(s) ? { config: { type: `custom:${TAG}`, plants: [{ entity: id }] } } : null;
   }
 
-  MaiHaPlantCard.lib = { VERSION, CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, suggestion };
+  MaiHaPlantCard.lib = { VERSION, CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, MOUNTS, homeOf, plantFrom, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, suggestion };
 
   if (!customElements.get(TAG)) {
     customElements.define(TAG, MaiHaPlantCard);

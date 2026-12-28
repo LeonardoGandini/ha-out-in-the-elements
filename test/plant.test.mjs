@@ -54,14 +54,14 @@ test('a plant can have its own limits', () => {
 });
 
 test('every plant draws in every state and every place, without broken numbers', () => {
-  assert.equal(Object.keys(L.KINDS).length, 14);
+  assert.equal(Object.keys(L.KINDS).length, 22);
   for (const plant of Object.keys(L.KINDS)) for (const place of Object.keys(L.PLACES)) for (const health of [0, 0.1, 0.27, 0.31, 0.54, 0.8, 1]) for (const seed of [1, 4]) {
     const d = L.drawPlant({ plant, place, health, moisture: health, seed, color: '#4d86d6', pot_color: '#2b4c7e', flip: seed === 4 });
     assert.ok(!/NaN|undefined|Infinity|null/.test(d.svg), `${plant} ${place} ${health}: ${(d.svg.match(/.{0,40}(NaN|undefined|Infinity|null)/) || [])[0]}`);
     assert.ok(d.top < -14 && d.top > -160, `${plant} ${place} ${health}: ${d.top}`);
   }
-  // Healthy plants stand taller than dry ones
-  for (const plant of Object.keys(L.KINDS)) assert.ok(L.drawPlant({ plant, health: 1 }).top < L.drawPlant({ plant, health: 0 }).top - 5, plant);
+  // Healthy plants stand taller than dry ones. The hanging ones get longer instead
+  for (const plant of Object.keys(L.KINDS)) if (!L.KINDS[plant].trail) assert.ok(L.drawPlant({ plant, health: 1 }).top < L.drawPlant({ plant, health: 0 }).top - 5, plant);
 });
 
 test('too wet is a state of its own', () => {
@@ -195,10 +195,10 @@ test('the editor knows every text and every option', () => {
   assert.deepEqual([...Object.values(L.TEXT_GROUPS).flat(), 'no_plants'].sort(), Object.keys(L.TEXTS.en).sort());
   for (const lang of Object.keys(L.TEXTS)) {
     const all = JSON.stringify([L.topSchema(), L.editorSchema(L.EDITOR[lang]), L.plantSchema(L.EDITOR[lang], { place: 'pot' }, 'rose')]);
-    for (const k of [...Object.keys(L.DEFAULTS), 'name', 'alert_message', 'alert_wet_message', 'entity', 'plant', 'place', 'color', 'pot_color', 'message']) assert.ok(all.includes(`"name":"${k}"`), k);
+    for (const k of [...Object.keys(L.DEFAULTS), 'name', 'alert_message', 'alert_wet_message', 'entity', 'plant', 'place', 'mount', 'color', 'pot_color', 'message']) assert.ok(all.includes(`"name":"${k}"`), k);
     assert.ok(!all.includes('undefined'));
     for (const k of [...L.FLOWER_COLORS, ...L.POT_COLORS]) assert.ok(L.EDITOR[lang][`c_${k}`] && L.COLORS[k], k);
-    for (const k of Object.keys(L.KINDS)) assert.ok(L.EDITOR[lang][`k_${k}`]); for (const k of Object.keys(L.PLACES)) assert.ok(L.EDITOR[lang][`p_${k}`]);
+    for (const k of Object.keys(L.KINDS)) assert.ok(L.EDITOR[lang][`k_${k}`]); for (const k of Object.keys(L.PLACES)) assert.ok(L.EDITOR[lang][`p_${k}`]); for (const k of Object.keys(L.MOUNTS)) assert.ok(L.EDITOR[lang][`m_${k}`]);
   }
 });
 
@@ -207,6 +207,28 @@ test('colors in the editor: names in a menu, a picker for the others', () => {
   assert.ok(!names({ color: 'red' }).includes('color_rgb')); assert.ok(names({ color: '#aabbcc' }).includes('"color_rgb"') && names({ place: 'pot', pot_color: '#aabbcc' }).includes('"pot_color_rgb"'));
   assert.deepEqual(plain(L.toForm({ color: '#aabbcc', alert_color: 'level' })), { color: 'custom', color_rgb: [170, 187, 204], alert_color: 'level' });
   assert.deepEqual(plain(L.fromForm({ color: 'custom', color_rgb: [170, 187, 204], alert_color: 'level' })), { color: '#aabbcc', alert_color: 'level' }); assert.equal(L.fromForm({ color: 'custom' }).color, L.COLORS.blue);
+});
+
+test('hanging plants, and pots that hang', () => {
+  assert.deepEqual(plain(L.homeOf('pothos')), { place: 'pot', mount: 'cords' }); assert.deepEqual(plain(L.homeOf('fern')), { place: 'ground', mount: 'none' }); assert.deepEqual(plain(L.homeOf('fern', { mount: 'stand' })), { place: 'pot', mount: 'stand' });
+  assert.deepEqual(plain(L.homeOf('ivy', { place: 'ground', mount: 'cords' })), { place: 'ground', mount: 'none' }); assert.equal(L.homeOf('ivy', { mount: 'none' }).mount, 'none');
+  for (const plant of Object.keys(L.KINDS)) for (const mount of Object.keys(L.MOUNTS)) for (const place of Object.keys(L.PLACES).slice(1)) for (const health of [0, 0.3, 1]) {
+    const d = L.drawPlant({ plant, place, mount, health, moisture: health, seed: 2, rail: 230 }); assert.ok(!/NaN|undefined|Infinity|null/.test(d.svg), `${plant} ${mount} ${place} ${health}`);
+  }
+  /* A pot in the air needs more room, and only cords need the rail */
+  const size = (mount) => L.layout({ width: 356, plants: [{ plant: 'pothos', place: 'pot', mount }] }); assert.ok(size('cords').base > size('shelf').base && size('shelf').base > size('none').base); assert.ok(size('cords').rail > 0 && size('stand').rail === 0);
+  for (const [name, kind] of [['Edera', 'ivy'], ['String of Pearls', 'pearls'], ['Collana di cuori', 'hearts'], ['Spider plant', 'spider'], ['Pothos', 'pothos'], ['Fucsia', 'fuchsia'], ['Tulip pot', 'tulip'], ['Rose', 'rose']]) assert.equal(L.guess(name), kind, name);
+});
+
+test('the form leaves out what a plant gets anyway', () => {
+  const f = (v, old, kind = 'leafy') => plain(L.plantFrom(v, old, kind)), e = 'sensor.a';
+  assert.deepEqual(f({ entity: e, plant: 'pothos', place: 'pot', mount: 'cords' }, { entity: e, plant: 'pothos' }), { entity: e, plant: 'pothos' });
+  assert.deepEqual(f({ entity: e, plant: 'pothos', place: 'ground', mount: 'none' }, { entity: e, plant: 'fern' }), { entity: e, plant: 'pothos' }, 'a new plant gets its own home');
+  assert.deepEqual(f({ entity: e, plant: 'fern', place: 'pot', mount: 'cords' }, { entity: e, plant: 'pothos' }), { entity: e, plant: 'fern' });
+  assert.deepEqual(f({ entity: e, plant: 'pothos', place: 'pot', mount: 'none' }, { entity: e, plant: 'pothos' }), { entity: e, plant: 'pothos', mount: 'none' });
+  assert.deepEqual(f({ entity: e, plant: 'auto', place: 'ground', mount: 'cords', pot_color: 'red' }, { entity: e }, 'ivy'), { entity: e, plant: 'ivy', place: 'ground' });
+  assert.deepEqual(f({ entity: e, plant: 'fern', place: 'ceramic', mount: 'stand', pot_color: 'sage' }, { entity: e, plant: 'fern', place: 'ceramic' }), { entity: e, plant: 'fern', place: 'ceramic', mount: 'stand', pot_color: 'sage' });
+  assert.deepEqual(plain(L.tidy({ plants: [{ entity: e, plant: 'ivy', place: 'ground' }, { entity: e, plant: 'fern', place: 'ground' }] })).plants, [{ entity: e, plant: 'ivy', place: 'ground' }, { entity: e, plant: 'fern' }]);
 });
 
 test('the YAML stays short', () => {
