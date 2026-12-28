@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="mAI HA Solar Card icon">
+  <rect width="512" height="512" rx="116" fill="#2f80d0"/>
+  <path d="M0 352H512V396A116 116 0 0 1 396 512H116A116 116 0 0 1 0 396Z" fill="#14365b"/>
+  <circle cx="256" cy="204" r="100" fill="#ffd045"/>
+</svg>

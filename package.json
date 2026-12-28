@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Weather, sky and garden cards for Home Assistant",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

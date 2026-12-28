@@ -1,0 +1,10 @@
+{
+  "name": "Out in the Elements",
+  "subtitle": "Weather, sky and garden cards for Home Assistant",
+  "description": "Weather, sky and garden cards for Home Assistant. Your sensors become small living landscapes: sun, moon, wind, rain, lightning, plants and what it really feels like out there. Visual editor, English and Italian. Made with Ecowitt in mind. AI cooked, human recipe. Built with Claudio :)",
+  "topics": ["home-assistant", "hacs", "lovelace", "lovelace-custom-card", "dashboard", "weather", "weather-station", "ecowitt", "solar", "moon", "wind", "wind-rose", "rain", "lightning", "temperature", "humidity", "wbgt", "plants", "soil-moisture", "built-with-claudio"],
+  "repository": "ha-out-in-the-elements",
+  "file": "ha-out-in-the-elements.js",
+  "version": "0.1.0",
+  "homeassistant": "2024.11.0"
+}

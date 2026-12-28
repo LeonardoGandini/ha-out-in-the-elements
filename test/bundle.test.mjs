@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
+import vm from 'node:vm';
+import { CARDS, WEATHER, build, bundle, hacs } from '../build.mjs';
+import { open, read, rest, same, station } from './browser.mjs';
+
+const ALL = [...CARDS, ...WEATHER], TAGS = ALL.map((name) => `mai-ha-${name}-card`), HOME = `LeonardoGandini/${bundle.repository}`, RAW = `https://raw.githubusercontent.com/${HOME}/main/`;
+
+test('dist is up to date: run node build.mjs after a change', () => {
+  assert.equal(read(`../dist/${bundle.file}`), build()); assert.equal(read('../hacs.json'), hacs());
+  assert.ok(read('../dev/index.html').includes(`"../dist/${bundle.file}"`), 'the playground loads the same file'); assert.match(bundle.version, /^\d+\.\d+\.\d+$/); assert.equal(bundle.file, `${bundle.repository}.js`);
+});
+
+test('one file without imports or exports, as a script and as a module', () => {
+  const code = build(); new vm.Script(code); new vm.Script(`(async () => { "use strict";\n${code}\n})`);
+  assert.ok(!/^\s*(import|export)\b/m.test(code.replace(/\/\*[\s\S]*?\*\//g, '')));
+  for (const tag of TAGS) assert.ok(code.includes(tag), tag);
+});
+
+test('every card and its editor, offered once in the card picker', () => {
+  const { registry, window } = open(build());
+  assert.deepEqual([...registry.keys()].sort(), TAGS.flatMap((t) => [t, `${t}-editor`]).sort());
+  same(window.customCards.map((c) => c.type).sort(), [...TAGS].sort()); for (const c of window.customCards) assert.ok(c.name && c.description && c.preview, c.type);
+});
+
+test('no trouble next to the single cards you may still have', () => {
+  const single = read('../src/cards/mai-ha-solar-card.js'), code = build();
+  const { window } = open(single, code, code); assert.equal(window.customCards.filter((c) => c.type === 'mai-ha-solar-card').length, 1); assert.equal(window.customCards.length, TAGS.length);
+});
+
+test('a weather card from the bundle draws', async () => {
+  const { registry } = open(build()), Card = registry.get('mai-ha-temperature-card'), { hass, now } = station.make({ season: 'summer' }), card = new Card();
+  card.previewNow = now; card._width = 400; card.setConfig(Card.lib.findSensors(hass)); card.hass = hass; await rest();
+  assert.match(card.shadowRoot.all.hd.innerHTML, /22|21\.8/); assert.match(card._$.feels.innerHTML, /2[789]\.?\d?°/);
+});
+
+test('every card has its page in docs', () => {
+  for (const name of ALL) for (const page of ['README.md', 'options.md', 'how-it-works.md', 'preview.png', 'icon.png']) assert.ok(existsSync(new URL(`../docs/${name}/${page}`, import.meta.url)), `docs/${name}/${page}`);
+});
+
+test('no broken links or pictures in the docs', () => {
+  const list = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => `${dir}${f}`), pages = ['README.md', ...list('docs/'), ...ALL.flatMap((name) => list(`docs/${name}/`))];
+  for (const page of pages) for (const [, a, b] of read(`../${page}`).matchAll(/\]\(([^)#\s]+)[^)]*\)|src="([^"]+)"/g)) {
+    const to = a || b, own = to.startsWith(RAW) ? new URL(`../${to.slice(RAW.length)}`, import.meta.url) : /^https?:/.test(to) ? null : new URL(to, new URL(`../${page}`, import.meta.url));
+    if (own) assert.ok(existsSync(own), `${page}: ${to}`);
+  }
+  /* The Marketplace shows the README without its folder, so its pictures need their full address */
+  for (const [, a, b] of read('../README.md').matchAll(/!\[[^\]]*\]\(([^)\s]+)\)|src="([^"]+)"/g)) assert.match(a || b, /^https:/, `README picture: ${a || b}`);
+});
+
+test('the docs of the weather cards know every option, value and text', () => {
+  const { registry } = open(build());
+  for (const name of WEATHER) {
+    const { OPTIONS, DEFAULTS, SENSORS, TEXTS } = registry.get(`mai-ha-${name}-card`).lib, page = read(`../docs/${name}/options.md`), row = (k) => page.split('\n').find((l) => l.startsWith(`| \`${k}\``));
+    for (const k of [...Object.keys(DEFAULTS), ...Object.keys(SENSORS), ...OPTIONS.fields]) assert.ok(row(k), `${name}: ${k}`);
+    for (const [k, v] of Object.entries(DEFAULTS)) { const cell = row(k).split('|')[3].trim(); assert.equal(cell, Array.isArray(v) ? `\`[${v.join(', ')}]\`` : `\`${v}\``, `${name}: default of ${k}`); }
+    for (const [k, list] of Object.entries(OPTIONS)) if (k !== 'fields') for (const v of list) assert.ok(row(k).split('|')[2].includes(`\`${v}\``), `${name}: ${k} ${v}`);
+    for (const k of Object.keys(TEXTS.en)) if (!/^(field_|force_|no_sensor)/.test(k)) assert.ok(page.includes(`\`${k}\``), `${name}: text ${k}`);
+  }
+});
+
+test('one line per card, the same in the README, the card picker and the playground', () => {
+  const lines = Object.fromEntries([...read('../README.md').matchAll(/\]\(docs\/([a-z-]+)\/README\.md\) \| ([^|]+) \|/g)].map((m) => [m[1], m[2].trim()])), help = `https://github.com/${HOME}/blob/main/docs`;
+  const { window } = open(build()), page = read('../dev/playground.js');
+  assert.deepEqual(Object.keys(lines).sort(), [...ALL].sort());
+  for (const name of ALL) { const c = window.customCards.find((q) => q.type === `mai-ha-${name}-card`); assert.equal(c.description, lines[name], name); assert.equal(c.documentationURL, `${help}/${name}/README.md`); }
+  for (const [name, line] of Object.entries(lines)) assert.ok(page.includes(JSON.stringify(line)), `playground: ${name}`);
+});
+
+test('the texts for GitHub fit its limits and carry the signature', () => {
+  const { description, subtitle, topics } = bundle; assert.ok(description.length <= 350, 'at most 350 characters'); assert.ok(description.startsWith(`${subtitle}. `)); assert.ok(description.endsWith('Built with Claudio :)'));
+  assert.ok(topics.length <= 20, 'at most 20 topics'); assert.equal(new Set(topics).size, topics.length); for (const t of topics) assert.match(t, /^[a-z0-9][a-z0-9-]{0,49}$/);
+});
+
+test('the README is short, keeps its disclaimer and knows the name', () => {
+  const text = read('../README.md'), page = read('../dev/index.html'); assert.match(text, /\*\*Testing project, built with AI\.\*\*/); assert.match(text, /\*\*AI cooked, human recipe\.\*\* Built with Claudio/); assert.ok(!/```/.test(text), 'code belongs in docs');
+  assert.ok(text.includes(`\n# ${bundle.name}\n\n### ${bundle.subtitle}\n`), 'title and subtitle'); assert.ok(page.includes(`<h1>${bundle.name}</h1>`) && page.includes(bundle.subtitle) && page.includes('Built with Claudio'), 'the same in the playground'); assert.ok(text.includes(`repository=${bundle.repository}&`), 'install button');
+  for (const name of ALL) assert.ok(text.includes(`(docs/${name}/README.md)`), name);
+});
+
+test('one font for all cards, as the docs say', () => {
+  assert.match(read('../docs/fonts.md'), /\n {6}elements-font: "/);
+  for (const file of [...CARDS.map((name) => `../src/cards/mai-ha-${name}-card.js`), '../src/weather/shared.js']) assert.ok(read(file).includes('var(--elements-font,inherit)'), file);
+});

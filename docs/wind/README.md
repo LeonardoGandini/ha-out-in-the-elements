@@ -1,0 +1,24 @@
+<img src="icon.png" width="96" alt="Wind card icon">
+
+# Wind card
+
+**See the wind, not just the speed.** A Home Assistant card where the air flows as fast, and in the same direction, as it does outside.
+
+![Three versions of the card: a light breeze on a summer day, strong gusts with a yellow warning, and a breeze at dusk with the trail of its direction](preview.png)
+
+- **A wind rose with a memory.** The arrow is now. The petals show where the wind came from, how often and how strong.
+- **It has a name for every wind.** From "Calm" to "Hurricane", as sailors say it. In Italian you get names like Libeccio or Maestrale, too.
+- **It warns you.** A colored bar shows up when gusts can move things, or when the pressure drops fast and wind is on its way.
+
+## Pick your style
+
+![Three more looks: seven days of wind, the chart alone, and the colors of your theme](looks.png)
+
+Choose the rose, the hours, the values, the units and every text in the visual editor. **No code needed.** English and Italian included.
+
+You need a wind speed sensor. Direction and gusts make it complete, pressure adds a small line at the bottom. It was made with an Ecowitt station in mind.
+
+- [All options and YAML examples](options.md)
+- [How it works](how-it-works.md)
+
+[Back to all cards](../../README.md)

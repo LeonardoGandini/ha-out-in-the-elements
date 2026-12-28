@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="mAI HA Temperature Card icon">
+  <rect width="512" height="512" rx="116" fill="#f0803c"/>
+  <path d="M196 132a60 60 0 0 1 120 0V274a96 96 0 1 1-120 0Z" fill="#fff"/>
+  <path d="M256 196V348" stroke="#d63a2f" stroke-width="40" stroke-linecap="round"/><circle cx="256" cy="348" r="54" fill="#d63a2f"/>
+</svg>

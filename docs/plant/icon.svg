@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="mAI HA Plant Card icon">
+  <rect width="512" height="512" rx="116" fill="#2c7a51"/>
+  <path d="M256 436V252" stroke="#c4e985" stroke-width="36" stroke-linecap="round"/>
+  <path d="M256 330C150 330 88 266 84 164C186 164 252 222 256 330ZM256 264C256 164 322 94 432 90C432 198 362 264 256 264Z" fill="#c4e985"/>
+</svg>

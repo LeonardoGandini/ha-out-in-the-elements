@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/icon.png" width="96" alt="Icon of the cards: sun, lightning, water and a leaf">
+
 # Out in the Elements
 
 ### Weather, sky and garden cards for Home Assistant
@@ -7,6 +9,48 @@
 >
 > **AI cooked, human recipe.** Built with Claudio :)
 
-**See what's going on out there.** Home Assistant cards that turn your sensors into small living landscapes: the sun on its path, the moon over your home, wind, rain, lightning, thirsty plants and what it really feels like outside.
+**See what's going on out there.** Seven Home Assistant cards that turn your sensors into small living landscapes. The sun climbs, the wind draws its rose, the rain fills up layer by layer and thirsty tomatoes droop.
 
-**The cards are on their way.** There is nothing to install here yet.
+![All seven cards: a heat wave with a black globe, a breeze with its wind rose, a supermoon, a storm very close, a clear summer sky, moderate rain and four plants in the garden](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/preview.png)
+
+- **They tell you what the numbers mean.** "721 W/m²" becomes "Clear sky", "41.5°" becomes "The sun adds 6°, humidity adds 3°".
+- **They belong together.** One sky, one layout, one font, one way to set them up.
+- **They warn you.** A colored bar shows up when it matters: heat, strong gusts, heavy rain, a thirsty plant.
+
+## Pick your cards
+
+| | Card | What you see |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/solar/icon.png" width="48" alt=""> | [**Solar**](docs/solar/README.md) | The sun on its path, how today's light compares with a clear sky, and when you need sunscreen. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/lunar/icon.png" width="48" alt=""> | [**Lunar**](docs/lunar/README.md) | The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/temperature/icon.png" width="48" alt=""> | [**Temperature**](docs/temperature/README.md) | Is it warmer than yesterday? And what does it really feel like out there? Best with a black globe. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/wind/icon.png" width="48" alt=""> | [**Wind**](docs/wind/README.md) | The wind as it blows, a wind rose with where it came from, and a warning before things fly away. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/rain/icon.png" width="48" alt=""> | [**Rain**](docs/rain/README.md) | Your rain as moving water: every drop makes a wave, every total adds a layer. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/lightning/icon.png" width="48" alt=""> | [**Lightning**](docs/lightning/README.md) | The storm around your home, strike by strike, and whether it's coming or leaving. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/plant/icon.png" width="48" alt=""> | [**Plants**](docs/plant/README.md) | See who is thirsty: soil moisture as plants that stand up, or don't. |
+
+Each card has its own page with more pictures. Choose looks, values, colors and texts in the visual editor. **No code needed.** English and Italian included.
+
+## Install
+
+[![Open in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LeonardoGandini&repository=ha-out-in-the-elements&category=plugin)
+
+1. Click the button and install the cards. Home Assistant may ask you to connect your GitHub account first.
+2. Reload your browser.
+3. Add any of the cards to a dashboard. They try to find your sensors for you.
+
+If the button doesn't work, go to **Settings > Marketplace > Add from link** and paste this page's address. Before Home Assistant 2026.11 the Marketplace was called HACS: there, open the three-dot menu, choose **Custom repositories** and add the address as type **Dashboard**.
+
+**Do you have one of the single cards?** Install this, then remove the single ones. Your dashboards stay as they are.
+
+The cards were made with an Ecowitt station in mind, but they take any sensor that measures the same thing. Written for Home Assistant 2024.11 or newer.
+
+**The lightning card is not a safety device.** When you hear thunder, go inside.
+
+## Want to know more?
+
+- Options, YAML examples and how it works: on the page of each card
+- [One font for all cards](docs/fonts.md)
+- [Development and manual install](docs/development.md)
+
+Inspired by [Lovelace Horizon Card](https://github.com/rejuvenate/lovelace-horizon-card). MIT license.

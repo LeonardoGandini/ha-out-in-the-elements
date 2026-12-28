@@ -1,0 +1,8229 @@
+/*! Out in the Elements 0.1.0. Weather, sky and garden cards for Home Assistant. Testing project, built with AI: AI cooked, human recipe. Built with Claudio :) MIT license. */
+
+/*
+ * mAI HA Solar Card
+ * Sun horizon, solar radiation, lux and UV index for Home Assistant, with a
+ * clear-sky comparison calculated from the Home Assistant location.
+ * No dependencies, no build step: this file is the source.
+ *
+ * Testing project, built with AI. See the README.
+ */
+{
+  const VERSION = "0.6.0";
+  const TAG = "mai-ha-solar-card";
+
+  /* ------------------------------------------------------------------ */
+  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* ------------------------------------------------------------------ */
+  const TEXTS = {
+    en: {
+      sky_clear: "Clear sky",
+      sky_light_cloud: "Light cloud",
+      sky_cloudy: "Cloudy",
+      sky_overcast: "Heavy overcast",
+      sky_low_sun: "Low sun",
+      sky_twilight: "Twilight",
+      sky_night: "Sun is down",
+      sky_unknown: "Daylight",
+      detail_day: "{clarity}% of the sun you could have now",
+      detail_low_sun: "Only {elevation}° above the horizon",
+      detail_night: "Sunrise at {sunrise}",
+      detail_unknown: "Sunset at {sunset}",
+      chart_max: "Clear-sky max",
+      chart_measured: "{radiation} W/m² measured",
+      chart_possible: "{possible} possible",
+      horizon_now: "{radiation} W/m²",
+      horizon_max: "of {possible} possible",
+      field_sunrise: "Sunrise",
+      field_sunset: "Sunset",
+      field_dawn: "Dawn",
+      field_noon: "Solar noon",
+      field_dusk: "Dusk",
+      field_daylight: "Daylight",
+      field_azimuth: "Sun direction",
+      field_elevation: "Sun height",
+      field_moonrise: "Moonrise",
+      field_moonset: "Moonset",
+      field_moon_phase: "Moon",
+      moon_new: "New moon",
+      moon_waxing_crescent: "Waxing crescent",
+      moon_first_quarter: "First quarter",
+      moon_waxing_gibbous: "Waxing gibbous",
+      moon_full: "Full moon",
+      moon_waning_gibbous: "Waning gibbous",
+      moon_last_quarter: "Last quarter",
+      moon_waning_crescent: "Waning crescent",
+      light_label: "Light",
+      light_value: "{lux} lx, {light_state}",
+      light_dark: "dark",
+      light_twilight: "twilight",
+      light_dull: "dull daylight",
+      light_bright: "bright daylight",
+      light_direct: "direct sun",
+      mark_dusk: "Dusk",
+      mark_office: "Office",
+      mark_overcast: "Overcast",
+      mark_sun: "Full sun",
+      uv_label: "UV",
+      uv_low: "Low",
+      uv_moderate: "Moderate",
+      uv_high: "High",
+      uv_very_high: "Very high",
+      uv_extreme: "Extreme",
+      uv_low_msg: "No protection needed",
+      uv_moderate_msg: "Protection needed: hat and SPF 30",
+      uv_high_msg: "Protection needed: find shade around midday",
+      uv_very_high_msg: "Extra protection: avoid the midday sun",
+      uv_extreme_msg: "Extra protection: stay out of the sun",
+      uv_alert_title: "UV {uv}, {uv_level}",
+      uv_low_alert: "No protection needed",
+      uv_moderate_alert: "Hat and SPF 30",
+      uv_high_alert: "Find shade at midday",
+      uv_very_high_alert: "Avoid the midday sun",
+      uv_extreme_alert: "Stay out of the sun",
+      no_sensor: "Choose at least one sensor in the card settings",
+    },
+    it: {
+      sky_clear: "Cielo sereno",
+      sky_light_cloud: "Poco nuvoloso",
+      sky_cloudy: "Nuvoloso",
+      sky_overcast: "Molto coperto",
+      sky_low_sun: "Sole basso",
+      sky_twilight: "Crepuscolo",
+      sky_night: "Sole tramontato",
+      sky_unknown: "Giorno",
+      detail_day: "{clarity}% del sole possibile ora",
+      detail_low_sun: "Solo {elevation}° sopra l'orizzonte",
+      detail_night: "Alba alle {sunrise}",
+      detail_unknown: "Tramonto alle {sunset}",
+      chart_max: "Max a cielo sereno",
+      chart_measured: "{radiation} W/m² misurati",
+      chart_possible: "{possible} possibili",
+      horizon_now: "{radiation} W/m²",
+      horizon_max: "su {possible} possibili",
+      field_sunrise: "Alba",
+      field_sunset: "Tramonto",
+      field_dawn: "Aurora",
+      field_noon: "Mezzodì solare",
+      field_dusk: "Crepuscolo",
+      field_daylight: "Ore di luce",
+      field_azimuth: "Direzione sole",
+      field_elevation: "Altezza sole",
+      field_moonrise: "Sorge la luna",
+      field_moonset: "Tramonta la luna",
+      field_moon_phase: "Luna",
+      moon_new: "Luna nuova",
+      moon_waxing_crescent: "Falce crescente",
+      moon_first_quarter: "Primo quarto",
+      moon_waxing_gibbous: "Gibbosa crescente",
+      moon_full: "Luna piena",
+      moon_waning_gibbous: "Gibbosa calante",
+      moon_last_quarter: "Ultimo quarto",
+      moon_waning_crescent: "Falce calante",
+      light_label: "Luce",
+      light_value: "{lux} lx, {light_state}",
+      light_dark: "buio",
+      light_twilight: "crepuscolo",
+      light_dull: "luce debole",
+      light_bright: "luce intensa",
+      light_direct: "sole diretto",
+      mark_dusk: "Crepuscolo",
+      mark_office: "Ufficio",
+      mark_overcast: "Coperto",
+      mark_sun: "Pieno sole",
+      uv_label: "UV",
+      uv_low: "Basso",
+      uv_moderate: "Moderato",
+      uv_high: "Alto",
+      uv_very_high: "Molto alto",
+      uv_extreme: "Estremo",
+      uv_low_msg: "Nessuna protezione necessaria",
+      uv_moderate_msg: "Protezione necessaria: cappello e SPF 30",
+      uv_high_msg: "Protezione necessaria: ombra nelle ore centrali",
+      uv_very_high_msg: "Protezione extra: evita il sole nelle ore centrali",
+      uv_extreme_msg: "Protezione extra: evita di esporti al sole",
+      uv_alert_title: "UV {uv}, {uv_level}",
+      uv_low_alert: "Nessuna protezione",
+      uv_moderate_alert: "Cappello e SPF 30",
+      uv_high_alert: "Ombra nelle ore centrali",
+      uv_very_high_alert: "Evita le ore centrali",
+      uv_extreme_alert: "Non esporti al sole",
+      no_sensor: "Scegli almeno un sensore nelle impostazioni della card",
+    },
+  };
+
+  const TEXT_GROUPS = {
+    sky: ["sky_clear", "sky_light_cloud", "sky_cloudy", "sky_overcast", "sky_low_sun", "sky_twilight", "sky_night",
+      "detail_day", "detail_low_sun", "detail_night", "chart_max", "chart_measured", "chart_possible"],
+    horizon: ["horizon_now", "horizon_max", "field_sunrise", "field_sunset", "field_dawn", "field_noon", "field_dusk",
+      "field_daylight", "field_azimuth", "field_elevation", "field_moonrise", "field_moonset",
+      "moon_new", "moon_waxing_crescent", "moon_first_quarter", "moon_waxing_gibbous", "moon_full",
+      "moon_waning_gibbous", "moon_last_quarter", "moon_waning_crescent"],
+    light: ["light_label", "light_value", "light_dark", "light_twilight", "light_dull", "light_bright",
+      "light_direct", "mark_dusk", "mark_office", "mark_overcast", "mark_sun"],
+    uv: ["uv_label", "uv_low", "uv_moderate", "uv_high", "uv_very_high", "uv_extreme",
+      "uv_low_msg", "uv_moderate_msg", "uv_high_msg", "uv_very_high_msg", "uv_extreme_msg"],
+    alert: ["uv_alert_title", "uv_low_alert", "uv_moderate_alert", "uv_high_alert", "uv_very_high_alert", "uv_extreme_alert"],
+  };
+
+  /* Labels used in the visual editor */
+  const EDITOR = {
+    en: {
+      name: "Title (empty = no title)", radiation_entity: "Solar radiation sensor (W/m²)",
+      lux_entity: "Lux sensor", uv_entity: "UV index sensor", language: "Language", chart: "Main chart",
+      light_style: "Light style", uv_style: "UV style", light_hide_below: "Hide light below (lx)", uv_hide_below: "Hide UV below", accent_color: "Accent color",
+      show_header: "Show title and time", latitude: "Latitude", longitude: "Longitude", time_zone: "Time zone",
+      _sky: "Sky and chart texts", _light: "Light texts", _uv: "UV texts and messages",
+      _loc: "Location (empty = Home Assistant location)", _default: "Default",
+      auto: "Same as Home Assistant", clarity: "Measured vs. clear sky", arc: "Sun arc", none: "Hidden",
+      segment_colors: "Segment colors", zones: "One color per zone", accent: "Shades of the accent color",
+      bar: "Bar", segments: "Segments", sky: "Sky strip", rays: "Sun rays",
+      uv_alert: "Show a warning bar on top", uv_alert_from: "Show it from UV index", uv_alert_color: "Bar color",
+      uv_alert_pulse: "Pulse the warning icon", uv_alert_hide_row: "Hide the UV row while the bar is on",
+      level: "Follow the UV level", red: "Always red", _al: "UV alert", _alert: "UV alert texts",
+      text: "Text only", pill: "Number and message", scale: "Color scale",
+      horizon: "Horizon", horizon_style: "Horizon look", horizon_fields: "Values under the horizon", moon: "Show the moon",
+      scene: "Sky colors", plain: "Plain, theme colors", _hor: "Horizon", _horizon: "Horizon and moon texts",
+    },
+    it: {
+      name: "Titolo (vuoto = nessun titolo)", radiation_entity: "Sensore radiazione solare (W/m²)",
+      lux_entity: "Sensore lux", uv_entity: "Sensore indice UV", language: "Lingua", chart: "Grafico principale",
+      light_style: "Stile luce", uv_style: "Stile UV", light_hide_below: "Nascondi luce sotto (lx)", uv_hide_below: "Nascondi UV sotto", accent_color: "Colore principale",
+      show_header: "Mostra titolo e ora", latitude: "Latitudine", longitude: "Longitudine", time_zone: "Fuso orario",
+      _sky: "Testi cielo e grafico", _light: "Testi luce", _uv: "Testi e messaggi UV",
+      _loc: "Posizione (vuoto = posizione di Home Assistant)", _default: "Predefinito",
+      auto: "Come Home Assistant", clarity: "Misurato e cielo sereno", arc: "Arco del sole", none: "Nascosto",
+      segment_colors: "Colori segmenti", zones: "Un colore per zona", accent: "Sfumature del colore principale",
+      bar: "Barra", segments: "Segmenti", sky: "Striscia cielo", rays: "Raggi di sole",
+      uv_alert: "Mostra una barra di avviso in alto", uv_alert_from: "Mostra da indice UV", uv_alert_color: "Colore della barra",
+      uv_alert_pulse: "Icona di avviso pulsante", uv_alert_hide_row: "Nascondi la riga UV quando c'è la barra",
+      level: "Segui il livello UV", red: "Sempre rosso", _al: "Avviso UV", _alert: "Testi avviso UV",
+      text: "Solo testo", pill: "Numero e messaggio", scale: "Scala a colori",
+      horizon: "Orizzonte", horizon_style: "Aspetto orizzonte", horizon_fields: "Valori sotto l'orizzonte", moon: "Mostra la luna",
+      scene: "Colori del cielo", plain: "Semplice, colori del tema", _hor: "Orizzonte", _horizon: "Testi orizzonte e luna",
+    },
+  };
+
+  const OPTIONS = {
+    language: ["auto", "en", "it"],
+    chart: ["horizon", "clarity", "arc", "none"],
+    horizon_style: ["scene", "plain"],
+    light_style: ["bar", "segments", "sky", "rays", "text", "none"],
+    segment_colors: ["zones", "accent"],
+    uv_style: ["pill", "scale", "none"],
+  };
+
+  const FIELDS = ["sunrise", "sunset", "dawn", "noon", "dusk", "daylight", "azimuth", "elevation", "moonrise", "moonset", "moon_phase"];
+
+  const DEFAULTS = {
+    language: "auto", chart: "horizon", horizon_style: "scene", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
+    light_hide_below: 0, uv_hide_below: 0,
+    uv_alert: true, uv_alert_from: 6, uv_alert_color: "level", uv_alert_pulse: false, uv_alert_hide_row: true,
+    show_header: true, history: true, accent_color: "#ef9f27",
+  };
+
+  /* UV bands follow the WHO index, which uses whole numbers */
+  const UV_BANDS = [
+    { key: "uv_low", from: 0, bg: "#97c459", ink: "#1d3305" },
+    { key: "uv_moderate", from: 3, bg: "#f4c430", ink: "#3d2c00" },
+    { key: "uv_high", from: 6, bg: "#f08a3c", ink: "#3f1a00" },
+    { key: "uv_very_high", from: 8, bg: "#cf3a3a", ink: "#ffffff" },
+    { key: "uv_extreme", from: 11, bg: "#7e4fc0", ink: "#ffffff" },
+  ];
+  const uvBand = (u) => UV_BANDS.filter((b) => Math.round(u) >= b.from).pop() || UV_BANDS[0];
+
+  /* White or near-black, whichever reads better on a hex color */
+  function inkOn(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return 1.05 / (l + 0.05) >= (l + 0.05) / 0.06 ? "#ffffff" : "#1c1a14";
+  }
+  /* Any CSS color as hex, so the text on it can be chosen. Unknown colors become red. */
+  function toHexColor(c) {
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.fillStyle = "#cf3a3a";
+    ctx.fillStyle = Array.isArray(c) ? `rgb(${c.join(",")})` : c;
+    return /^#/.test(ctx.fillStyle) ? ctx.fillStyle : "#cf3a3a";
+  }
+  /* For the "hide below" options. A sensor without a value stays visible, so a fault is not hidden. */
+  const isBelow = (value, limit) => value !== null && value < (+limit || 0);
+  /* The warning bar for this UV index, or null when it should not show */
+  function uvAlert(c, uv) {
+    if (!c.uv_alert || uv === null || Math.round(uv) < (+c.uv_alert_from || 0)) return null;
+    const band = uvBand(uv);
+    if (!c.uv_alert_color || c.uv_alert_color === "level") return { key: band.key, bg: band.bg, ink: band.ink };
+    const bg = c.uv_alert_color === "red" ? "#cf3a3a" : toHexColor(c.uv_alert_color);
+    return { key: band.key, bg, ink: inkOn(bg) };
+  }
+
+  const LIGHT_STATES = [
+    { key: "light_dark", from: 0 }, { key: "light_twilight", from: 10 }, { key: "light_dull", from: 500 },
+    { key: "light_bright", from: 10000 }, { key: "light_direct", from: 50000 },
+  ];
+  const lightState = (l) => LIGHT_STATES.filter((s) => l >= s.from).pop() || LIGHT_STATES[0];
+  const MARKS = [["mark_dusk", 10], ["mark_office", 500], ["mark_overcast", 10000], ["mark_sun", 100000]];
+
+  /* ------------------------------------------------------------------ */
+  /* Sun math                                                            */
+  /* ------------------------------------------------------------------ */
+  const RAD = Math.PI / 180, DAY = 864e5, HORIZON = -0.833;
+  const sin = (d) => Math.sin(d * RAD), cos = (d) => Math.cos(d * RAD);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+  const centuries = (ms) => (ms / DAY + 2440587.5 - 2451545) / 36525;
+
+  /* Height and compass direction from hour angle and declination, in degrees */
+  function toSky(lat, ha, dec) {
+    const el = Math.asin(clamp(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(ha), -1, 1)) / RAD;
+    const az = Math.atan2(sin(ha), cos(ha) * sin(lat) - Math.tan(dec * RAD) * cos(lat)) / RAD + 180;
+    return { el, az, ha };
+  }
+
+  /* Sun position (NOAA equations) */
+  function sun(ms, lat, lon) {
+    const T = centuries(ms);
+    const L = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
+    const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+    const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+    const C = sin(M) * (1.914602 - T * (0.004817 + 0.000014 * T)) + sin(2 * M) * (0.019993 - 0.000101 * T) + sin(3 * M) * 0.000289;
+    const om = 125.04 - 1934.136 * T;
+    const lam = L + C - 0.00569 - 0.00478 * sin(om);
+    const ob = 23.4392911 - 0.0130042 * T + 0.00256 * cos(om);
+    const dec = Math.asin(sin(ob) * sin(lam)) / RAD;
+    const y = Math.tan((ob / 2) * RAD) ** 2;
+    const eot = (4 / RAD) * (y * sin(2 * L) - 2 * e * sin(M) + 4 * e * y * sin(M) * cos(2 * L)
+      - 0.5 * y * y * sin(4 * L) - 1.25 * e * e * sin(2 * M));
+    return { ...toSky(lat, wrap(((ms % DAY) / 6e4 + eot + 4 * lon) / 4 - 180), dec), dec, lam };
+  }
+  const elevation = (ms, lat, lon) => sun(ms, lat, lon).el;
+
+  /* Moon position and phase (low precision series of the Astronomical Almanac, about 0.3°) */
+  function moon(ms, lat, lon) {
+    const T = centuries(ms);
+    const lam = 218.32 + 481267.881 * T + 6.29 * sin(135 + 477198.87 * T) - 1.27 * sin(259.3 - 413335.36 * T)
+      + 0.66 * sin(235.7 + 890534.22 * T) + 0.21 * sin(269.9 + 954397.74 * T) - 0.19 * sin(357.5 + 35999.05 * T) - 0.11 * sin(186.5 + 966404.03 * T);
+    const bet = 5.13 * sin(93.3 + 483202.02 * T) + 0.28 * sin(228.2 + 960400.89 * T) - 0.28 * sin(318.3 + 6003.15 * T) - 0.17 * sin(217.6 - 407332.21 * T);
+    const par = 0.9508 + 0.0518 * cos(135 + 477198.87 * T) + 0.0095 * cos(259.3 - 413335.36 * T) + 0.0078 * cos(235.7 + 890534.22 * T);
+    const ob = 23.4393 - 0.013 * T, sidereal = 280.46061837 + 360.98564736629 * (T * 36525) + lon;
+    const equator = (l, b) => ({
+      ra: Math.atan2(sin(l) * cos(ob) - Math.tan(b * RAD) * sin(ob), cos(l)) / RAD,
+      dec: Math.asin(sin(b) * cos(ob) + cos(b) * sin(ob) * sin(l)) / RAD,
+    });
+    const s = sun(ms, lat, lon), S = equator(s.lam, 0), m = equator(lam, bet);
+    const pos = toSky(lat, wrap(sidereal - m.ra), m.dec);
+    const age = (((lam - s.lam) % 360) + 360) % 360;
+    /* Angle of the lit side as seen from the ground, counterclockwise from straight up */
+    const d = S.ra - m.ra;
+    const limb = Math.atan2(cos(S.dec) * sin(d), sin(S.dec) * cos(m.dec) - cos(S.dec) * sin(m.dec) * cos(d)) / RAD;
+    const tilt = Math.atan2(sin(pos.ha), Math.tan(lat * RAD) * cos(m.dec) - sin(m.dec) * cos(pos.ha)) / RAD;
+    return { ...pos, el: pos.el - par * cos(pos.el), age, lit: (1 - cos(bet) * cos(age)) / 2, limb: limb - tilt };
+  }
+  const MOONS = ["new", "waxing_crescent", "first_quarter", "waxing_gibbous", "full", "waning_gibbous", "last_quarter", "waning_crescent"];
+  const moonPhase = (age) => `moon_${MOONS[Math.round(age / 45) % 8]}`;
+
+  /* First time `height` passes `level` in a list of times, going up (dir 1) or down (dir -1) */
+  function crossing(times, height, level, dir) {
+    for (let i = 1; i < times.length; i++) {
+      let lo = times[i - 1], hi = times[i];
+      if ((height(lo) - level) * dir >= 0 || (height(hi) - level) * dir < 0) continue;
+      for (let k = 0; k < 14; k++) {
+        const m = (lo + hi) / 2;
+        if ((height(m) - level) * dir < 0) lo = m; else hi = m;
+      }
+      return (lo + hi) / 2;
+    }
+    return null;
+  }
+
+  /* The 24 hours around the nearest solar noon, for the horizon chart */
+  function sunWindow(ms, lat, lon) {
+    let noon = ms - sun(ms, lat, lon).ha * 24e4;
+    noon -= sun(noon, lat, lon).ha * 24e4;
+    const start = noon - DAY / 2, end = noon + DAY / 2, times = [];
+    for (let i = 0; i <= 144; i++) times.push(start + i * 6e5);
+    const h = (t) => elevation(t, lat, lon), up = times.slice(0, 73), down = times.slice(72);
+    const hm = (t) => moon(t, lat, lon).el;
+    return {
+      start, end, noon, pts: times.map((t) => ({ t, el: h(t) })), peak: h(noon), low: Math.min(h(start), h(end)),
+      rise: crossing(up, h, HORIZON, 1), set: crossing(down, h, HORIZON, -1),
+      dawn: crossing(up, h, -6, 1), dusk: crossing(down, h, -6, -1),
+      moonrise: crossing(times, hm, HORIZON, 1), moonset: crossing(times, hm, HORIZON, -1),
+    };
+  }
+
+  /* Radiation on a flat surface under a cloudless sky, in W/m² (Haurwitz) */
+  function clearSky(el) {
+    const s = sin(el);
+    return s > 0 ? 1098 * s * Math.exp(-0.059 / s) : 0;
+  }
+
+  /* Does this language write 10 PM or 22? Asked once per language. */
+  const TWELVE = new Map();
+  const twelve = (lang) => {
+    if (!TWELVE.has(lang)) TWELVE.set(lang, new Date(2023, 0, 1, 22).toLocaleString(lang).includes("10"));
+    return TWELVE.get(lang);
+  };
+
+  function tzOffset(ms, tz) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", second: "numeric",
+    }).formatToParts(ms).forEach((x) => (p[x.type] = +x.value));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+  }
+
+  function dayStart(ms, tz) {
+    const local = Math.floor((ms + tzOffset(ms, tz)) / DAY) * DAY;
+    const guess = local - tzOffset(ms, tz);
+    return local - tzOffset(guess, tz);
+  }
+
+  /* Elevation curve, sunrise, sunset and solar noon for the local day */
+  function sunDay(ms, lat, lon, tz) {
+    const start = dayStart(ms, tz), end = dayStart(start + 25.5 * 36e5, tz);
+    const pts = [];
+    for (let t = start; t <= end; t += 6e5) pts.push({ t, el: elevation(t, lat, lon) });
+    const cross = (a, b) => {
+      let lo = a.t, hi = b.t;
+      for (let i = 0; i < 14; i++) {
+        const m = (lo + hi) / 2;
+        if ((elevation(m, lat, lon) > HORIZON) === (a.el > HORIZON)) lo = m; else hi = m;
+      }
+      return (lo + hi) / 2;
+    };
+    let rise = null, set = null, top = pts[0];
+    pts.forEach((p, i) => {
+      if (p.el > top.el) top = p;
+      if (!i) return;
+      const q = pts[i - 1];
+      if (q.el <= HORIZON && p.el > HORIZON && rise === null) rise = cross(q, p);
+      if (q.el > HORIZON && p.el <= HORIZON) set = cross(q, p);
+    });
+    return { start, end, pts, rise, set, noon: top.t, peak: top.el };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Drawing helpers                                                     */
+  /* ------------------------------------------------------------------ */
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const n1 = (v) => v.toFixed(1);
+  const label = (x, y, anchor, s, cls = "") => `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}" class="${cls}">${esc(s)}</text>`;
+  const textWidth = (s) => String(s).length * 6.3;
+  const svg = (w, h, aria, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(aria)}">${body}</svg>`;
+  /* Lux on a log scale: 1 lx = 0, 100,000 lx = 1 */
+  const lightPos = (l) => clamp(Math.log10(Math.max(l, 1)) / 5, 0, 1);
+
+  /* Same values, but each of the five light states gets an equal fifth of the width */
+  const zoneEdges = () => [0, ...LIGHT_STATES.slice(1).map((z) => lightPos(z.from)), 1];
+  function zonePos(l) {
+    const p = lightPos(l), e = zoneEdges(), i = clamp(e.findIndex((v) => p < v) - 1, -1, 4), k = i < 0 ? 4 : i;
+    return (k + clamp((p - e[k]) / (e[k + 1] - e[k]), 0, 1)) / 5;
+  }
+
+  /* Landmark labels under a horizontal scale, nudged left if they would touch */
+  function markLabels(W, y, tr, pos = lightPos) {
+    let limit = W;
+    return MARKS.slice().reverse().map(([key, lx]) => {
+      const s = tr(key), w = textWidth(s), x = pos(lx) * W;
+      const right = Math.min(x + w / 2, limit);
+      limit = right - w - 8;
+      return right - w < 0 ? "" : label(right - w / 2, y, "middle", s);
+    }).join("");
+  }
+
+  const mix = (a, b, k) => {
+    const c = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)), A = c(a), B = c(b);
+    return `#${A.map((v, i) => Math.round(v + (B[i] - v) * clamp(k, 0, 1)).toString(16).padStart(2, "0")).join("")}`;
+  };
+  /* Sky color at the top and at the horizon, by sun height */
+  const SKY = [[-18, "#070b1f", "#18214a"], [-10, "#121a42", "#3f4079"], [-4, "#2a3265", "#c0705a"], [0, "#374a80", "#f0a067"],
+    [6, "#38639d", "#f4cd9c"], [15, "#2667a8", "#a6d2f1"], [90, "#1f5fa3", "#93ccf5"]];
+  function skyColors(el, clear) {
+    let i = SKY.findIndex((k) => el < k[0]);
+    if (i < 0) i = SKY.length - 1;
+    const a = SKY[Math.max(0, i - 1)], b = SKY[i], k = a === b ? 0 : (el - a[0]) / (b[0] - a[0]);
+    const grey = (1 - clear) * 0.85 * clamp((el + 4) / 8, 0, 1);
+    const top = mix(mix(a[1], b[1], k), "#535f6c", grey), low = mix(mix(a[2], b[2], k), "#a9b3bc", grey);
+    return { top, low, ground: mix(top, "#060d1a", 0.52), night: mix(top, "#1a1c4a", 0.6) };
+  }
+  const CLOUD = "M-20 8a8 8 0 0 1 0-16a12 12 0 0 1 22-5a9 9 0 0 1 14 6a7.5 7.5 0 0 1 4 15z";
+  function moonShape(r, lit) {
+    const e = n1(r * Math.abs(1 - 2 * lit));
+    return `M0-${r}A${r} ${r} 0 0 1 0 ${r}A${e} ${r} 0 0 ${lit < 0.5 ? 0 : 1} 0-${r}Z`;
+  }
+
+  /* Dark, twilight, dull daylight, bright daylight, direct sun */
+  const ZONES = ["#5560b8", "#dd6b4d", "#8d9fae", "#3f9fe6", "#ffc21f"];
+
+  const LIGHT = {
+    bar(W, lux, tr, aria) {
+      const x = lightPos(lux) * W;
+      return svg(W, 42, aria, `<rect y="3" width="${W}" height="12" rx="4" class="track"/>`
+        + `<rect y="3" width="${n1(x)}" height="12" rx="4" class="on"/>`
+        + `<circle cx="${n1(clamp(x, 9, W - 9))}" cy="9" r="8" class="knob"/>` + markLabels(W, 36, tr));
+    },
+    /* One block per light state. The current one is taller, the next ones stay faint. */
+    segments(W, lux, tr, aria, id, colors) {
+      const at = zonePos(lux) * 5, now = Math.min(4, Math.floor(at)), gap = 4, w = (W - gap * 4) / 5;
+      const names = ["10", "500", "10k", "50k"];
+      let out = "";
+      for (let i = 0; i < 5; i++) {
+        const x = i * (w + gap), f = clamp(at - i, 0, 1), h = i === now ? 20 : 12, y = 12 - h / 2;
+        const zone = colors === "zones", fill = zone ? `fill:${ZONES[i]}` : "", full = zone ? 1 : 0.2 + i * 0.2;
+        const box = (width, op) => `<rect x="${n1(x)}" y="${y}" width="${n1(width)}" height="${h}" rx="4" class="on" style="${fill};opacity:${op.toFixed(2)}"/>`;
+        out += zone ? box(w, 0.24) : `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="${h}" rx="4" class="track"/>`;
+        if (f > 0 || i === now) out += box(Math.max(5, w * f), full);
+        if (i < 4) out += label(x + w + gap / 2, 40, "middle", names[i]);
+      }
+      return svg(W, 44, aria, out);
+    },
+    sky(W, lux, tr, aria, id) {
+      const stops = [[0, "#171c3a"], [15, "#3b3868"], [25, "#a3607c"], [32, "#e58d5b"], [43, "#b9aeb0"], [52, "#9db0c0"], [64, "#79b8ea"],
+        [74, "#9ad3f8"], [81, "#ffe37d"], [90, "#ffc929"], [100, "#ffa914"]];
+      const x = clamp(zonePos(lux) * W, 11, W - 11);
+      return svg(W, 50, aria, `<defs><linearGradient id="${id}">${stops.map(([o, c]) => `<stop offset="${o}%" stop-color="${c}"/>`).join("")}</linearGradient></defs>`
+        + `<rect y="2" width="${W}" height="22" rx="11" fill="url(#${id})"/>`
+        + `<circle cx="${n1(x)}" cy="13" r="8" fill="none" stroke="#111" stroke-opacity=".45" stroke-width="5"/>`
+        + `<circle cx="${n1(x)}" cy="13" r="8" fill="none" stroke="#fff" stroke-width="3"/>` + markLabels(W, 44, tr, zonePos));
+    },
+    rays(W, lux, tr, aria) {
+      const n = 24, p = lightPos(lux), lit = Math.round(p * n);
+      let out = `<circle cx="42" cy="42" r="14" class="${lit ? "onf" : "offf"}" style="opacity:${n1(0.35 + p * 0.65)}"/>`;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 360, on = i < lit, r2 = on ? 38 : 28;
+        out += `<path d="M${n1(42 + 20 * sin(a))} ${n1(42 - 20 * cos(a))}L${n1(42 + r2 * sin(a))} ${n1(42 - r2 * cos(a))}" class="ray ${on ? "lit" : ""}"/>`;
+      }
+      return svg(84, 84, aria, out);
+    },
+  };
+
+  const CSS = `
+    :host{display:block;font-family:var(--elements-font,inherit)}
+    ha-card{padding:16px;color:var(--primary-text-color);overflow:hidden}
+    .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+    .sub{font-size:13px;line-height:1.45;color:var(--secondary-text-color)}
+    .big{font-size:26px;font-weight:500;line-height:1.25;letter-spacing:-.01em;margin-top:2px}
+    .val{color:var(--primary-text-color);font-weight:500;text-align:right}
+    section{padding-top:12px;margin-top:12px;border-top:1px solid var(--divider-color)}
+    section:first-child{padding-top:0;margin-top:0;border-top:0}
+    [data-e]{cursor:pointer}
+    [data-e]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    svg{display:block;max-width:100%;margin-top:8px;overflow:visible}
+    text{font-size:12px;fill:var(--secondary-text-color);font-family:inherit}
+    text.strong{fill:var(--primary-text-color);font-weight:500}
+    text.halo{paint-order:stroke;stroke:var(--card-background-color,var(--ha-card-background,#fff));stroke-width:4px;stroke-linejoin:round}
+    .track{fill:var(--divider-color)}.on,.onf{fill:var(--accent)}.offf{fill:var(--secondary-text-color);opacity:.3}
+    .knob,.dot{fill:var(--accent);stroke:var(--card-background-color,var(--ha-card-background,#fff));stroke-width:2.5}
+    .ray{stroke:var(--secondary-text-color);opacity:.3;stroke-width:2.5;stroke-linecap:round}.ray.lit{stroke:var(--accent);opacity:1}
+    .max{fill:none;stroke:var(--secondary-text-color);stroke-width:1.5;stroke-dasharray:6 4}
+    .base{stroke:var(--secondary-text-color);stroke-width:1;opacity:.5}
+    .fill{fill:var(--accent);opacity:.24}.line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+    .gap{stroke:var(--secondary-text-color);stroke-width:1.5;opacity:.45}
+    .ring{fill:var(--card-background-color,var(--ha-card-background,#fff));stroke:var(--secondary-text-color);stroke-width:1.5}
+    .path{fill:none;stroke:var(--divider-color);stroke-width:2.5}.path.day{stroke:var(--accent);opacity:.4}.path.done{stroke:var(--accent)}
+    .scene{position:relative;margin:-16px -16px 0;overflow:hidden;--ink:#fff;--dim:rgba(255,255,255,.9);--rim:rgba(255,255,255,.75);--sun:#ffd45e}
+    .scene.plain{--ink:var(--primary-text-color);--dim:var(--secondary-text-color);--rim:var(--secondary-text-color);--sun:var(--accent)}
+    .scene .hd,.scene .fields{position:relative;z-index:1;padding:16px 16px 0}
+    .scene .hd{display:flex;justify-content:space-between;gap:12px;color:var(--ink)}
+    .scene .hd>div:last-child{text-align:right;flex:none}
+    .scene .sub{color:var(--dim)}.scene .num{font-size:18px;font-weight:500;line-height:1.6;margin-top:2px;padding-top:3px}
+    .scene svg{margin:0;max-width:none}.scene text{fill:var(--ink)}
+    .scene .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:4px 16px 16px;color:var(--ink)}
+    .fields div{font-size:15px;font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums}
+    .fields span{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+    .fields div:nth-child(3n+2){text-align:center}.fields div:nth-child(3n){text-align:right}
+    .scene:last-child{margin-bottom:-16px}.scene .mini{display:inline-block;vertical-align:-2px;margin-right:5px}
+    .scene+section{border-top:0;margin-top:0}.scene.plain+section{border-top:1px solid var(--divider-color);margin-top:0}
+    .hp{fill:none;stroke:var(--rim);stroke-width:1.6}.hl{stroke:var(--rim);stroke-width:1.2}
+    .hd2{fill:#fff;opacity:.2}.plain .hd2{fill:#8fbbe8;opacity:.45}.hn{opacity:.9}.plain .hn{fill:#454789;opacity:.85}
+    .got{fill:var(--sun);opacity:.62}.gotline{fill:none;stroke:var(--sun);stroke-width:1.6;stroke-linejoin:round}
+    .drop{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3;opacity:.8}.gotdot{fill:var(--sun);stroke:var(--ink);stroke-width:1.5}
+    .sun0{fill:none;stroke:var(--sun);stroke-width:1.6;opacity:.75}.sun1{fill:var(--sun)}
+    .moon0{fill:#2b3150}.moon1{fill:#f4edd6}.crater{fill:#8a8468;opacity:.28}.plain .moon0{fill:#8b8f9c}.plain .moon1{fill:#e9d9a0}
+    .rays{display:flex;align-items:center;gap:16px}.rays svg{margin:0;flex:none}
+    .rays .big{font-size:22px;margin:0}
+    .pill{display:inline-block;min-width:26px;text-align:center;border-radius:6px;padding:1px 7px;font-weight:500;margin-right:8px}
+    .alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;margin:-16px -16px 16px;padding:8px 16px;font-size:14px;line-height:1.4}
+    .alert b{display:flex;align-items:center;gap:8px;font-weight:500}.alert span{font-size:13px}
+    .alert svg{margin:0;flex:none}.alert path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .alert .pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.25}}
+    @media (prefers-reduced-motion:reduce){.alert .pulse{animation:none}}
+    .alert+.scene{margin-top:-16px}.alert+section{border-top:0;margin-top:0;padding-top:0}
+    .uv{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+    .uv .msg{text-align:right;color:var(--primary-text-color)}
+    .scale{display:flex;gap:3px;margin:10px 0 6px}.scale i{flex:1;height:10px;border-radius:3px;opacity:.22}.scale i.lit{opacity:1}
+  `;
+
+  /* ------------------------------------------------------------------ */
+  /* The card                                                            */
+  /* ------------------------------------------------------------------ */
+  let uid = 0;
+
+  class MaiHaSolarCard extends HTMLElement {
+    constructor() {
+      super();
+      /* The style goes in first: without display:block the card has no width to measure */
+      this.attachShadow({ mode: "open" }).innerHTML = `<style>${CSS}</style><div id="out"></div>`;
+      this._id = `mai-solar-${++uid}`;
+      this._width = 0;
+      this._hist = [];
+      this._histKey = "";
+    }
+
+    /* ---- Home Assistant card API ---- */
+    setConfig(config) {
+      if (!config) throw new Error("Invalid configuration");
+      for (const key of Object.keys(OPTIONS)) {
+        if (config[key] && !OPTIONS[key].includes(config[key])) {
+          throw new Error(`${key}: "${config[key]}" is not valid. Use one of: ${OPTIONS[key].join(", ")}`);
+        }
+      }
+      const wrong = [].concat(config.horizon_fields || []).find((f) => !FIELDS.includes(f));
+      if (wrong) throw new Error(`horizon_fields: "${wrong}" is not valid. Use any of: ${FIELDS.join(", ")}`);
+      this._config = { ...DEFAULTS, ...config, texts: config.texts || {} };
+      this._draw();
+    }
+
+    set hass(hass) {
+      const old = this._hass;
+      this._hass = hass;
+      const ids = this._entities();
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale
+        || ids.some((e) => old.states[e] !== hass.states[e])) this._draw();
+    }
+
+    getCardSize() { return this._config && this._config.chart === "none" ? 3 : 6; }
+    getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
+
+    static getStubConfig(hass) {
+      const all = hass ? Object.values(hass.states).filter((s) => s.entity_id.startsWith("sensor.")) : [];
+      const find = (test) => (all.find(test) || {}).entity_id || "";
+      const a = (s) => s.attributes || {};
+      return {
+        name: ((hass || {}).config || {}).location_name || "",
+        radiation_entity: find((s) => a(s).device_class === "irradiance"),
+        lux_entity: find((s) => a(s).device_class === "illuminance"),
+        uv_entity: find((s) => /uv index/i.test(a(s).unit_of_measurement || "") || /uv_index|uv_radiation/.test(s.entity_id)),
+      };
+    }
+
+    static getConfigElement() { return document.createElement(`${TAG}-editor`); }
+
+    /* ---- Life cycle ---- */
+    connectedCallback() {
+      this._ro = new ResizeObserver(([e]) => {
+        const w = Math.round(e.contentRect.width);
+        if (w && w !== this._width) { this._width = w; this._draw(); }
+      });
+      this._ro.observe(this);
+      this._timer = setInterval(() => this._draw(), 6e4);
+      this._draw();
+    }
+    disconnectedCallback() {
+      if (this._ro) this._ro.disconnect();
+      clearInterval(this._timer);
+    }
+
+    /* ---- Data ---- */
+    /* previewNow lets a demo page fix the clock. Home Assistant never sets it. */
+    get _now() { return this.previewNow || Date.now(); }
+
+    _entities() {
+      const c = this._config || {};
+      return [c.radiation_entity, c.lux_entity, c.uv_entity].filter(Boolean);
+    }
+
+    _place() {
+      const c = this._config, h = this._hass.config || {};
+      const num = (v) => (v === "" || v === null || v === undefined || Number.isNaN(+v) ? null : +v);
+      const lat = num(c.latitude), lon = num(c.longitude);
+      const own = lat !== null && lon !== null;
+      return {
+        lat: own ? lat : h.latitude, lon: own ? lon : h.longitude,
+        tz: c.time_zone || h.time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+        name: c.name || h.location_name || "",
+        /* The top line, title and time, needs a title. Without one it takes no space. */
+        title: c.show_header ? String(c.name || "").trim() : "",
+      };
+    }
+
+    _value(id) {
+      const s = id && this._hass.states[id];
+      if (!s) return null;
+      const v = parseFloat(s.state);
+      if (Number.isNaN(v)) return null;
+      const u = ((s.attributes || {}).unit_of_measurement || "").toLowerCase();
+      if (u.startsWith("btu")) return v * 3.15459;
+      if (u === "klx") return v * 1000;
+      return v;
+    }
+
+    _sunDay(ms, p) {
+      const key = [dayStart(ms, p.tz), p.lat, p.lon].join();
+      if (!this._cache) this._cache = new Map();
+      if (!this._cache.has(key)) {
+        if (this._cache.size > 4) this._cache.clear();
+        this._cache.set(key, sunDay(ms, p.lat, p.lon, p.tz));
+      }
+      return this._cache.get(key);
+    }
+
+    _window(ms, p) {
+      const old = this._win;
+      if (old && old.key === `${p.lat},${p.lon}` && ms >= old.start && ms < old.end) return old;
+      this._win = { ...sunWindow(ms, p.lat, p.lon), key: `${p.lat},${p.lon}` };
+      return this._win;
+    }
+
+    /* Today's radiation from the recorder, averaged into 5 minute steps */
+    async _loadHistory(start) {
+      const id = this._config.radiation_entity, h = this._hass;
+      if (!id || !h.callWS || !this._config.history || !["clarity", "horizon"].includes(this._config.chart)) return;
+      const now = this._now, from = Math.round(start / 6e5) * 6e5, key = [id, from, Math.floor(now / 3e5)].join();
+      if (key === this._histKey) return;
+      if (!this._histKey.startsWith(`${id},${from},`)) this._hist = [];
+      this._histKey = key;
+      try {
+        const res = await h.callWS({
+          type: "history/history_during_period", entity_ids: [id],
+          start_time: new Date(from).toISOString(), end_time: new Date(now).toISOString(),
+          minimal_response: true, no_attributes: true, significant_changes_only: false,
+        });
+        if (key !== this._histKey) return;
+        const unit = ((h.states[id] && h.states[id].attributes) || {}).unit_of_measurement || "";
+        const k = unit.toLowerCase().startsWith("btu") ? 3.15459 : 1, slots = new Map();
+        for (const s of (res && res[id]) || []) {
+          const v = parseFloat(s.s), t = (s.lu || s.lc) * 1000;
+          if (Number.isNaN(v) || !t) continue;
+          const slot = Math.floor(t / 3e5) * 3e5 + 15e4, a = slots.get(slot) || [0, 0];
+          a[0] += v * k; a[1] += 1; slots.set(slot, a);
+        }
+        this._hist = [...slots].map(([t, [sum, n]]) => ({ t, v: sum / n })).sort((a, b) => a.t - b.t);
+        this._draw();
+      } catch (err) {
+        console.warn(`${TAG}: no history available`, err);
+      }
+    }
+
+    _lang() {
+      const c = this._config.language;
+      const l = c && c !== "auto" ? c : this._hass.language || "en";
+      return l.startsWith("it") ? "it" : "en";
+    }
+
+    /* English (GB) keeps its own way of writing, unless the card speaks another language */
+    _locale() {
+      const l = (this._hass.locale || {}).language || this._hass.language || "";
+      return l.startsWith(this._lang()) ? l : this._lang();
+    }
+
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _ampm() {
+      const h = this._hass.locale || {}, f = h.time_format;
+      if (f === "12" || f === "24") return f === "12";
+      return twelve(f === "system" ? undefined : h.language || this._hass.language || "en") && twelve(this._locale());
+    }
+
+    _number(v, digits = 0) {
+      const f = (this._hass.locale || {}).number_format;
+      const loc = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH" }[f] || this._lang();
+      return new Intl.NumberFormat(loc, { maximumFractionDigits: digits, useGrouping: f === "none" ? false : "always" }).format(v);
+    }
+
+    _time(ms, tz) {
+      if (ms === null || ms === undefined) return "-";
+      const ap = this._ampm();
+      return new Intl.DateTimeFormat(this._locale(), { hour: ap ? "numeric" : "2-digit", minute: "2-digit", hourCycle: ap ? "h12" : "h23", timeZone: tz }).format(ms);
+    }
+
+    /* ---- Drawing ---- */
+    _draw() {
+      if (!this._config || !this._hass || !this.isConnected || !this._width) return;
+      const c = this._config, root = this.shadowRoot.getElementById("out"), lang = this._lang();
+      const accent = Array.isArray(c.accent_color) ? `rgb(${c.accent_color.join(",")})` : c.accent_color;
+      const raw = (k) => c.texts[k] || TEXTS[lang][k];
+      if (!this._entities().length && !["horizon", "arc"].includes(c.chart)) {
+        root.innerHTML = `<ha-card><div class="sub">${esc(raw("no_sensor"))}</div></ha-card>`;
+        return;
+      }
+
+      const W = Math.max(220, this._width - 34), now = this._now, p = this._place();
+      const day = this._sunDay(now, p), el = elevation(now, p.lat, p.lon), up = el > HORIZON;
+      const rad = this._value(c.radiation_entity), lux = this._value(c.lux_entity), uv = this._value(c.uv_entity);
+      const possible = clearSky(el), lowSun = up && (el < 5 || possible < 40);
+      const ratio = rad !== null && possible > 0 ? rad / possible : null;
+      const nextRise = day.rise !== null && now < day.rise ? day.rise : this._sunDay(day.end + 36e5, p).rise;
+
+      const vars = {
+        name: p.name, time: this._time(now, p.tz),
+        elevation: this._number(Math.max(0, el)), possible: this._number(possible),
+        radiation: rad === null ? "-" : this._number(rad),
+        clarity: ratio === null ? "-" : this._number(clamp(ratio * 100, 0, 100)),
+        lux: lux === null ? "-" : this._number(lux, lux < 10 ? 1 : 0),
+        light_state: lux === null ? "" : raw(lightState(lux).key),
+        uv: uv === null ? "-" : this._number(uv, 1), uv_level: uv === null ? "" : raw(uvBand(uv).key),
+        sunrise: this._time(up ? day.rise : nextRise, p.tz), sunset: this._time(day.set, p.tz),
+      };
+      const tr = (k, swap) => raw(k).replace(/\{(\w+)\}/g, (m, v) => (swap && v in swap ? swap[v] : v in vars ? vars[v] : m));
+
+      let sky = "sky_night", detail = "detail_night";
+      if (!up && el > -6) sky = "sky_twilight";
+      if (up && rad === null) { sky = "sky_unknown"; detail = "detail_unknown"; }
+      else if (lowSun) { sky = "sky_low_sun"; detail = "detail_low_sun"; }
+      else if (up) {
+        sky = ratio > 0.85 ? "sky_clear" : ratio > 0.6 ? "sky_light_cloud" : ratio > 0.35 ? "sky_cloudy" : "sky_overcast";
+        detail = "detail_day";
+      }
+
+      const tap = (id) => (id ? ` data-e="${esc(id)}" role="button" tabindex="0"` : "");
+      const alert = c.uv_entity ? uvAlert(c, uv) : null;
+      let html = alert ? this._alert(alert, uv, tr, tap(c.uv_entity)) : "", start = day.start;
+      if (c.chart === "horizon") {
+        const win = this._window(now, p);
+        start = win.start;
+        html += this._horizon(win, now, p, { el, rad, ratio, lowSun, up, sky, detail }, vars, tr, tap(c.radiation_entity || (this._hass.states["sun.sun"] ? "sun.sun" : "")));
+      } else if (c.show_header || c.chart !== "none") {
+        html += `<div${tap(c.radiation_entity)}>`;
+        if (p.title) html += `<div class="row sub"><span>${esc(p.title)}</span><span>${esc(vars.time)}</span></div>`;
+        html += `<div class="big">${esc(tr(sky))}</div><div class="sub">${esc(tr(detail))}</div>`;
+        if (c.chart === "clarity") html += this._clarity(W, day, now, up && !lowSun ? rad : null, possible, tr, p.tz);
+        if (c.chart === "arc") html += this._arc(W, day, now, el, uv, tr, p.tz);
+        html += "</div>";
+      }
+      if (c.lux_entity && c.light_style !== "none" && !isBelow(lux, c.light_hide_below)) html += this._light(W, lux, tr, tap(c.lux_entity));
+      if (c.uv_entity && c.uv_style !== "none" && !(alert && c.uv_alert_hide_row) && !isBelow(uv === null ? null : Math.round(uv), c.uv_hide_below)) {
+        html += this._uv(uv, vars, tr, tap(c.uv_entity));
+      }
+
+      /* With every part hidden, show nothing instead of an empty box */
+      root.innerHTML = html ? `<ha-card style="--accent:${esc(accent)}">${html}</ha-card>` : "";
+      root.querySelectorAll("[data-e]").forEach((n) => {
+        const open = () => this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } }));
+        n.addEventListener("click", open);
+        n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      });
+      this._loadHistory(start);
+    }
+
+    /* The sun's real path over 24 hours. The area under it fills by the share of
+       possible sun that was measured: up to the path when clear, low when cloudy. */
+    _horizon(win, now, p, sky, vars, tr, tap) {
+      const c = this._config, id = this._id, W = Math.max(250, this._width - 2), scene = c.horizon_style === "scene";
+      const base = 122, H = 170, { el } = sky, peak = Math.max(win.peak, 1);
+      /* Higher in summer, lower in winter, but never too flat to read */
+      const rise = 50 + 56 * clamp(peak / 65, 0, 1), drop = 26, slope = rise / peak;
+      const X = (t) => ((t - win.start) / (win.end - win.start)) * W;
+      /* Below the horizon the curve levels off, with the same slope at the crossing */
+      const Y = (e) => (e >= 0 ? base - e * slope : base + drop * (1 - Math.exp((e * slope) / drop)));
+      const line = (list) => list.map(([x, y], i) => `${i ? "L" : "M"}${n1(x)} ${n1(y)}`).join("");
+      const path = line(win.pts.map((q) => [X(q.t), Y(q.el)])), area = `${path}L${W} ${base}L0 ${base}Z`, x = X(now), y = Y(el);
+      const clear = sky.ratio === null || !sky.up ? 1 : clamp(sky.lowSun ? Math.max(sky.ratio, 0.6) : sky.ratio, 0, 1);
+      const col = skyColors(el, clear);
+
+      /* Measured share of the possible sun, along the path */
+      const share = this._hist.filter((q) => q.t >= win.start && q.t < now).map((q) => ({ ...q, el: elevation(q.t, p.lat, p.lon) }));
+      if (sky.rad !== null) share.push({ t: now, v: sky.rad, el });
+      const got = share.filter((q) => q.el > 0).map((q) => [X(q.t), base - (base - Y(q.el)) * clamp(q.v / Math.max(clearSky(q.el), 15), 0, 1)]);
+
+      let out = `<defs><clipPath id="${id}d"><rect width="${n1(x)}" height="${base}"/></clipPath><clipPath id="${id}n"><rect y="${base}" width="${n1(x)}" height="80"/></clipPath>`
+        + `<clipPath id="${id}u"><rect y="-300" width="${W}" height="${300 + base}"/></clipPath>`
+        + `<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-96" y2="${base}"><stop offset="0" stop-color="${col.top}"/><stop offset=".42" stop-color="${mix(col.top, col.low, 0.1)}"/><stop offset="1" stop-color="${col.low}"/></linearGradient>`
+        + `<radialGradient id="${id}g"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe08a" stop-opacity=".45"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>`;
+      if (scene) {
+        out += `<rect y="-300" width="${W}" height="${300 + base}" fill="url(#${id}s)"/><rect y="${base}" width="${W}" height="400" fill="${col.ground}"/>`;
+        const dark = clamp((-el - 5) / 8, 0, 1);
+        if (dark > 0) {
+          for (let i = 0; i < 34; i++) {
+            const sx = (i * 0.61803 + 0.07) % 1, sy = (i * 0.75487 + 0.13) % 1;
+            out += `<circle cx="${n1(sx * W)}" cy="${n1(-92 + sy * (base + 78))}" r="${i % 5 ? 0.8 : 1.3}" fill="#fff" opacity="${(dark * (0.35 + (i % 4) * 0.18)).toFixed(2)}"/>`;
+          }
+        }
+      }
+      out += `<path d="${area}" clip-path="url(#${id}n)" class="hn"${scene ? ` style="fill:${col.night}"` : ""}/>`;
+      out += `<path d="${area}" clip-path="url(#${id}d)" class="hd2"/>`;
+      if (got.length > 1) {
+        out += `<path d="${line(got)}L${n1(got[got.length - 1][0])} ${base}L${n1(got[0][0])} ${base}Z" class="got"/><path d="${line(got)}" class="gotline"/>`;
+      }
+
+      if (scene && sky.up) out += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(24 + 34 * clear)}" fill="url(#${id}g)" opacity="${n1(0.25 + 0.75 * clear)}" clip-path="url(#${id}u)"/>`;
+      out += `<path d="${path}" class="hp"/><path d="M0 ${base}H${W}" class="hl"/>`;
+      if (c.moon) {
+        const m = moon(now, p.lat, p.lon), mx = clamp((0.5 + m.ha / 360) * W, 14, W - 14);
+        const my = m.el >= 0 ? base - 12 - (m.el / 90) * 96 : base + 12 + (-m.el / 90) * 26;
+        out += `<g transform="translate(${n1(mx)} ${n1(my)}) rotate(${n1(270 - m.limb)})" opacity="${m.el > HORIZON ? 1 : 0.5}">`
+          + `<circle r="9" class="moon0"${sky.up ? ' style="opacity:.28"' : ""}/><path d="${moonShape(9, m.lit)}" class="moon1"/><g class="crater"><circle cx="3" cy="-3" r="1.9"/><circle cx="4" cy="3.4" r="1.2"/><circle cx="-2.6" cy="2" r="1.6"/></g></g>`;
+      }
+      if (got.length && sky.up && sky.rad !== null) {
+        const gy = got[got.length - 1][1];
+        out += `<path d="M${n1(x)} ${base}V${n1(y)}" class="drop"/>` + (gy - y > 18 ? `<circle cx="${n1(x)}" cy="${n1(gy)}" r="4" class="gotdot"/>` : "");
+      }
+      out += `<circle cx="${n1(x)}" cy="${n1(y)}" r="12" class="sun0"/><circle cx="${n1(x)}" cy="${n1(y)}" r="12" class="sun1" clip-path="url(#${id}u)"/>`;
+      if (scene && sky.up && clear < 0.85) {
+        const spots = [[x + 9, y + 8, 0.85], [W * 0.15, 44, 0.9], [W * 0.86, 36, 1.15], [W * 0.41, 24, 0.7], [W * 0.68, 26, 0.75], [W * 0.27, 26, 0.6]];
+        spots.slice(0, 1 + Math.round((1 - clear) * 6)).forEach(([cx, cy, k], i) => {
+          out += `<path d="${CLOUD}" transform="translate(${n1(cx)} ${n1(cy)}) scale(${k})" fill="#fff" opacity="${i ? (0.18 + 0.3 * (1 - clear)).toFixed(2) : 0.96}"/>`;
+        });
+      }
+      const time = (t) => this._time(t, p.tz);
+      if (win.rise !== null && win.set !== null) {
+        const a = `↑ ${time(win.rise)}`, b = `↓ ${time(win.set)}`;
+        /* On very short days, move the two times outward so they don't touch */
+        const push = Math.max(0, (textWidth(a) + textWidth(b) + 14 - (X(win.set) - X(win.rise))) / 2) - 2;
+        out += label(X(win.rise) - push, base + 18, "start", a) + label(X(win.set) + push, base + 18, "end", b);
+      }
+
+      const fields = c.horizon_fields || [];
+      let html = `<div class="scene ${scene ? "" : "plain"}"${tap}><div class="hd"><div>`;
+      if (p.title) html += `<div class="sub">${esc(p.title)}</div>`;
+      html += `<div class="big">${esc(tr(sky.sky))}</div><div class="sub">${esc(tr(sky.detail))}</div></div><div>`;
+      if (p.title) html += `<div class="sub">${esc(vars.time)}</div>`;
+      if (sky.up && sky.rad !== null) html += `<div class="num">${esc(tr("horizon_now"))}</div><div class="sub">${esc(tr("horizon_max"))}</div>`;
+      html += `</div></div>${svg(W, fields.length ? H - 14 : H - 24, `${tr(sky.sky)}, ${tr(sky.detail)}`, out)}`;
+      if (fields.length) {
+        const value = this._fields(win, now, p, tr);
+        html += `<div class="fields">${fields.map((f) => {
+          if (f !== "moon_phase") return `<div><span>${esc(tr(`field_${f}`))}</span>${esc(value[f]())}</div>`;
+          const m = moon(now, p.lat, p.lon);
+          return `<div><span>${esc(tr(moonPhase(m.age)))}</span><svg class="mini" viewBox="-10 -10 20 20" width="16" height="16" aria-hidden="true"><g transform="rotate(${n1(270 - m.limb)})"><circle r="9" class="moon0"/><path d="${moonShape(9, m.lit)}" class="moon1"/></g></svg>${Math.round(m.lit * 100)}%</div>`;
+        }).join("")}</div>`;
+      }
+      return `${html}</div>`;
+    }
+
+    _fields(win, now, p, tr) {
+      const time = (t) => () => this._time(t, p.tz), s = sun(now, p.lat, p.lon);
+      const points = this._lang() === "it" ? ["N", "NE", "E", "SE", "S", "SO", "O", "NO"] : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+      return {
+        sunrise: time(win.rise), sunset: time(win.set), dawn: time(win.dawn), noon: time(win.noon), dusk: time(win.dusk),
+        moonrise: time(win.moonrise), moonset: time(win.moonset),
+        daylight: () => {
+          if (win.rise === null || win.set === null) return win.peak > HORIZON ? "24 h" : "0 h";
+          const m = Math.round((win.set - win.rise) / 6e4);
+          return `${Math.floor(m / 60)} h ${m % 60} min`;
+        },
+        azimuth: () => `${Math.round(s.az)}° ${points[Math.round(s.az / 45) % 8]}`,
+        elevation: () => `${this._number(s.el, 1)}°`,
+      };
+    }
+
+    _clarity(W, day, now, rad, possible, tr, tz) {
+      const H = 172, base = 148, top = 30;
+      const polar = day.rise === null || day.set === null || day.rise > day.set;
+      const a = polar ? day.start : day.rise - 18e5, b = polar ? day.end : day.set + 18e5;
+      const hist = this._hist.filter((q) => q.t >= a && q.t <= Math.min(b, now));
+      if (rad !== null) hist.push({ t: now, v: rad });
+      const peak = clearSky(day.peak), max = Math.max(peak, ...hist.map((q) => q.v), 50);
+      const X = (t) => ((t - a) / (b - a)) * W, Y = (v) => base - (v / max) * (base - top);
+      const path = (list) => list.map((q, i) => `${i ? "L" : "M"}${n1(X(q.t))} ${n1(Y(q.v))}`).join("");
+      const curve = day.pts.filter((q) => q.t >= a && q.t <= b).map((q) => ({ t: q.t, v: clearSky(q.el) }));
+      let out = "";
+      if (hist.length > 1) {
+        const d = path(hist);
+        out += `<path d="${d}L${n1(X(hist[hist.length - 1].t))} ${base}L${n1(X(hist[0].t))} ${base}Z" class="fill"/><path d="${d}" class="line"/>`;
+      }
+      out += `<path d="${path(curve)}" class="max"/><path d="M0 ${base}H${W}" class="base"/>`;
+      const x = X(now), xn = X(day.noon), nearNoon = Math.abs(x - xn) < 24;
+      const clash = Math.abs(x - xn) < textWidth(tr("chart_max")) / 2 + 20 && Y(possible) - Y(peak) < 14;
+      if (!(rad !== null && clash)) out += label(clamp(xn, 60, W - 60), Y(peak) - 9, "middle", tr("chart_max"));
+      if (rad !== null) {
+        const py = Y(possible), my = Y(rad), after = x >= xn, close = Math.abs(py - my) < 16;
+        const ps = tr("chart_possible"), ms = tr("chart_measured");
+        out += `<path d="M${n1(x)} ${n1(my)}V${n1(py)}" class="gap"/><path d="M${n1(x)} ${base}V${n1(my)}" class="line" style="stroke-width:3"/>`;
+        out += `<circle cx="${n1(x)}" cy="${n1(py)}" r="4" class="ring"/><circle cx="${n1(x)}" cy="${n1(my)}" r="7" class="dot"/>`;
+        const pw = textWidth(ps);
+        if (nearNoon) out += label(clamp(x, pw / 2, W - pw / 2), py - 12, "middle", ps);
+        else if (after) out += label(Math.min(x + 12, W - pw), py - 2, "start", ps, "halo");
+        else out += label(Math.max(x - 12, pw), py - 2, "end", ps, "halo");
+        const mw = textWidth(ms) + 8, left = after ? x - 14 - mw > 0 : x + 14 + mw > W;
+        const ly = clamp(my + (close ? 22 : 4), top + 6, base - 8);
+        out += label(left ? x - 14 : x + 14, ly, left ? "end" : "start", ms, "strong halo");
+      }
+      if (!polar) {
+        for (const t of [day.rise, day.set]) {
+          const s = this._time(t, tz), w = textWidth(s) / 2;
+          out += label(clamp(X(t), w, W - w), H - 6, "middle", s);
+        }
+      }
+      return svg(W, H, `${tr("chart_measured")}, ${tr("chart_possible")}`, out);
+    }
+
+    _arc(W, day, now, el, uv, tr, tz) {
+      const low = Math.min(...day.pts.map((q) => q.el)), peak = Math.max(day.peak, 8);
+      const H = 156, top = 20, base = 112, floor = 138;
+      const X = (t) => ((t - day.start) / (day.end - day.start)) * W;
+      const Y = (e) => (e >= 0 ? base - (e / Math.max(peak, 25)) * (base - top) : base + (e / Math.min(low, -1)) * (floor - base));
+      const path = (list) => list.map((q, i) => `${i ? "L" : "M"}${n1(X(q.t))} ${n1(Y(q.el))}`).join("");
+      const lit = day.pts.filter((q) => q.el > HORIZON), done = lit.filter((q) => q.t <= now);
+      if (el > HORIZON) done.push({ t: now, el });
+      const band = uv === null ? null : uvBand(uv), x = clamp(X(now), 15, W - 15), y = Y(el);
+      let out = `<path d="${path(day.pts)}" class="path"/><path d="M0 ${base}H${W}" class="base"/>`;
+      if (lit.length > 1) out += `<path d="${path(lit)}" class="path day"/>`;
+      if (done.length > 1) out += `<path d="${path(done)}" class="path done"/>`;
+      if (day.rise !== null && day.set !== null) {
+        out += label(X(day.rise), base + 17, "start", this._time(day.rise, tz)) + label(X(day.set), base + 17, "end", this._time(day.set, tz));
+      }
+      const fill = el > HORIZON ? (band ? band.bg : "var(--accent)") : "var(--secondary-text-color)";
+      out += `<circle cx="${n1(x)}" cy="${n1(y)}" r="14" style="fill:${fill}" stroke="var(--card-background-color,#fff)" stroke-width="3"/>`;
+      if (el > HORIZON && uv !== null) {
+        out += `<text x="${n1(x)}" y="${n1(y + 4.5)}" text-anchor="middle" style="fill:${band.ink};font-weight:500;font-size:13px">${Math.round(uv)}</text>`;
+      }
+      return svg(W, H, `${Math.round(el)}°, UV ${uv === null ? "-" : Math.round(uv)}`, out);
+    }
+
+    _light(W, lux, tr, tap) {
+      const style = this._config.light_style, l = lux === null ? 0 : lux, value = tr("light_value");
+      if (style === "rays") {
+        /* The state has its own line here, so drop it from the value */
+        const short = tr("light_value", { light_state: "" }).replace(/[\s,.;:·-]+$/, "");
+        return `<section class="rays"${tap}>${LIGHT.rays(W, l, tr, value)}<div><div class="sub">${esc(tr("light_label"))}</div>`
+          + `<div class="big">${esc(short)}</div><div class="sub">${esc(lux === null ? "" : tr(lightState(lux).key))}</div></div></section>`;
+      }
+      const head = `<div class="row sub"><span>${esc(tr("light_label"))}</span><span class="val">${esc(value)}</span></div>`;
+      return `<section${tap}>${head}${LIGHT[style] ? LIGHT[style](W, l, tr, value, `${this._id}l`, this._config.segment_colors) : ""}</section>`;
+    }
+
+    _alert(alert, uv, tr, tap) {
+      const own = this._config.texts, level = own[alert.key] || tr(alert.key).toLowerCase();
+      /* A rewritten UV message is used here too, unless the bar has its own text */
+      const msg = tr(own[`${alert.key}_alert`] || !own[`${alert.key}_msg`] ? `${alert.key}_alert` : `${alert.key}_msg`);
+      /* The delay keeps the pulse in step when the card redraws */
+      const pulse = this._config.uv_alert_pulse ? ` class="pulse" style="animation-delay:-${Date.now() % 2400}ms"` : "";
+      return `<div class="alert"${tap} style="background:${alert.bg};color:${alert.ink}"><b>`
+        + `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"${pulse}><path d="M10 2.5l8 14.5H2zM10 8v4M10 14.4v.1"/></svg>`
+        + `${esc(tr("uv_alert_title", { uv: Math.round(uv), uv_level: level }))}</b><span>${esc(msg)}</span></div>`;
+    }
+
+    _uv(uv, vars, tr, tap) {
+      const band = uvBand(uv || 0), n = uv === null ? "-" : Math.round(uv);
+      const pill = `<span class="pill" style="background:${band.bg};color:${band.ink}">${n}</span>`;
+      const msg = uv === null ? "" : tr(`${band.key}_msg`);
+      if (this._config.uv_style === "scale") {
+        let bars = "";
+        for (let i = 1; i <= 11; i++) bars += `<i class="${uv !== null && Math.round(uv) >= i ? "lit" : ""}" style="background:${uvBand(i).bg}"></i>`;
+        return `<section${tap}><div class="row sub"><span>${esc(tr("uv_label"))}</span><span class="val">${pill}${esc(vars.uv_level)}</span></div>`
+          + `<div class="scale">${bars}</div><div class="sub">${esc(msg)}</div></section>`;
+      }
+      return `<section class="uv sub"${tap}><span>${esc(tr("uv_label"))}</span><span class="msg">${pill}${esc(msg)}</span></section>`;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Visual editor, built on Home Assistant's own form                   */
+  /* ------------------------------------------------------------------ */
+  const toRgb = (c) => {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
+    return m ? m.slice(1).map((x) => parseInt(x, 16)) : c;
+  };
+  const toHex = (c) => (Array.isArray(c) ? `#${c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}` : c);
+
+  function editorSchema(L, T) {
+    const sensor = (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } });
+    const optionLabel = (name, value) => (name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : L[value]);
+    const choice = (name) => ({
+      name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: optionLabel(name, value) })) } },
+    });
+    const texts = (group, icon) => ({
+      type: "expandable", name: "texts", title: L[`_${group}`], icon,
+      schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })),
+    });
+    return [
+      { name: "name", selector: { text: {} } },
+      sensor("radiation_entity"), sensor("lux_entity"), sensor("uv_entity"),
+      { type: "expandable", title: L._hor, icon: "mdi:weather-sunset", schema: [
+        choice("horizon_style"),
+        { name: "horizon_fields", selector: { select: { multiple: true, mode: "dropdown", options: FIELDS.map((value) => ({ value, label: T[`field_${value}`] })) } } },
+        { name: "moon", selector: { boolean: {} } },
+      ] },
+      { type: "expandable", title: L._al, icon: "mdi:alert-outline", schema: [
+        { name: "uv_alert", selector: { boolean: {} } },
+        { type: "grid", name: "", schema: [
+          { name: "uv_alert_from", selector: { number: { min: 0, max: 11, step: 1, mode: "box" } } },
+          { name: "uv_alert_color", selector: { select: { mode: "dropdown", custom_value: true, options: ["level", "red"].map((value) => ({ value, label: L[value] })) } } },
+        ] },
+        { name: "uv_alert_pulse", selector: { boolean: {} } },
+        { name: "uv_alert_hide_row", selector: { boolean: {} } },
+      ] },
+      { type: "grid", name: "", schema: [choice("chart"), choice("light_style"), choice("segment_colors"), choice("uv_style"), choice("language")] },
+      { type: "grid", name: "", schema: [
+        { name: "light_hide_below", selector: { number: { min: 0, max: 100000, step: 1, mode: "box", unit_of_measurement: "lx" } } },
+        { name: "uv_hide_below", selector: { number: { min: 0, max: 11, step: 1, mode: "box" } } },
+        { name: "accent_color", selector: { color_rgb: {} } },
+        { name: "show_header", selector: { boolean: {} } },
+      ] },
+      texts("sky", "mdi:weather-partly-cloudy"), texts("horizon", "mdi:moon-waning-crescent"), texts("light", "mdi:brightness-6"), texts("uv", "mdi:sunglasses"), texts("alert", "mdi:alert-outline"),
+      { type: "expandable", title: L._loc, icon: "mdi:map-marker-outline", schema: [
+        { type: "grid", name: "", schema: [
+          { name: "latitude", selector: { number: { min: -90, max: 90, step: "any", mode: "box" } } },
+          { name: "longitude", selector: { number: { min: -180, max: 180, step: "any", mode: "box" } } },
+        ] },
+        { name: "time_zone", selector: { text: {} } },
+      ] },
+    ];
+  }
+
+  class MaiHaSolarCardEditor extends HTMLElement {
+    setConfig(config) { this._config = config; this._render(); }
+    set hass(hass) { this._hass = hass; this._render(); }
+
+    _render() {
+      if (!this._config || !this._hass) return;
+      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); this._changed(e.detail.value); });
+        this.append(this._form);
+      }
+      if (lang !== this._lang) {
+        const L = EDITOR[lang], T = TEXTS[lang];
+        this._lang = lang;
+        this._form.schema = editorSchema(L, T);
+        this._form.computeLabel = (s) => L[s.name] || (T[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
+        this._form.computeHelper = (s) => (T[s.name] ? `${L._default}: ${T[s.name]}` : undefined);
+      }
+      this._form.hass = this._hass;
+      const data = { ...DEFAULTS, ...this._config };
+      this._form.data = { ...data, texts: data.texts || {}, accent_color: toRgb(data.accent_color) };
+    }
+
+    /* Keep the YAML short: drop empty fields and defaults */
+    _changed(value) {
+      const keep = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined));
+      const config = keep({ ...value, accent_color: toHex(value.accent_color), texts: keep(value.texts || {}) });
+      if (!Object.keys(config.texts).length) delete config.texts;
+      for (const [k, v] of Object.entries(DEFAULTS)) if (JSON.stringify(config[k]) === JSON.stringify(v)) delete config[k];
+      this._config = config;
+      this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+      this._render();
+    }
+  }
+
+  MaiHaSolarCard.lib = { VERSION, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
+
+  if (!customElements.get(TAG)) {
+    customElements.define(TAG, MaiHaSolarCard);
+    customElements.define(`${TAG}-editor`, MaiHaSolarCardEditor);
+    window.customCards = window.customCards || [];
+    window.customCards.push({
+      type: TAG, name: "mAI HA Solar Card", preview: true,
+      description: "The sun on its path, how today's light compares with a clear sky, and when you need sunscreen.",
+      documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/solar/README.md",
+    });
+    console.info(`%c mAI HA Solar Card %c ${VERSION} `, "background:#ef9f27;color:#1d1a12", "background:#1d1a12;color:#fff");
+  }
+}
+
+/*
+ * mAI HA Lunar Card
+ * Moon horizon, month of moons and rare sky events for Home Assistant,
+ * calculated from the Home Assistant location.
+ * No dependencies, no build step: this file is the source.
+ *
+ * Testing project, built with AI. See the README.
+ */
+{
+  const VERSION = "0.4.0";
+  const TAG = "mai-ha-lunar-card";
+
+  /* ------------------------------------------------------------------ */
+  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* ------------------------------------------------------------------ */
+  const TEXTS = {
+    en: {
+      moon_new: "New moon",
+      moon_waxing_crescent: "Waxing crescent",
+      moon_first_quarter: "First quarter",
+      moon_waxing_gibbous: "Waxing gibbous",
+      moon_full: "Full moon",
+      moon_waning_gibbous: "Waning gibbous",
+      moon_last_quarter: "Last quarter",
+      moon_waning_crescent: "Waning crescent",
+      detail_up: "Up until {moonset}",
+      detail_down: "Rises at {moonrise}",
+      detail_always_up: "Up all day",
+      detail_always_down: "Below the horizon all day",
+      lit: "lit",
+      field_moonrise: "Moonrise",
+      field_moonset: "Moonset",
+      field_dark: "Dark sky",
+      field_highest: "Highest",
+      field_elevation: "Moon height",
+      field_azimuth: "Moon direction",
+      field_distance: "Distance",
+      field_age: "Moon age",
+      field_new: "New moon",
+      field_full: "Full moon",
+      field_sunset: "Sunset",
+      field_sunrise: "Sunrise",
+      field_clouds: "Clouds",
+      dark_none: "None",
+      age_days: "{days} days",
+      month_tonight: "Tonight",
+      month_new: "New moon {date}",
+      month_full: "Full moon {date}",
+      bar_days: "{in}, {date}",
+      bar_today: "Today at {start}",
+      bar_evening: "Tonight at {start}",
+      bar_tonight: "Tonight at {start}",
+      bar_all_day: "Today, {time}",
+      bar_soon: "In {minutes} min",
+      bar_now: "Now, until {end}",
+      bar_preview: "Preview",
+      wiki_link: "Wikipedia: {page}",
+      cloud_note: "Clouds {clouds}%, may be hidden",
+      ev_lunar_total: "Total lunar eclipse",
+      ev_lunar_partial: "Partial lunar eclipse",
+      ev_solar: "Solar eclipse",
+      ev_super: "Supermoon",
+      ev_blue: "Blue moon",
+      ev_black: "Black moon",
+      ev_harvest: "Harvest moon",
+      ev_shine: "Earthshine",
+      ev_meteor: "{shower}",
+      ev_pair: "{planet1} and {planet2}",
+      ev_occ: "Moon covers {planet}",
+      ev_aurora: "Northern lights",
+      ev_aurora_south: "Southern lights",
+      ev_iss: "Space station",
+      ev_season_spring: "Spring equinox",
+      ev_season_summer: "Summer solstice",
+      ev_season_autumn: "Autumn equinox",
+      ev_season_winter: "Winter solstice",
+      lunar_blood: "Blood moon",
+      lunar_before: "Starts at {start}",
+      lunar_in: "Shadow moving in",
+      lunar_total: "Total until {total_end}",
+      lunar_out: "Shadow leaving",
+      lunar_after: "Over at {end}",
+      solar_before: "Starts at {start}",
+      solar_during: "{covered}% of the sun covered",
+      solar_after: "Over at {end}",
+      super_a: "{percent}% wider than the smallest",
+      super_b: "Rises at {moonrise}",
+      blue_a: "Second full moon of the month",
+      blue_b: "Rises at {moonrise}",
+      black_a1: "The moon on its way around",
+      black_a2: "The lit side faces away from us",
+      black_b: "Dark from {start} to {end}",
+      harvest_a: "{day}: rises at {rise}",
+      harvest_b: "Rises at {moonrise}",
+      shine_a: "Light from Earth on the dark side",
+      shine_evening: "Look {direction} after sunset",
+      shine_morning: "Look {direction} before sunrise",
+      meteor_a: "Best from {start} to {end}",
+      meteor_b: "Up to {rate} an hour, moon {moon_lit}% lit",
+      pair_a: "{separation}° apart",
+      pair_evening: "Look {direction} from {start}",
+      pair_morning: "Look {direction} until {end}",
+      occ_before: "Disappears at {start}",
+      occ_hidden: "Hidden for {minutes} minutes",
+      occ_after: "Back at {end}",
+      aurora_a: "Activity {level}, needed here {needed}",
+      aurora_b: "Look {direction}, away from city lights",
+      iss_a: "{minutes} minutes, up to {height}° high",
+      iss_ground: "Moving from {from} to {to}",
+      iss_orbit: "About 420 km up, at 27,600 km/h",
+      season_a: "Path of the sun over {name}",
+      season_equal: "Day and night are almost equal",
+      season_longest: "The longest day of the year",
+      season_shortest: "The shortest day of the year",
+      label_sun: "Sun",
+      label_earth: "Earth",
+      label_moon: "Moon",
+      label_sunset: "Sunset",
+      label_needed: "Needed here",
+      label_dashed: "Dashed circle:",
+      label_moon_size: "full moon size",
+      label_highest: "{height}° at its highest",
+      label_rises: "Rises",
+      label_top: "Highest",
+      label_fades: "Fades",
+      planet_venus: "Venus",
+      planet_mars: "Mars",
+      planet_jupiter: "Jupiter",
+      planet_saturn: "Saturn",
+      shower_quadrantids: "Quadrantids",
+      shower_lyrids: "Lyrids",
+      shower_eta_aquariids: "Eta Aquariids",
+      shower_perseids: "Perseids",
+      shower_orionids: "Orionids",
+      shower_leonids: "Leonids",
+      shower_geminids: "Geminids",
+      dir_n: "north", dir_ne: "northeast", dir_e: "east", dir_se: "southeast", dir_s: "south", dir_sw: "southwest", dir_w: "west", dir_nw: "northwest",
+      points: "N,NE,E,SE,S,SW,W,NW",
+    },
+    it: {
+      moon_new: "Luna nuova",
+      moon_waxing_crescent: "Falce crescente",
+      moon_first_quarter: "Primo quarto",
+      moon_waxing_gibbous: "Gibbosa crescente",
+      moon_full: "Luna piena",
+      moon_waning_gibbous: "Gibbosa calante",
+      moon_last_quarter: "Ultimo quarto",
+      moon_waning_crescent: "Falce calante",
+      detail_up: "Visibile fino alle {moonset}",
+      detail_down: "Sorge alle {moonrise}",
+      detail_always_up: "Sopra l'orizzonte tutto il giorno",
+      detail_always_down: "Sotto l'orizzonte tutto il giorno",
+      lit: "illuminata",
+      field_moonrise: "Sorge",
+      field_moonset: "Tramonta",
+      field_dark: "Cielo buio",
+      field_highest: "Più alta",
+      field_elevation: "Altezza luna",
+      field_azimuth: "Direzione luna",
+      field_distance: "Distanza",
+      field_age: "Età della luna",
+      field_new: "Luna nuova",
+      field_full: "Luna piena",
+      field_sunset: "Tramonto",
+      field_sunrise: "Alba",
+      field_clouds: "Nuvole",
+      dark_none: "Assente",
+      age_days: "{days} giorni",
+      month_tonight: "Stasera",
+      month_new: "Luna nuova {date}",
+      month_full: "Luna piena {date}",
+      bar_days: "{in}, {date}",
+      bar_today: "Oggi alle {start}",
+      bar_evening: "Stasera alle {start}",
+      bar_tonight: "Stanotte alle {start}",
+      bar_all_day: "Oggi, {time}",
+      bar_soon: "Tra {minutes} min",
+      bar_now: "Adesso, fino alle {end}",
+      bar_preview: "Anteprima",
+      wiki_link: "Wikipedia: {page}",
+      cloud_note: "Nuvole {clouds}%, forse non si vede",
+      ev_lunar_total: "Eclissi totale di luna",
+      ev_lunar_partial: "Eclissi parziale di luna",
+      ev_solar: "Eclissi di sole",
+      ev_super: "Superluna",
+      ev_blue: "Luna blu",
+      ev_black: "Luna nera",
+      ev_harvest: "Luna del raccolto",
+      ev_shine: "Luce cinerea",
+      ev_meteor: "{shower}",
+      ev_pair: "{planet1} e {planet2}",
+      ev_occ: "La luna copre {planet}",
+      ev_aurora: "Aurora boreale",
+      ev_aurora_south: "Aurora australe",
+      ev_iss: "Stazione spaziale",
+      ev_season_spring: "Equinozio di primavera",
+      ev_season_summer: "Solstizio d'estate",
+      ev_season_autumn: "Equinozio d'autunno",
+      ev_season_winter: "Solstizio d'inverno",
+      lunar_blood: "Luna di sangue",
+      lunar_before: "Inizia alle {start}",
+      lunar_in: "L'ombra avanza",
+      lunar_total: "Totale fino alle {total_end}",
+      lunar_out: "L'ombra si ritira",
+      lunar_after: "Finisce alle {end}",
+      solar_before: "Inizia alle {start}",
+      solar_during: "Sole coperto al {covered}%",
+      solar_after: "Finisce alle {end}",
+      super_a: "{percent}% più larga della più piccola",
+      super_b: "Sorge alle {moonrise}",
+      blue_a: "Seconda luna piena del mese",
+      blue_b: "Sorge alle {moonrise}",
+      black_a1: "La luna nel suo giro",
+      black_a2: "Il lato illuminato è dall'altra parte",
+      black_b: "Buio dalle {start} alle {end}",
+      harvest_a: "{day}: sorge alle {rise}",
+      harvest_b: "Sorge alle {moonrise}",
+      shine_a: "La luce della Terra sul lato buio",
+      shine_evening: "Guarda a {direction} dopo il tramonto",
+      shine_morning: "Guarda a {direction} prima dell'alba",
+      meteor_a: "Meglio dalle {start} alle {end}",
+      meteor_b: "Fino a {rate} all'ora, luna al {moon_lit}%",
+      pair_a: "A {separation}° di distanza",
+      pair_evening: "Guarda a {direction} dalle {start}",
+      pair_morning: "Guarda a {direction} fino alle {end}",
+      occ_before: "Sparisce alle {start}",
+      occ_hidden: "Nascosto per {minutes} minuti",
+      occ_after: "Torna alle {end}",
+      aurora_a: "Attività {level}, qui serve {needed}",
+      aurora_b: "Guarda a {direction}, lontano dalle luci",
+      iss_a: "{minutes} minuti, fino a {height}° di altezza",
+      iss_ground: "Passa da {from} a {to}",
+      iss_orbit: "A circa 420 km, a 27.600 km/h",
+      season_a: "Percorso del sole su {name}",
+      season_equal: "Giorno e notte quasi uguali",
+      season_longest: "Il giorno più lungo dell'anno",
+      season_shortest: "Il giorno più corto dell'anno",
+      label_sun: "Sole",
+      label_earth: "Terra",
+      label_moon: "Luna",
+      label_sunset: "Tramonto",
+      label_needed: "Serve qui",
+      label_dashed: "Cerchio tratteggiato:",
+      label_moon_size: "luna piena",
+      label_highest: "{height}° al massimo",
+      label_rises: "Sorge",
+      label_top: "Più alta",
+      label_fades: "Svanisce",
+      planet_venus: "Venere",
+      planet_mars: "Marte",
+      planet_jupiter: "Giove",
+      planet_saturn: "Saturno",
+      shower_quadrantids: "Quadrantidi",
+      shower_lyrids: "Liridi",
+      shower_eta_aquariids: "Eta Aquaridi",
+      shower_perseids: "Perseidi",
+      shower_orionids: "Orionidi",
+      shower_leonids: "Leonidi",
+      shower_geminids: "Geminidi",
+      dir_n: "nord", dir_ne: "nord-est", dir_e: "est", dir_se: "sud-est", dir_s: "sud", dir_sw: "sud-ovest", dir_w: "ovest", dir_nw: "nord-ovest",
+      points: "N,NE,E,SE,S,SO,O,NO",
+    },
+  };
+
+  const keys = (test) => Object.keys(TEXTS.en).filter((k) => test.test(k));
+  const TEXT_GROUPS = {
+    moon: keys(/^(moon|detail|lit|field|dark|age|month|cloud)/),
+    events: keys(/^(bar|ev|wiki)_/),
+    scenes: keys(/^(lunar|solar|super|blue|black|harvest|shine|meteor|pair|occ|aurora|iss|season)_/),
+    words: keys(/^(label|planet|shower|dir|points)/),
+  };
+
+  /* Labels used in the visual editor */
+  const EDITOR = {
+    en: {
+      name: "Title (empty = no title)", language: "Language", latitude: "Latitude", longitude: "Longitude", time_zone: "Time zone",
+      _loc: "Location (empty = Home Assistant location)", _default: "Default", auto: "Same as Home Assistant",
+      _moon: "Moon and month", show_header: "Show title and time", horizon: "Show the moon horizon", month: "Show the moon phases", month_style: "Moon phases style", strip: "Style 1: whole month", week: "Style 2: big moons, a week at a time", phases: "Style 3: main phases only", fields: "Values under the horizon",
+      _ev: "Sky events", event_bar: "Countdown bar on top", wiki: "Wikipedia link at the bottom", event_days: "Announce events this many days before", diagram_days: "Open the diagram this many days before",
+      event_view: "Where the event scene goes", replace: "In place of the horizon", stack: "Above the horizon", event_color: "Bar color", event: "Each event has its own",
+      motion: "Motion", full: "Full", calm: "Calm: full for 20 seconds, then slow", still: "Still", preview_event: "Preview an event (turn off when done)", none: "Off",
+      _pick: "What to show for each event", both: "Both: diagram, then effect", diagram: "Diagram only", effect: "Effect only", off: "Never",
+      lunar: "Lunar eclipse", solar: "Solar eclipse", super: "Supermoon", blue: "Blue moon", black: "Black moon", harvest: "Harvest moon", shine: "Earthshine", meteor: "Meteor showers",
+      pair: "Planets close together", occ: "Moon covers a planet", aurora: "Northern lights", iss: "Space station", season: "Equinox and solstice",
+      field_icons: "Icons next to the values", _icons: "Icons", _live: "Live data (optional)", weather_entity: "Weather, for the clouds", clouds: "Draw clouds from the forecast", iss_entity: "Space station passes sensor", aurora_entity: "Northern lights sensor", aurora_from: "Northern lights from (0 = automatic)",
+      _t_moon: "Moon and month texts", _t_events: "Event names and bar texts", _t_scenes: "Event scene texts", _t_words: "Labels, planets and directions",
+    },
+    it: {
+      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", latitude: "Latitudine", longitude: "Longitudine", time_zone: "Fuso orario",
+      _loc: "Posizione (vuoto = posizione di Home Assistant)", _default: "Predefinito", auto: "Come Home Assistant",
+      _moon: "Luna e mese", show_header: "Mostra titolo e ora", horizon: "Mostra l'orizzonte lunare", month: "Mostra le fasi lunari", month_style: "Stile delle fasi lunari", strip: "Stile 1: tutto il mese", week: "Stile 2: lune grandi, una settimana alla volta", phases: "Stile 3: solo le fasi principali", fields: "Valori sotto l'orizzonte",
+      _ev: "Eventi del cielo", event_bar: "Barra con il conto alla rovescia", wiki: "Link a Wikipedia in basso", event_days: "Annuncia gli eventi quanti giorni prima", diagram_days: "Apri il diagramma quanti giorni prima",
+      event_view: "Dove va la scena dell'evento", replace: "Al posto dell'orizzonte", stack: "Sopra l'orizzonte", event_color: "Colore della barra", event: "Ogni evento ha il suo",
+      motion: "Movimento", full: "Completo", calm: "Calmo: completo per 20 secondi, poi lento", still: "Fermo", preview_event: "Anteprima di un evento (da spegnere dopo)", none: "Spenta",
+      _pick: "Cosa mostrare per ogni evento", both: "Entrambi: diagramma, poi effetto", diagram: "Solo diagramma", effect: "Solo effetto", off: "Mai",
+      lunar: "Eclissi di luna", solar: "Eclissi di sole", super: "Superluna", blue: "Luna blu", black: "Luna nera", harvest: "Luna del raccolto", shine: "Luce cinerea", meteor: "Stelle cadenti",
+      pair: "Pianeti vicini", occ: "La luna copre un pianeta", aurora: "Aurora boreale", iss: "Stazione spaziale", season: "Equinozi e solstizi",
+      field_icons: "Icone accanto ai valori", _icons: "Icone", _live: "Dati in tempo reale (facoltativi)", weather_entity: "Meteo, per le nuvole", clouds: "Disegna le nuvole previste", iss_entity: "Sensore passaggi stazione spaziale", aurora_entity: "Sensore aurora boreale", aurora_from: "Aurora boreale da (0 = automatico)",
+      _t_moon: "Testi luna e mese", _t_events: "Nomi degli eventi e testi della barra", _t_scenes: "Testi delle scene", _t_words: "Etichette, pianeti e direzioni",
+    },
+  };
+
+  const OPTIONS = {
+    language: ["auto", "en", "it"],
+    month_style: ["strip", "week", "phases"],
+    event_view: ["replace", "stack"],
+    motion: ["calm", "full", "still"],
+  };
+  const MODES = ["both", "diagram", "effect", "off"];
+  const FIELDS = ["moonrise", "moonset", "dark", "highest", "elevation", "azimuth", "distance", "age", "new", "full", "sunset", "sunrise", "clouds"];
+  const DEFAULTS = {
+    language: "auto", show_header: true, horizon: true, month: true, month_style: "strip", fields: ["moonrise", "moonset", "dark"], field_icons: false,
+    event_bar: true, wiki: true, event_days: 10, diagram_days: 3, event_view: "replace", event_color: "event", motion: "calm", preview_event: "none",
+    clouds: true, aurora_from: 0,
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Sky math. Everything is calculated here, for any place and date      */
+  /* ------------------------------------------------------------------ */
+  const RAD = Math.PI / 180, DAY = 864e5, HOUR = 36e5, MIN = 6e4, HORIZON = -0.833;
+  const AU = 149597870.7, EARTH = 6378.137, MOON_R = 1737.4;
+  const sin = (d) => Math.sin(d * RAD), cos = (d) => Math.cos(d * RAD);
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+  const mod = (d) => ((d % 360) + 360) % 360;
+  /* Centuries from J2000. Positions use terrestrial time, 69 s ahead of UTC in these years. */
+  const centuries = (ms, ahead = 69200) => ((ms + ahead) / DAY + 2440587.5 - 2451545) / 36525;
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const angle = (a, b) => Math.acos(clamp(dot(a, b) / Math.sqrt(dot(a, a) * dot(b, b)), -1, 1)) / RAD;
+
+  /* Moon (Meeus, Astronomical Algorithms, chapter 47), main terms: D, M, M', F, longitude, distance */
+  const MOON_L = [0, 0, 1, 0, 6288774, -20905355, 2, 0, -1, 0, 1274027, -3699111, 2, 0, 0, 0, 658314, -2955968, 0, 0, 2, 0, 213618, -569925,
+    0, 1, 0, 0, -185116, 48888, 0, 0, 0, 2, -114332, -3149, 2, 0, -2, 0, 58793, 246158, 2, -1, -1, 0, 57066, -152138, 2, 0, 1, 0, 53322, -170733,
+    2, -1, 0, 0, 45758, -204586, 0, 1, -1, 0, -40923, -129620, 1, 0, 0, 0, -34720, 108743, 0, 1, 1, 0, -30383, 104755, 2, 0, 0, -2, 15327, 10321,
+    0, 0, 1, 2, -12528, 0, 0, 0, 1, -2, 10980, 79661, 4, 0, -1, 0, 10675, -34782, 0, 0, 3, 0, 10034, -23210, 4, 0, -2, 0, 8548, -21636,
+    2, 1, -1, 0, -7888, 24208, 2, 1, 0, 0, -6766, 30824, 1, 0, -1, 0, -5163, -8379, 1, 1, 0, 0, 4987, -16675, 2, -1, 1, 0, 4036, -12831,
+    2, 0, 2, 0, 3994, -10445, 4, 0, 0, 0, 3861, -11650, 2, 0, -3, 0, 3665, 14403, 0, 1, -2, 0, -2689, -7003, 2, 0, -1, 2, -2602, 0,
+    2, -1, -2, 0, 2390, 10056, 1, 0, 1, 0, -2348, 6322, 2, -2, 0, 0, 2236, -9884, 0, 1, 2, 0, -2120, 5751, 0, 2, 0, 0, -2069, 0,
+    2, -2, -1, 0, 2048, -4950, 2, 0, 1, -2, -1773, 4130, 2, 0, 0, 2, -1595, 0, 4, -1, -1, 0, 1215, -3958, 0, 0, 2, 2, -1110, 0,
+    3, 0, -1, 0, -892, 3258, 2, 1, 1, 0, -810, 2616, 4, -1, -2, 0, 759, -1897, 0, 2, -1, 0, -713, -2117, 2, 2, -1, 0, -700, 2354,
+    2, 1, -2, 0, 691, 0, 2, -1, 0, -2, 596, 0, 4, 0, 1, 0, 549, -1423, 0, 0, 4, 0, 537, -1117, 4, -1, 0, 0, 520, -1571,
+    1, 0, -2, 0, -487, -1739, 2, 1, 0, -2, -399, 0, 0, 0, 2, -2, -381, -4421, 1, 1, 1, 0, 351, 0, 2, 0, -1, -2, 0, 8752];
+  /* D, M, M', F, latitude */
+  const MOON_B = [0, 0, 0, 1, 5128122, 0, 0, 1, 1, 280602, 0, 0, 1, -1, 277693, 2, 0, 0, -1, 173237, 2, 0, -1, 1, 55413, 2, 0, -1, -1, 46271,
+    2, 0, 0, 1, 32573, 0, 0, 2, 1, 17198, 2, 0, 1, -1, 9266, 0, 0, 2, -1, 8822, 2, -1, 0, -1, 8216, 2, 0, -2, -1, 4324, 2, 0, 1, 1, 4200,
+    2, 1, 0, -1, -3359, 2, -1, -1, 1, 2463, 2, -1, 0, 1, 2211, 2, -1, -1, -1, 2065, 0, 1, -1, -1, -1870, 4, 0, -1, -1, 1828, 0, 1, 0, 1, -1794,
+    0, 0, 0, 3, -1749, 0, 1, -1, 1, -1565, 1, 0, 0, 1, -1491, 0, 1, 1, 1, -1475, 0, 1, 1, -1, -1410, 0, 1, 0, -1, -1344, 1, 0, 0, -1, -1335,
+    0, 0, 3, 1, 1107, 4, 0, 0, -1, 1021, 4, 0, -1, 1, 833, 0, 0, 1, -3, 777, 4, 0, -2, 1, 671, 2, 0, 0, -3, 607, 2, 0, 2, -1, 596,
+    2, -1, 1, -1, 491, 2, 0, -2, 1, -451, 0, 0, 3, -1, 439, 2, 0, 2, 1, 422, 2, 0, -3, -1, 421, 2, 1, -1, 1, -366, 2, 1, 0, 1, -351];
+
+  function moonGeo(T) {
+    const L = 218.3164477 + T * (481267.88123421 - 0.0015786 * T), D = 297.8501921 + T * (445267.1114034 - 0.0018819 * T);
+    const M = 357.5291092 + T * (35999.0502909 - 0.0001536 * T), N = 134.9633964 + T * (477198.8675055 + 0.0087414 * T);
+    const F = 93.272095 + T * (483202.0175233 - 0.0036539 * T), E = 1 - T * (0.002516 + 0.0000074 * T);
+    const A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.29 * T, A3 = 313.45 + 481266.484 * T;
+    let l = 3958 * sin(A1) + 1962 * sin(L - F) + 318 * sin(A2), r = 0;
+    let b = -2235 * sin(L) + 382 * sin(A3) + 175 * (sin(A1 - F) + sin(A1 + F)) + 127 * sin(L - N) - 115 * sin(L + N);
+    for (let i = 0; i < MOON_L.length; i += 6) {
+      const a = (MOON_L[i] * D + MOON_L[i + 1] * M + MOON_L[i + 2] * N + MOON_L[i + 3] * F) * RAD, e = E ** Math.abs(MOON_L[i + 1]);
+      l += MOON_L[i + 4] * e * Math.sin(a);
+      r += MOON_L[i + 5] * e * Math.cos(a);
+    }
+    for (let i = 0; i < MOON_B.length; i += 5) {
+      b += MOON_B[i + 4] * E ** Math.abs(MOON_B[i + 1]) * sin(MOON_B[i] * D + MOON_B[i + 1] * M + MOON_B[i + 2] * N + MOON_B[i + 3] * F);
+    }
+    return { lam: mod(L + l / 1e6), bet: b / 1e6, km: 385000.56 + r / 1000 };
+  }
+
+  /* Sun (Meeus, chapter 25) with the largest pulls of the planets and the moon added */
+  function sunGeo(T) {
+    const L = 280.46646 + T * (36000.76983 + T * 0.0003032), M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+    const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T), Q = T + 1;
+    const C = sin(M) * (1.914602 - T * (0.004817 + 0.000014 * T)) + sin(2 * M) * (0.019993 - 0.000101 * T) + sin(3 * M) * 0.000289;
+    const pull = 0.00134 * cos(153.23 + 22518.7541 * Q) + 0.00154 * cos(216.57 + 45037.5082 * Q) + 0.002 * cos(312.69 + 32964.3577 * Q)
+      + 0.00179 * sin(297.85 + 445267.1114 * T) + 0.00178 * sin(231.19 + 20.2 * Q) - 0.00098;
+    return { lam: mod(L + C - 0.00569 + pull), bet: 0, au: (1.000001018 * (1 - e * e)) / (1 + e * cos(M + C)) };
+  }
+
+  /* Ecliptic to an equatorial vector */
+  function equator(p, r, T) {
+    const ob = 23.4392911 - 0.0130042 * T, x = cos(p.bet) * cos(p.lam), y = cos(p.bet) * sin(p.lam), z = sin(p.bet);
+    return [r * x, r * (y * cos(ob) - z * sin(ob)), r * (y * sin(ob) + z * cos(ob))];
+  }
+
+  /* Planets from mean orbits (Standish, valid 1800 to 2050): a, e, i, L, perihelion, node, each with its change per century */
+  const ORBITS = {
+    earth: [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668, 100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0],
+    venus: [0.72333566, 0.0000039, 0.00677672, -0.00004107, 3.39467605, -0.0007889, 181.9790995, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418],
+    mars: [1.52371034, 0.00001847, 0.0933941, 0.00007882, 1.84969142, -0.00813131, -4.55343205, 19140.30268499, -23.94362959, 0.44441088, 49.55953891, -0.29257343],
+    jupiter: [5.202887, -0.00011607, 0.04838624, -0.00013253, 1.30439695, -0.00183714, 34.39644051, 3034.74612775, 14.72847983, 0.21252668, 100.47390909, 0.20469106],
+    saturn: [9.53667594, -0.0012506, 0.05386179, -0.00050991, 2.48599187, 0.00193609, 49.95424423, 1222.49362201, 92.59887831, -0.41897216, 113.66242448, -0.28867794],
+  };
+  const PLANETS = ["venus", "mars", "jupiter", "saturn"];
+  function orbit(name, T) {
+    const o = ORBITS[name], v = (i) => o[i] + o[i + 1] * T, a = v(0), e = v(2), inc = v(4), per = v(8), node = v(10), M = wrap(v(6) - per);
+    let E = M + (e / RAD) * sin(M);
+    for (let i = 0; i < 6; i++) E += (M - (E - (e / RAD) * sin(E))) / (1 - e * cos(E));
+    const x = a * (cos(E) - e), y = a * Math.sqrt(1 - e * e) * sin(E), w = per - node;
+    const p = x * cos(w) - y * sin(w), q = x * sin(w) + y * cos(w);
+    return [p * cos(node) - q * sin(node) * cos(inc), p * sin(node) + q * cos(node) * cos(inc), q * sin(inc)];
+  }
+  function planetGeo(name, T) {
+    let d = 1, lag = 0;
+    const m = moonGeo(T), k = (0.01215 * m.km) / AU, shift = [k * cos(m.bet) * cos(m.lam - 1.397 * T), k * cos(m.bet) * sin(m.lam - 1.397 * T), k * sin(m.bet)];
+    let v;
+    for (let i = 0; i < 2; i++) {
+      const e = orbit("earth", T - lag), p = orbit(name, T - lag);
+      v = p.map((c, j) => c - e[j] + shift[j]);
+      d = Math.sqrt(dot(v, v));
+      lag = (d * 0.0057755) / 36525;
+    }
+    /* From the J2000 ecliptic to the ecliptic of the date */
+    return { lam: mod(Math.atan2(v[1], v[0]) / RAD + 1.3969713 * T), bet: Math.asin(v[2] / d) / RAD, au: d };
+  }
+
+  /* Where a vector (km) appears from the ground: height, compass direction, and the local right and up directions */
+  function look(ms, lat, lon, v) {
+    const th = 280.46061837 + 360.98564736629 * (centuries(ms, 0) * 36525) + lon;
+    const u = Math.atan(0.99664719 * Math.tan(lat * RAD)), rc = EARTH * Math.cos(u), rs = EARTH * 0.99664719 * Math.sin(u);
+    const d = [v[0] - rc * cos(th), v[1] - rc * sin(th), v[2] - rs], km = Math.sqrt(dot(d, d)), n = d.map((c) => c / km);
+    const zen = [cos(lat) * cos(th), cos(lat) * sin(th), sin(lat)], east = [-sin(th), cos(th), 0], north = [-sin(lat) * cos(th), -sin(lat) * sin(th), cos(lat)];
+    const el = Math.asin(clamp(dot(n, zen), -1, 1)) / RAD, az = mod(Math.atan2(dot(n, east), dot(n, north)) / RAD);
+    const right = east.map((c, i) => c * cos(az) - north[i] * sin(az)), flat = east.map((c, i) => c * sin(az) + north[i] * cos(az));
+    return { el, az, km, n, right, up: zen.map((c, i) => c * cos(el) - flat[i] * sin(el)) };
+  }
+  /* Offset of b from a on the sky in degrees: right and up as seen from the ground */
+  const offset = (a, b) => [dot(b.n, a.right) / RAD, dot(b.n, a.up) / RAD];
+
+  const vectors = (ms) => {
+    const T = centuries(ms), m = moonGeo(T), s = sunGeo(T);
+    return { T, m, s, mv: equator(m, m.km, T), sv: equator(s, s.au * AU, T) };
+  };
+  const moonAge = (ms) => { const T = centuries(ms); return mod(moonGeo(T).lam - sunGeo(T).lam); };
+
+  /* Moon from the ground. tilt turns a moon that is lit on the right into the real one, clockwise. */
+  function moon(ms, lat, lon) {
+    const { m, s, mv, sv } = vectors(ms), a = look(ms, lat, lon, mv), b = look(ms, lat, lon, sv), age = mod(m.lam - s.lam);
+    const psi = Math.acos(clamp(cos(m.bet) * cos(age), -1, 1)), i = Math.atan2(s.au * AU * Math.sin(psi), m.km - s.au * AU * Math.cos(psi));
+    const [x, y] = offset(a, b), pole = [0, -sin(23.436), cos(23.436)];
+    /* face: how far the moon's own north is turned from straight up, clockwise. Its axis points to the pole of the ecliptic within 2°. */
+    return { el: a.el, az: a.az, km: m.km, age, lit: (1 + Math.cos(i)) / 2, tilt: Math.atan2(x, y) / RAD - 90, face: Math.atan2(dot(pole, a.right), dot(pole, a.up)) / RAD, sun: b.el };
+  }
+  const moonEl = (ms, lat, lon) => { const T = centuries(ms), m = moonGeo(T); return look(ms, lat, lon, equator(m, m.km, T)).el; };
+  const sunAt = (ms, lat, lon) => { const T = centuries(ms), s = sunGeo(T); return look(ms, lat, lon, equator(s, s.au * AU, T)); };
+  const sunEl = (ms, lat, lon) => sunAt(ms, lat, lon).el;
+
+  const MOONS = ["new", "waxing_crescent", "first_quarter", "waxing_gibbous", "full", "waning_gibbous", "last_quarter", "waning_crescent"];
+  /* New, full and the quarters only count within about 14 hours of the exact moment */
+  const moonPhase = (age) => { const q = Math.round(age / 90); return `moon_${MOONS[Math.abs(age - q * 90) < 7 ? (q * 2) % 8 : Math.floor(age / 90) * 2 + 1]}`; };
+
+  /* ---- searching ---- */
+  /* Where f changes sign between a and b */
+  function root(f, a, b, n = 24) {
+    const s = f(a) > 0;
+    for (let i = 0; i < n; i++) { const m = (a + b) / 2; if (f(m) > 0 === s) a = m; else b = m; }
+    return (a + b) / 2;
+  }
+  /* Every sign change from a to b: { t, up } */
+  function changes(f, a, b, step) {
+    const out = [];
+    let p = f(a);
+    for (let t = a; t < b; t += step) {
+      const e = Math.min(b, t + step), q = f(e);
+      if (p > 0 !== q > 0) out.push({ t: root(f, t, e), up: q > 0 });
+      p = q;
+    }
+    return out;
+  }
+  function lowest(f, a, b, n = 40) {
+    for (let i = 0; i < n; i++) { const p = a + (b - a) / 3, q = b - (b - a) / 3; if (f(p) < f(q)) b = q; else a = p; }
+    return (a + b) / 2;
+  }
+
+  /* New (0) and full (180) moons between two times */
+  function phases(a, b, target) {
+    const out = [];
+    let t = a + (mod(target - moonAge(a)) / 12.190749) * DAY - 2 * DAY;
+    for (; t < b + 3 * DAY; t += 29.530588 * DAY) {
+      let p = t;
+      for (let i = 0; i < 6; i++) p += (wrap(target - moonAge(p)) / 12.19) * DAY;
+      if (p >= a && p <= b && !(out.length && p - out[out.length - 1] < DAY)) out.push(p);
+      t = p;
+    }
+    return out;
+  }
+
+  /* The night nearest to a time, from solar noon to solar noon */
+  function night(ms, lat, lon) {
+    let mid = ms;
+    for (let i = 0; i < 2; i++) {
+      const T = centuries(mid), v = equator(sunGeo(T), 1, T), ha = 280.46061837 + 360.98564736629 * (centuries(mid, 0) * 36525) + lon - Math.atan2(v[1], v[0]) / RAD;
+      mid -= wrap(ha - 180) * 239345;
+    }
+    const start = mid - DAY / 2, end = mid + DAY / 2, at = (level, up) => {
+      const f = (t) => sunEl(t, lat, lon) - level, a = up ? mid : start, b = up ? end : mid;
+      return f(a) > 0 === f(b) > 0 ? null : root(f, a, b);
+    };
+    return { start, mid, end, set: at(HORIZON, 0), rise: at(HORIZON, 1), dusk: at(-6, 0), dawn: at(-6, 1), dark: at(-18, 0), light: at(-18, 1), low: sunEl(mid, lat, lon) };
+  }
+  const moonTimes = (a, b, lat, lon) => changes((t) => moonEl(t, lat, lon) - HORIZON, a, b, 15 * MIN);
+  /* Moonrise nearest to a time, and the moonset after it */
+  function moonNight(t, lat, lon) {
+    const list = moonTimes(t - 15 * HOUR, t + 32 * HOUR, lat, lon), rise = list.filter((q) => q.up).sort((p, q) => Math.abs(p.t - t) - Math.abs(q.t - t))[0];
+    if (!rise) return null;
+    const set = list.find((q) => !q.up && q.t > rise.t);
+    return { rise: rise.t, set: set ? set.t : rise.t + 12 * HOUR };
+  }
+  /* First stretch with the sun more than 18° down and no moon, that is not over yet */
+  function darkSky(now, lat, lon) {
+    const f = (t) => (sunEl(t, lat, lon) < -18 && moonEl(t, lat, lon) < HORIZON ? 1 : -1);
+    const list = changes(f, now - 14 * HOUR, now + 26 * HOUR, 10 * MIN);
+    for (let i = 0; i < list.length; i++) {
+      if (!list[i].up) continue;
+      const end = list[i + 1] ? list[i + 1].t : null;
+      if (end && end > now && end - list[i].t > 15 * MIN) return { start: list[i].t, end };
+    }
+    return null;
+  }
+
+  /* Radiation on a flat surface under a cloudless sky, in W/m² (Haurwitz) */
+  function clearSky(el) {
+    const s = sin(el);
+    return s > 0 ? 1098 * s * Math.exp(-0.059 / s) : 0;
+  }
+
+  /* ---- time zones ---- */
+  function parts(ms, tz) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+    }).formatToParts(ms).forEach((x) => (p[x.type] = +x.value));
+    return p;
+  }
+  function tzOffset(ms, tz) {
+    const p = parts(ms, tz);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+  }
+  const dayNumber = (ms, tz) => Math.floor((ms + tzOffset(ms, tz)) / DAY);
+  /* A wall clock time as a timestamp */
+  function wallTime(y, m, d, h, tz) {
+    const local = Date.UTC(y, m - 1, d, h), guess = local - tzOffset(local, tz);
+    return local - tzOffset(guess, tz);
+  }
+
+  /* Does this language write 10 PM or 22? Asked once per language. */
+  const TWELVE = new Map();
+  const twelve = (lang) => {
+    if (!TWELVE.has(lang)) TWELVE.set(lang, new Date(2023, 0, 1, 22).toLocaleString(lang).includes("10"));
+    return TWELVE.get(lang);
+  };
+
+  /* ---- eclipses ---- */
+  /* Earth's shadow from the ground: where it is and how big, in moon radii */
+  function shadow(ms, lat, lon) {
+    const { m, s, mv, sv } = vectors(ms), k = m.km / (s.au * AU), a = look(ms, lat, lon, mv), b = look(ms, lat, lon, sv.map((c) => -c * k));
+    const [x, y] = offset(a, b), r = Math.asin(MOON_R / a.km) / RAD;
+    return { x: x / r, y: y / r };
+  }
+  function lunarEclipse(full) {
+    if (Math.abs(moonGeo(centuries(full)).bet) > 1.6) return null;
+    const sep = (t) => { const { mv, sv } = vectors(t); return angle(mv, sv.map((c) => -c)); };
+    const max = lowest(sep, full - 3 * HOUR, full + 3 * HOUR), { m, s } = vectors(max);
+    const par = Math.asin(EARTH / m.km) / RAD, r = Math.asin(MOON_R / m.km) / RAD, sr = 0.266564 / s.au;
+    const umbra = 1.01 * par + 0.002443 - sr, pen = 1.01 * par + 0.002443 + sr, low = sep(max), mag = (umbra + r - low) / (2 * r);
+    if (mag < 0.01) return null;
+    const pass = (level) => (low >= level ? [null, null] : [root((t) => sep(t) - level, max - 5 * HOUR, max), root((t) => sep(t) - level, max, max + 5 * HOUR)]);
+    const [p1, p4] = pass(pen + r), [u1, u4] = pass(umbra + r), [u2, u3] = pass(umbra - r);
+    return { max, mag, p1, p4, u1, u4, u2, u3, umbra: umbra / r, pen: pen / r, low: (low / r) * (m.bet > 0 ? 1 : -1), sep: (t) => sep(t) / r };
+  }
+  /* Share of the sun covered: distance and moon size in sun radii */
+  function cover(s, k) {
+    if (s >= 1 + k) return 0;
+    if (s <= Math.abs(k - 1)) return k >= 1 ? 1 : k * k;
+    const a = Math.acos((s * s + 1 - k * k) / (2 * s)), b = Math.acos((s * s + k * k - 1) / (2 * s * k));
+    return (a - Math.sin(2 * a) / 2 + k * k * (b - Math.sin(2 * b) / 2)) / Math.PI;
+  }
+  /* Moon in front of the sun from the ground, in sun radii */
+  function bite(ms, lat, lon) {
+    const { s, mv, sv } = vectors(ms), a = look(ms, lat, lon, sv), b = look(ms, lat, lon, mv), r = 0.266564 / s.au, [x, y] = offset(a, b);
+    const k = Math.asin(MOON_R / b.km) / RAD / r, d = angle(a.n, b.n) / r;
+    return { x: x / r, y: y / r, k, d, el: a.el, covered: cover(d, k) };
+  }
+  function solarEclipse(fresh, lat, lon) {
+    if (Math.abs(moonGeo(centuries(fresh)).bet) > 1.7) return null;
+    const gap = (t) => { const b = bite(t, lat, lon); return b.d - 1 - b.k; };
+    const mid = lowest(gap, fresh - 4 * HOUR, fresh + 4 * HOUR);
+    if (gap(mid) >= 0) return null;
+    let start = root(gap, mid - 3 * HOUR, mid), end = root(gap, mid, mid + 3 * HOUR), max = null, best = 0;
+    const seen = [];
+    for (let t = start; t <= end; t += MIN) {
+      const b = bite(t, lat, lon);
+      if (b.el < HORIZON) continue;
+      seen.push(t);
+      if (b.covered > best) { best = b.covered; max = t; }
+    }
+    if (best < 0.01) return null;
+    start = Math.max(start, seen[0]); end = Math.min(end, seen[seen.length - 1] + MIN);
+    return { start, end, max, covered: best };
+  }
+
+  /* ---- meteor showers: solar longitude of the peak (J2000), rate, how fast it fades, radiant ----
+     From the International Meteor Organization calendar for 2027, table 5 */
+  const SHOWERS = [
+    ["quadrantids", 283.15, 80, 2.2, 230, 49], ["lyrids", 32.32, 18, 0.25, 271, 34], ["eta_aquariids", 45.5, 50, 0.08, 338, -1],
+    ["perseids", 140, 100, 0.3, 48, 58], ["orionids", 208, 20, 0.12, 95, 16], ["leonids", 235.27, 15, 0.4, 152, 22], ["geminids", 262.2, 150, 0.5, 112, 33],
+  ];
+  const sunLon = (ms) => { const T = centuries(ms); return mod(sunGeo(T).lam - 1.3969713 * T); };
+  /* When the sun reaches a longitude, for the first time after `from` */
+  function sunReaches(lam, from, f = sunLon) {
+    let t = from + (mod(lam - f(from)) / 0.98565) * DAY;
+    for (let i = 0; i < 6; i++) t += (wrap(lam - f(t)) / 0.98565) * DAY;
+    return t;
+  }
+  function meteorNight(shower, peak, lat, lon) {
+    const [, , zhr, fade, ra, dec] = shower, v = [cos(dec) * cos(ra) * 1e12, cos(dec) * sin(ra) * 1e12, sin(dec) * 1e12];
+    /* Meteors per hour you can hope for: height of the radiant, distance from the peak, moonlight and twilight */
+    const rate = (t) => {
+      const s = sunEl(t, lat, lon);
+      if (s > -9) return 0;
+      const m = moon(t, lat, lon), glare = m.el > 0 ? m.lit ** 1.4 * clamp(0.35 + sin(m.el)) : 0;
+      return zhr * 10 ** ((-fade * Math.abs(t - peak)) / DAY) * Math.max(0, sin(look(t, lat, lon, v).el)) * (1 - 0.75 * glare) * clamp((-s - 9) / 7);
+    };
+    let best = 0, max = peak;
+    for (let t = Math.floor((peak - 1.5 * DAY) / HOUR) * HOUR; t < peak + 1.5 * DAY; t += 30 * MIN) { const r = rate(t); if (r > best) { best = r; max = t; } }
+    if (best < 5) return null;
+    const n = night(max, lat, lon);
+    let start = max, end = max;
+    while (max - start < 8 * HOUR && rate(start - 15 * MIN) > best * 0.72) start -= 15 * MIN;
+    while (end - max < 8 * HOUR && rate(end + 15 * MIN) > best * 0.72) end += 15 * MIN;
+    const m = moon(max, lat, lon);
+    return { max, start, end: Math.max(end, start + 30 * MIN), best, lit: m.lit, up: m.el > 0, night: n, rate };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Finding the events                                                  */
+  /* ------------------------------------------------------------------ */
+  const EVENTS = ["lunar", "solar", "super", "blue", "black", "harvest", "shine", "meteor", "pair", "occ", "aurora", "iss", "season"];
+  /* Which one wins when two fall together, how many days ahead it may be announced, and its color */
+  const RANK = { solar: 13, lunar: 12, aurora: 11, occ: 10, iss: 9, super: 8, blue: 7, pair: 6, harvest: 5, meteor: 4, black: 3, season: 2, shine: 1 };
+  const AHEAD = { shine: 1, iss: 0.5, aurora: 0 };
+
+  function findEvents(a, b, lat, lon, tz, only = EVENTS) {
+    const out = [], want = (id) => only.includes(id), add = (id, e) => { if (e.end >= a && e.start <= b) out.push({ id, uid: `${id}-${Math.round(e.t / HOUR)}`, ...e }); };
+    const fulls = phases(a - 34 * DAY, b + 34 * DAY, 180), news = phases(a - 34 * DAY, b + 34 * DAY, 0), month = (t) => { const p = parts(t, tz); return p.year * 12 + p.month; };
+
+    if (want("lunar")) for (const f of fulls) {
+      if (f < a - DAY || f > b + DAY) continue;
+      const e = lunarEclipse(f);
+      if (!e) continue;
+      const seen = [];
+      for (let t = e.u1; t <= e.u4; t += 2 * MIN) if (moonEl(t, lat, lon) > HORIZON) seen.push(t);
+      if (seen.length > 5) add("lunar", { ...e, t: e.max, start: seen[0], end: seen[seen.length - 1], total: e.mag >= 1 });
+    }
+    if (want("solar")) for (const n of news) {
+      if (n < a - DAY || n > b + DAY) continue;
+      const e = solarEclipse(n, lat, lon);
+      if (e) add("solar", { ...e, t: e.max });
+    }
+    fulls.forEach((f, i) => {
+      if (f < a - DAY || f > b + DAY) return;
+      const km = moonGeo(centuries(f)).km, blue = i && month(f) === month(fulls[i - 1]);
+      const near = want("super") && km < 360000, harvest = want("harvest") && isHarvest(f, lat);
+      if (!near && !harvest && !(blue && want("blue"))) return;
+      const m = moonNight(f, lat, lon);
+      if (!m) return;
+      const e = { t: f, start: m.rise, end: m.set, rise: m.rise, km, face: moon(m.rise + HOUR, lat, lon).face };
+      if (near) add("super", { ...e, far: farthestFull(f) });
+      if (blue && want("blue")) add("blue", { ...e, first: fulls[i - 1] });
+      if (harvest) {
+        const evenings = [];
+        for (let d = -3; d <= 2; d++) { const q = moonNight(m.rise + d * DAY, lat, lon); if (q) evenings.push({ rise: q.rise, set: night(q.rise + 3 * HOUR, lat, lon).set, lit: moon(q.rise, lat, lon) }); }
+        add("harvest", { ...e, evenings });
+      }
+    });
+    if (want("black")) news.forEach((n, i) => {
+      if (!i || month(n) !== month(news[i - 1])) return;
+      const q = night(n, lat, lon);
+      add("black", { t: n, start: q.dark || q.dusk || q.mid - 2 * HOUR, end: q.light || q.dawn || q.mid + 2 * HOUR });
+    });
+    if (want("shine")) for (const n of news) for (const side of [-1, 1]) {
+      /* Two to four days from new moon, with a thin crescent up in twilight */
+      let best = null;
+      for (let d = 1; d <= 4 && !best; d++) {
+        const q = night(n + side * d * DAY - (side < 0 ? DAY / 2 : 0), lat, lon), t = side > 0 ? q.dusk : q.dawn;
+        if (!t || (t - n) * side < 1.2 * DAY) continue;
+        const m = moon(t, lat, lon);
+        if (m.el > 6 && m.lit < 0.16) best = { t, start: side > 0 ? t - 20 * MIN : t - 70 * MIN, end: side > 0 ? t + 70 * MIN : t + 20 * MIN, evening: side > 0, az: m.az, lit: m.lit, tilt: m.tilt, face: m.face };
+      }
+      if (best) add("shine", best);
+    }
+    if (want("meteor")) for (const s of SHOWERS) {
+      for (let p = sunReaches(s[1], a - 3 * DAY); p <= b + 2 * DAY; p = sunReaches(s[1], p + 300 * DAY)) {
+        const e = meteorNight(s, p, lat, lon);
+        if (e) add("meteor", { ...e, t: e.max, shower: s[0], radiant: [s[4], s[5]] });
+      }
+    }
+    if (want("season")) for (let q = 0; q < 4; q++) {
+      /* With nutation, which shifts the moment by up to seven minutes */
+      const lam = (x) => { const T = centuries(x); return mod(sunGeo(T).lam - 0.00478 * sin(125.04 - 1934.136 * T)); };
+      for (let t = sunReaches(q * 90, a - 2 * DAY, lam); t <= b + DAY; t = sunReaches(q * 90, t + 300 * DAY, lam)) {
+        const p = parts(t, tz), from = wallTime(p.year, p.month, p.day, 0, tz);
+        add("season", { t, start: from, end: from + DAY - MIN, quarter: q, allDay: true });
+      }
+    }
+    if (want("pair")) pairs(a, b, lat, lon).forEach((e) => add("pair", e));
+    if (want("occ")) hidden(a, b, lat, lon).forEach((e) => add("occ", e));
+    return out.sort((p, q) => p.start - q.start);
+  }
+
+  /* The full moon closest to the start of autumn */
+  function isHarvest(f, lat) {
+    const target = lat >= 0 ? 180 : 0, off = wrap(sunGeo(centuries(f)).lam - target);
+    return Math.abs(off) <= 14.8 && Math.abs(off) <= Math.abs(wrap(sunGeo(centuries(f + (off < 0 ? 1 : -1) * 29.53 * DAY)).lam - target));
+  }
+  /* The most distant full moon within seven months */
+  function farthestFull(f) {
+    return phases(f - 210 * DAY, f + 210 * DAY, 180).map((t) => ({ t, km: moonGeo(centuries(t)).km })).sort((p, q) => q.km - p.km)[0];
+  }
+
+  /* ---- Wikipedia: page name and code of Wikipedia's own short address, https://w.wiki/code ---- */
+  const WIKI = {
+    lunar: { en: ["Lunar eclipse", "3kM8"], it: ["Eclissi lunare", "7tzJ"] },
+    solar: { en: ["Solar eclipse", "3ikQ"], it: ["Eclissi solare", "3NSij"] },
+    super: { en: ["Supermoon", "3NSZz"], it: ["Superluna", "3NSin"] },
+    blue: { en: ["Blue moon", "3NSaQ"], it: ["Luna blu", "3NSio"] },
+    black: { en: ["New moon", "AVdN"], it: ["Novilunio", "3NSit"] },
+    harvest: { en: ["Harvest moon", "3NSaT"] },
+    shine: { en: ["Earthlight", "3NSaX"], it: ["Luce cinerea", "3NSix"] },
+    quadrantids: { en: ["Quadrantids", "3NSab"], it: ["Quadrantidi", "3NSi$"] },
+    lyrids: { en: ["Lyrids", "3NSae"], it: ["Liridi", "3NSmu"] },
+    eta_aquariids: { en: ["Eta Aquariids", "9x6M"], it: ["Eta Aquaridi", "3NSmx"] },
+    perseids: { en: ["Perseids", "LQx"], it: ["Perseidi", "3K9jD"] },
+    orionids: { en: ["Orionids", "3NSfR"], it: ["Orionidi", "3NSn2"] },
+    leonids: { en: ["Leonids", "3NSfV"], it: ["Leonidi", "3NSn4"] },
+    geminids: { en: ["Geminids", "AtSP"], it: ["Geminidi", "3NSn8"] },
+    pair: { en: ["Conjunction", "8SCT"], it: ["Congiunzione", "3NSn9"] },
+    occ: { en: ["Occultation", "3NSfc"], it: ["Occultazione", "3NSnB"] },
+    aurora: { en: ["Aurora", "3ice"], it: ["Aurora polare", "CDUP"] },
+    iss: { en: ["International Space Station", "tTY"], it: ["Stazione spaziale internazionale", "AUDG"] },
+    season0: { en: ["March equinox", "76AY"], it: ["Equinozio", "3NSpy"] },
+    season1: { en: ["June solstice", "439j"], it: ["Solstizio", "3NSp$"] },
+    season2: { en: ["September equinox", "76AZ"], it: ["Equinozio", "3NSpy"] },
+    season3: { en: ["December solstice", "6fve"], it: ["Solstizio", "3NSp$"] },
+    "solar 2027-08-02": { en: ["Solar eclipse of August 2, 2027", "TYw7"], it: ["Eclissi solare del 2 agosto 2027", "3NSwa"] },
+    "lunar 2028-01-12": { en: ["January 2028 lunar eclipse", "3NSqG"] },
+    "solar 2028-01-26": { en: ["Solar eclipse of January 26, 2028", "3NSq3"], it: ["Eclissi solare del 26 gennaio 2028", "3NSwc"] },
+    "lunar 2028-07-06": { en: ["July 2028 lunar eclipse", "3NStZ"] },
+    "lunar 2028-12-31": { en: ["December 2028 lunar eclipse", "3NStd"] },
+    "solar 2029-06-12": { en: ["Solar eclipse of June 12, 2029", "3NSq4"], it: ["Eclissi solare del 12 giugno 2029", "3NSwe"] },
+    "lunar 2029-06-26": { en: ["June 2029 lunar eclipse", "3NStg"] },
+    "lunar 2029-12-20": { en: ["December 2029 lunar eclipse", "3NStk"] },
+    "solar 2030-06-01": { en: ["Solar eclipse of June 1, 2030", "3NSq7"], it: ["Eclissi solare del 1º giugno 2030", "3NSwi"] },
+    "lunar 2030-06-15": { en: ["June 2030 lunar eclipse", "3NStm"] },
+    "lunar 2032-10-18": { en: ["October 2032 lunar eclipse", "3NStn"] },
+    "solar 2033-03-30": { en: ["Solar eclipse of March 30, 2033", "3NSqA"], it: ["Eclissi solare del 30 marzo 2033", "3NSwk"] },
+    "lunar 2033-04-14": { en: ["April 2033 lunar eclipse", "3NStp"] },
+    "solar 2034-03-20": { en: ["Solar eclipse of March 20, 2034", "3NSqD"], it: ["Eclissi solare del 20 marzo 2034", "3NSwm"] },
+    "lunar 2034-09-28": { en: ["September 2034 lunar eclipse", "3NSts"] },
+    "lunar 2035-08-19": { en: ["August 2035 lunar eclipse", "3NStu"] },
+    "lunar 2036-02-11": { en: ["February 2036 lunar eclipse", "3NSty"] },
+    "lunar 2036-08-07": { en: ["August 2036 lunar eclipse", "3NSwY"] },
+    "solar 2036-08-21": { en: ["Solar eclipse of August 21, 2036", "3NSqF"], it: ["Eclissi solare del 21 agosto 2036", "3NSwo"] },
+  };
+  /* The page of an event. Eclipses have one for their exact date. Without a page in your language, the English one. */
+  function wikiPage(e, lang) {
+    const exact = WIKI[`${e.id} ${new Date(e.max || 0).toISOString().slice(0, 10)}`] || {}, any = WIKI[e.id === "meteor" ? e.shower : e.id === "season" ? `season${e.quarter}` : e.id] || {};
+    const own = exact[lang] || any[lang], hit = own || exact.en || any.en;
+    return hit ? { page: own ? hit[0] : `${hit[0]} (EN)`, short: `w.wiki/${hit[1]}`, url: `https://w.wiki/${hit[1]}` } : null;
+  }
+
+  /* Two planets less than a degree apart, when you can see both */
+  function pairs(a, b, lat, lon) {
+    const out = [], days = [];
+    for (let t = a - 3 * DAY; t <= b + 3 * DAY; t += DAY) { const T = centuries(t); days.push(PLANETS.map((n) => planetGeo(n, T))); }
+    const apart = (p, q) => angle([cos(p.bet) * cos(p.lam), cos(p.bet) * sin(p.lam), sin(p.bet)], [cos(q.bet) * cos(q.lam), cos(q.bet) * sin(q.lam), sin(q.bet)]);
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) for (let d = 1; d < days.length - 1; d++) {
+      const s = [-1, 0, 1].map((k) => apart(days[d + k][i], days[d + k][j]));
+      if (s[1] > 2 || s[1] > s[0] || s[1] >= s[2]) continue;
+      const f = (t) => { const T = centuries(t); return apart(planetGeo(PLANETS[i], T), planetGeo(PLANETS[j], T)); };
+      const t0 = a - 3 * DAY + d * DAY, t = lowest(f, t0 - DAY, t0 + DAY, 24);
+      if (f(t) > 1) continue;
+      const e = seenPair(PLANETS[i], PLANETS[j], t, lat, lon);
+      if (e) out.push({ ...e, sep: f(e.t), apart: f });
+    }
+    return out;
+  }
+  function seenPair(p, q, t, lat, lon) {
+    const at = (n, x) => { const T = centuries(x), g = planetGeo(n, T); return look(x, lat, lon, equator(g, g.au * AU, T)); };
+    const ok = (x) => sunEl(x, lat, lon) < -4 && at(p, x).el > 2.5 && at(q, x).el > 2.5;
+    let near = null;
+    for (let d = 0; d <= 30 * HOUR && near === null; d += 10 * MIN) near = ok(t + d) ? t + d : ok(t - d) ? t - d : null;
+    if (near === null) return null;
+    let start = near, end = near;
+    while (near - start < 12 * HOUR && ok(start - 5 * MIN)) start -= 5 * MIN;
+    while (end - near < 12 * HOUR && ok(end + 5 * MIN)) end += 5 * MIN;
+    /* A few minutes in bright twilight are not worth an announcement */
+    if (end - start < 15 * MIN) return null;
+    const mid = night(near, lat, lon).mid, evening = Math.abs(start - mid) > Math.abs(end - mid), best = evening ? Math.min(end, start + 20 * MIN) : Math.max(start, end - 20 * MIN);
+    const A = at(p, best);
+    return { t: best, start, end, evening, planets: [p, q], az: A.az };
+  }
+
+  /* The moon passing in front of a planet. Only Venus is bright enough for daylight. */
+  function hidden(a, b, lat, lon) {
+    const out = [];
+    for (const n of PLANETS) {
+      const gap = (t) => { const T = centuries(t); return wrap(moonGeo(T).lam - planetGeo(n, T).lam); };
+      for (const c of changes(gap, a - DAY, b + DAY, DAY / 2)) {
+        if (!c.up || Math.abs(gap(c.t)) > 5) continue;
+        const T = centuries(c.t);
+        if (Math.abs(moonGeo(T).bet - planetGeo(n, T).bet) > 1.6) continue;
+        const rel = (t) => {
+          const Q = centuries(t), m = moonGeo(Q), g = planetGeo(n, Q), A = look(t, lat, lon, equator(m, m.km, Q)), B = look(t, lat, lon, equator(g, g.au * AU, Q));
+          const r = Math.asin(MOON_R / A.km) / RAD, [x, y] = offset(A, B);
+          return { x: x / r, y: y / r, d: angle(A.n, B.n) / r, el: A.el };
+        };
+        const f = (t) => rel(t).d - 1, mid = lowest(f, c.t - 3.5 * HOUR, c.t + 3.5 * HOUR);
+        if (f(mid) >= 0) continue;
+        const start = root(f, mid - 2 * HOUR, mid), end = root(f, mid, mid + 2 * HOUR), clear = (t) => rel(t).el > 3 && (n === "venus" || sunEl(t, lat, lon) < -3);
+        if (!clear(start) && !clear(end)) continue;
+        const m = moon(mid, lat, lon);
+        out.push({ t: start, start, end, planet: n, lit: m.lit, tilt: m.tilt, face: m.face, in: rel(start), out: rel(end), day: m.sun > -3 });
+      }
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Colors                                                              */
+  /* ------------------------------------------------------------------ */
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `#${A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, "0")).join("")}`; };
+  const rgba = (c, a) => `rgba(${hex(c)},${clamp(a).toFixed(3)})`;
+  /* White or near-black, whichever reads better on a color */
+  function inkOn(c) {
+    const [r, g, b] = hex(c).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return 1.05 / (l + 0.05) >= (l + 0.05) / 0.06 ? "#ffffff" : "#14162b";
+  }
+  /* Any CSS color as hex. Unknown colors fall back. */
+  function toHexColor(c, fallback) {
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+    const g = document.createElement("canvas").getContext("2d");
+    g.fillStyle = fallback;
+    g.fillStyle = Array.isArray(c) ? `rgb(${c.join(",")})` : c;
+    return /^#/.test(g.fillStyle) ? g.fillStyle : fallback;
+  }
+  const COLORS = {
+    lunar: "#b5472c", solar: "#ffd45e", super: "#f3e4ba", blue: "#3b78c9", black: "#04050f", harvest: "#eb9b45", shine: "#5b73b3",
+    meteor: "#6456c4", pair: "#f79b6d", occ: "#a9d6f4", aurora: "#41d391", iss: "#ffd86b", season: "#86c98f",
+  };
+  /* Any icon Home Assistant knows can replace these, also from custom icon sets */
+  const ICONS = {
+    lunar: "mdi:moon-waning-gibbous", solar: "mdi:weather-sunny", super: "mdi:moon-full", blue: "mdi:circle-double", black: "mdi:moon-new", harvest: "mdi:barley", shine: "mdi:moon-waxing-crescent",
+    meteor: "mdi:star-shooting", pair: "mdi:creation", occ: "mdi:telescope", aurora: "mdi:aurora", iss: "mdi:space-station", season: "mdi:sun-angle",
+    moonrise: "mdi:weather-moonset-up", moonset: "mdi:weather-moonset-down", dark: "mdi:weather-night", highest: "mdi:arrow-collapse-up", elevation: "mdi:angle-acute", azimuth: "mdi:compass-outline",
+    distance: "mdi:map-marker-distance", age: "mdi:calendar-clock", new: "mdi:moon-new", full: "mdi:moon-full", sunset: "mdi:weather-sunset-down", sunrise: "mdi:weather-sunset-up", clouds: "mdi:weather-partly-cloudy", wiki: "mdi:wikipedia",
+  };
+  const GROUND = "#10132e", N1 = "#0c1130", N2 = "#242c66", PLANET = { venus: "#fff4cf", mars: "#ff8a5a", jupiter: "#ffdfb0", saturn: "#f1d38f" };
+
+  /* Sky color at the top and at the horizon, by sun height */
+  const SKY = [[-18, "#070b1f", "#18214a"], [-10, "#121a42", "#3f4079"], [-4, "#2a3265", "#c0705a"], [0, "#374a80", "#f0a067"],
+    [6, "#38639d", "#f4cd9c"], [15, "#2667a8", "#a6d2f1"], [90, "#1f5fa3", "#93ccf5"]];
+  function skyColors(el) {
+    let i = SKY.findIndex((k) => el < k[0]);
+    if (i < 0) i = SKY.length - 1;
+    const a = SKY[Math.max(0, i - 1)], b = SKY[i], k = a === b ? 0 : (el - a[0]) / (b[0] - a[0]);
+    return { top: mix(a[1], b[1], k), low: mix(a[2], b[2], k) };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Drawing kit                                                         */
+  /* Scenes are drawn in a space 340 wide and 226 high. On wider cards    */
+  /* the background goes on to L and R, on taller ones up to T.           */
+  /* ------------------------------------------------------------------ */
+  const W = 340, H = 226, TAU = Math.PI * 2, PI = Math.PI;
+  let L = 0, R = W, T = 0, FONT = "sans-serif", SMALL = 11;
+  const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const loop = (t, d) => (((t % d) + d) % d) / d;
+  const ping = (t, d) => { const p = loop(t, d) * 2; return p < 1 ? p : 2 - p; };
+  const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  const fillBg = (g, a, b) => { const q = g.createLinearGradient(0, T, 0, H); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(L, T, R - L, H - T); };
+  const disc = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); g.fill(); };
+  const ring = (g, x, y, r, c, w = 1.5, d = []) => { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(d); g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); g.stroke(); g.setLineDash([]); };
+  const trace = (g, p) => { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+  const line = (g, p, c, w = 1.5, d = []) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.setLineDash(d); trace(g, p); g.stroke(); g.setLineDash([]); };
+  const glow = (g, x, y, r, c, a) => {
+    if (r <= 0 || a <= 0) return;
+    const q = g.createRadialGradient(x, y, 0, x, y, r);
+    q.addColorStop(0, rgba(c, a)); q.addColorStop(0.35, rgba(c, a * 0.42)); q.addColorStop(1, rgba(c, 0));
+    g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2);
+  };
+  /* Rounded box. Older tablets have no roundRect, there the corners stay square */
+  const box = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
+  const setFont = (g, z, w) => { g.font = `${w || 400} ${Math.max(z, SMALL)}px ${FONT}`; };
+  const txt = (g, s, x, y, z = 13, o = {}) => { setFont(g, z, o.w); g.textAlign = o.al || "left"; g.fillStyle = o.c || "#fff"; g.fillText(s, x, y); };
+  const wide = (g, s, z, w) => { setFont(g, z, w); return g.measureText(s).width; };
+  const stars = (g, t, n, al = 1, o = {}) => {
+    const x0 = o.x ?? L, y0 = o.y ?? T, w = o.w ?? R - L, h = o.h ?? H - T;
+    for (let i = 0; i < n; i++) {
+      const s = i + (o.seed || 0) * 97, tw = 0.65 + 0.35 * Math.sin(t * (0.6 + rnd(s + 5) * 1.8) + i);
+      g.globalAlpha = clamp(al * (0.25 + 0.75 * rnd(s + 9)) * tw);
+      disc(g, x0 + rnd(s) * w, y0 + rnd(s + 3) * h, rnd(s + 7) > 0.88 ? 1.3 : 0.75, "#fff");
+    }
+    g.globalAlpha = 1;
+  };
+  const hills = (g, y, c, s = 1, a = 9) => {
+    g.fillStyle = c; g.beginPath(); g.moveTo(L, H + 1);
+    for (let x = L; x <= R + 5; x += 5) g.lineTo(x, y + a * Math.sin(x * 0.021 * s + s) + a * 0.5 * Math.sin(x * 0.053 + s * 2.3));
+    g.lineTo(R + 5, H + 1); g.fill();
+  };
+
+  /* The moon's surface: seas, craters and the rays of Tycho, drawn once and kept in three sizes */
+  let TEX = null;
+  function surface(r) {
+    if (!TEX) {
+      const c = document.createElement("canvas"), g = c.getContext("2d"), Q = 160;
+      c.width = c.height = 320;
+      g.translate(Q, Q); g.beginPath(); g.arc(0, 0, Q, 0, TAU); g.clip();
+      const q = g.createRadialGradient(-30, -40, 20, 0, 0, Q);
+      q.addColorStop(0, "#fffaec"); q.addColorStop(0.75, "#efe6cd"); q.addColorStop(1, "#cfc4a6");
+      g.fillStyle = q; g.fillRect(-Q, -Q, 320, 320);
+      /* The real seas, north up: Procellarum, Imbrium, Serenitatis, Tranquillitatis, Crisium, Fecunditatis, Nectaris, Vaporum,
+         Insularum, Nubium, Humorum, Frigoris. Soft ellipses on a layer of their own, so that they melt together.
+         Made with gradients, because canvas blur does not work in Safari. */
+      const seas = document.createElement("canvas"), q2 = seas.getContext("2d");
+      seas.width = seas.height = 320; q2.translate(Q, Q);
+      for (const [x, y, a, b, turn] of [[-92, -30, 30, 50, 0.2], [-84, 22, 26, 34, -0.3], [-104, -62, 18, 26, 0.5], [-42, -66, 43, 36, 0], [-14, -58, 22, 20, 0], [30, -54, 27, 23, 0.3], [56, -16, 33, 23, 0.35], [36, -8, 20, 15, 0], [76, -2, 20, 18, 0],
+        [105, -46, 14, 18, 0.2], [88, 24, 17, 27, 0.2], [62, 34, 13, 13, 0], [4, -24, 14, 9, 0.2], [-48, 2, 28, 18, 0], [-24, 40, 28, 20, 0.2], [-46, 46, 22, 18, 0], [-76, 58, 15, 16, 0], [-32, -115, 40, 3, -0.1], [26, -113, 36, 3, 0.14]]) {
+        q2.save(); q2.translate(x, y); q2.rotate(turn); q2.scale(a + 6, b + 6);
+        const s = q2.createRadialGradient(0, 0, 0, 0, 0, 1);
+        s.addColorStop(0, "rgba(146,139,127,1)"); s.addColorStop(0.7, "rgba(146,139,127,.92)"); s.addColorStop(0.87, "rgba(146,139,127,.4)"); s.addColorStop(1, "rgba(146,139,127,0)");
+        q2.fillStyle = s; q2.fillRect(-1, -1, 2, 2); q2.restore();
+      }
+      g.globalAlpha = 0.6; g.drawImage(seas, -Q, -Q); g.globalAlpha = 1;
+      /* Craters: mostly in the south, few in the seas */
+      for (let i = 0; i < 90; i++) {
+        const a = rnd(i + 400) * TAU, d = Math.sqrt(rnd(i + 500)) * 150, s = 1.5 + rnd(i + 600) ** 4 * 10, x = d * Math.cos(a), y = d * Math.sin(a);
+        if (y < 55 && rnd(i + 700) < 0.72) continue;
+        disc(g, x, y, s, "rgba(120,110,90,.17)");
+        g.strokeStyle = "rgba(255,252,240,.4)"; g.lineWidth = 1.1; g.beginPath(); g.arc(x + 0.7, y + 0.7, s, 0.2, 2.6); g.stroke();
+      }
+      /* Tycho with its long rays, then Copernicus, Kepler and Aristarchus */
+      const rays = (x, y, r, n, len, al) => {
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * TAU + rnd(i + x) * 0.5, l = len * (0.55 + 0.45 * rnd(i + 31 + y)), s = g.createLinearGradient(x, y, x + l * Math.cos(a), y + l * Math.sin(a));
+          s.addColorStop(0, `rgba(255,253,244,${al})`); s.addColorStop(1, "rgba(255,253,244,0)"); g.strokeStyle = s; g.lineWidth = r * 0.42; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * Math.cos(a), y + l * Math.sin(a)); g.stroke();
+        }
+        disc(g, x, y, r, "rgba(255,253,244,.8)"); disc(g, x, y, r * 0.5, "rgba(170,160,138,.45)");
+      };
+      rays(-14, 108, 7, 13, 118, 0.42); rays(-54, -14, 5, 9, 30, 0.5); rays(-98, -12, 3.2, 7, 18, 0.5); rays(-116, -46, 3, 5, 12, 0.5);
+      const half = (s) => { const n = document.createElement("canvas"); n.width = n.height = s.width / 2; n.getContext("2d").drawImage(s, 0, 0, n.width, n.width); return n; };
+      const a = half(c), b = half(half(a));
+      TEX = [c, a, b];
+    }
+    return TEX[r > 40 ? 0 : r > 12 ? 1 : 2];
+  }
+  /* Moon with its phase, lit on the right before the tilt. dark: color of the unlit side, null for none */
+  const paintMoon = (g, x, y, r, o = {}) => {
+    const k = o.lit ?? 1, face = surface(r);
+    g.save(); g.translate(x, y); g.rotate(((o.tilt || 0) * PI) / 180);
+    if (o.dark !== null) disc(g, 0, 0, r, o.dark || "#262b52");
+    if (o.shine) {
+      g.save(); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip(); g.rotate((((o.face || 0) - (o.tilt || 0)) * PI) / 180);
+      g.globalAlpha = o.shine; g.drawImage(face, -r, -r, r * 2, r * 2); g.globalCompositeOperation = "multiply"; disc(g, 0, 0, r, "#7f9fd0"); g.restore();
+    }
+    g.beginPath(); g.arc(0, 0, r, -PI / 2, PI / 2);
+    if (k < 0.995) g.ellipse(0, 0, r * Math.abs(1 - 2 * k), r, 0, PI / 2, k < 0.5 ? -PI / 2 : PI * 1.5, k < 0.5);
+    else g.arc(0, 0, r, PI / 2, PI * 1.5);
+    g.save(); g.clip(); g.rotate((((o.face || 0) - (o.tilt || 0)) * PI) / 180); g.drawImage(face, -r, -r, r * 2, r * 2);
+    if (o.tint) { g.globalCompositeOperation = "multiply"; disc(g, 0, 0, r, o.tint); }
+    g.restore(); g.restore();
+  };
+  const paintSun = (g, x, y, r, a = 1) => { glow(g, x, y, r * 3.4, "#ffdf8a", 0.75 * a); disc(g, x, y, r, "#ffd45e"); };
+  const spark = (g, x, y, r, c, t = 0) => {
+    glow(g, x, y, r * 5, c, 0.55);
+    const k = 1 + 0.18 * Math.sin(t * 5);
+    g.save(); g.translate(x, y);
+    for (let i = 0; i < 4; i++) { g.rotate(PI / 2); g.fillStyle = rgba(c, 0.8); g.beginPath(); g.moveTo(-r * 0.28, 0); g.lineTo(0, -r * 3.4 * k); g.lineTo(r * 0.28, 0); g.fill(); }
+    g.restore(); disc(g, x, y, r * 0.8, "#fff");
+  };
+  /* Moon with Earth's shadow over it. dx, dy: shadow center from the moon's center, U: shadow size, all in moon radii */
+  const eclipsed = (g, x, y, r, dx, dy, U = 2.7, dim = 1, face = 0) => {
+    const tot = ease((U + 0.15 - Math.hypot(dx, dy)) / 1 - 0.35);
+    glow(g, x, y, r * 2.1, mix("#f6eccb", "#d2532a", tot), lerp(0.34, 0.42, tot) * dim);
+    paintMoon(g, x, y, r, { face });
+    g.save(); g.beginPath(); g.arc(x, y, r + 0.4, 0, TAU); g.clip();
+    const cx = x + dx * r, cy = y + dy * r, q = g.createRadialGradient(cx, cy, r * (U - 1.2), cx, cy, r * (U + 0.12));
+    q.addColorStop(0, rgba("#a3381a", lerp(0.94, 0.74, tot))); q.addColorStop(0.72, rgba("#7a2a18", lerp(0.95, 0.78, tot)));
+    q.addColorStop(0.95, "rgba(42,20,32,.93)"); q.addColorStop(1, "rgba(42,20,32,0)");
+    g.globalCompositeOperation = "multiply"; g.fillStyle = q; g.fillRect(x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2);
+    if (tot > 0) { g.globalCompositeOperation = "screen"; disc(g, x, y, r, rgba("#7a2408", 0.5 * tot)); }
+    g.restore();
+    return tot;
+  };
+  /* A soft cloud, drawn once */
+  let PUFF = null;
+  const cloud = (g, x, y, w, a) => {
+    if (a <= 0.01) return;
+    if (!PUFF) {
+      PUFF = document.createElement("canvas"); PUFF.width = 240; PUFF.height = 110;
+      const q = PUFF.getContext("2d");
+      for (const [cx, cy, r] of [[60, 66, 42], [98, 50, 48], [142, 52, 50], [182, 66, 42], [120, 74, 46], [84, 76, 34], [160, 78, 34]]) {
+        const s = q.createRadialGradient(cx, cy, 0, cx, cy, r);
+        s.addColorStop(0, "rgba(206,213,235,.62)"); s.addColorStop(0.55, "rgba(186,194,222,.32)"); s.addColorStop(1, "rgba(176,185,216,0)");
+        q.fillStyle = s; q.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+    }
+    g.globalAlpha = clamp(a); g.drawImage(PUFF, x - w / 2, y - w * 0.23, w, w * 0.46); g.globalAlpha = 1;
+  };
+
+  /* Clouds drifting across a scene, by cloud cover in percent */
+  const veil = (g, t, cover) => {
+    if (cover === null || cover === undefined || cover <= 20) return;
+    for (let i = 0; i < 9; i++) {
+      const w = 130 + rnd(i + 30) * 120, far = R - L + w;
+      cloud(g, L - w / 2 + ((rnd(i + 10) * far + t * (3 + rnd(i) * 4)) % far), T + 50 + rnd(i + 20) * 130, w, ((cover - 20) / 80) * 0.8);
+    }
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* The space station                                                   */
+  /* ------------------------------------------------------------------ */
+  /* About 108 units wide, like the real one in meters. sun: where the light glints along the panels, 0 to 1 */
+  function station(g, x, y, size, turn, t, glint) {
+    const s = size / 108;
+    g.save(); g.translate(x, y); g.rotate(turn); g.scale(s, s); g.transform(1, 0.1, -0.3, 0.86, 0, 0);
+    const slab = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(a, b, w, h); };
+    const shade = (a, b, w, h, up, c0 = "#f4f6fa", c1 = "#8d94a8") => {
+      const q = up ? g.createLinearGradient(a, 0, a + w, 0) : g.createLinearGradient(0, b, 0, b + h);
+      q.addColorStop(0, mix(c1, "#ffffff", 0.35)); q.addColorStop(0.35, c0); q.addColorStop(1, c1);
+      g.fillStyle = q; box(g, a, b, w, h, Math.min(w, h) * 0.32);
+    };
+    const fine = size > 70, face = 0.84 + 0.16 * Math.cos(t * 0.25);
+    /* Eight solar wings, two blankets each, turning slowly to follow the sun */
+    const wing = (cx, dir, i) => {
+      const len = 34, w = 5 * face, q = g.createLinearGradient(0, dir * 5, 0, dir * (5 + len));
+      q.addColorStop(0, "#8c4d1e"); q.addColorStop(0.5, "#c9812f"); q.addColorStop(1, "#7a3f1c");
+      for (const side of [-1, 1]) {
+        const a = side < 0 ? cx - 0.6 - w : cx + 0.6, top = dir < 0 ? -5 - len : 5;
+        g.fillStyle = q; g.fillRect(a, top, w, len);
+        if (fine) {
+          g.strokeStyle = "rgba(255,214,150,.45)"; g.lineWidth = 0.22; g.beginPath();
+          for (let k = 1; k < 17; k++) { g.moveTo(a, top + k * 2); g.lineTo(a + w, top + k * 2); }
+          g.moveTo(a + w / 2, top); g.lineTo(a + w / 2, top + len); g.stroke();
+        }
+        /* Light running along the panel */
+        const p = clamp(1 - Math.abs(glint * 1.5 - 0.25 - (cx + 54) / 108 - (dir > 0 ? 0.08 : 0)) * 4.5);
+        if (p > 0) { g.fillStyle = `rgba(255,240,205,${(p * 0.75).toFixed(3)})`; g.fillRect(a, top, w, len); }
+        /* The newer, shorter panels in front */
+        if (i % 2) slab(a + 0.3, dir < 0 ? -5 - len * 0.62 : 7, w - 0.6, len * 0.56, "rgba(36,42,92,.72)");
+      }
+      slab(cx - 0.35, dir < 0 ? -5 - len : 3, 0.7, len + 2, "#d9dde8");
+    };
+    [-48.5, -35, 35, 48.5].forEach((c, i) => { wing(c, -1, i); wing(c, 1, i); });
+    /* Truss */
+    slab(-54, -1.7, 108, 3.4, "#7f879c"); slab(-54, -1.7, 108, 1.1, "#dfe3ec");
+    if (fine) {
+      g.strokeStyle = "rgba(28,32,60,.55)"; g.lineWidth = 0.4; g.beginPath();
+      for (let k = -54; k < 54; k += 4) { g.moveTo(k, -1.7); g.lineTo(k + 2, 1.7); g.lineTo(k + 4, -1.7); }
+      g.stroke();
+    }
+    /* White radiators */
+    for (const c of [-20.5, 13.5]) for (let k = 0; k < 3; k++) {
+      slab(c + k * 2.5, 2.6, 2.1, 17, k % 2 ? "#e8ebf3" : "#ffffff");
+      if (fine) { g.strokeStyle = "rgba(110,120,150,.5)"; g.lineWidth = 0.25; g.beginPath(); for (let j = 1; j < 7; j++) { g.moveTo(c + k * 2.5, 2.6 + j * 2.43); g.lineTo(c + k * 2.5 + 2.1, 2.6 + j * 2.43); } g.stroke(); }
+    }
+    for (const c of [-41.8, 41.8]) slab(c - 1.2, 2, 2.4, 11, "#eef0f6");
+    /* Modules: Russian part at the back, labs in front */
+    shade(-2.3, 3, 4.6, 8, true); shade(-2.1, 11.6, 4.2, 12, true, "#e6e3d6", "#8b8878"); shade(-2.5, 24, 5, 13, true, "#dcdccf", "#85857a");
+    for (const d of [-1, 1]) { slab(d < 0 ? -13.5 : 3, 28.5, 10.5, 2.8, "#39467e"); if (fine) slab(d < 0 ? -13.5 : 3, 29.7, 10.5, 0.3, "#8fa0d8"); }
+    shade(-2.6, -11.5, 5.2, 9.5, true); shade(-2.4, -20.5, 4.8, 8.4, true);
+    shade(-10.2, -19.2, 7.6, 4.8, false); shade(2.6, -19.6, 11.8, 5.2, false); shade(8.2, -23.6, 4.2, 3.6, true);
+    shade(2.7, 4.2, 6, 3.6, false); shade(-8.8, 4.2, 6, 3.6, false, "#e9e4da", "#8f897b");
+    /* A docked capsule and the round window of the cupola */
+    g.fillStyle = "#fbfbfd"; g.beginPath(); g.moveTo(-1.9, -21); g.lineTo(1.9, -21); g.lineTo(1.1, -25.6); g.lineTo(-1.1, -25.6); g.fill();
+    disc(g, 0, 6.6, 1.1, "#7fd0ff");
+    g.restore();
+  }
+
+  /* Earth from orbit: night side with city lights, thin blue air, and a sunrise coming along the edge */
+  function orbitView(g, t, q) {
+    fillBg(g, "#02030b", "#0a1030"); stars(g, t * 0.4, 90, 0.75, { seed: 4 });
+    const cx = 170, r = 620, top = 168, cy = top + r, day = ease(q * 1.25 - 0.1), sx = lerp(R + 30, 262, day), a = Math.asin(clamp((sx - cx) / r, -0.6, 0.6)), sy = cy - r * Math.cos(a);
+    glow(g, sx, sy, 210, "#5fb4ff", 0.35 + 0.35 * day);
+    for (const [w, c, k] of [[16, "#2f7fe0", 0.12], [9, "#4fa8f5", 0.22], [4, "#9adcff", 0.5]]) ring(g, cx, cy, r + w / 2 - 1, rgba(c, k), w);
+    const e = g.createRadialGradient(sx, sy + 40, 10, sx, sy + 40, 330);
+    e.addColorStop(0, mix("#0c1c46", "#5a9ede", day * 0.75)); e.addColorStop(0.45, mix("#081030", "#17397a", day * 0.7)); e.addColorStop(1, "#050a20");
+    disc(g, cx, cy, r, e);
+    g.save(); g.beginPath(); g.arc(cx, cy, r - 1, 0, TAU); g.clip();
+    /* Cities in clusters, thinner near the edge, drifting as the station moves */
+    const span = 0.9, drift = t * 0.006;
+    for (let i = 0; i < 260; i++) {
+      const c = Math.floor(rnd(i + 900) * 13), u = rnd(c + 40) * span + (rnd(i + 60) + rnd(i + 61) - 1) * 0.055, v = rnd(c + 80) + (rnd(i + 62) + rnd(i + 63) - 1) * 0.16;
+      const th = ((((u - drift) % span) + span) % span) - span / 2, d = 3 + clamp(v, 0.02, 1.2) ** 1.7 * 62, x = cx + (r - d) * Math.sin(th), y = cy - (r - d) * Math.cos(th);
+      const lit = clamp(1 - (1 - Math.abs(x - sx) / 190) * day * 1.4);
+      if (lit > 0.03) { g.globalAlpha = lit * (0.35 + 0.65 * rnd(i + 70)); disc(g, x, y, 0.45 + rnd(i + 71) * 0.75, i % 4 ? "#ffcf80" : "#fff1cf"); }
+    }
+    g.globalAlpha = 1;
+    for (let i = 0; i < 9; i++) {
+      const th = ((((rnd(i + 300) * span - drift * 1.2) % span) + span) % span) - span / 2, d = 9 + rnd(i + 310) * 46, x = cx + (r - d) * Math.sin(th), y = cy - (r - d) * Math.cos(th);
+      g.save(); g.translate(x, y); g.rotate(th); g.scale(1, 0.2); cloud(g, 0, 0, 70 + rnd(i + 320) * 80, 0.16 + 0.4 * day); g.restore();
+    }
+    g.restore();
+    glow(g, sx, sy, 46 * day, "#fff3cf", day); glow(g, sx, sy, 120 * day, "#ffd58a", 0.5 * day);
+    if (day > 0.2) line(g, [[sx - 90 * day, sy], [sx + 90 * day, sy]], `rgba(255,240,205,${(0.4 * day).toFixed(2)})`, 1);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Scenes: for each event a diagram and an effect                      */
+  /* Every scene gets (g, t, s) and returns the line under the title, or  */
+  /* [line, title]. s.e is the event, s.live is true while it happens.    */
+  /* ------------------------------------------------------------------ */
+  const span = (s, from, to, seconds, t) => (s.live ? clamp((s.now - from) / (to - from)) : loop(t, seconds));
+  const lunarStage = (e, m) => (m < e.u1 ? "before" : e.total && m >= e.u2 && m <= e.u3 ? "total" : m < e.max ? "in" : m <= e.u4 ? "out" : "after");
+  const SCENES = {
+    lunar: {
+      diagram(g, t, s) {
+        const e = s.e, a = e.u1 - 22 * MIN, b = e.u4 + 22 * MIN, m = lerp(a, b, span(s, a, b, 13, t)), flip = s.lat < 0 ? -1 : 1;
+        fillBg(g, N1, "#171c47"); stars(g, t, 40, 0.6);
+        /* The moon moves east, which is left when you look at it from the north */
+        const cx = 170, U = e.umbra, P = e.pen, r = Math.min(15.4, 65 / P), cy = 124, off = e.low, X = (k) => { const d = Math.sqrt(Math.max(0, e.sep(k) ** 2 - off * off)); return cx - (k < e.max ? -d : d) * r * flip; };
+        disc(g, cx, cy, r * P, "rgba(255,255,255,.055)"); disc(g, cx, cy, r * U, "rgba(150,52,26,.42)");
+        ring(g, cx, cy, r * U, "#e0764a", 1.3); ring(g, cx, cy, r * P, "rgba(255,255,255,.28)", 1, [3, 4]);
+        const y = cy - r * off * flip, x = X(m);
+        line(g, [[X(a) + 12 * flip, y], [X(b) - 12 * flip, y]], "rgba(255,255,255,.35)", 1);
+        eclipsed(g, x, y, r, (cx - x) / r, (cy - y) / r, U, 0.7);
+        const x0 = 24, q = (k) => x0 + ((k - a) / (b - a)) * (W - 2 * x0);
+        g.fillStyle = "rgba(255,255,255,.16)"; g.fillRect(x0, 200, W - 2 * x0, 5);
+        g.fillStyle = "#8d5a63"; g.fillRect(q(e.u1), 200, q(e.u4) - q(e.u1), 5);
+        if (e.total) { g.fillStyle = "#e0603a"; g.fillRect(q(e.u2), 200, q(e.u3) - q(e.u2), 5); }
+        disc(g, q(m), 202.5, 5.5, "#fff"); txt(g, s.time(m), clamp(q(m), 34, W - 34), 194, 12.5, { al: "center", w: 500 });
+        (e.total ? [e.u1, e.u2, e.u3, e.u4] : [e.u1, e.max, e.u4]).forEach((k) => txt(g, s.time(k), q(k), 219, 11, { al: "center" }));
+        return s.v(`lunar_${lunarStage(e, m)}`, { start: s.time(e.u1), end: s.time(e.u4) });
+      },
+      effect(g, t, s) {
+        const e = s.e, a = e.u1 - 30 * MIN, b = e.u4 + 30 * MIN, m = lerp(a, b, span(s, a, b, 16, t)), h = s.shadow(m), d = Math.hypot(h.x, h.y), tot = ease((e.umbra + 0.15 - d) / 1 - 0.35);
+        fillBg(g, mix(N1, "#0a0714", tot), mix(N2, "#2a1226", tot)); stars(g, t, 90, lerp(0.35, 1.1, tot));
+        eclipsed(g, 186, 143, 66, h.x, -h.y, e.umbra, 1, s.moon(m).face);
+        const stage = lunarStage(e, m);
+        return [s.v(`lunar_${stage}`, { start: s.time(e.u1), end: s.time(e.u4) }), stage === "total" ? s.v("lunar_blood") : null];
+      },
+    },
+    solar: {
+      diagram(g, t, s) {
+        const e = s.e, pad = (e.end - e.start) * 0.17, a = e.start - pad, b = e.end + pad, m = lerp(a, b, span(s, a, b, 12, t)), X = (k) => 16 + ((k - a) / (b - a)) * 308;
+        fillBg(g, "#235a96", "#6fb0e2");
+        const top = Math.max(...e.curve.map((q) => q.clear), 1), Y = (v) => 204 - (v / top) * 104, P = [], Q = e.curve.map((q) => [X(q.t), Y(q.clear)]);
+        e.curve.forEach((q) => q.t <= m && P.push([X(q.t), Y(q.clear * (1 - q.covered))]));
+        const now = s.bite(m), last = [X(m), Y(clearSky(now.el) * (1 - now.covered))];
+        P.push(last);
+        g.fillStyle = "rgba(255,212,94,.55)"; g.beginPath(); g.moveTo(16, 204); P.forEach((q) => g.lineTo(...q)); g.lineTo(last[0], 204); g.fill();
+        line(g, Q, "rgba(255,255,255,.8)", 1.4, [5, 4]); line(g, P, "#ffd45e", 2.4); line(g, [[16, 204], [324, 204]], "rgba(255,255,255,.8)", 1); disc(g, ...last, 5, "#fff");
+        const r = 22, sx = 296, sy = 38;
+        g.save(); g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.clip(); disc(g, sx, sy, r, "#ffd45e"); disc(g, sx + now.x * r, sy - now.y * r, r * now.k, "#1d4c80"); g.restore();
+        [e.start, e.max, e.end].forEach((k, i, l) => (i !== 1 || (X(k) - X(l[0]) > 44 && X(l[2]) - X(k) > 44)) && txt(g, s.time(k), clamp(X(k), 30, 310), 220, 11.5, { al: "center" }));
+        return s.v("solar_during", { covered: Math.round(now.covered * 100) });
+      },
+      effect(g, t, s) {
+        const e = s.e, pad = (e.end - e.start) * 0.08, a = e.start - pad, b = e.end + pad, m = lerp(a, b, span(s, a, b, 13, t)), q = s.bite(m), c = q.covered, sky = skyColors(q.el);
+        const p = mix(sky.top, "#122546", c * 1.1), l = mix(sky.low, "#4c5f86", c);
+        fillBg(g, p, l);
+        const x = 176, y = 140, r = 50;
+        glow(g, x, y, r * lerp(3.2, 2.2, c), "#ffe6a0", lerp(0.85, 0.55, c)); disc(g, x, y, r, "#ffd45e");
+        g.save(); g.beginPath(); g.arc(x, y, r + 0.6, 0, TAU); g.clip(); disc(g, x + q.x * r, y - q.y * r, r * q.k, mix(p, l, 0.42)); g.restore();
+        hills(g, 212, mix("#1f5a4a", "#0c1c2c", c), 1, 6);
+        return c > 0.004 ? s.v("solar_during", { covered: Math.round(c * 100) }) : s.v(m < e.max ? "solar_before" : "solar_after");
+      },
+    },
+    super: {
+      diagram(g, t, s) {
+        fillBg(g, N1, N2); stars(g, t, 46, 0.6);
+        const x = 170, y = 136, b = 66, a = (b * s.e.km) / s.e.far.km, k = ease(ping(t, 7) * 1.4 - 0.2);
+        glow(g, x + 20, y, 120, "#f6eccb", 0.25);
+        g.save(); g.beginPath(); g.rect(L, T, x - L, H - T); g.clip(); paintMoon(g, x, y, a, { tint: "#c9cbe0" }); g.restore();
+        g.save(); g.beginPath(); g.rect(x, T, R - x, H - T); g.clip(); paintMoon(g, x, y, lerp(a, b, k)); g.restore();
+        line(g, [[x, y - 70], [x, y + 74]], "#fff", 1.3, [3, 4]);
+        txt(g, s.km(s.e.far.km), x - 76, y + 4, 12.5, { al: "right" }); txt(g, s.km(s.e.km), x + 76, y + 4, 12.5, { w: 500 });
+        txt(g, s.day(s.e.far.t, { month: "short", year: "numeric" }), x - 14, 219, 12, { al: "right" }); txt(g, s.day(s.e.t), x + 14, 219, 12);
+        return s.v("super_a", { percent: Math.round((s.e.far.km / s.e.km - 1) * 100) });
+      },
+      effect(g, t, s) {
+        const k = ease(ping(t, 14) * 1.25 - 0.1);
+        fillBg(g, mix("#1a1d4a", "#10153c", k), mix("#a5566a", "#3a4390", k)); stars(g, t, 50, 0.2 + 0.6 * k);
+        const y = lerp(228, 134, k);
+        glow(g, 206, y, 190, mix("#ff9c56", "#f8efd2", k), 0.5); paintMoon(g, 206, y, 80, { tint: mix("#ffa45c", "#ffffff", k), face: s.e.face });
+        hills(g, 188, "#1b1d45", 1, 10); hills(g, 204, "#0d0f2a", 1.7, 8);
+        return s.v("super_b");
+      },
+    },
+    blue: {
+      diagram(g, t, s) {
+        fillBg(g, "#101a48", "#22397c");
+        const d = s.month, rows = Math.ceil((d.first + d.days) / 7), gap = rows > 5 ? 26 : 29;
+        for (let i = 1; i <= d.days; i++) {
+          const c = i - 1 + d.first, x = 43 + (c % 7) * 42.4, y = 78 + Math.floor(c / 7) * gap, two = i === d.b, on = two || i === d.a, age = d.ages[i - 1];
+          if (on) glow(g, x, y, 26, two ? "#6fb7ff" : "#f6eccb", 0.6);
+          paintMoon(g, x, y, on ? 11 : 8, { lit: on ? 1 : (1 - cos(age)) / 2, tilt: (age > 180) !== (s.lat < 0) ? 180 : 0, dark: "#1a2658" });
+          if (two) { const q = loop(t, 2.6); ring(g, x, y, 13 + q * 11, rgba("#8fd0ff", 1 - q), 2); ring(g, x, y, 13.5, "#8fd0ff", 2); }
+          if (on) txt(g, i, x + 16, y + 4, 12, { w: 500 });
+        }
+        return s.v("blue_a");
+      },
+      effect(g, t, s) {
+        fillBg(g, "#071233", "#17448c"); stars(g, t, 70, 0.8);
+        const x = 176, y = 142;
+        glow(g, x, y, 150, "#59a9ff", 0.55);
+        for (let i = 0; i < 4; i++) { const q = loop(t + i * 1.5, 6); ring(g, x, y, 54 + q * 92, rgba("#9cd2ff", 0.55 * (1 - q) ** 1.4), 2); }
+        paintMoon(g, x, y, 54, { tint: "#b9dcff", face: s.e.face });
+        return s.v("blue_b");
+      },
+    },
+    black: {
+      diagram(g, t, s) {
+        fillBg(g, N1, "#171c47"); stars(g, t, 40, 0.5);
+        const cx = 196, cy = 138, r = 60, p = loop(t, 14), k = p < 0.8 ? ease(p / 0.8) : 1, a = lerp(PI * 3, PI, k);
+        for (let i = 0; i < 6; i++) { const y = 90 + i * 19; line(g, [[L, y], [78, y]], "rgba(255,212,94,.4)", 1.2); disc(g, lerp(L, 78, loop(t * 0.8 + i * 0.17, 1)), y, 2, "#ffd45e"); }
+        glow(g, L - 6, 138, 96 - L * 0.4, "#ffd45e", 0.8); ring(g, cx, cy, r, "rgba(255,255,255,.35)", 1.2, [3, 4]);
+        const half = (x, y, z, c, d) => { disc(g, x, y, z, d); g.fillStyle = c; g.beginPath(); g.arc(x, y, z, PI / 2, PI * 1.5); g.fill(); };
+        half(cx, cy, 17, "#5fa8e8", "#1b2f5e");
+        const mx = cx + r * Math.cos(a), my = cy + r * Math.sin(a);
+        half(mx, my, 9, "#f4edd6", "#343a66");
+        if (k >= 1) ring(g, mx, my, 14, "#fff", 1.4);
+        txt(g, s.v("label_earth"), cx, cy + 34, 12, { al: "center" }); txt(g, s.v("label_sun"), L + 14, 218, 12);
+        return s.v(k >= 1 ? "black_a2" : "black_a1");
+      },
+      effect(g, t, s) {
+        fillBg(g, "#04050f", "#0e1230");
+        const far = Math.max(1, (R - L) / W);
+        g.save(); g.translate(170, 150); g.rotate(-0.5 + Math.sin(t * 0.03) * 0.08);
+        for (let i = 0; i < 11; i++) glow(g, (-275 + i * 55) * far, Math.sin(i * 1.7) * 14, 74 * far, i % 2 ? "#8b7fd0" : "#6f8fd6", 0.2);
+        for (let i = 0; i < 330 * far; i++) {
+          const x = (rnd(i) - 0.5) * 600 * far, b = rnd(i + 40) < 0.55, y = b ? (rnd(i + 80) + rnd(i + 90) - 1) * 46 : (rnd(i + 80) - 0.5) * 420 * far;
+          g.globalAlpha = (0.3 + 0.7 * rnd(i + 20)) * (0.7 + 0.3 * Math.sin(t * 1.4 + i)); disc(g, x, y, rnd(i + 60) > 0.93 ? 1.3 : 0.7, "#fff");
+        }
+        g.restore(); g.globalAlpha = 1;
+        disc(g, 186, 142, 46, "#04050f"); ring(g, 186, 142, 46, "rgba(190,205,255,.5)", 1.2);
+        return s.v("black_b");
+      },
+    },
+    harvest: {
+      diagram(g, t, s) {
+        fillBg(g, "#3a2550", "#c56a4a");
+        const D = s.e.evenings, n = D.length, mins = (k) => s.minutes(k), all = D.flatMap((q) => [mins(q.rise), mins(q.set)]), lo = Math.min(...all), hi = Math.max(...all);
+        const gap = 250 / Math.max(1, n - 1), X = (i) => 46 + i * gap, Y = (m) => 88 + ((m - lo) / Math.max(30, hi - lo)) * 100, i0 = Math.min(n - 1, Math.floor(loop(t, 9) * n));
+        line(g, D.map((q, i) => [X(i), Y(mins(q.set))]), "rgba(255,212,94,.9)", 1.5, [5, 4]);
+        const right = Y(mins(D[n - 1].set)) - 8;
+        txt(g, s.v("label_sunset"), 326, right < 70 ? right + 20 : right, 12, { al: "right", c: "#ffe29a" });
+        line(g, D.map((q, i) => [X(i), Y(mins(q.rise))]), "rgba(255,255,255,.35)", 1.2);
+        D.forEach((q, i) => {
+          const on = i === i0, y = Y(mins(q.rise));
+          if (on) glow(g, X(i), y, 32, "#ffd08a", 0.7);
+          paintMoon(g, X(i), y, on ? 13 : 9, { tint: "#ffcf8f", lit: q.lit.lit, tilt: q.lit.tilt, dark: "#5a3350" });
+          txt(g, s.day(q.rise, { day: "numeric" }), X(i), 219, 11.5, { al: "center", w: on ? 500 : 400 });
+        });
+        return s.v("harvest_a", { day: s.day(D[i0].rise), rise: s.time(D[i0].rise) });
+      },
+      effect(g, t, s) {
+        fillBg(g, "#2b1c47", "#e08646"); glow(g, 196, 142, 170, "#ffb54d", 0.65); paintMoon(g, 196, 142, 60, { tint: "#ffc066", face: s.e.face }); hills(g, 196, "#5a2f33", 1, 5);
+        for (let l = 0; l < 2; l++) {
+          const step = l ? 7.8 : 9.4;
+          for (let i = Math.floor(L / step); i < R / step + 1; i++) {
+            const x = (i + rnd(i + l * 50 + 300) * 0.7) * step - 6, h = (l ? 40 : 54) + rnd(i + 309) * 18, w = Math.sin(t * 1.2 + x * 0.025 + l) * 5 + 3, c = l ? "#2a1426" : "#4a2430", by = H + 4, tx = x + w, ty = by - h;
+            g.strokeStyle = c; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, by); g.quadraticCurveTo(x, by - h * 0.6, tx, ty); g.stroke();
+            g.fillStyle = c; g.beginPath();
+            for (let k = 0; k < 5; k++) for (const e of [-1, 1]) { const ex = tx - w * 0.06 * k + e * 1.8, ey = ty + k * 4.2; g.moveTo(ex, ey); g.ellipse(ex, ey, 1.7, 3.8, e * 0.5 + w * 0.03, 0, TAU); }
+            g.fill();
+          }
+        }
+        return s.v("harvest_b");
+      },
+    },
+    shine: {
+      diagram(g, t, s) {
+        fillBg(g, N1, "#171c47"); stars(g, t, 36, 0.5);
+        const S = [L + 8, 152], e = [262, 158], m = [150, 94], go = (a, b, q, c) => disc(g, lerp(a[0], b[0], q), lerp(a[1], b[1], q), 2.6, c), back = [[m[0] + 4, m[1] + 12], [e[0] - 14, e[1] + 14]];
+        glow(g, ...S, 100, "#ffd45e", 0.8); line(g, [S, e], "rgba(255,212,94,.45)", 1.4); line(g, [e, m], "rgba(120,190,255,.5)", 1.4); line(g, back, "rgba(255,255,255,.3)", 1.4, [3, 4]);
+        for (let i = 0; i < 3; i++) { const q = loop(t + i, 3); go(S, e, q, "#ffd45e"); go(e, m, q, "#8fd0ff"); go(...back, q, "#fff"); }
+        disc(g, ...e, 27, "#1b2f5e");
+        g.save(); g.beginPath(); g.arc(...e, 27, 0, TAU); g.clip(); disc(g, e[0] - 9, e[1], 27, "#4f9be0"); disc(g, e[0] - 16, e[1] - 8, 9, "#79c08a"); disc(g, e[0] - 6, e[1] + 13, 7, "#79c08a"); g.restore();
+        paintMoon(g, ...m, 17, { lit: 0.1, tilt: 180, shine: 0.5 });
+        txt(g, s.v("label_sun"), L + 16, 218, 12); txt(g, s.v("label_earth"), e[0], 204, 12, { al: "center" }); txt(g, s.v("label_moon"), m[0] - 24, m[1] + 4, 12, { al: "right" });
+        return s.v("shine_a");
+      },
+      effect(g, t, s) {
+        const k = 0.12 + 0.42 * ease(ping(t, 8));
+        fillBg(g, "#131a4e", "#c97a6a"); stars(g, t, 40, 0.5, { h: 120 - T }); glow(g, 186, 138, 120, "#cfe0ff", 0.22);
+        paintMoon(g, 186, 138, 58, { lit: Math.max(0.03, s.e.lit), tilt: s.e.tilt, face: s.e.face, dark: "#232a63", shine: k }); hills(g, 208, "#141433", 1.3, 7);
+        return s.v(s.e.evening ? "shine_evening" : "shine_morning");
+      },
+    },
+    meteor: {
+      diagram(g, t, s) {
+        fillBg(g, N1, N2); stars(g, t, 60, 0.6, { h: 160 - T });
+        const cx = 206, cy = 100;
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * TAU + 0.2, c = Math.cos(a), d = Math.sin(a) * 0.72;
+          line(g, [[cx + c * 18, cy + d * 18], [cx + c * 92, cy + d * 92]], "rgba(255,255,255,.16)", 1);
+          const q = loop(t * 0.7 + rnd(i) * 3, 2.2) * 1.8;
+          if (q < 1) { const r = lerp(20, 92, q), b = Math.max(18, r - 26); line(g, [[cx + c * b, cy + d * b], [cx + c * r, cy + d * r]], `rgba(255,255,255,${(1 - q).toFixed(2)})`, 2); }
+        }
+        ring(g, cx, cy, 9, "#ffd86b", 2);
+        /* Meteors per hour through the night */
+        const B = s.e.hours, n = B.length, top = Math.max(...B.map((q) => q.rate), 1), w = 308 / n;
+        g.fillStyle = "rgba(12,17,48,.75)"; g.fillRect(L, 168, R - L, H - 168);
+        const skip = Math.ceil(26 / w);
+        B.forEach((q, i) => {
+          const h = Math.max(1, (q.rate / top) * 32), x = 16 + i * w;
+          g.fillStyle = q.t >= s.e.start - 20 * MIN && q.t <= s.e.end ? "#ffd86b" : "rgba(255,255,255,.5)"; g.fillRect(x + w * 0.12, 206 - h, w * 0.76, h);
+          if (i % skip === 0) txt(g, s.hour(q.t), x + w / 2, 220, 11, { al: "center" });
+        });
+        return s.v("meteor_a");
+      },
+      effect(g, t, s) {
+        fillBg(g, "#080c26", "#2a3578"); stars(g, t, 110, 0.9);
+        const n = Math.round(3 + 5 * clamp(s.e.best / 80));
+        for (let i = 0; i < n; i++) {
+          const d = 2.6 + rnd(i + 70) * 2.6, c = Math.floor((t + i * 1.1) / d), q = loop(t + i * 1.1, d) * 3.2;
+          if (q > 1) continue;
+          const k = c * 13 + i * 7, x = L + 80 + rnd(k) * (R - L - 40), y = T - 10 + rnd(k + 1) * 90, len = 60 + rnd(k + 2) * 70, dx = -0.86, dy = 0.5, x1 = x + dx * len * 2 * q, y1 = y + dy * len * 2 * q, a = Math.sin(q * PI);
+          const f = g.createLinearGradient(x1, y1, x1 - dx * len, y1 - dy * len);
+          f.addColorStop(0, `rgba(255,255,255,${a.toFixed(3)})`); f.addColorStop(0.3, `rgba(170,215,255,${(a * 0.6).toFixed(3)})`); f.addColorStop(1, "rgba(170,215,255,0)");
+          g.strokeStyle = f; g.lineWidth = 2.4; g.lineCap = "round"; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - dx * len, y1 - dy * len); g.stroke(); glow(g, x1, y1, 12, "#dff0ff", a * 0.9);
+        }
+        hills(g, 196, "#10143a", 1.2, 10); hills(g, 210, "#080a20", 2, 6);
+        return s.v("meteor_b");
+      },
+    },
+    pair: {
+      diagram(g, t, s) {
+        fillBg(g, N1, "#171c47");
+        const x = 222, y = 136, r = 78, path = s.e.path, f = ease(ping(t, 12)) * (path.length - 1), i = Math.min(path.length - 2, Math.floor(f)), k = f - i, dx = lerp(path[i].x, path[i + 1].x, k), dy = lerp(path[i].y, path[i + 1].y, k);
+        /* Two degrees across, a little more than strong binoculars */
+        const z = r / 0.95;
+        g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); fillBg(g, "#1b2360", "#3a4694"); stars(g, t, 50, 0.6, { x: x - r, y: y - r, w: r * 2, h: r * 2, seed: 3 });
+        ring(g, x, y, z * 0.26, "rgba(255,255,255,.55)", 1.2, [3, 4]);
+        const [p, q] = s.e.planets, A = [x - (dx * z) / 2, y + (dy * z) / 2], B = [x + (dx * z) / 2, y - (dy * z) / 2];
+        const spot = (n, [a, b]) => (n === "venus" || n === "jupiter" ? spark(g, a, b, n === "venus" ? 3.6 : 3, PLANET[n], t) : (glow(g, a, b, 14, PLANET[n], 0.6), disc(g, a, b, 3, PLANET[n])));
+        spot(q, B); spot(p, A); g.restore();
+        ring(g, x, y, r, "rgba(255,255,255,.7)", 2.5);
+        const day = lerp(path[i].t, path[i + 1].t, k);
+        txt(g, s.day(day), 16, 100, 15, { w: 500 }); txt(g, s.v("pair_a", { separation: s.num(Math.hypot(dx, dy), 1) }), 16, 119, 12.5);
+        txt(g, s.v("label_dashed"), 16, 200, 11.5); txt(g, s.v("label_moon_size"), 16, 215, 11.5);
+        return s.v(s.e.evening ? "pair_evening" : "pair_morning");
+      },
+      effect(g, t, s) {
+        const [p, q] = s.e.planets, c = s.e.path.mid, z = clamp(34 / Math.max(0.3, Math.hypot(c.x, c.y)), 30, 90), big = (n) => ({ venus: 5.4, jupiter: 4.4, mars: 3, saturn: 3 })[n];
+        fillBg(g, "#1a2158", s.e.evening ? "#f0945c" : "#e88f86"); stars(g, t, 26, 0.35, { h: 100 - T });
+        const x = 198, y = 128 + Math.sin(t * 0.25) * 3, a = [x - (c.x * z) / 2, y + (c.y * z) / 2], b = [x + (c.x * z) / 2, y - (c.y * z) / 2];
+        spark(g, ...a, big(p), PLANET[p], t); spark(g, ...b, big(q), PLANET[q], t + 1);
+        hills(g, 196, "#3a2450", 1.1, 8); hills(g, 210, "#1a1230", 1.8, 6);
+        return s.v(s.e.evening ? "pair_evening" : "pair_morning");
+      },
+    },
+    occ: {
+      diagram(g, t, s) {
+        const day = s.e.day;
+        fillBg(g, day ? "#2b6fb4" : N1, day ? "#9fd0f2" : N2);
+        if (!day) stars(g, t, 40, 0.6);
+        const x = 170, y = 140, r = 52, { in: a, out: b } = s.e, P = (k) => [x + lerp(a.x, b.x, k) * r, y - lerp(a.y, b.y, k) * r], far = 1.15 / Math.max(0.6, Math.hypot(a.x - b.x, a.y - b.y));
+        const k = s.live ? clamp((s.now - s.e.start) / (s.e.end - s.e.start), -far, 1 + far) : lerp(-far, 1 + far, loop(t, 9)), gone = k > 0 && k < 1;
+        if (day) disc(g, x, y, r, "rgba(255,255,255,.13)");
+        paintMoon(g, x, y, r, { lit: Math.max(0.045, s.e.lit), tilt: s.e.tilt, face: s.e.face, dark: day ? null : "#262b52" }); ring(g, x, y, r, "rgba(255,255,255,.75)", 1.2);
+        line(g, [P(-far), P(0)], "#fff", 1.3); line(g, [P(0), P(1)], "rgba(255,255,255,.6)", 1.3, [3, 5]); line(g, [P(1), P(1 + far)], "#fff", 1.3);
+        disc(g, ...P(0), 2.6, "#fff"); disc(g, ...P(1), 2.6, "#fff");
+        if (!gone) spark(g, ...P(k), 3.6, PLANET[s.e.planet], t);
+        for (const [p, m] of [[P(0), s.e.start], [P(1), s.e.end]]) {
+          /* On the side of the line that is free */
+          const left = p[0] < x, rises = (P(1)[1] - P(0)[1]) * (P(1)[0] - P(0)[0]) < 0;
+          txt(g, s.time(m), p[0] + (left ? -10 : 10), p[1] + (left === rises ? -8 : 16), 13, { al: left ? "right" : "left", w: 500 });
+        }
+        return s.v(gone ? "occ_hidden" : k <= 0 ? "occ_before" : "occ_after");
+      },
+      effect(g, t, s) {
+        const day = s.e.day;
+        fillBg(g, day ? "#3f86c9" : "#0a0f30", day ? "#ffd9ae" : "#343f86");
+        if (!day) stars(g, t, 60, 0.7);
+        const x = 206, y = 144, r = 60, p = s.live ? clamp((s.now - s.e.start) / (s.e.end - s.e.start)) * 0.26 + 0.36 : loop(t, 8), { in: a, out: b } = s.e, n = Math.max(0.4, Math.hypot(b.x - a.x, b.y - a.y)), dx = (b.x - a.x) / n, dy = (b.y - a.y) / n;
+        const at = (q, far) => [x + (q.x + dx * far) * r, y - (q.y + dy * far) * r], c = PLANET[s.e.planet];
+        if (day) disc(g, x, y, r, "rgba(255,255,255,.12)");
+        glow(g, x, y, 110, "#ffffff", 0.2); paintMoon(g, x, y, r, { lit: Math.max(0.05, s.e.lit), tilt: s.e.tilt, face: s.e.face, dark: day ? null : "#262b52" });
+        const back = p > 0.62;
+        if (p < 0.36) { const q = p / 0.36; spark(g, ...at(a, -1.3 * (1 - q)), q > 0.92 ? (4.6 * (1 - q)) / 0.08 : 4.6, c, t); }
+        else if (back) { const q = (p - 0.62) / 0.38, f = q < 0.12 ? 1 + 2.6 * (1 - q / 0.12) : 1, o = at(b, q * 0.9); glow(g, ...o, 16 * f, "#ffffff", 0.75); spark(g, ...o, 4.2, c, t); }
+        return s.v(p < 0.36 ? "occ_before" : back ? "occ_after" : "occ_hidden");
+      },
+    },
+    aurora: {
+      diagram(g, t, s) {
+        fillBg(g, "#071a2c", "#0f3a46"); stars(g, t, 40, 0.4);
+        /* One bar per step of the scale, lit up to the level now */
+        const e = s.e, n = 10, k = ease(loop(t, 7) * 4), now = e.level / e.max, need = clamp(e.needed / e.max), Y = (v) => 200 - v * 112;
+        for (let i = 0; i < n; i++) {
+          const v = (i + 1) / n, on = v <= now + 0.05, h = 112 * v * (on ? k : 1), c = v >= need ? "#5cf0a0" : "#3f9f96", x = 24 + i * 29.6;
+          if (on && v >= need) glow(g, x + 12, 200 - h + 8, 34, "#5cf0a0", 0.4 * k);
+          g.fillStyle = on ? c : "rgba(255,255,255,.13)"; g.fillRect(x, 200 - h, 23, h);
+          txt(g, s.num((e.max / n) * (i + (e.max === 9 ? 0 : 1)) * (e.max === 9 ? 10 / 9 : 1)), x + 11.5, 216, 11, { al: "center" });
+        }
+        line(g, [[16, Y(need)], [W - 16, Y(need)]], "rgba(255,255,255,.85)", 1.3, [5, 4]); txt(g, s.v("label_needed"), 18, Y(need) - 6, 12, { w: 500 });
+        return s.v("aurora_a");
+      },
+      effect(g, t, s) {
+        fillBg(g, "#050a20", "#0e2d42"); stars(g, t, 80, 0.7);
+        g.globalCompositeOperation = "lighter";
+        for (const [y0, c, al, k] of [[104, "#3df58f", 1, 0], [90, "#2fd6b0", 0.7, 2.4], [74, "#a45cf0", 0.62, 4.4]]) {
+          for (let x = L - 6; x < R + 6; x += 4) {
+            const u = x * 0.018 + k, y = y0 + 22 * Math.sin(u + t * 0.32) + 12 * Math.sin(u * 2.3 - t * 0.45), h = 66 + 30 * Math.sin(u * 1.7 + t * 0.5) + 14 * Math.sin(x * 0.21 + t * 1.3), a = al * (0.2 + 0.17 * Math.sin(x * 0.11 + t * 0.8 + k) + 0.1 * Math.sin(x * 0.37 - t));
+            if (a <= 0) continue;
+            const q = g.createLinearGradient(0, y - h, 0, y + 20);
+            q.addColorStop(0, rgba(c, 0)); q.addColorStop(0.72, rgba(c, a)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(x, y - h, 4.6, h + 20);
+          }
+        }
+        g.globalCompositeOperation = "source-over"; hills(g, 190, "#0a1826", 1, 9); hills(g, 207, "#050c16", 1.9, 7);
+        return s.v("aurora_b", { direction: s.dir(s.lat < 0 ? 180 : 0) });
+      },
+    },
+    iss: {
+      diagram(g, t, s) {
+        fillBg(g, N1, "#171c47");
+        const x = 232, y = 137, r = 74, e = s.e, p = s.live ? clamp((s.now - e.start) / (e.end - e.start)) : loop(t, 10);
+        disc(g, x, y, r, "#232c6c"); g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); stars(g, t, 50, 0.6, { x: x - r, y: y - r, w: r * 2, h: r * 2, seed: 5 }); g.restore();
+        [1, 0.66, 0.33].forEach((k) => ring(g, x, y, r * k, "rgba(255,255,255,.3)", 1, k < 1 ? [2, 4] : []));
+        /* The sky from below: north up, east on the left */
+        const c = s.points; [[c[0], 0, -r - 5], [c[4], 0, r + 12], [c[2], -r - 11, 4], [c[6], r + 11, 4]].forEach(([w, a, b]) => txt(g, w, x + a, y + b, 11.5, { al: "center", w: 500 }));
+        const P = ([az, el]) => [x - r * (1 - el / 90) * sin(az), y - r * (1 - el / 90) * cos(az)], A = P(e.from), M = P(e.top), B = P(e.to), k = clamp((e.max - e.start) / Math.max(1, e.end - e.start), 0.2, 0.8);
+        /* A curve through the three known points */
+        const C = [0, 1].map((i) => (M[i] - (1 - k) ** 2 * A[i] - k * k * B[i]) / (2 * k * (1 - k))), q = (u) => [0, 1].map((i) => (1 - u) ** 2 * A[i] + 2 * u * (1 - u) * C[i] + u * u * B[i]), pts = [];
+        for (let u = 0; u <= 1.001; u += 0.04) pts.push(q(u));
+        line(g, pts, "rgba(255,255,255,.5)", 1.4, [3, 4]); line(g, [...pts.filter((_, i) => i / 25 <= p), q(p)], "#ffd86b", 2.4);
+        const o = q(p), o2 = q(Math.min(1, p + 0.02)), o1 = q(Math.max(0, p - 0.02));
+        glow(g, ...o, 24, "#fff2c0", 0.5); station(g, ...o, 38, Math.atan2(o2[1] - o1[1], o2[0] - o1[0]) + PI / 2, t, loop(t, 3));
+        const now = p < 0.12 ? 0 : p > 0.9 ? 2 : Math.abs(p - k) < 0.16 ? 1 : -1;
+        [["label_rises", e.start, s.dir(e.from[0])], ["label_top", e.max, `${Math.round(e.top[1])}°`], ["label_fades", e.end, s.dir(e.to[0])]].forEach(([w, m, d], i) => {
+          txt(g, s.time(m), 16, 98 + i * 41, 16, { w: 500, c: i === now ? "#ffd86b" : "#fff" }); txt(g, `${s.v(w)}, ${d}`, 16, 114 + i * 41, 11.5);
+        });
+        return s.v("iss_a");
+      },
+      /* A light crosses your sky, then a lens opens on the station itself */
+      effect(g, t, s) {
+        const d = 26, q = loop(t, d) * d, p = q < 7 ? (q / 7) * 0.5 : q < 21 ? 0.5 : 0.5 + ((q - 21) / 5) * 0.5, open = ease((q - 6) / 1.8) * (1 - ease((q - 20) / 1.6));
+        const at = (k) => [lerp(L - 20, R + 20, k), 190 - Math.sin(clamp(k, 0, 1) * PI) * 92];
+        if (open < 1) {
+          fillBg(g, "#0a1034", "#4a4a90"); stars(g, t, 80, 0.7);
+          const a = []; for (let i = 0; i <= 26; i++) a.push(at(p - i * 0.013));
+          for (let i = 0; i < 26; i++) line(g, [a[i], a[i + 1]], `rgba(255,244,205,${(0.7 * (1 - i / 26) ** 1.6).toFixed(3)})`, 3 * (1 - i / 30));
+          glow(g, ...a[0], 26, "#fff4cf", 0.9); disc(g, ...a[0], 3.4, "#fff"); veil(g, t, s.cloud); hills(g, 196, "#1a1c48", 1.3, 8); hills(g, 210, "#0c0e28", 2, 6);
+        }
+        if (open > 0) {
+          const [ox, oy] = at(0.5), far = Math.hypot(Math.max(ox - L, R - ox), H - T) + 10, z = clamp((q - 6) / 15), r = far * open ** 1.5;
+          g.save(); g.beginPath(); g.arc(ox, oy, r, 0, TAU); g.clip();
+          orbitView(g, t, z);
+          const sx = lerp(128, 222, z), sy = 121 + Math.sin(t * 0.5) * 2.5;
+          glow(g, sx, sy, 110, "#9fc4ff", 0.12);
+          station(g, sx, sy, 164, -0.16 + z * 0.1 + Math.sin(t * 0.3) * 0.015, t, loop(t, 6.5));
+          g.restore();
+          if (open < 1) { ring(g, ox, oy, r, "rgba(255,244,205,.9)", 2); ring(g, ox, oy, r + 4, "rgba(255,244,205,.25)", 4); }
+        }
+        return s.v(open > 0.5 ? "iss_orbit" : "iss_ground");
+      },
+    },
+    season: {
+      diagram(g, t, s) {
+        fillBg(g, "#2667a8", "#a6d2f1");
+        const by = 180, lat = Math.abs(s.lat), high = (d) => clamp(90 - Math.abs(lat - d), 0, 90), name = [["winter", -23.44], ["spring", 0], ["summer", 23.44]], me = s.e.name === "autumn" ? 1 : name.findIndex(([n]) => n === s.e.name);
+        const hs = name.map(([, d]) => high(d)), top = Math.max(60, ...hs), w = [74, 112, 146], P = (i, k) => [170 - Math.cos(k * PI) * w[i], by - Math.sin(k * PI) * hs[i] * (112 / top)];
+        g.fillStyle = "#143a5e"; g.fillRect(L, by, R - L, H - by);
+        [0, 1, 2].forEach((i) => { const q = []; for (let k = 0; k <= 1.001; k += 0.04) q.push(P(i, k)); line(g, q, i === me ? "#ffd45e" : "rgba(255,255,255,.6)", i === me ? 2.6 : 1.3, i === me ? [] : [4, 4]); });
+        paintSun(g, ...P(me, lerp(0.04, 0.96, loop(t, 7))), 10); g.fillStyle = "#143a5e"; g.fillRect(L, by + 0.5, R - L, 12); line(g, [[L, by], [R, by]], "#fff", 1);
+        txt(g, s.day(s.e.t), 170, 202, 15, { al: "center", w: 500 }); txt(g, s.v("label_highest", { height: Math.round(hs[me]) }), 170, 218, 12, { al: "center" });
+        return s.v("season_a");
+      },
+      effect(g, t, s) {
+        fillBg(g, "#070a22", "#1a2050"); stars(g, t, 70, 0.6);
+        /* Starts at this event and goes once around the year, counterclockwise as seen from the north */
+        const cx = 170, cy = 138, at = [PI / 2, 0, PI * 1.5, PI][s.e.quarter], u = loop(t, 24), p = at - ease(u * 1.35) * TAU, x = cx + 122 * Math.cos(p), y = cy + 44 * Math.sin(p), z = 15 + 5 * Math.sin(p);
+        g.strokeStyle = "rgba(255,255,255,.28)"; g.setLineDash([3, 4]); g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, cy, 122, 44, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+        const E = () => {
+          g.save(); g.translate(x, y); line(g, [[-z * 0.62, -z * 1.4], [z * 0.62, z * 1.4]], "rgba(255,255,255,.7)", 1.4); disc(g, 0, 0, z, "#14284f"); g.beginPath(); g.arc(0, 0, z, 0, TAU); g.clip();
+          const a = Math.atan2(cy - y, cx - x), q = g.createLinearGradient(-z * 0.25, 0, z * 0.35, 0);
+          g.rotate(a); q.addColorStop(0, "rgba(79,155,224,0)"); q.addColorStop(1, "#5aa9ec"); g.fillStyle = q; g.fillRect(-z, -z, z * 2, z * 2); g.rotate(-a);
+          disc(g, -z * 0.2, -z * 0.4, z * 0.34, "rgba(121,192,138,.75)"); disc(g, z * 0.35, z * 0.3, z * 0.26, "rgba(121,192,138,.75)"); g.restore();
+        };
+        if (Math.sin(p) < 0) E(); paintSun(g, cx, cy, 20); if (Math.sin(p) >= 0) E();
+        /* Name the point of the year as Earth passes it */
+        const turn = ease(u * 1.35) * 4, q = Math.round(turn), near = clamp(1.6 - Math.abs(turn - q) * 6), order = ["spring", "summer", "autumn", "winter"];
+        g.globalAlpha = near; txt(g, s.v(`ev_season_${order[(order.indexOf(s.e.name) + q) % 4]}`), clamp(x, 70, 270), y > cy ? 218 : y < cy - 20 ? y - z * 1.4 - 7 : y + z * 1.4 + 15, 12, { al: "center", w: 500 }); g.globalAlpha = 1;
+        return s.v({ spring: "season_equal", autumn: "season_equal", summer: "season_longest", winter: "season_shortest" }[s.e.name]);
+      },
+    },
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* The card                                                            */
+  /* ------------------------------------------------------------------ */
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  /* Cloud cover for weather states, used when the forecast has no percentage */
+  const CLOUDS = { "clear-night": 0, sunny: 0, windy: 20, partlycloudy: 45, "windy-variant": 60, cloudy: 90, lightning: 90, fog: 95, rainy: 95, "lightning-rainy": 95, snowy: 95, "snowy-rainy": 95, hail: 95, pouring: 100 };
+  /* Rough activity (Kp) needed to see the northern lights, from the distance to the magnetic pole */
+  function kpNeeded(lat, lon) {
+    const m = Math.asin(sin(lat) * sin(80.7) + cos(lat) * cos(80.7) * cos(lon + 72.7)) / RAD;
+    return clamp(Math.round((66.5 - Math.abs(m)) / 2.05 + 0.5), 1, 9);
+  }
+  /* The next space station pass from a sensor with an N2YO `passes` list */
+  function nextPass(list, now) {
+    const e = (Array.isArray(list) ? list : []).map((p) => ({ start: p.startUTC * 1000, max: p.maxUTC * 1000, end: p.endUTC * 1000, from: [+p.startAz, +p.startEl || 0], top: [+p.maxAz, +p.maxEl], to: [+p.endAz, +p.endEl || 0] }))
+      .filter((p) => p.end > now && p.start && !p.top.concat(p.from, p.to).some(Number.isNaN)).sort((p, q) => p.start - q.start)[0];
+    return e ? { id: "iss", uid: `iss-${e.start}`, t: e.start, ...e } : null;
+  }
+  /* now: happening. night: the effect. near: the diagram opens by itself. soon: only the bar. */
+  const EFFECT_LEAD = { iss: 10 * MIN, shine: 2 * HOUR, solar: 10 * HOUR, season: 0 }, NEAR = { iss: HOUR, shine: 10 * HOUR };
+  function phaseOf(e, now, c) {
+    if (now > e.end + (e.id === "iss" ? MIN : 0)) return null;
+    if (now >= e.start) return "now";
+    const left = e.start - now, ahead = Math.min(+c.event_days || 0, AHEAD[e.id] ?? 999) * DAY;
+    if (left <= (EFFECT_LEAD[e.id] ?? 12 * HOUR)) return "night";
+    if (left <= Math.min(ahead, NEAR[e.id] ?? (+c.diagram_days || 0) * DAY)) return "near";
+    return left <= ahead ? "soon" : null;
+  }
+  const modeOf = (c, id) => (c.events || {})[id] || "both";
+  /* The event to show, with its phase */
+  function pickEvent(list, now, c) {
+    const score = { now: 4, night: 3, near: 2, soon: 1 };
+    return list.filter((e) => modeOf(c, e.id) !== "off").map((e) => ({ e, phase: phaseOf(e, now, c) })).filter((q) => q.phase)
+      .sort((p, q) => score[q.phase] - score[p.phase] || RANK[q.e.id] - RANK[p.e.id] || p.e.start - q.e.start)[0] || null;
+  }
+
+  const CSS = `
+    :host{display:block;font-family:var(--elements-font,inherit)}
+    [hidden]{display:none!important}
+    ha-card{overflow:hidden;background:${GROUND};background-clip:padding-box;color:#fff;--dim:rgba(255,255,255,.82)}
+    .scene{position:relative;overflow:hidden;display:block}
+    canvas{display:block;width:100%}
+    .hd{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;gap:12px;padding:14px 16px 0;pointer-events:none}
+    .hd>div+div{text-align:right;flex:none}
+    .sub{font-size:13px;line-height:1.45;color:var(--dim)}
+    .big{font-size:24px;font-weight:500;line-height:1.25;letter-spacing:-.01em;margin-top:1px}
+    .num{font-size:20px;font-weight:500;line-height:1.5;margin-top:1px}
+    #ev{cursor:pointer}#ev .big{font-size:20px;margin:0}#ev .sub{color:#fff}#ev.one{cursor:default}
+    .dots{position:absolute;right:14px;top:12px;display:flex;gap:5px}.dots i{width:6px;height:6px;border-radius:3px;background:#fff;opacity:.4}.dots i.on{opacity:1}
+    .low .dots{top:auto;bottom:10px}
+    .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:10px 16px 14px}
+    .fields div{font-size:15px;font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums}
+    .fields span{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+    .fields div:nth-child(3n+2){text-align:center}.fields div:nth-child(3n){text-align:right}
+    ha-icon{--mdc-icon-size:20px;display:inline-flex;flex:none}ha-icon:not(:defined){display:none}
+    .fields ha-icon{--mdc-icon-size:16px;vertical-align:-3px;margin-right:5px}
+    .fields i{display:inline-block;width:12px;height:3px;border-radius:2px;background:#8f9bff;vertical-align:3px;margin-right:5px}
+    .month{border-top:1px solid rgba(255,255,255,.14)}
+    .month button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .month button:focus-visible{outline:2px solid #8fd0ff;outline-offset:-2px}
+    .row{display:flex;justify-content:space-between;padding:0 6px;font-size:13px;line-height:1.45}
+    .row button{display:flex;align-items:center;min-height:44px;padding:0 10px;border-radius:10px;color:var(--dim)}.row button:last-child{text-align:right}.row .on{color:#ffd86b}
+    #strip{cursor:pointer;touch-action:pan-y}
+    .reel{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 6px 6px}.reel::-webkit-scrollbar{display:none}.reel.big{padding-top:8px}
+    .reel button{flex:0 0 var(--cell);scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;padding:8px 0;border-radius:14px}
+    .reel canvas{width:var(--size);height:var(--size);margin:9px 0 10px;border-radius:50%;transition:transform .18s,box-shadow .18s}
+    .reel button[aria-current=true]{background:rgba(255,255,255,.09)}
+    .reel button[aria-current=true] canvas{transform:scale(1.1);box-shadow:0 0 0 2.5px ${GROUND},0 0 0 4.2px #ffd86b,0 0 16px 4px rgba(246,236,203,.28)}
+    .reel span{font-size:12px;line-height:1.3;color:var(--dim);white-space:nowrap}.reel b{font-size:13px;font-weight:500;line-height:1.3;white-space:nowrap}
+    .reel i{display:flex;gap:3px;height:6px;margin-top:4px}.reel u{width:6px;height:6px;border-radius:3px}
+    .big span{display:grid;place-items:center;min-height:2.6em;font-size:13px;color:#fff;white-space:normal;text-align:center}
+    .nav{display:flex;align-items:center;gap:8px;padding:2px 12px 12px}
+    .nav .ar{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.1);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    .nav .ar:active{background:rgba(255,255,255,.24)}.nav .ar:disabled{opacity:.3;cursor:default}
+    .nav path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    #mid{flex:1;min-width:0;min-height:60px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:12px}
+    #mid b{font-size:16px;font-weight:500;line-height:1.35}#mid span{font-size:13px;line-height:1.4;color:var(--dim);text-wrap:balance}
+    .bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;width:100%;box-sizing:border-box;margin:0;border:0;padding:8px 14px 8px 16px;font:inherit;font-size:14px;line-height:1.45;text-align:left;cursor:pointer}
+    .bar ha-icon{margin:-2px -2px -2px 0}
+    .bar b{font-weight:500}.bar span{font-size:13px;margin-left:auto;text-align:right}
+    .bar svg{flex:none;transition:transform .2s}.bar[aria-expanded=true] svg{transform:rotate(180deg)}
+    .bar path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .wiki{border-top:1px solid rgba(255,255,255,.14)}
+    .wiki a{display:flex;align-items:center;gap:8px;min-height:42px;box-sizing:border-box;padding:8px 16px;font-size:13px;line-height:1.45;color:var(--dim);text-decoration:none}
+    .wiki a+a{padding-top:0}.wiki ha-icon{--mdc-icon-size:18px}.wiki span{min-width:0}.wiki b{flex:none;margin-left:auto;font-weight:500;color:#b9c4ff}
+    .wiki a:hover{color:#fff}.wiki a:hover b{text-decoration:underline}
+    :focus-visible{outline:2px solid #8fd0ff;outline-offset:-2px}
+    @media (prefers-reduced-motion:reduce){.bar svg,.reel canvas{transition:none}}
+  `;
+  const ARROW = (id, d) => `<button class="ar" id="${id}" type="button"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  const BODY = `<ha-card>
+    <button class="bar" id="bar" hidden></button>
+    <div class="scene" id="ev" hidden tabindex="0"><canvas></canvas><div class="hd"><div><div class="big"></div><div class="sub"></div><div class="sub note"></div></div></div><div class="dots" aria-hidden="true"><i></i><i></i></div></div>
+    <div class="scene" id="hz" role="img"><canvas></canvas><div class="hd"></div></div>
+    <div class="fields" id="fields"></div>
+    <div class="month" id="mo"><div class="row" id="dates"></div><canvas id="strip" tabindex="0" role="slider"></canvas><div class="reel" id="reel" role="group"></div>
+      <div class="nav">${ARROW("prev", "M14.5 5.5 8 12l6.5 6.5")}<button id="mid" type="button" aria-live="polite"></button>${ARROW("next", "M9.5 5.5 16 12l-6.5 6.5")}</div></div>
+    <div class="wiki" id="wiki" hidden></div>
+  </ha-card>`;
+  /* Event searches are shared, so several cards on a dashboard don't repeat them */
+  const SHARED = new Map();
+  function shared(key, make) {
+    if (!SHARED.has(key)) { if (SHARED.size > 60) SHARED.clear(); SHARED.set(key, make()); }
+    return SHARED.get(key);
+  }
+  /* A black moon has a dark bar, so its dot is lighter */
+  const DOT = (id) => (id === "black" ? "#9aa2d8" : COLORS[id]);
+  const put = (n, html) => { if (n._html !== html) { n._html = html; n.innerHTML = html; } };
+
+  class MaiHaLunarCard extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = `<style>${CSS}</style>${BODY}`;
+      this._$ = Object.fromEntries(["bar", "ev", "hz", "fields", "mo", "wiki", "dates", "strip", "reel", "prev", "mid", "next"].map((k) => [k, root.getElementById(k)]));
+      this._width = 0; this._night = 0; this._clock = 5; this._cache = {}; this._forecast = []; this._seen = true;
+      const { bar, ev, dates, strip, reel, prev, mid, next } = this._$, key = (f) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } };
+      bar.addEventListener("click", () => this._choose({ open: !this._view.open }));
+      const flip = () => { if (this._view.both) this._choose({ open: true, side: this._view.side === "effect" ? "diagram" : "effect" }); };
+      ev.addEventListener("click", flip); ev.addEventListener("keydown", key(flip));
+      /* Moon phases: tap a night, or slide a finger along the month */
+      const under = (e) => { const b = strip.getBoundingClientRect(); return Math.round((((e.clientX - b.left) / b.width) * this._width - 16) / this._gap()); };
+      let from = null;
+      strip.addEventListener("click", (e) => this._pickNight(under(e)));
+      strip.addEventListener("pointerdown", (e) => { from = e.clientX; });
+      strip.addEventListener("pointermove", (e) => { if (from !== null && e.buttons && Math.abs(e.clientX - from) > 5) { strip.setPointerCapture(e.pointerId); this._pickNight(under(e)); } });
+      for (const k of ["pointerup", "pointercancel"]) strip.addEventListener(k, () => { from = null; });
+      const keys = (e) => {
+        const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+        if (d) { e.preventDefault(); this._pickNight(this._night + d); } else if (e.key === "Escape") this._pickNight(0);
+        return d;
+      };
+      strip.addEventListener("keydown", keys);
+      reel.addEventListener("keydown", (e) => { if (keys(e)) reel.querySelectorAll("button")[this._night].focus({ preventScroll: true }); });
+      const pick = (e) => { const b = e.target.closest("button"); if (b) this._pickNight(+b.dataset.i); };
+      dates.addEventListener("click", pick); reel.addEventListener("click", pick);
+      /* After a swipe without a tap the row also goes back by itself */
+      reel.addEventListener("pointerdown", () => this._later());
+      mid.addEventListener("click", () => this._pickNight(0));
+      /* Arrows: tap for one step, hold to keep going */
+      for (const [b, d] of [[prev, -1], [next, 1]]) {
+        let ran = false;
+        const go = () => { const was = this._night; ran = true; this._pickNight(was + d); if (this._night !== was) this._hold = setTimeout(go, this._config.month_style === "phases" ? 420 : 130); };
+        b.addEventListener("pointerdown", () => { ran = false; clearTimeout(this._hold); this._hold = setTimeout(go, 450); });
+        for (const k of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(k, () => clearTimeout(this._hold));
+        b.addEventListener("click", () => { if (!ran) this._pickNight(this._night + d); ran = false; });
+        b.addEventListener("contextmenu", (e) => e.preventDefault());
+      }
+    }
+
+    /* ---- Home Assistant card API ---- */
+    setConfig(config) {
+      if (!config) throw new Error("Invalid configuration");
+      const check = (key, value, list) => { if (value && !list.includes(value)) throw new Error(`${key}: "${value}" is not valid. Use one of: ${list.join(", ")}`); };
+      for (const key of Object.keys(OPTIONS)) check(key, config[key], OPTIONS[key]);
+      check("preview_event", config.preview_event, ["none", ...EVENTS]);
+      [].concat(config.fields || []).forEach((f) => check("fields", f, FIELDS));
+      /* YAML reads a bare off as false */
+      const events = Object.fromEntries(Object.entries(config.events || {}).map(([k, v]) => [k, v === false ? "off" : v]));
+      Object.entries(events).forEach(([k, v]) => { check("events", k, EVENTS); check(`events.${k}`, v, MODES); });
+      Object.keys(config.icons || {}).forEach((k) => check("icons", k, Object.keys(ICONS)));
+      this._config = { ...DEFAULTS, ...config, events, texts: config.texts || {}, icons: config.icons || {} };
+      this._cache = {}; this._manual = null; this._opened = 0; this._night = 0; this._reeled = null;
+      this._subscribe();
+      this._update();
+    }
+
+    set hass(hass) {
+      const old = this._hass;
+      this._hass = hass;
+      if (!old || old.connection !== hass.connection) this._subscribe();
+      const c = this._config || {}, ids = [c.weather_entity, c.iss_entity, c.aurora_entity].filter(Boolean);
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
+    }
+
+    getCardSize() { const c = this._config || DEFAULTS; return (c.horizon ? 6 : 1) + (c.month ? 2 : 0); }
+    getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
+
+    static getStubConfig(hass) {
+      const all = hass ? Object.values(hass.states) : [], find = (test) => (all.find(test) || {}).entity_id, out = {};
+      const weather = find((s) => s.entity_id.startsWith("weather.")), aurora = find((s) => /^sensor\..*aurora/.test(s.entity_id)), iss = find((s) => s.entity_id.startsWith("sensor.") && Array.isArray((s.attributes || {}).passes));
+      if (hass && hass.config && hass.config.location_name) out.name = hass.config.location_name;
+      if (weather) out.weather_entity = weather;
+      if (aurora) out.aurora_entity = aurora;
+      if (iss) out.iss_entity = iss;
+      return out;
+    }
+    static getConfigElement() { return document.createElement(`${TAG}-editor`); }
+
+    /* ---- Life cycle ---- */
+    connectedCallback() {
+      this._ro = new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== this._width) { this._width = w; this._update(); } });
+      this._ro.observe(this);
+      this._io = new IntersectionObserver((l) => { const on = l[l.length - 1].isIntersecting; if (on && !this._seen) this._opened = 0; this._seen = on; this._run(); });
+      this._io.observe(this);
+      this._still = matchMedia("(prefers-reduced-motion:reduce)");
+      this._timer = setInterval(() => this._update(), MIN);
+      this._subscribe();
+      this._update();
+    }
+    disconnectedCallback() {
+      if (this._ro) this._ro.disconnect();
+      if (this._io) this._io.disconnect();
+      clearInterval(this._timer); clearTimeout(this._back); clearTimeout(this._hold); cancelAnimationFrame(this._raf);
+      this._raf = 0;
+      this._unsubscribe();
+    }
+
+    /* ---- Data ---- */
+    /* previewNow lets a demo page fix the clock. Home Assistant never sets it. */
+    get _now() { return this.previewNow || Date.now(); }
+
+    _place() {
+      const c = this._config, h = this._hass.config || {}, num = (v) => (v === "" || v === null || v === undefined || Number.isNaN(+v) ? null : +v);
+      const lat = num(c.latitude), lon = num(c.longitude), own = lat !== null && lon !== null;
+      return { lat: own ? lat : h.latitude, lon: own ? lon : h.longitude, tz: c.time_zone || h.time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone, name: c.name || h.location_name || "", title: c.show_header ? String(c.name || "").trim() : "" };
+    }
+    _once(name, key, make) {
+      const old = this._cache[name];
+      if (old && old.key === key) return old.value;
+      const value = make();
+      this._cache[name] = { key, value };
+      return value;
+    }
+
+    /* Hourly forecast, for the clouds */
+    _subscribe() {
+      const id = this._config && this._config.weather_entity, c = this._hass && this._hass.connection;
+      if (!this.isConnected || !id || !c || !c.subscribeMessage) { if (this._feed && !id) this._unsubscribe(); return; }
+      if (this._feed && this._feed.id === id && this._feed.c === c) return;
+      this._unsubscribe();
+      const feed = this._feed = { id, c };
+      feed.stop = c.subscribeMessage((m) => {
+        if (this._feed !== feed) return;
+        this._forecast = ((m && m.forecast) || []).map((f) => ({ t: Date.parse(f.datetime), v: typeof f.cloud_coverage === "number" ? f.cloud_coverage : CLOUDS[f.condition] })).filter((f) => f.t && f.v !== undefined);
+        this._update();
+      }, { type: "weather/subscribe_forecast", forecast_type: "hourly", entity_id: id });
+      /* Some weather services have no hourly forecast: the current state is used instead */
+      if (feed.stop && feed.stop.catch) feed.stop.catch(() => {});
+    }
+    _unsubscribe() {
+      const f = this._feed;
+      this._feed = null; this._forecast = [];
+      if (f && f.stop) Promise.resolve(f.stop).then((stop) => typeof stop === "function" && stop()).catch(() => {});
+    }
+    /* Cloud cover in percent at a time, or null when unknown */
+    _cloudAt(t) {
+      const c = this._config, s = c.weather_entity && this._hass.states[c.weather_entity];
+      if (!s) return null;
+      if (Math.abs(t - this._now) < 45 * MIN) { const v = (s.attributes || {}).cloud_coverage; return typeof v === "number" ? v : CLOUDS[s.state] ?? null; }
+      const f = this._forecast.reduce((p, q) => (!p || Math.abs(q.t - t) < Math.abs(p.t - t) ? q : p), null);
+      return f && Math.abs(f.t - t) < 1.6 * HOUR ? f.v : null;
+    }
+
+    _aurora(now, p, n, force) {
+      const c = this._config, s = c.aurora_entity && this._hass.states[c.aurora_entity], v = s ? parseFloat(s.state) : NaN, percent = s ? /%/.test((s.attributes || {}).unit_of_measurement || "") : false;
+      if (Number.isNaN(v) && !force) return null;
+      const max = percent ? 100 : 9, needed = +c.aurora_from || (percent ? 20 : kpNeeded(p.lat, p.lon)), level = Number.isNaN(v) ? Math.min(9, needed + 1) : v;
+      if (level < needed && !force) return null;
+      const dark = sunEl(now, p.lat, p.lon) < -6, start = dark ? now - MIN : n.dusk && n.dusk > now ? n.dusk : now + 6 * HOUR;
+      return { id: "aurora", uid: `aurora-${Math.round(n.mid / DAY)}`, t: start, start, end: Math.max(start + HOUR, n.dawn || 0), level, max, needed, percent, south: p.lat < 0 };
+    }
+
+    /* Everything the drawings need that is not worth calculating on each frame */
+    _enrich(e, p) {
+      if (e.ready) return e;
+      const { lat, lon, tz } = p;
+      if (e.id === "solar") {
+        const pad = (e.end - e.start) * 0.17, a = e.start - pad, b = e.end + pad;
+        e.curve = [];
+        for (let i = 0; i <= 90; i++) { const t = lerp(a, b, i / 90), q = bite(t, lat, lon); e.curve.push({ t, clear: clearSky(q.el), covered: q.covered }); }
+      }
+      if (e.id === "blue") {
+        const q = parts(e.t, tz), days = new Date(Date.UTC(q.year, q.month, 0)).getUTCDate();
+        e.month = { days, first: (new Date(Date.UTC(q.year, q.month - 1, 1)).getUTCDay() + 6) % 7, a: parts(e.first, tz).day, b: q.day, ages: Array.from({ length: days }, (_, i) => moonAge(wallTime(q.year, q.month, i + 1, 21, tz))) };
+      }
+      if (e.id === "meteor") {
+        const n = e.night, a = Math.floor((n.dusk || n.mid - 5 * HOUR) / HOUR) * HOUR, b = n.dawn || n.mid + 5 * HOUR;
+        e.hours = [];
+        for (let t = a; t <= b; t += HOUR) e.hours.push({ t, rate: Math.max(e.rate(t), e.rate(t + 30 * MIN)) });
+      }
+      if (e.id === "pair") {
+        const at = (n, t) => { const Q = centuries(t), g = planetGeo(n, Q); return look(t, lat, lon, equator(g, g.au * AU, Q)); };
+        e.path = [];
+        for (let d = -4; d <= 4; d += 0.5) {
+          const t = e.t + d * DAY, [x, y] = offset(at(e.planets[0], t), at(e.planets[1], t)), q = { t, x, y };
+          /* Only the days when both fit in the view */
+          if (Math.hypot(x, y) < 1.75 || Math.abs(d) <= 0.5) e.path.push(q);
+          if (d === 0) e.path.mid = q;
+        }
+      }
+      if (e.id === "season") e.name = (lat >= 0 ? ["spring", "summer", "autumn", "winter"] : ["autumn", "winter", "spring", "summer"])[e.quarter];
+      e.ready = true;
+      return e;
+    }
+
+    /* The next time an event happens, for the preview */
+    _preview(id, now, p, n) {
+      if (id === "aurora") return this._aurora(now, p, n, true);
+      if (id === "iss") {
+        const c = this._config, s = c.iss_entity && this._hass.states[c.iss_entity], real = s && nextPass((s.attributes || {}).passes, now), t = (n.dusk || n.mid) + 50 * MIN;
+        return real || { id, uid: "iss-sample", t, start: t, max: t + 170e3, end: t + 330e3, from: [258, 10], top: [338, 62], to: [74, 12] };
+      }
+      return shared(["preview", id, p.lat, p.lon, p.tz, dayNumber(now, p.tz)].join(), () => {
+        for (let a = now; a < now + 2600 * DAY; a += 200 * DAY) { const e = findEvents(a, a + 200 * DAY, p.lat, p.lon, p.tz, [id]).find((q) => q.end > now); if (e) return e; }
+        return null;
+      });
+    }
+
+    /* ---- Words and numbers ---- */
+    _lang() {
+      const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en";
+      return l.startsWith("it") ? "it" : "en";
+    }
+    /* English (GB) keeps its own way of writing, unless the card speaks another language */
+    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _ampm() {
+      const h = this._hass.locale || {}, f = h.time_format;
+      if (f === "12" || f === "24") return f === "12";
+      return twelve(f === "system" ? undefined : h.language || this._hass.language || "en") && twelve(this._locale());
+    }
+    _raw(k) { return this._config.texts[k] || TEXTS[this._lang()][k]; }
+    _tr(k, ...vars) { return this._raw(k).replace(/\{(\w+)\}/g, (m, v) => { const o = vars.find((q) => q && v in q); return o ? o[v] : m; }); }
+    _number(v, digits = 0) {
+      const f = (this._hass.locale || {}).number_format, loc = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH" }[f] || this._lang();
+      return new Intl.NumberFormat(loc, { maximumFractionDigits: digits, useGrouping: f === "none" ? false : "always" }).format(v);
+    }
+    _time(ms, tz) {
+      if (ms === null || ms === undefined) return "-";
+      const ap = this._ampm();
+      return new Intl.DateTimeFormat(this._locale(), { hour: ap ? "numeric" : "2-digit", minute: "2-digit", hourCycle: ap ? "h12" : "h23", timeZone: tz }).format(ms);
+    }
+    _day(ms, tz, o = { month: "short", day: "numeric" }) { return new Intl.DateTimeFormat(this._locale(), { ...o, timeZone: tz }).format(ms); }
+    _km(v) { const mi = ((this._hass.config || {}).unit_system || {}).length === "mi"; return `${this._number(Math.round((mi ? v * 0.621371 : v) / 100) * 100)} ${mi ? "mi" : "km"}`; }
+    _dir(az) { return this._raw(`dir_${["n", "ne", "e", "se", "s", "sw", "w", "nw"][Math.round(mod(az) / 45) % 8]}`); }
+
+    /* `none` hides an icon */
+    _icon(k) {
+      const own = this._config.icons[k], name = own === undefined || own === null || own === "" ? ICONS[k] : own;
+      return name && name !== "none" ? `<ha-icon icon="${esc(name)}" aria-hidden="true"></ha-icon>` : "";
+    }
+
+    /* Values that can be used inside the texts of an event */
+    _vars(e, p) {
+      const time = (t) => this._time(t, p.tz), v = { name: p.name, start: time(e.start), end: time(e.end), date: this._day(e.t, p.tz), time: time(e.t), minutes: Math.round((e.end - e.start) / MIN) };
+      if (e.rise) v.moonrise = time(e.rise);
+      if (e.az !== undefined) v.direction = this._dir(e.az);
+      if (e.id === "lunar") v.total_end = time(e.u3);
+      if (e.id === "meteor") { v.shower = this._raw(`shower_${e.shower}`); v.rate = Math.max(5, Math.round(e.best / 5) * 5); v.moon_lit = Math.round(e.lit * 100); }
+      if (e.id === "pair") { v.planet1 = this._raw(`planet_${e.planets[0]}`); v.planet2 = this._raw(`planet_${e.planets[1]}`); v.separation = this._number(e.sep, 1); }
+      if (e.id === "occ") v.planet = this._raw(`planet_${e.planet}`);
+      if (e.id === "iss") { v.from = this._dir(e.from[0]); v.to = this._dir(e.to[0]); v.height = Math.round(e.top[1]); }
+      if (e.id === "aurora") { const u = e.percent ? "%" : ""; v.level = this._number(e.level, 1) + u; v.needed = this._number(e.needed) + u; }
+      return v;
+    }
+    _title(e, v) { return this._tr(e.id === "lunar" ? `ev_lunar_${e.total ? "total" : "partial"}` : e.id === "season" ? `ev_season_${e.name}` : e.id === "aurora" && e.south ? "ev_aurora_south" : `ev_${e.id}`, v); }
+
+    _countdown(e, phase, now, p, v) {
+      const tz = p.tz, at = e.allDay ? e.t : e.start, days = dayNumber(at, tz) - dayNumber(now, tz), h = parts(at, tz).hour, left = Math.ceil((e.start - now) / MIN);
+      if (this._config.preview_event !== "none") return this._raw("bar_preview");
+      if (e.id === "aurora") return this._tr("aurora_a", v);
+      if (e.allDay && days === 0) return this._tr("bar_all_day", v);
+      if (phase === "now") return this._tr("bar_now", v);
+      if (left <= 60) return this._tr("bar_soon", { minutes: left }, v);
+      if (days === 0 || (days === 1 && h < 6 && parts(now, tz).hour >= 12)) return this._tr(h >= 18 ? "bar_evening" : h < 6 ? "bar_tonight" : "bar_today", v);
+      const rel = this._inDays(days);
+      return this._tr("bar_days", { in: rel[0].toUpperCase() + rel.slice(1), date: `${this._day(at, tz)}, ${this._time(at, tz)}` }, v);
+    }
+
+    _inDays(days) { return new Intl.RelativeTimeFormat(this._lang(), { numeric: "auto" }).format(days, "day"); }
+
+    /* ---- Choices on the card itself, forgotten after five minutes ---- */
+    _choose(o) {
+      this._manual = { uid: this._view.e && this._view.e.uid, open: this._view.open, side: this._view.side, ...o };
+      this._opened = 0;
+      this._later();
+      this._update();
+    }
+    /* A night of the month, or a phase in the third style. 0 is where it starts. */
+    _pickNight(i) { this._night = clamp(i, 0, (this._config.month_style === "phases" ? this._view.month.phases.length : 30) - 1); this._later(); this._update(); }
+    _later() { clearTimeout(this._back); this._back = setTimeout(() => { this._manual = null; this._night = 0; this._reeled = null; this._update(); }, 5 * MIN); }
+    _gap() { return (this._width - 32) / 29; }
+
+    /* ---- Building the card ---- */
+    _update() {
+      if (!this._config || !this._hass || !this.isConnected || !this._width) return;
+      const c = this._config, now = this._now, p = this._place(), { bar, ev, hz, fields, mo, wiki } = this._$;
+      if (typeof p.lat !== "number" || typeof p.lon !== "number") return;
+      const place = `${p.lat},${p.lon},${p.tz}`, n = this._once("night", `${place},${Math.floor(now / MIN)}`, () => night(now, p.lat, p.lon));
+      const m = moon(now, p.lat, p.lon), next = this._once("times", `${place},${Math.floor(now / MIN)}`, () => moonTimes(now, now + 50 * HOUR, p.lat, p.lon));
+      const rise = (next.find((q) => q.up) || {}).t ?? null, set = (next.find((q) => !q.up) || {}).t ?? null, up = m.el > HORIZON;
+      const base = { name: p.name, time: this._time(now, p.tz), moonrise: this._time(rise, p.tz), moonset: this._time(set, p.tz), moon_lit: Math.round(m.lit * 100) };
+
+      /* Which event, and what to show of it */
+      const day = dayNumber(now, p.tz), far = c.month && c.month_style === "phases" ? 95 : 30, ahead = Math.max(far + 4, Math.min(90, +c.event_days || 0) + 2), known = shared(["events", place, day, ahead].join(), () => findEvents(now - 2 * DAY, now + ahead * DAY, p.lat, p.lon, p.tz));
+      const live = [], iss = c.iss_entity && this._hass.states[c.iss_entity];
+      if (iss) { const e = nextPass((iss.attributes || {}).passes, now - MIN); if (e) live.push(e); }
+      const aurora = this._aurora(now, p, n);
+      if (aurora) live.push(aurora);
+      let hit = pickEvent([...live, ...known], now, c);
+      const trial = c.preview_event && c.preview_event !== "none" ? this._preview(c.preview_event, now, p, n) : null;
+      if (trial) hit = { e: trial, phase: phaseOf(trial, now, c) === "now" ? "now" : "night" };
+      const view = this._view = { open: false, now, p, m };
+      if (hit) {
+        const e = this._enrich(hit.e, p), mode = trial && modeOf(c, e.id) === "off" ? "both" : modeOf(c, e.id), tonight = hit.phase === "now" || hit.phase === "night", mine = this._manual && this._manual.uid === e.uid ? this._manual : null;
+        const auto = mode === "both" ? (tonight ? "effect" : "diagram") : mode;
+        Object.assign(view, { e, phase: hit.phase, both: mode === "both", open: mine ? mine.open : tonight || (hit.phase === "near" && mode !== "effect"), side: mine && mode === "both" ? mine.side : auto, vars: { ...this._vars(e, p) } });
+      }
+
+      bar.hidden = !(view.e && c.event_bar);
+      if (view.e) {
+        const title = this._title(view.e, view.vars), bg = !c.event_color || c.event_color === "event" ? COLORS[view.e.id] : toHexColor(c.event_color, COLORS[view.e.id]);
+        bar.style.background = bg; bar.style.color = inkOn(bg); bar.setAttribute("aria-expanded", view.open);
+        put(bar, `${this._icon(view.e.id)}<b>${esc(title)}</b><span>${esc(this._countdown(view.e, view.phase, now, p, view.vars))}</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>`);
+        view.title = title;
+      }
+      ev.hidden = !view.open;
+      if (view.open) {
+        ev.className = `scene${view.both ? "" : " one"}${view.e.id === "solar" && view.side === "diagram" ? " low" : ""}`;
+        if (view.both) ev.setAttribute("role", "button"); else ev.setAttribute("role", "img");
+        ev.querySelector(".dots").hidden = !view.both;
+        ev.querySelectorAll(".dots i").forEach((d, i) => { d.className = (i === 0) === (view.side === "diagram") ? "on" : ""; });
+        const cloudy = this._cloudAt(Math.max(now, view.e.start));
+        view.cloud = c.clouds && view.side === "effect" && !trial ? cloudy : null;
+        put(ev.querySelector(".note"), view.cloud !== null && view.cloud >= 60 ? esc(this._tr("cloud_note", { clouds: Math.round(view.cloud) })) : "");
+        if (this._showing !== view.e.uid + view.side) { this._showing = view.e.uid + view.side; this._opened = 0; this._clock = 0.6; }
+      } else this._showing = null;
+
+      const horizon = c.horizon && !(view.open && c.event_view === "replace");
+      hz.hidden = !horizon; view.horizon = horizon;
+      const phase = this._raw(moonPhase(m.age)), detail = this._tr(rise === null && set === null ? (up ? "detail_always_up" : "detail_always_down") : up ? (set === null ? "detail_always_up" : "detail_up") : rise === null ? "detail_always_down" : "detail_down", base);
+      if (horizon) {
+        /* Without a title the whole first line goes, and the card gets shorter by as much */
+        const head = p.title;
+        put(hz.querySelector(".hd"), `<div>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(phase)}</div><div class="sub">${esc(detail)}</div></div>`
+          + `<div>${head ? `<div class="sub">${esc(base.time)}</div>` : ""}<div class="num">${base.moon_lit}%</div><div class="sub">${esc(this._raw("lit"))}</div></div>`);
+        hz.setAttribute("aria-label", `${phase}, ${base.moon_lit}% ${this._raw("lit")}, ${detail}`);
+        view.sky = this._once("sky", `${place},${Math.round(n.mid / HOUR)}`, () => this._skyData(n, p));
+        view.n = n;
+      }
+
+      const list = c.fields || [];
+      fields.hidden = !list.length;
+      if (list.length) put(fields, list.map((f) => `<div><span>${c.field_icons || c.icons[f] ? this._icon(f) : ""}${f === "dark" ? "<i></i>" : ""}${esc(this._raw(`field_${f}`))}</span>${esc(this._field(f, now, p, m, n, rise, set))}</div>`).join(""));
+
+      mo.hidden = !c.month;
+      if (c.month) {
+        view.month = this._once("month", `${place},${day}`, () => this._monthData(now, p));
+        view.marks = this._once("marks", `${place},${day}`, () => known.filter((e) => modeOf(c, e.id) !== "off").map((e) => ({ e, i: dayNumber(e.allDay ? e.t : e.start, p.tz) - day })).filter((q) => q.i >= 0 && q.i < far));
+        this._monthText(view, p);
+      }
+
+      /* Events of the night you picked, or the one in the bar */
+      const picked = this._night && view.marks ? view.marks.filter((q) => q.i === view.night).map((q) => q.e) : [], about = picked.length ? picked : view.e && (c.event_bar || view.open) ? [view.e] : [];
+      const links = c.wiki ? about.map((e) => wikiPage(e, this._lang())).filter(Boolean) : [];
+      wiki.hidden = !links.length;
+      put(wiki, links.map((q) => `<a href="${q.url}" target="_blank" rel="noopener noreferrer">${this._icon("wiki")}<span>${esc(this._tr("wiki_link", q))}</span><b>${q.short}</b></a>`).join(""));
+      this._bake(view);
+      this._paint(view);
+      this._run();
+    }
+
+    _field(f, now, p, m, n, rise, set) {
+      /* Times never break in the middle, a range may break after its hyphen */
+      const time = (t) => this._time(t, p.tz).replace(/\s/g, "\u00a0");
+      /* The weekday when it is not the coming night. Sunday in full: "Sun 07:20" would read as the sun. */
+      const weekday = (t) => { const d = this._day(t, p.tz, { weekday: "short" }); return d === "Sun" ? "Sunday" : d; }, soon = (t) => (t === null ? "-" : t - now > 18 * HOUR ? `${weekday(t)} ${time(t)}` : time(t));
+      const slow = (name, make) => this._once(name, `${p.lat},${p.lon},${Math.floor(now / (10 * MIN))}`, make);
+      switch (f) {
+        case "moonrise": return soon(rise);
+        case "moonset": return soon(set);
+        case "dark": { const d = slow("dark", () => darkSky(now, p.lat, p.lon)); return d ? `${time(d.start)}-\u200b${time(d.end)}` : this._raw("dark_none"); }
+        case "highest": {
+          const t = slow("highest", () => { const g = (x) => moonEl(x + 5 * MIN, p.lat, p.lon) - moonEl(x - 5 * MIN, p.lat, p.lon); return (changes(g, now, now + 26 * HOUR, 30 * MIN).find((q) => !q.up) || {}).t; });
+          return t ? `${soon(t)}, ${Math.round(moonEl(t, p.lat, p.lon))}°` : "-";
+        }
+        case "elevation": return `${this._number(m.el, 1)}°`;
+        case "azimuth": return `${Math.round(m.az)}° ${this._points()[Math.round(m.az / 45) % 8]}`;
+        case "distance": return this._km(m.km);
+        case "age": return this._tr("age_days", { days: this._number(slow("age", () => (now - phases(now - 31 * DAY, now, 0).pop()) / DAY), 1) });
+        case "new": case "full": { const t = this._once(f, `${dayNumber(now, p.tz)}`, () => phases(now, now + 32 * DAY, f === "new" ? 0 : 180)[0]); return `${this._day(t, p.tz)}, ${time(t)}`; }
+        case "sunset": return time(n.set);
+        case "sunrise": return time(n.rise);
+        case "clouds": { const v = this._cloudAt(now); return v === null ? "-" : `${Math.round(v)}%`; }
+        default: return "";
+      }
+    }
+    _points() { const l = this._raw("points").split(","); return l.length === 8 ? l : TEXTS.en.points.split(","); }
+
+    _skyData(n, p) {
+      const pts = [];
+      for (let i = 0; i <= 144; i++) { const t = n.start + i * 10 * MIN, v = moon(t, p.lat, p.lon); pts.push({ t, moon: v.el, sun: v.sun, lit: v.lit }); }
+      const f = (t) => (sunEl(t, p.lat, p.lon) < -18 && moonEl(t, p.lat, p.lon) < HORIZON ? 1 : -1), dark = [], cut = changes(f, n.start, n.end, 10 * MIN);
+      cut.forEach((q, i) => { if (q.up) dark.push([q.t, cut[i + 1] ? cut[i + 1].t : n.end]); });
+      return { pts, dark, times: moonTimes(n.start, n.end, p.lat, p.lon), peak: Math.max(...pts.map((q) => q.moon)) };
+    }
+    _monthData(now, p) {
+      const q = parts(now, p.tz), nights = Array.from({ length: 30 }, (_, i) => { const t = wallTime(q.year, q.month, q.day + i, 21, p.tz), age = moonAge(t); return { t, age, lit: (1 - cos(age)) / 2 }; });
+      const a = wallTime(q.year, q.month, q.day, 0, p.tz);
+      const main = this._config.month_style === "phases" ? ["new", "first_quarter", "full", "last_quarter"].flatMap((id, k) => phases(a, a + 92 * DAY, k * 90).map((t) => ({ id, t, age: k * 90, lit: [0, 0.5, 1, 0.5][k], day: dayNumber(t, p.tz) - dayNumber(now, p.tz) }))).sort((x, y) => x.t - y.t) : null;
+      return { nights, phases: main, fresh: phases(a, a + 31 * DAY, 0)[0], full: phases(a, a + 31 * DAY, 180)[0], q };
+    }
+    _monthText(view, p) {
+      const { dates, strip, reel, prev, mid, next } = this._$, d = view.month, style = this._config.month_style, main = d.phases, list = main || d.nights, pos = this._night = Math.min(this._night, list.length - 1), at = list[pos];
+      /* Dates never break in the middle */
+      const long = (t) => this._day(t, p.tz, { weekday: "short", month: "short", day: "numeric" }).replace(/ /g, "\u00a0"), today = dayNumber(d.nights[0].t, p.tz);
+      const dayOf = (i) => (main ? main[i].day : i), events = (i) => view.marks.filter((q) => q.i === dayOf(i)), names = (i) => events(i).map((q) => this._title(this._enrich(q.e, p), this._vars(q.e, p)));
+      /* The exact day of new and full moon, even when the evening is already a bit past it */
+      const phase = (q) => { const exact = [["moon_new", d.fresh], ["moon_full", d.full]].find(([, t]) => t && dayNumber(t, p.tz) === dayNumber(q.t, p.tz)); return this._raw(main ? `moon_${q.id}` : exact ? exact[0] : moonPhase(q.age)); };
+      const read = (i) => [...names(i), `${phase(list[i])}, ${Math.round(list[i].lit * 100)}%`].join(", ");
+      view.night = dayOf(pos);
+
+      dates.hidden = !!main;
+      put(dates, [["month_new", d.fresh], ["month_full", d.full]].filter((q) => q[1]).sort((a, b) => a[1] - b[1]).map(([k, t]) => { const i = dayNumber(t, p.tz) - today; return `<button type="button" data-i="${i}"${i === pos ? ' class="on"' : ""}>${esc(this._tr(k, { date: long(t) }))}</button>`; }).join(""));
+      if (main) put(mid, `<b>${esc([...names(pos), phase(at)].join(", "))}</b><span>${esc(`${long(at.t)}, ${this._time(at.t, p.tz)}, ${this._inDays(at.day)}`)}</span>`);
+      else put(mid, `<b>${esc(pos ? long(at.t) : this._raw("month_tonight"))}</b><span>${esc(read(pos))}</span>`);
+      prev.disabled = pos === 0; next.disabled = pos === list.length - 1;
+      const [back, on] = this._lang() === "it" ? ["Indietro", "Avanti"] : ["Back", "Forward"];
+      prev.setAttribute("aria-label", back); next.setAttribute("aria-label", on);
+
+      const label = `${this._raw("month_new").replace(/\s*\{.*/, "")}, ${this._raw("month_full").replace(/\s*\{.*/, "")}`;
+      strip.hidden = style !== "strip"; reel.hidden = style === "strip";
+      if (style === "strip") {
+        strip.setAttribute("aria-valuemin", 1); strip.setAttribute("aria-valuemax", 30); strip.setAttribute("aria-valuenow", pos + 1); strip.setAttribute("aria-valuetext", `${long(at.t)}, ${read(pos)}`);
+        strip.setAttribute("aria-label", label);
+        return;
+      }
+
+      /* The row of big moons is drawn once a day, after that only the marked one changes */
+      const room = this._width - 12, size = main ? 52 : 34, many = main ? clamp(Math.floor(room / 78), 3, 6) : clamp(Math.floor(room / 46), 5, 11);
+      reel.className = main ? "reel big" : "reel"; reel.style.setProperty("--cell", `${room / many}px`); reel.style.setProperty("--size", `${size}px`); reel.setAttribute("aria-label", label);
+      const html = list.map((q, i) => {
+        const num = parts(q.t, p.tz).day, first = i === 0 || num === 1, short = this._day(q.t, p.tz);
+        return `<button type="button" data-i="${i}" aria-label="${esc(`${long(q.t)}, ${read(i)}`)}"><span>${esc(main ? phase(q) : this._day(q.t, p.tz, { weekday: "short" }))}</span><canvas width="${size * 2}" height="${size * 2}"></canvas><b>${esc(main || first ? short : num)}</b><i>${events(i).slice(0, 3).map((k) => `<u style="background:${DOT(k.e.id)}"></u>`).join("")}</i></button>`;
+      }).join("");
+      if (reel._html !== html) {
+        put(reel, html); this._reeled = null;
+        const south = p.lat < 0;
+        reel.querySelectorAll("canvas").forEach((c, i) => { const g = c.getContext("2d"), q = list[i]; g.scale(2, 2); paintMoon(g, size / 2, size / 2, size / 2, { lit: q.lit, tilt: q.age > 180 !== south ? 180 : 0, dark: "#30365f" }); });
+      }
+      if (this._reeled === pos) return;
+      const jump = this._reeled === null; this._reeled = pos;
+      reel.querySelectorAll("button").forEach((b, i) => {
+        b.setAttribute("aria-current", i === pos); b.tabIndex = i === pos ? 0 : -1;
+        if (i === pos) reel.scrollTo({ left: b.offsetLeft - (reel.clientWidth - b.offsetWidth) / 2, behavior: jump || (this._still && this._still.matches) ? "auto" : "smooth" });
+      });
+    }
+
+    /* ---- Drawing ---- */
+    _height(title = this._view.p.title) { return Math.round(clamp(this._width * 0.665, 212, 252)) - (title ? 0 : 20); }
+    _fit(c, w, h) {
+      const d = Math.min(2, window.devicePixelRatio || 1), a = Math.round(w * d), b = Math.round(h * d);
+      if (c.width !== a || c.height !== b) { c.width = a; c.height = b; c.style.height = `${h}px`; }
+      const g = c.getContext("2d");
+      g.setTransform(d, 0, 0, d, 0, 0);
+      return g;
+    }
+
+    /* The parts of the horizon that only change once a minute, on two layers: sky below, path and moon above */
+    _bake(v) {
+      const w = this._width, h = this._height();
+      FONT = getComputedStyle(this).fontFamily || "sans-serif"; SMALL = 11;
+      if (v.horizon) {
+        this._under = this._under || document.createElement("canvas"); this._over = this._over || document.createElement("canvas");
+        const g = this._fit(this._under, w, h), o = this._fit(this._over, w, h), { pts, dark, times, peak } = v.sky, n = v.n, base = h - 60, { m, now, p } = v;
+        const X = (t) => ((t - n.start) / DAY) * w, slope = Math.min(base - (p.title ? 88 : 68), 66 + Math.max(0, peak) * 0.5) / Math.max(peak, 20), drop = 22, Y = (e) => (e >= 0 ? base - e * slope : base + drop * (1 - Math.exp((e * slope) / drop)));
+        const at = (x) => { const f = clamp((x / w) * 144, 0, 143.999), i = Math.floor(f); return { sun: lerp(pts[i].sun, pts[i + 1].sun, f - i), moon: lerp(pts[i].moon, pts[i + 1].moon, f - i) }; };
+        v.geo = { at, base };
+        /* The sky from noon to noon: each column has the color of its own hour */
+        g.clearRect(0, 0, w, h);
+        const hour = w / 24, soft = (x, k) => {
+          /* Averaged over a couple of hours, so that dusk and dawn melt into the night */
+          const sum = [0, 0, 0]; let all = 0;
+          for (let i = -4; i <= 4; i++) { const u = Math.exp(-i * i / 7); hex(skyColors(at(clamp(x + i * hour * 0.36, 0, w)).sun)[k]).forEach((c, j) => (sum[j] += c * u)); all += u; }
+          return `#${sum.map((c) => Math.round(c / all).toString(16).padStart(2, "0")).join("")}`;
+        };
+        for (let x = 0; x < w; x += 2) {
+          const top = soft(x + 1, "top"), low = soft(x + 1, "low"), q = g.createLinearGradient(0, 0, 0, base);
+          q.addColorStop(0, top); q.addColorStop(0.45, mix(top, low, 0.1)); q.addColorStop(0.8, mix(top, low, 0.55)); q.addColorStop(1, low); g.fillStyle = q;
+          /* Wider than the step, so that no seam shows on screens with 125% or 150% scaling */
+          g.fillRect(x, 0, 3.5, base);
+        }
+        g.save(); g.beginPath(); g.rect(0, 0, w, base); g.clip();
+        for (const t of [n.set, n.rise]) if (t !== null) { g.save(); g.translate(X(t), base); g.scale(1.5, 1); glow(g, 0, 0, hour * 3.4 + 20, "#ffb067", 0.6); g.restore(); }
+        g.restore();
+        /* The light of this moment over the whole night: pale by day, warm at dusk, dark at night */
+        const mood = skyColors(m.sun), tone = g.createLinearGradient(0, 0, 0, base);
+        tone.addColorStop(0, rgba(mood.top, 0.5)); tone.addColorStop(0.5, rgba(mix(mood.top, mood.low, 0.2), 0.46)); tone.addColorStop(1, rgba(mood.low, 0.4)); g.fillStyle = tone; g.fillRect(0, 0, w, base);
+        g.fillStyle = GROUND; g.fillRect(0, base, w, h - base);
+
+        o.clearRect(0, 0, w, h);
+        const x = X(now), y = Y(m.el), path = pts.map((q) => [X(q.t), Y(q.moon)]), isUp = m.el > HORIZON, night = clamp((-m.sun - 2) / 10);
+        const area = (a, b, alpha) => {
+          o.save(); o.beginPath(); o.rect(a, 0, b - a, base); o.clip(); trace(o, path); o.lineTo(w, h); o.lineTo(0, h);
+          const q = o.createLinearGradient(0, Y(peak), 0, base); q.addColorStop(0, rgba("#f6ecca", alpha)); q.addColorStop(1, rgba("#f6ecca", alpha * 0.45)); o.fillStyle = q; o.fill(); o.restore();
+        };
+        area(x, w, 0.1 + 0.1 * m.lit); area(0, x, 0.28 + 0.42 * m.lit);
+        o.save(); o.beginPath(); o.rect(0, base, x, h - base); o.clip(); trace(o, path); o.lineTo(w, base); o.lineTo(0, base); o.fillStyle = "rgba(120,130,200,.28)"; o.fill(); o.restore();
+        line(o, path, "rgba(255,255,255,.62)", 1.5);
+        o.save(); o.beginPath(); o.rect(0, 0, x, h); o.clip(); line(o, path, "#f6ecca", 2); o.restore();
+        o.fillStyle = "rgba(255,255,255,.5)"; o.fillRect(0, base - 0.5, w, 1);
+        for (const [a, b] of dark) { o.fillStyle = "#8f9bff"; box(o, X(a), base - 1.5, Math.max(3, X(b) - X(a)), 3, 1.5); }
+        /* Moonrise and moonset where the path crosses the horizon, sunset and sunrise below */
+        const time = (t) => this._time(t, p.tz), r = times.find((q) => q.up), s = times.find((q) => !q.up);
+        const ra = r && `↑ ${time(r.t)}`, sa = s && `↓ ${time(s.t)}`, rw = r ? wide(o, ra, 12, 500) : 0, sw = s ? wide(o, sa, 12, 500) : 0;
+        let rx = r ? clamp(X(r.t), 8, w - rw - 8) : 0, sx = s ? clamp(X(s.t) - sw, 8, w - sw - 8) : 0;
+        if (r && s && rx < sx + sw + 8 && sx < rx + rw + 8) { const c = (rx + rw + sx) / 2, right = X(s.t) > X(r.t); rx = right ? c - rw - 5 : c + 5; sx = right ? c + 5 : c - sw - 5; }
+        /* Step aside for the moon when it sits on a label */
+        const mx = clamp(x, 18, w - 18), near = y > base - 14;
+        if (r && near && rx < mx + 14 && rx + rw > mx - 14) rx = mx + 16 + rw < w ? mx + 16 : mx - 16 - rw;
+        if (s && near && sx < mx + 14 && sx + sw > mx - 14) sx = mx - 16 - sw > 0 ? mx - 16 - sw : mx + 16;
+        if (r) txt(o, ra, rx, base + 17, 12, { w: 500 });
+        if (s) txt(o, sa, sx, base + 17, 12, { w: 500 });
+        for (const t of [n.set, n.rise]) {
+          if (t === null) continue;
+          const q = time(t), tw = wide(o, q, 12), k = clamp(X(t) - (tw + 15) / 2, 14, w - tw - 29), ly = h - 11;
+          o.fillStyle = "#ffd45e"; o.beginPath(); o.arc(k + 5, ly - 1, 4.5, PI, TAU); o.fill(); o.fillRect(k - 1, ly, 12, 1.4);
+          txt(o, q, k + 15, ly + 1, 12, { c: "rgba(255,255,255,.82)" });
+        }
+        if (isUp) {
+          line(o, [[mx, base], [mx, Math.min(base, y + 16)]], "rgba(255,255,255,.7)", 1.2, [2, 3]);
+          o.save(); o.beginPath(); o.rect(0, 0, w, base); o.clip(); glow(o, mx, y, 34 + 34 * m.lit, "#f6eccb", (0.25 + 0.4 * m.lit) * (0.35 + 0.65 * night)); o.restore();
+        }
+        o.globalAlpha = isUp ? 1 : 0.55;
+        paintMoon(o, mx, y, isUp ? 16 : 11, { lit: m.lit, tilt: m.tilt, face: m.face, dark: night > 0.3 ? "#2b3150" : isUp ? "rgba(70,100,150,.45)" : "#2b3150" }); o.globalAlpha = 1;
+        v.geo.moon = [mx, y];
+      }
+      if (v.month && this._config.month_style === "strip") this._drawMonth(v);
+    }
+
+    _drawMonth(v) {
+      const c = this._$.strip, w = this._width, h = 100, g = this._fit(c, w, h), d = v.month, gap = this._gap(), cy = 41, amp = 19, r = Math.min(gap * 0.46, 7.5), pick = this._night, south = v.p.lat < 0;
+      g.clearRect(0, 0, w, h);
+      const Y = (age) => cy + amp * cos(age), wave = [];
+      for (let i = 0; i <= 29; i += 0.25) { const a = d.nights[Math.floor(i)], b = d.nights[Math.min(29, Math.floor(i) + 1)]; wave.push([16 + i * gap, Y(a.age + mod(b.age - a.age) * (i % 1))]); }
+      line(g, wave, "rgba(255,255,255,.2)", 1.2);
+      const spot = (q, i) => {
+        const x = 16 + i * gap, y = Y(q.age), on = i === pick, s = on ? Math.max(9.5, r * 1.35) : r;
+        if (on) { disc(g, x, y, s + 3.5, GROUND); glow(g, x, y, s * 2.6, "#f6eccb", 0.3); ring(g, x, y, s + 3, "#ffd86b", 1.6); }
+        paintMoon(g, x, y, s, { lit: q.lit, tilt: q.age > 180 !== south ? 180 : 0, dark: "#30365f" });
+      };
+      d.nights.forEach((q, i) => i !== pick && spot(q, i)); spot(d.nights[pick], pick);
+      const seen = {};
+      for (const { e, i } of v.marks) { const k = seen[i] = (seen[i] || 0) + 1; disc(g, 16 + i * gap, 73 + (k - 1) * 5.5, 2.2, DOT(e.id)); }
+      /* Dates on Mondays */
+      let last = null;
+      d.nights.forEach((q, i) => {
+        const dow = new Date(q.t + tzOffset(q.t, v.p.tz)).getUTCDay(), mon = parts(q.t, v.p.tz).month;
+        if (dow !== 1 || i > 28) return;
+        const label = mon !== last ? this._day(q.t, v.p.tz) : this._day(q.t, v.p.tz, { day: "numeric" });
+        last = mon;
+        const tw = wide(g, label, 11.5), x = clamp(16 + i * gap, tw / 2 + 12, w - tw / 2 - 12);
+        txt(g, label, x, 93, 11.5, { al: "center", c: "rgba(255,255,255,.74)" });
+      });
+    }
+
+    _paint(v) {
+      if (v.horizon) this._paintHorizon(v);
+      if (v.open) this._paintEvent(v);
+    }
+
+    _paintHorizon(v) {
+      const w = this._width, h = this._height(), g = this._fit(this._$.hz.querySelector("canvas"), w, h), t = this._sky || 3, { at, base, moon: spot } = v.geo, n = Math.round((w * base) / 780);
+      g.drawImage(this._under, 0, 0, w, h);
+      /* Stars where it is dark, fading where the moon is up and bright */
+      for (let i = 0; i < n; i++) {
+        const x = rnd(i) * w, q = at(x), a = clamp((-q.sun - 6) / 10) * (0.35 + 0.65 * clamp((-v.m.sun - 3) / 9)) * (1 - 0.84 * v.m.lit * clamp(sin(q.moon) * 1.8 + 0.2)) * (0.3 + 0.7 * rnd(i + 9)) * (0.75 + 0.25 * Math.sin(t * (0.6 + rnd(i + 5) * 1.6) + i));
+        if (a < 0.02) continue;
+        g.globalAlpha = a; disc(g, x, rnd(i + 3) ** 1.15 * (base - 6), rnd(i + 7) > 0.9 ? 1.4 : 0.8, "#fff");
+      }
+      g.globalAlpha = 1;
+      if (this._config.clouds && this._config.weather_entity) {
+        g.save(); g.beginPath(); g.rect(0, 0, w, base); g.clip();
+        const k = Math.round(w / 26);
+        for (let i = 0; i <= k; i++) {
+          const x = (i / k) * w, c = this._cloudAt(v.n.start + (i / k) * DAY);
+          if (c !== null && c > 20) cloud(g, x + Math.sin(t * 0.12 + i * 2) * 7, 26 + rnd(i + 20) * (base - 62), 84 + rnd(i + 30) * 66, ((c - 20) / 80) * 0.72);
+        }
+        g.restore();
+      }
+      g.drawImage(this._over, 0, 0, w, h);
+      return spot;
+    }
+
+    _paintEvent(v) {
+      const w = this._width, h = Math.max(212, this._height()), node = this._$.ev, g = this._fit(node.querySelector("canvas"), w, h), e = v.e, p = v.p, k = Math.min(h / H, w / W), now = this._now;
+      /* From card pixels to the 340 x 226 drawing space, centered and aligned to the bottom */
+      const x0 = (w - W * k) / 2, y0 = h - H * k;
+      L = -x0 / k; R = W + x0 / k; T = -y0 / k; SMALL = 11 / k; FONT = getComputedStyle(this).fontFamily || "sans-serif";
+      g.save(); g.translate(x0, y0); g.scale(k, k);
+      const live = v.phase === "now" && now >= e.start && now <= e.end;
+      const s = {
+        e, now, live, lat: p.lat, cloud: v.cloud, month: e.month, points: this._points(),
+        v: (key, swap) => this._tr(key, swap, v.vars), time: (t) => this._time(t, p.tz), day: (t, o) => this._day(t, p.tz, o), km: (x) => this._km(x), num: (x, d) => this._number(x, d), dir: (a) => this._dir(a),
+        minutes: (t) => { const q = parts(t, p.tz); return q.hour * 60 + q.minute; },
+        hour: (t) => { const q = parts(t, p.tz).hour; return this._ampm() ? `${q % 12 || 12}${q < 12 ? "a" : "p"}` : String(q).padStart(2, "0"); },
+        moon: (t) => moon(t, p.lat, p.lon), shadow: (t) => shadow(t, p.lat, p.lon), bite: (t) => bite(t, p.lat, p.lon),
+      };
+      const said = [].concat(SCENES[e.id][v.side](g, this._clock, s));
+      if (e.id !== "iss") veil(g, this._clock, v.cloud);
+      g.restore();
+      put(node.querySelector(".big"), esc(said[1] || v.title)); put(node.querySelector(".hd .sub"), esc(said[0]));
+      const label = `${said[1] || v.title}, ${said[0]}`;
+      if (node.getAttribute("aria-label") !== label && !(this._spoken > Date.now() - 5000)) { node.setAttribute("aria-label", label); this._spoken = Date.now(); }
+    }
+
+    /* Moves only while the card is on screen. Calm: full speed for 20 seconds, then slow and with fewer frames. */
+    _run() {
+      const still = this._config && (this._config.motion === "still" || (this._still && this._still.matches));
+      if (still) { if (this._view && this._view.open) { const t = this._view.e.id === "iss" && this._view.side === "effect" ? 13 : 5; if (this._clock !== t) { this._clock = t; this._paint(this._view); } } return; }
+      if (this._raf || !this._seen || !this.isConnected || !this._view) return;
+      let last = 0;
+      const step = (ts) => {
+        if (!this._seen || !this.isConnected || (this._still && this._still.matches) || this._config.motion === "still") { this._raf = 0; return; }
+        this._raf = requestAnimationFrame(step);
+        const v = this._view;
+        if (!v.open && !v.horizon) return;
+        const slow = this._config.motion === "calm" && this._opened > 20, wait = v.open ? (slow ? 78 : 31) : slow ? 240 : 110;
+        if (!last) last = ts - wait;
+        if (ts - last < wait) return;
+        const dt = Math.min(0.3, (ts - last) / 1000);
+        last = ts;
+        this._opened = (this._opened || 0) + dt; this._clock += dt * (slow ? 0.4 : 1); this._sky = (this._sky || 3) + dt * (slow ? 0.5 : 1);
+        this._paint(v);
+      };
+      this._raf = requestAnimationFrame(step);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Visual editor, built on Home Assistant's own form                   */
+  /* ------------------------------------------------------------------ */
+  const EVENT_DEFAULTS = Object.fromEntries(EVENTS.map((id) => [id, "both"]));
+  function editorSchema(E, X) {
+    const toggle = (name) => ({ name, selector: { boolean: {} } }), days = (name, max) => ({ name, selector: { number: { min: 0, max, step: 1, mode: "box" } } });
+    const entity = (name, domain) => ({ name, selector: { entity: { filter: [{ domain }] } } });
+    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value, label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : E[value] })) } } });
+    const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
+    return [
+      { name: "name", selector: { text: {} } },
+      toggle("show_header"),
+      { type: "grid", name: "", schema: [choice("language", OPTIONS.language), choice("motion", OPTIONS.motion)] },
+      { type: "expandable", title: E._moon, icon: "mdi:moon-waning-crescent", schema: [
+        toggle("horizon"), toggle("month"), choice("month_style", OPTIONS.month_style),
+        { name: "fields", selector: { select: { multiple: true, mode: "dropdown", options: FIELDS.map((value) => ({ value, label: X[`field_${value}`] })) } } },
+        toggle("field_icons"),
+      ] },
+      { type: "expandable", title: E._ev, icon: "mdi:creation", schema: [
+        toggle("event_bar"), toggle("wiki"),
+        { type: "grid", name: "", schema: [days("event_days", 60), days("diagram_days", 60), choice("event_view", OPTIONS.event_view), choice("event_color", ["event"], true)] },
+        choice("preview_event", ["none", ...EVENTS]),
+      ] },
+      { type: "expandable", name: "events", title: E._pick, icon: "mdi:star-shooting", schema: [{ type: "grid", name: "", schema: EVENTS.map((id) => choice(id, MODES)) }] },
+      { type: "expandable", name: "icons", title: E._icons, icon: "mdi:shape-outline", schema: [{ type: "grid", name: "", schema: [...EVENTS, ...FIELDS, "wiki"].map((name) => ({ name, label: name === "wiki" ? "Wikipedia" : name in EVENT_DEFAULTS ? E[name] : X[`field_${name}`], selector: { icon: { placeholder: ICONS[name] } } })) }] },
+      { type: "expandable", title: E._live, icon: "mdi:satellite-variant", schema: [entity("weather_entity", "weather"), toggle("clouds"), entity("iss_entity", "sensor"), entity("aurora_entity", "sensor"), days("aurora_from", 100)] },
+      texts("moon", "mdi:moon-full"), texts("events", "mdi:calendar-star"), texts("scenes", "mdi:movie-open-star-outline"), texts("words", "mdi:format-letter-case"),
+      { type: "expandable", title: E._loc, icon: "mdi:map-marker-outline", schema: [
+        { type: "grid", name: "", schema: [
+          { name: "latitude", selector: { number: { min: -90, max: 90, step: "any", mode: "box" } } },
+          { name: "longitude", selector: { number: { min: -180, max: 180, step: "any", mode: "box" } } },
+        ] },
+        { name: "time_zone", selector: { text: {} } },
+      ] },
+    ];
+  }
+
+  /* Keep the YAML short: drop empty fields and defaults */
+  function tidy(value) {
+    const keep = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== "" && v !== null && v !== undefined));
+    const config = keep({ ...value, texts: keep(value.texts), icons: keep(value.icons), events: Object.fromEntries(Object.entries(keep(value.events)).filter(([, v]) => v !== "both")) });
+    for (const k of ["texts", "icons", "events"]) if (!Object.keys(config[k]).length) delete config[k];
+    for (const [k, v] of Object.entries(DEFAULTS)) if (JSON.stringify(config[k]) === JSON.stringify(v)) delete config[k];
+    const { type, ...rest } = config;
+    return type ? { type, ...rest } : rest;
+  }
+
+  class MaiHaLunarCardEditor extends HTMLElement {
+    setConfig(config) { this._config = config; this._render(); }
+    set hass(hass) { this._hass = hass; this._render(); }
+
+    _render() {
+      if (!this._config || !this._hass) return;
+      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.addEventListener("value-changed", (e) => {
+          e.stopPropagation();
+          this._config = tidy(e.detail.value);
+          this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+          this._render();
+        });
+        this.append(this._form);
+      }
+      if (lang !== this._lang) {
+        const E = EDITOR[lang], X = TEXTS[lang];
+        this._lang = lang;
+        this._form.schema = editorSchema(E, X);
+        this._form.computeLabel = (s) => s.label || E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
+        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+      }
+      this._form.hass = this._hass;
+      const data = { ...DEFAULTS, ...this._config };
+      this._form.data = { ...data, texts: data.texts || {}, icons: data.icons || {}, events: { ...EVENT_DEFAULTS, ...data.events } };
+    }
+  }
+
+  /* Home Assistant 2026.6 and newer offer cards for the entity you pick: this one for the moon phase, northern lights and station sensors */
+  function suggestion(hass, id) {
+    const s = hass.states[id], from = ((hass.entities || {})[id] || {}).platform;
+    if (!s || !id.startsWith("sensor.")) return null;
+    const own = Array.isArray(s.attributes.passes) ? { iss_entity: id } : from === "aurora" ? { aurora_entity: id } : from === "moon" ? {} : null;
+    return own && { config: { type: `custom:${TAG}`, ...MaiHaLunarCard.getStubConfig(hass), ...own } };
+  }
+
+  MaiHaLunarCard.lib = {
+    suggestion, VERSION, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, MODES, FIELDS, DEFAULTS, EVENTS, COLORS, ICONS, WIKI, wikiPage, SCENES, moonGeo, sunGeo, planetGeo, centuries, moon, moonEl, sunEl, moonPhase, phases, night, darkSky, moonTimes,
+    lunarEclipse, solarEclipse, bite, cover, findEvents, phaseOf, pickEvent, nextPass, kpNeeded, clearSky, wallTime, dayNumber, parts, inkOn, editorSchema, tidy,
+  };
+
+  if (!customElements.get(TAG)) {
+    customElements.define(TAG, MaiHaLunarCard);
+    customElements.define(`${TAG}-editor`, MaiHaLunarCardEditor);
+    window.customCards = window.customCards || [];
+    window.customCards.push({
+      type: TAG, name: "mAI HA Lunar Card", preview: true,
+      description: "The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons.",
+      documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/lunar/README.md",
+      getEntitySuggestion: suggestion,
+    });
+    console.info(`%c mAI HA Lunar Card %c ${VERSION} `, "background:#f3e4ba;color:#14162b", "background:#14162b;color:#fff");
+  }
+}
+
+/*
+ * mAI HA Rain Card
+ * Rain now, the last hours and every total of your weather station, for Home Assistant.
+ * No dependencies, no build step: this file is the source.
+ *
+ * Testing project, built with AI. See the README.
+ */
+{
+  const VERSION = "0.2.1";
+  const TAG = "mai-ha-rain-card";
+  const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
+
+  /* ------------------------------------------------------------------ */
+  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* ------------------------------------------------------------------ */
+  const TEXTS = {
+    en: {
+      rain_drizzle: "Drizzle",
+      rain_light: "Light rain",
+      rain_moderate: "Moderate rain",
+      rain_heavy: "Heavy rain",
+      rain_very_heavy: "Very heavy rain",
+      rain_burst: "Cloudburst",
+      rain_stopped: "Rain stopped",
+      dry_for: "Dry for {time}",
+      dry_unknown: "No rain",
+      detail_since: "Raining since {start}",
+      detail_today: "{today} so far today",
+      detail_hour: "{hour} over the last hour",
+      detail_stopped: "At {end}, after {event}",
+      detail_last: "Last rain on {date}, {end}",
+      detail_last_today: "Last rain at {end}",
+      detail_last_day: "Last rain on {date}",
+      detail_none: "Nothing measured lately",
+      now_peak: "peak {peak} at {peak_time}",
+      now_today: "today",
+      field_rate: "Intensity",
+      field_hour: "Last hour",
+      field_today: "Today",
+      field_h24: "24 hours",
+      field_event: "This event",
+      field_last_event: "Last event",
+      field_week: "This week",
+      field_month: "{month}",
+      field_year: "{year}",
+      field_total: "Total",
+      field_peak: "Peak",
+      days_title: "Last 30 days",
+      days_wet: "rain on {days} days",
+      axis_now: "Now",
+      axis_today: "Today",
+      alert_title: "{rate}, {level}",
+      alert_heavy: "intense",
+      alert_heavy_msg: "Roads may be slippery",
+      alert_very_heavy: "very intense",
+      alert_very_heavy_msg: "Water on the roads",
+      alert_burst: "extreme",
+      alert_burst_msg: "Risk of flooding",
+      no_sensor: "Choose the rain rate or the daily rain sensor in the card settings",
+    },
+    it: {
+      rain_drizzle: "Pioviggine",
+      rain_light: "Pioggia debole",
+      rain_moderate: "Pioggia moderata",
+      rain_heavy: "Pioggia forte",
+      rain_very_heavy: "Pioggia molto forte",
+      rain_burst: "Nubifragio",
+      rain_stopped: "Pioggia finita",
+      dry_for: "Asciutto da {time}",
+      dry_unknown: "Niente pioggia",
+      detail_since: "Piove dalle {start}",
+      detail_today: "{today} finora oggi",
+      detail_hour: "{hour} nell'ultima ora",
+      detail_stopped: "Alle {end}, dopo {event}",
+      detail_last: "Ultima pioggia il {date}, {end}",
+      detail_last_today: "Ultima pioggia alle {end}",
+      detail_last_day: "Ultima pioggia il {date}",
+      detail_none: "Nessuna misura recente",
+      now_peak: "picco {peak} alle {peak_time}",
+      now_today: "oggi",
+      field_rate: "Intensità",
+      field_hour: "Ultima ora",
+      field_today: "Oggi",
+      field_h24: "24 ore",
+      field_event: "Questo evento",
+      field_last_event: "Ultimo evento",
+      field_week: "Settimana",
+      field_month: "{month}",
+      field_year: "{year}",
+      field_total: "Totale",
+      field_peak: "Picco",
+      days_title: "Ultimi 30 giorni",
+      days_wet: "pioggia in {days} giorni",
+      axis_now: "Ora",
+      axis_today: "Oggi",
+      alert_title: "{rate}, {level}",
+      alert_heavy: "intensa",
+      alert_heavy_msg: "Strade scivolose",
+      alert_very_heavy: "molto intensa",
+      alert_very_heavy_msg: "Acqua sulle strade",
+      alert_burst: "estrema",
+      alert_burst_msg: "Rischio allagamenti",
+      no_sensor: "Scegli il sensore dell'intensità o della pioggia di oggi nelle impostazioni della card",
+    },
+  };
+
+  const TEXT_GROUPS = {
+    rain: ["rain_drizzle", "rain_light", "rain_moderate", "rain_heavy", "rain_very_heavy", "rain_burst", "rain_stopped", "dry_for", "dry_unknown",
+      "detail_since", "detail_today", "detail_hour", "detail_stopped", "detail_last", "detail_last_today", "detail_last_day", "detail_none", "now_peak", "now_today"],
+    values: ["field_rate", "field_hour", "field_today", "field_h24", "field_event", "field_last_event", "field_week", "field_month", "field_year", "field_total", "field_peak",
+      "days_title", "days_wet", "axis_now", "axis_today"],
+    alert: ["alert_title", "alert_heavy", "alert_heavy_msg", "alert_very_heavy", "alert_very_heavy_msg", "alert_burst", "alert_burst_msg"],
+  };
+
+  /* Labels used in the visual editor */
+  const EDITOR = {
+    en: {
+      name: "Title (empty = no title)", language: "Language", units: "Units", auto: "Same as Home Assistant", mm: "Millimeters", in: "Inches",
+      rate_entity: "Rain rate (intensity)", state_entity: "Raining now (on/off)", hourly_entity: "Last hour", daily_entity: "Today", h24_entity: "Last 24 hours",
+      event_entity: "Rain event", weekly_entity: "Week", monthly_entity: "Month", yearly_entity: "Year", total_entity: "Total",
+      layout: "Layout", horizon: "Horizon", layers: "Layers", both: "Horizon on layers",
+      rain_style: "How the rain looks", drip: "Drips", drops: "Drops", dots: "Dots", lines: "Lines",
+      reflection: "Wet ground that reflects", motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None",
+      window: "Hours in the chart", show_header: "Show title and time", fields: "Values", rows: "Layers, from top to bottom", days: "Last 30 days", totals: "Week, month and year",
+      alert: "Show a warning bar on top", alert_from: "Show it from (mm/h)", alert_color: "Bar color", level: "Follow the intensity", red: "Always red",
+      _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Warning bar", _t_rain: "Rain texts", _t_values: "Names of the values", _t_alert: "Warning texts", _default: "Default",
+      w_auto: "Follow the rain", w_3: "3 hours", w_12: "12 hours", w_24: "24 hours", w_72: "3 days", w_192: "8 days",
+    },
+    it: {
+      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", units: "Unità", auto: "Come Home Assistant", mm: "Millimetri", in: "Pollici",
+      rate_entity: "Intensità della pioggia", state_entity: "Sta piovendo (on/off)", hourly_entity: "Ultima ora", daily_entity: "Oggi", h24_entity: "Ultime 24 ore",
+      event_entity: "Evento di pioggia", weekly_entity: "Settimana", monthly_entity: "Mese", yearly_entity: "Anno", total_entity: "Totale",
+      layout: "Disposizione", horizon: "Orizzonte", layers: "Strati", both: "Orizzonte sugli strati",
+      rain_style: "Aspetto della pioggia", drip: "Colature", drops: "Gocce", dots: "Puntini", lines: "Linee",
+      reflection: "Terreno bagnato che riflette", motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno",
+      window: "Ore nel grafico", show_header: "Mostra titolo e ora", fields: "Valori", rows: "Strati, dall'alto in basso", days: "Ultimi 30 giorni", totals: "Settimana, mese e anno",
+      alert: "Mostra una barra di avviso in alto", alert_from: "Mostra da (mm/h)", alert_color: "Colore della barra", level: "Segui l'intensità", red: "Sempre rosso",
+      _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra di avviso", _t_rain: "Testi pioggia", _t_values: "Nomi dei valori", _t_alert: "Testi avviso", _default: "Predefinito",
+      w_auto: "Segui la pioggia", w_3: "3 ore", w_12: "12 ore", w_24: "24 ore", w_72: "3 giorni", w_192: "8 giorni",
+    },
+  };
+
+  const OPTIONS = {
+    language: ["auto", "en", "it"],
+    units: ["auto", "mm", "in"],
+    layout: ["layers", "both", "horizon"],
+    rain_style: ["drops", "drip", "dots", "lines"],
+    motion: ["full", "calm", "still"],
+  };
+  const FIELDS = ["rate", "hour", "today", "h24", "event", "week", "month", "year", "total", "peak"];
+  const ROWS = ["hour", "today", "h24", "event", "week", "month", "year", "total"];
+  const WINDOWS = ["auto", 3, 12, 24, 72, 192];
+  /* Which sensor holds which value */
+  const ENTITY = { rate: "rate_entity", hour: "hourly_entity", today: "daily_entity", h24: "h24_entity", event: "event_entity", week: "weekly_entity", month: "monthly_entity", year: "yearly_entity", total: "total_entity" };
+  const ENTITIES = [...Object.values(ENTITY), "state_entity"];
+
+  const DEFAULTS = {
+    language: "auto", units: "auto", layout: "layers", rain_style: "drops", reflection: false, motion: "full", window: "auto", show_header: true,
+    fields: ["hour", "today", "h24"], days: true, totals: true,
+    alert: true, alert_from: 30, alert_color: "level",
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Small helpers                                                       */
+  /* ------------------------------------------------------------------ */
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = (k) => { const c = clamp(k); return c * c * (3 - 2 * c); };
+  const n1 = (v) => Math.round(v * 10) / 10;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const put = (node, html) => { if (node._html !== html) { node._html = html; node.innerHTML = html; } };
+  const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const random = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `#${A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, "0")).join("")}`; };
+  const rgba = (c, a) => `rgba(${hex(c).join(",")},${a})`;
+
+  /* White or near-black, whichever reads better on a hex color */
+  function inkOn(color) {
+    const [r, g, b] = hex(color).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)), l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return 1.05 / (l + 0.05) >= (l + 0.05) / 0.06 ? "#ffffff" : "#1c1a14";
+  }
+  /* Any CSS color as hex, so the text on it can be chosen. Unknown colors become red. */
+  function toHexColor(color, fallback = "#cf3a3a") {
+    if (Array.isArray(color)) return `#${color.map((x) => clamp(Math.round(x), 0, 255).toString(16).padStart(2, "0")).join("")}`;
+    if (/^#[0-9a-f]{6}$/i.test(color)) return color;
+    if (typeof document === "undefined") return fallback;
+    const g = document.createElement("canvas").getContext("2d");
+    g.fillStyle = "#010203"; g.fillStyle = color;
+    return /^#[0-9a-f]{6}$/i.test(g.fillStyle) && g.fillStyle !== "#010203" ? g.fillStyle : fallback;
+  }
+
+  /* ---- Time in the Home Assistant time zone ---- */
+  const FORMATS = {};
+  function parts(ms, tz) {
+    const f = FORMATS[tz] || (FORMATS[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }));
+    return Object.fromEntries(f.formatToParts(ms).filter((p) => p.type !== "literal").map((p) => [p.type, +p.value]));
+  }
+  /* Clock time to milliseconds. Days are allowed to run over: day 0 is the last day of the month before. */
+  function wallTime(y, m, d, h, tz) {
+    const guess = Date.UTC(y, m - 1, d, h), off = (t) => { const p = parts(t, tz); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t; };
+    const once = guess - off(guess);
+    return guess - off(once);
+  }
+  /* Does this language write 10 PM or 22? Asked once per language. */
+  const TWELVE = new Map();
+  const twelve = (lang) => {
+    if (!TWELVE.has(lang)) TWELVE.set(lang, new Date(2023, 0, 1, 22).toLocaleString(lang).includes("10"));
+    return TWELVE.get(lang);
+  };
+  const dayStart = (ms, tz, add = 0) => { const p = parts(ms, tz); return wallTime(p.year, p.month, p.day + add, 0, tz); };
+  const dayNumber = (ms, tz) => { const p = parts(ms, tz); return Math.round(Date.UTC(p.year, p.month - 1, p.day) / DAY); };
+
+  /* ------------------------------------------------------------------ */
+  /* Rain                                                                */
+  /* ------------------------------------------------------------------ */
+  /* Millimeters, or millimeters per hour, from any unit Home Assistant uses for rain */
+  function toMm(v, unit = "") {
+    const u = unit.toLowerCase(), k = u.startsWith("in") ? 25.4 : u.startsWith("cm") ? 10 : 1;
+    return (v * k) / (/\/d/.test(u) ? 24 : 1);
+  }
+
+  /* Intensity steps in mm/h: debole, moderata, forte, molto forte, nubifragio (University of Naples), plus drizzle */
+  const LEVELS = [{ key: "drizzle", from: 0 }, { key: "light", from: 0.5 }, { key: "moderate", from: 2 }, { key: "heavy", from: 10 }, { key: "very_heavy", from: 30 }, { key: "burst", from: 60 }];
+  const levelOf = (rate) => LEVELS.filter((l) => rate >= l.from).pop().key;
+  /* 0 to 1, from the first drops to a cloudburst. It drives colors, waves and the number of drops. */
+  const force = (rate) => clamp(Math.log10(1 + rate) / Math.log10(61));
+
+  const ALERTS = { heavy: ["#f4c430", "#3d2c00"], very_heavy: ["#f08a3c", "#3f1a00"], burst: ["#cf3a3a", "#ffffff"] };
+  function rainAlert(c, rate) {
+    if (!c.alert || rate === null || rate <= 0 || rate < (+c.alert_from || 0)) return null;
+    const l = levelOf(rate), key = l === "burst" || l === "very_heavy" ? l : "heavy";
+    if (!c.alert_color || c.alert_color === "level") return { key, bg: ALERTS[key][0], ink: ALERTS[key][1] };
+    const bg = c.alert_color === "red" ? "#cf3a3a" : toHexColor(c.alert_color);
+    return { key, bg, ink: inkOn(bg) };
+  }
+
+  /* History is a list of steps { t, v }: the value v holds from t until the next step.
+     Average of the steps in n equal slots between a and b. */
+  function bins(steps, a, b, n) {
+    const out = new Array(n).fill(0), size = (b - a) / n;
+    steps.forEach((s, i) => {
+      if (!(s.v > 0)) return;
+      const to = Math.min(b, i + 1 < steps.length ? steps[i + 1].t : b);
+      let t = Math.max(a, s.t);
+      for (let k = clamp(Math.floor((t - a) / size), 0, n - 1); t < to && k < n; k++) {
+        const edge = k === n - 1 ? to : Math.min(to, a + (k + 1) * size);
+        if (edge > t) { out[k] += s.v * (edge - t); t = edge; }
+      }
+    });
+    return out.map((v) => v / size);
+  }
+  const amount = (steps, a, b) => (bins(steps, a, b, 1)[0] * (b - a)) / HOUR;
+
+  /* The rain that is falling, or the last one: start, end and peak. Short breaks belong to it. */
+  function spell(steps, now, gap = 45 * MIN) {
+    let start = null, end = null, peak = null;
+    for (let i = steps.length - 1; i >= 0; i--) {
+      if (!(steps[i].v > 0)) continue;
+      const to = Math.min(now, i + 1 < steps.length ? steps[i + 1].t : now);
+      if (end === null) end = to;
+      else if (start - to > gap) break;
+      start = steps[i].t;
+      if (!peak || steps[i].v > peak.v) peak = { v: steps[i].v, t: steps[i].t };
+    }
+    return start === null ? null : { start, end, peak };
+  }
+  /* Totals per hour or per day become steps too, so every chart reads the same kind of list */
+  const asSteps = (list, size) => list.flatMap((q, i) => (i + 1 < list.length && list[i + 1].t <= q.t + size ? [{ t: q.t, v: (q.v * HOUR) / size }] : [{ t: q.t, v: (q.v * HOUR) / size }, { t: q.t + size, v: 0 }]));
+
+  /* What is going on, from everything that is known. `wet` goes from 1 to 0 in the two hours after the rain. */
+  function read({ now, rate, on, steps, hours, days }) {
+    const raining = rate > 0 || !!on, r = Math.max(rate || 0, raining ? 0.1 : 0);
+    let last = spell(steps, now), exact = true;
+    if (!last && !raining) {
+      const s = spell(asSteps(hours, HOUR), now, 3 * HOUR);
+      if (s) last = s;
+      else { const d = [...days].reverse().find((q) => q.v > 0); if (d) { last = { start: d.t, end: d.t + DAY, peak: null }; exact = false; } }
+    }
+    const since = raining ? 0 : last ? Math.max(0, now - last.end) : Infinity;
+    return { raining, rate: r, level: raining ? levelOf(r) : null, force: raining ? force(r) : 0, last, exact, since, wet: raining ? 1 : clamp(1 - since / (2 * HOUR)) };
+  }
+
+  /* Hours to show: short in a sudden downpour, longer when it has been dry for a while */
+  function pickWindow(m, choice) {
+    if (+choice) return +choice;
+    if (m.raining && m.rate >= 10 && m.last && m.last.end - m.last.start < 2 * HOUR) return 3;
+    if (m.raining || m.since < 20 * HOUR) return 24;
+    return m.since < 7.2 * DAY ? 192 : 720;
+  }
+
+  /* Rain sensors by name. One device and one gauge at a time: the most complete set, then the one that measured more.
+     `near` asks for the set that a given sensor belongs to. */
+  function findSensors(hass, near) {
+    const all = Object.values((hass && hass.states) || {}), text = (s) => `${s.entity_id} ${(s.attributes || {}).friendly_name || ""}`.toLowerCase().replace(/[_-]/g, " ");
+    const rainy = all.filter((s) => s.entity_id.startsWith("sensor.") && (/precipitation/.test((s.attributes || {}).device_class || "") || /\brain|\bpioggia|\bpiogge/.test(text(s))));
+    const tests = {
+      rate_entity: (s, t) => (s.attributes || {}).device_class === "precipitation_intensity" || /rate|intensit/.test(t),
+      hourly_entity: (s, t) => /hourly|last hour|orari|ultima ora/.test(t), h24_entity: (s, t) => /24 ?h|h24|24 ?ore/.test(t), daily_entity: (s, t) => /daily|today|giornalier|oggi/.test(t),
+      event_entity: (s, t) => /event/.test(t), weekly_entity: (s, t) => /week|settiman/.test(t), monthly_entity: (s, t) => /month|mensil|mese/.test(t), yearly_entity: (s, t) => /year|annual|anno/.test(t), total_entity: (s, t) => /total/.test(t),
+    };
+    const pick = (list) => {
+      const out = {};
+      for (const [key, test] of Object.entries(tests)) { const s = list.find((q) => !Object.values(out).includes(q.entity_id) && (key === "rate_entity" || (q.attributes || {}).device_class !== "precipitation_intensity") && test(q, text(q))); if (s) out[key] = s.entity_id; }
+      return out;
+    };
+    const device = (s) => (((hass && hass.entities) || {})[s.entity_id] || {}).device_id || "", groups = {};
+    for (const s of rainy) { const k = `${device(s)}|${/piezo/.test(text(s))}`; (groups[k] = groups[k] || []).push(s); }
+    const fell = (o) => ["yearly_entity", "monthly_entity", "weekly_entity", "daily_entity"].reduce((a, k) => a + (o[k] ? parseFloat(hass.states[o[k]].state) || 0 : 0), 0), full = (o) => Math.min(4, Object.keys(o).length);
+    const own = Object.values(groups).filter((l) => l.some((s) => s.entity_id === near));
+    const best = (own.length ? own : Object.values(groups)).map(pick).sort((a, b) => full(b) - full(a) || fell(b) - fell(a) || Object.keys(b).length - Object.keys(a).length)[0] || {};
+    const state = all.find((s) => s.entity_id.startsWith("binary_sensor.") && !/battery|connectivity|problem|update/.test((s.attributes || {}).device_class || "") && /\brain|\bpioggia/.test(text(s)));
+    return state ? { ...best, state_entity: state.entity_id } : best;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Drawing. Flat shapes only: the wet feeling comes from how they move */
+  /* ------------------------------------------------------------------ */
+  const TAU = Math.PI * 2, ICE = "#e4f8fc", AQUA = "#6fdcf0", LAYER = ["#9fe2ee", "#6cc3d6", "#1f7793", "#145c78", "#0b3a52", "#082c40", "#06202f", "#041721"];
+  const LOOK = { dry: ["#1c5794", "#5e9dd2", "#143a5e"], rain: ["#2b4757", "#7290a0", "#1b333f"], burst: ["#23233f", "#5a5a80", "#191a30"], night: ["#0b1a2c", "#24405a", "#0a1624"] };
+
+  /* Sky at the top, sky at the horizon and ground */
+  function colors(m, dark) {
+    const k = m.raining ? ease((m.force - 0.42) / 0.55) : 0;
+    return LOOK.dry.map((c, i) => mix(mix(mix(LOOK.rain[i], LOOK.burst[i], k), c, m.raining ? 0 : 1 - m.wet), LOOK.night[i], dark ? 0.55 : 0));
+  }
+
+  /* Round below, pointed above. x, y is the center of the round part. */
+  function drop(g, x, y, r, long = 2.7) {
+    g.moveTo(x, y - r * long);
+    g.bezierCurveTo(x + r * 0.3, y - r * 1.5, x + r, y - r * 0.75, x + r, y);
+    g.arc(x, y, r, 0, Math.PI);
+    g.bezierCurveTo(x - r, y - r * 0.75, x - r * 0.3, y - r * 1.5, x, y - r * long);
+  }
+  const dot = (g, x, y, r) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); };
+
+  /* The rhythm of a drip: it grows, lets go at 0.8 and pulls back. */
+  const beat = (i, t, f, slow = 1) => (t / (lerp(1.9, 0.75, f) * slow * (0.8 + 0.4 * hash(i))) + hash(i + 9)) % 1;
+  const swell = (k) => (k < 0.8 ? ease(k / 0.8) : 1 - ease((k - 0.8) / 0.14));
+
+  /* A water surface seen from the side: every drop that lands sends a small wave to both sides */
+  class Water {
+    constructor() { this.n = 0; }
+    fit(w) { const n = Math.max(24, Math.round(w / 4) + 1); this.w = w; if (n !== this.n) { this.n = n; this.h = new Float32Array(n); this.v = new Float32Array(n); } }
+    hit(x, power) {
+      const c = (x / this.w) * (this.n - 1);
+      for (let i = Math.max(0, Math.ceil(c - 5)); i <= Math.min(this.n - 1, c + 5); i++) this.v[i] += power * Math.exp(-((i - c) ** 2) / 2.6);
+    }
+    step(dt) {
+      const { h, v, n } = this;
+      for (let left = Math.min(dt, 0.1); left > 1e-4; left -= 1 / 90) {
+        const d = Math.min(left, 1 / 90);
+        for (let i = 0; i < n; i++) v[i] += (780 * ((i ? h[i - 1] : h[i]) + (i < n - 1 ? h[i + 1] : h[i]) - 2 * h[i]) - 9 * h[i] - 2.3 * v[i]) * d;
+        for (let i = 0; i < n; i++) h[i] = clamp(h[i] + v[i] * d, -11, 11);
+      }
+    }
+    at(x) { const c = clamp(x / this.w, 0, 0.9999) * (this.n - 1), i = Math.floor(c); return lerp(this.h[i], this.h[i + 1], c - i); }
+  }
+
+  /* The intensity chart hangs from a line. Four ways to draw the same values: `len` in pixels per column. */
+  const CHART = {
+    lines(g, s) {
+      g.beginPath();
+      s.len.forEach((l, i) => { if (l) { const x = (i + 0.5) * s.p; g.moveTo(x, s.top); g.lineTo(x, s.top + l); } });
+      g.strokeStyle = rgba(ICE, 0.95); g.lineWidth = Math.min(2.2, s.p * 0.46); g.lineCap = "round"; g.stroke();
+    },
+    /* A string with a drop at its end. More rain, longer string and bigger drop. */
+    drops(g, s) {
+      g.beginPath();
+      s.len.forEach((l, i) => { if (l) { const x = (i + 0.5) * s.p; g.moveTo(x, s.top); g.lineTo(x, s.top + l - 3); } });
+      g.strokeStyle = rgba(ICE, 0.42); g.lineWidth = 1; g.stroke();
+      g.beginPath();
+      s.len.forEach((l, i) => { if (l) { const r = s.size(l), k = s.bulge(i); drop(g, (i + 0.5) * s.p, s.top + l + k * 2.5, r * (1 + 0.22 * k), 2.5); } });
+      g.fillStyle = rgba(ICE, 0.97); g.fill();
+    },
+    /* Falling dots, small above and bigger below. The last columns move. */
+    dots(g, s) {
+      g.beginPath();
+      s.len.forEach((l, i) => {
+        if (!l) return;
+        const gap = 7.2, x = (i + 0.5) * s.p, live = s.live(i), off = live ? (s.t * 26 * (0.8 + 0.4 * hash(i)) + hash(i) * gap) % gap : hash(i) * 2.4;
+        for (let y = off + 2; y <= l + 0.5; y += gap) dot(g, x, s.top + y, lerp(0.8, Math.min(2.9, s.p * 0.37), clamp(y / Math.max(l, 22))));
+      });
+      g.fillStyle = rgba(ICE, 0.95); g.fill();
+    },
+    /* One body of water with rounded drips. Neighbors flow into each other near the line. */
+    drip(g, s) {
+      const r = s.p * 0.31, c = s.p / 2 - r, y0 = s.top, n = s.len.length, L = (i) => (i < 0 || i > n ? 0 : i === n ? L(n - 1) : s.len[i] ? Math.max(s.len[i], 4) + s.bulge(i) * 3.5 : 0);
+      g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const l = L(i);
+        if (!l) continue;
+        const x = (i + 0.5) * s.p, a = L(i - 1), b = L(i + 1), left = a ? Math.min(a, l) * 0.46 : 0, right = b ? Math.min(b, l) * 0.46 : 0, tip = r * (1 + 0.28 * s.bulge(i)), low = y0 + Math.max(l - tip, 1);
+        /* Each drip closes on its own; the notches between two drips are round */
+        const up = y0 + left, vp = y0 + right;
+        g.moveTo(x - s.p / 2 - (a ? 0 : 3), y0 - 0.5);
+        if (a) g.lineTo(x - s.p / 2, up); else g.quadraticCurveTo(x - r, y0, x - r, y0 + Math.min(5, l * 0.5));
+        if (a) g.quadraticCurveTo(x - r, up, x - r, Math.min(low, up + c * 2.2));
+        g.lineTo(x - tip, low); g.arc(x, low, tip, Math.PI, 0, true); g.lineTo(x + r, Math.min(low, vp + c * 2.2));
+        if (b) { g.quadraticCurveTo(x + r, vp, x + s.p / 2, vp); g.lineTo(x + s.p / 2, y0 - 0.5); } else { g.lineTo(x + r, y0 + Math.min(5, l * 0.5)); g.quadraticCurveTo(x + r, y0, x + s.p / 2 + 3, y0 - 0.5); }
+        g.closePath();
+      }
+      g.fillStyle = s.color; g.fill();
+    },
+  };
+  const PITCH = { lines: 3.7, drops: 9, dots: 7.4, drip: 9.6 };
+
+  /* Everything that moves: falling drops, splashes, rings and beads. Positions are in card pixels. */
+  class Rain {
+    constructor() { this.water = new Water(); this.clear(); }
+    clear() { this.fall = []; this.splash = []; this.rings = []; this.beads = []; this.t = 0; this.debt = 0; this.rand = random(11); this.film = []; }
+
+    /* o: { w, start, floor(x, z), force, wet, raining, calm, style, layers, tilt, dim, tips, slow, edge } */
+    step(dt, o) {
+      const { rand, water } = this, f = o.force;
+      this.t += dt;
+      water.fit(o.w);
+      /* New drops */
+      const busy = o.few || 1, speedy = lerp(190, 440, f), many = o.raining ? ((3.2 + 5 * f + 17 * f * f) * (o.w / 354) * busy * (o.calm ? 0.55 : 1) * speedy) / o.drop : 0;
+      this.debt += many * dt;
+      while (this.debt > 1) {
+        this.debt -= 1;
+        const r = lerp(1.6, 3.5, clamp(f * 0.6 + rand() * 0.5)), speed = speedy * (0.82 + rand() * 0.36);
+        this.fall.push({ x: rand() * (o.w + (o.tilt ? 60 : 0)), y: o.start - rand() * 24, v: speed, r, a: o.dim || 1, z: rand() });
+      }
+      /* The live end of the chart lets go of a drop now and then */
+      for (const q of o.tips || []) {
+        if (beat(q.i, this.t - dt, f, o.slow) < 0.8 && beat(q.i, this.t, f, o.slow) >= 0.8) this.fall.push({ x: q.x, y: q.y + 3, v: 40, r: lerp(1.9, 3, f), a: 1, g: 620, z: rand() });
+      }
+      /* After the rain, the last drops */
+      if (!o.raining && o.wet > 0 && rand() < dt * 0.55 * o.wet) this.fall.push({ x: 16 + rand() * (o.w - 32), y: o.start, v: 20, r: 2.3, a: 0.9, g: 520, z: rand() });
+
+      for (const d of this.fall) {
+        if (d.g) d.v = Math.min(520, d.v + d.g * dt);
+        d.y += d.v * dt;
+        if (o.tilt) d.x -= d.v * dt * 0.176;
+        const y = o.floor(d.x, d.z);
+        if (d.y >= y) {
+          d.dead = true;
+          if (d.x < 0 || d.x > o.w) continue;
+          water.hit(d.x, d.r * d.r * lerp(9, 17, f) * (d.g ? 1.5 : 1));
+          this.rings.push({ x: d.x, y, r: 1, a: d.a });
+          const n = o.soft ? (rand() < 0.3 ? 1 : 0) : d.r > 1.9 || d.g ? 2 + (rand() < f ? 1 : 0) : rand() < 0.4 ? 1 : 0;
+          for (let i = 0; i < n; i++) this.splash.push({ x: d.x, y: y - 1, y0: y, vx: (rand() - 0.5) * lerp(70, 120, f), vy: -lerp(62, 135, f) * (0.6 + rand() * 0.6), r: 0.8 + rand() * 0.7 });
+        }
+      }
+      this.fall = this.fall.filter((d) => !d.dead).slice(-160);
+      for (const s of this.splash) { s.vy += 560 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.dead = s.vy > 0 && s.y > s.y0; }
+      this.splash = this.splash.filter((s) => !s.dead).slice(-90);
+      for (const q of this.rings) { q.r += dt * 26; q.a -= dt * 1.15; }
+      this.rings = this.rings.filter((q) => q.a > 0).slice(-40);
+      water.step(dt);
+      if (o.style === "dots" && o.layers) this.stepBeads(dt, o);
+    }
+
+    /* Flat beads on the sky. They grow, and when they are heavy enough they run down into the water. */
+    stepBeads(dt, o) {
+      const { rand, beads } = this, most = Math.round((o.raining ? 26 + 40 * o.force : 30 * o.wet) * (o.w / 354));
+      if (o.raining && beads.length < most && rand() < dt * lerp(7, 34, o.force)) beads.push({ x: 6 + rand() * (o.w - 12), y: 6 + rand() * (o.edge - 14), r: 0.9, max: 1.7 + Math.pow(rand(), 1.7) * lerp(3.4, 4.6, o.force), v: 0 });
+      for (const b of beads) {
+        if (b.trail) { b.r -= dt * 0.42; if (b.r < 0.35) b.dead = true; continue; }
+        if (!b.v && b.r < b.max) b.r += dt * lerp(0.9, 3.4, o.force) * (o.raining ? 1 : 0);
+        if (!b.v && b.r > 4 && rand() < dt * lerp(0.3, 0.9, o.force)) { b.v = 12; b.mark = b.y; }
+        if (b.v) {
+          b.v = Math.min(lerp(75, 190, o.force), b.v + dt * lerp(60, 210, o.force)); b.y += b.v * dt; b.x += Math.sin(b.y * 0.11 + b.max * 9) * dt * 9;
+          if (b.y - b.mark > 9 + 7 * hash(b.mark)) { b.mark = b.y; b.r = Math.max(2.8, b.r - 0.14); beads.push({ x: b.x, y: b.y - b.r * 2.4, r: 1.5, trail: true }); }
+          for (const c of beads) if (c !== b && !c.dead && !c.v && Math.hypot(c.x - b.x, c.y - b.y) < c.r + b.r) { c.dead = true; b.r = Math.min(5.6, Math.hypot(b.r, c.r * 0.7)); }
+          const y = o.floor(b.x);
+          if (b.y > y) { b.dead = true; this.water.hit(clamp(b.x, 0, o.w), b.r * b.r * 9); }
+        } else if (!o.raining) { b.r -= dt * (o.wet ? 0.05 : 6); if (b.r < 0.5) b.dead = true; }
+      }
+      this.beads = beads.filter((b) => !b.dead).slice(-150);
+    }
+  }
+
+  /* The top edge of the card when it drips: a thin film with a few slow drips. `room` says how low they may go. */
+  const filmDrips = (w, room, t, f) => Array.from({ length: Math.round(w / 23) }, (_, i) => { const x = (i + 0.5 + 0.55 * (hash(i + 40) - 0.5)) * (w / Math.round(w / 23)), long = lerp(5, room(x), 0.35 + 0.65 * hash(i + 70)); return { i: i + 200, x, y: lerp(4, long, swell(beat(i + 200, t, f, 2.6))) }; });
+  function film(g, w, list, r) {
+    g.beginPath(); g.moveTo(-2, -2); g.lineTo(-2, 3);
+    for (const d of list) {
+      const low = Math.max(3.6, d.y), side = r * 2.3;
+      g.lineTo(d.x - side, 3); g.quadraticCurveTo(d.x - r, 3, d.x - r, Math.max(3.4, low - r * 0.4)); g.lineTo(d.x - r, low); g.arc(d.x, low, r, Math.PI, 0, true); g.lineTo(d.x + r, Math.max(3.4, low - r * 0.4)); g.quadraticCurveTo(d.x + r, 3, d.x + side, 3);
+    }
+    g.lineTo(w + 2, 3); g.lineTo(w + 2, -2); g.closePath(); g.fill();
+  }
+
+  const CSS = `
+    :host{display:block;font-family:var(--elements-font,inherit)}
+    [hidden]{display:none!important}
+    ha-card{overflow:hidden;color:var(--primary-text-color)}
+    .alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:1.4}
+    .alert b{display:flex;align-items:center;gap:8px;font-weight:500}.alert span{font-size:13px}.alert svg{flex:none}
+    .alert path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .scene{position:relative;overflow:hidden;color:#fff}
+    canvas{position:absolute;left:0;top:0;display:block}
+    .hd{position:relative;display:flex;justify-content:space-between;gap:12px;padding:16px 16px 0}
+    .hd>div{min-width:0}.hd>div+div{text-align:right;flex:none}
+    .sub{font-size:13px;line-height:19px}.hd .sub{opacity:.93}
+    .big{font-size:26px;font-weight:500;line-height:33px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+    .num{font-size:18px;font-weight:500;line-height:30px;margin-top:5px;white-space:nowrap}
+    .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+    .fields div{font-size:15px;font-weight:500;line-height:21px;font-variant-numeric:tabular-nums}
+    .fields span{display:block;font-size:12px;font-weight:400;line-height:17px}
+    .fields div:nth-child(3n+2){text-align:center}.fields div:nth-child(3n){text-align:right}
+    .scene .fields{position:absolute;left:16px;right:16px;bottom:16px}.scene .fields span{opacity:.88}
+    .row{position:absolute;left:16px;right:16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;line-height:26px}
+    .row span{font-size:13px}.row b{font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+    section{padding:12px 16px 14px}section+section{margin:0 16px;padding:12px 0 14px;border-top:1px solid var(--divider-color)}
+    section .fields span{color:var(--secondary-text-color)}
+    .line{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:19px;color:var(--secondary-text-color)}.line b{font-weight:500;color:var(--primary-text-color)}
+    section svg{display:block;width:100%;margin-top:6px;overflow:visible}
+    section text{font-size:12px;fill:var(--secondary-text-color);font-family:inherit}section text.on{fill:var(--primary-text-color);font-weight:500}
+    .wet{fill:var(--rain-color,#2389b3)}.none{fill:var(--secondary-text-color);opacity:.45}.ring{fill:none;stroke:var(--primary-text-color);stroke-width:1.5}
+    .msg{padding:16px;font-size:14px;line-height:1.45}
+    [data-e]{cursor:pointer}:focus-visible{outline:2px solid #8fe0f5;outline-offset:2px}
+  `;
+  const BODY = `<ha-card><div class="alert" id="alert" hidden></div><div class="scene" id="scene"><canvas></canvas><div class="hd" id="hd"></div><div id="rows"></div><div class="fields" id="fields"></div></div><section id="days"></section><section id="totals"></section><div class="msg" id="msg" hidden></div></ha-card>`;
+
+  /* Rows of the layers when the config has none. On the horizon the first layer is always the chart itself. */
+  const ROW_DEFAULTS = { layers: ["hour", "today", "week", "month", "year"], both: ["week", "month", "year"], horizon: [] };
+  const rowsOf = (c) => (Array.isArray(c.rows) ? c.rows : ROW_DEFAULTS[c.layout]);
+  const thick = (v) => 27 + 15.5 * Math.log10(1 + v);
+
+  /* ------------------------------------------------------------------ */
+  /* The card                                                            */
+  /* ------------------------------------------------------------------ */
+  class MaiHaRainCard extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = `<style>${CSS}</style>${BODY}`;
+      this._$ = Object.fromEntries(["alert", "scene", "hd", "rows", "fields", "days", "totals", "msg"].map((k) => [k, root.getElementById(k)]));
+      this._$.canvas = root.querySelector("canvas"); this._$.card = root.querySelector("ha-card");
+      this._width = 0; this._hist = []; this._hours = []; this._days = []; this._key = ""; this._seen = true; this._rain = new Rain();
+      const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
+      root.addEventListener("click", open);
+      root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
+    }
+
+    /* ---- Home Assistant card API ---- */
+    setConfig(config) {
+      if (!config) throw new Error("Invalid configuration");
+      const check = (key, value, list) => { if (value !== undefined && value !== null && value !== "" && !list.map(String).includes(String(value))) throw new Error(`${key}: "${value}" is not valid. Use one of: ${list.join(", ")}`); };
+      for (const key of Object.keys(OPTIONS)) check(key, config[key], OPTIONS[key]);
+      check("window", config.window, WINDOWS);
+      [].concat(config.fields || []).forEach((f) => check("fields", f, FIELDS));
+      [].concat(config.rows || []).forEach((f) => check("rows", f, ROWS));
+      const clean = Object.fromEntries(Object.entries(config).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+      const old = this._config;
+      /* No title setting means the location name, an empty one means no title */
+      this._config = { ...DEFAULTS, ...clean, name: config.name === null ? "" : config.name, texts: config.texts || {} };
+      if (!old || old.layout !== this._config.layout || old.rain_style !== this._config.rain_style) this._rain.clear();
+      if (!old || ENTITIES.some((k) => old[k] !== this._config[k])) this.forget();
+      this._update();
+    }
+
+    set hass(hass) {
+      const old = this._hass, c = this._config || {};
+      this._hass = hass;
+      const ids = [...ENTITIES.map((k) => c[k]), "sun.sun"].filter(Boolean), s = c.rate_entity && hass.states[c.rate_entity];
+      /* Keep the chart going between two loads of the history */
+      if (s && (!old || old.states[c.rate_entity] !== s)) { const t = Date.parse(s.last_updated || s.last_changed || "") || this._now, v = this._mm(c.rate_entity); if (v !== null && (!this._hist.length || t > this._hist[this._hist.length - 1].t)) this._hist.push({ t, v }); }
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
+    }
+
+    getCardSize() { const c = this._config || DEFAULTS; return c.layout === "horizon" ? 7 + (c.days ? 2 : 0) + (c.totals ? 1 : 0) : 8; }
+    getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
+    static getStubConfig(hass) { return findSensors(hass); }
+    static getConfigElement() { return document.createElement(`${TAG}-editor`); }
+
+    /* ---- Life cycle ---- */
+    connectedCallback() {
+      this._ro = new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== this._width) { this._width = w; this._update(); } });
+      this._ro.observe(this);
+      this._io = new IntersectionObserver((l) => { this._seen = l[l.length - 1].isIntersecting; this._run(); });
+      this._io.observe(this);
+      this._quiet = matchMedia("(prefers-reduced-motion:reduce)");
+      this._timer = setInterval(() => this._update(), MIN);
+      this._update();
+    }
+    disconnectedCallback() {
+      if (this._ro) this._ro.disconnect();
+      if (this._io) this._io.disconnect();
+      clearInterval(this._timer); cancelAnimationFrame(this._raf);
+      this._raf = 0;
+    }
+
+    /* ---- Data ---- */
+    /* previewNow lets a demo page fix the clock, forget() drops the history it has loaded. Home Assistant uses neither. */
+    get _now() { return this.previewNow || Date.now(); }
+    forget() { this._key = ""; this._hist = []; this._hours = []; this._days = []; }
+    get _tz() { return (this._hass.config || {}).time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone; }
+    _unitOf(id) { const s = id && this._hass.states[id]; return (s && (s.attributes || {}).unit_of_measurement) || ""; }
+    _mm(id) {
+      const s = id && this._hass && this._hass.states[id], v = s ? parseFloat(s.state) : NaN;
+      return Number.isNaN(v) ? null : Math.max(0, toMm(v, this._unitOf(id)));
+    }
+
+    /* The last 25 hours of intensity from the history, and the rain per hour and per day from the long-term statistics */
+    async _load() {
+      const c = this._config, h = this._hass, now = this._now, tz = this._tz, rate = c.rate_entity, sum = c.daily_entity || c.yearly_entity || c.monthly_entity || c.weekly_entity || c.total_entity;
+      if (!h.callWS || (!rate && !sum)) return;
+      const key = [rate, sum, Math.floor(now / (5 * MIN))].join();
+      if (key === this._key) return;
+      this._key = key;
+      const iso = (t) => new Date(t).toISOString(), soft = (p) => p.catch((err) => { console.warn(`${TAG}: no history available`, err); return null; });
+      const stats = (period, start) => soft(h.callWS({ type: "recorder/statistics_during_period", statistic_ids: [sum], period, start_time: iso(start), end_time: iso(now), types: ["change"] }));
+      const [hist, hours, days] = await Promise.all([
+        rate ? soft(h.callWS({ type: "history/history_during_period", entity_ids: [rate], start_time: iso(now - 25 * HOUR), end_time: iso(now), minimal_response: true, no_attributes: true, significant_changes_only: false })) : null,
+        sum ? stats("hour", now - 10 * DAY) : null,
+        sum ? stats("day", dayStart(now, tz, -30)) : null,
+      ]);
+      if (key !== this._key) return;
+      const list = (r, id) => ((r && r[id]) || []).map((q) => ({ t: +q.start, v: Math.max(0, toMm(q.change || 0, this._unitOf(id).split("/")[0])) })).filter((q) => q.t);
+      if (hist && hist[rate]) {
+        const u = this._unitOf(rate), got = hist[rate].map((q) => { const v = parseFloat(q.s); return { t: (q.lu || q.lc) * 1000, v: Number.isNaN(v) ? 0 : Math.max(0, toMm(v, u)) }; }).filter((q) => q.t).sort((a, b) => a.t - b.t);
+        const end = got.length ? got[got.length - 1].t : 0;
+        this._hist = [...got, ...this._hist.filter((q) => q.t > end)];
+      }
+      if (hours) this._hours = list(hours, sum);
+      if (days) this._days = list(days, sum);
+      this._update();
+    }
+
+    /* Every value in millimeters. A missing sensor is worked out from the history when that is possible. */
+    _values(m, now, tz) {
+      const c = this._config, get = (k) => this._mm(c[ENTITY[k]]), H = this._hist, covers = (list, a) => list.length && list[0].t <= a + HOUR;
+      const sum = (list, a) => (covers(list, a) ? list.filter((q) => q.t >= a - MIN).reduce((s, q) => s + q.v, 0) : null), p = parts(now, tz), weekday = (new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay() + 6) % 7;
+      const last = m.last, fromHours = last && m.exact ? amount(H.length && last.start >= H[0].t ? H : asSteps(this._hours, HOUR), last.start, last.end) : last ? sum(this._days.filter((q) => q.t === last.start), last.start) : null;
+      const event = get("event");
+      return {
+        rate: m.raining ? m.rate : 0,
+        hour: get("hour") ?? (covers(H, now - HOUR) ? amount(H, now - HOUR, now) : null),
+        h24: get("h24") ?? (covers(H, now - DAY) ? amount(H, now - DAY, now) : sum(this._hours, now - DAY)),
+        today: get("today") ?? sum(this._hours, dayStart(now, tz)),
+        event: (m.raining || m.since < 6 * HOUR) && event ? event : fromHours,
+        week: get("week") ?? sum(this._days, dayStart(now, tz, -weekday)),
+        month: get("month") ?? sum(this._days, dayStart(now, tz, 1 - p.day)),
+        year: get("year"), total: get("total"), peak: last && last.peak ? last.peak.v : null,
+      };
+    }
+
+    /* ---- Words and numbers ---- */
+    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
+    /* English (GB) keeps its own way of writing, unless the card speaks another language */
+    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _ampm() {
+      const h = this._hass.locale || {}, f = h.time_format;
+      if (f === "12" || f === "24") return f === "12";
+      return twelve(f === "system" ? undefined : h.language || this._hass.language || "en") && twelve(this._locale());
+    }
+    _raw(k) { return this._config.texts[k] || TEXTS[this._lang()][k]; }
+    _tr(k, vars) { return this._raw(k).replace(/\{(\w+)\}/g, (a, v) => (v in vars ? vars[v] : a)); }
+    _number(v, digits = 0) {
+      const f = (this._hass.locale || {}).number_format, loc = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH" }[f] || this._locale();
+      return new Intl.NumberFormat(loc, { maximumFractionDigits: digits, useGrouping: f === "none" ? false : "always" }).format(v);
+    }
+    _inches() { const c = this._config, u = c.units; return u === "in" || (u !== "mm" && ENTITIES.some((k) => k !== "state_entity" && c[k] && this._unitOf(c[k]).toLowerCase().startsWith("in"))); }
+    _rainText(v, unit = "") {
+      if (v === null || v === undefined) return "-";
+      return this._inches() ? `${this._number(v / 25.4, 2)}${unit === null ? "" : `\u00a0in${unit}`}` : `${this._number(v, v >= 99.95 ? 0 : 1)}${unit === null ? "" : `\u00a0mm${unit}`}`;
+    }
+    /* "16:30" or "4:30 PM". On the axis "4 PM" is enough. */
+    _time(ms, tz, axis) { const ap = this._ampm(); return new Intl.DateTimeFormat(this._locale(), { hour: ap ? "numeric" : "2-digit", ...(ap && axis ? {} : { minute: "2-digit" }), hourCycle: ap ? "h12" : "h23", timeZone: tz }).format(ms); }
+    _day(ms, tz, o = { month: "short", day: "numeric" }) { return new Intl.DateTimeFormat(this._locale(), { ...o, timeZone: tz }).format(ms); }
+    _unit(n, unit) { return new Intl.NumberFormat(this._lang(), { style: "unit", unit, unitDisplay: "long" }).format(n); }
+    /* "6 days", "5 hours" */
+    _long(ms) { return ms >= DAY ? this._unit(Math.floor(ms / DAY), "day") : ms >= HOUR ? this._unit(Math.floor(ms / HOUR), "hour") : this._unit(Math.max(1, Math.floor(ms / MIN)), "minute"); }
+    /* "6 d 17 h" */
+    _short(ms) { const d = Math.floor(ms / DAY), h = Math.floor((ms % DAY) / HOUR); return d ? `${d} ${this._lang() === "it" ? "g" : "d"} ${h} h` : `${h} h`; }
+
+    /* ---- Building the card ---- */
+    _update() {
+      if (!this._config || !this._hass || !this.isConnected || !this._width) return;
+      const c = this._config, $ = this._$, now = this._now, tz = this._tz, none = !c.rate_entity && !c.daily_entity;
+      this._font = "";
+      $.msg.hidden = !none;
+      if (none) { [$.alert, $.scene, $.days, $.totals].forEach((n) => (n.hidden = true)); put($.msg, esc(this._raw("no_sensor"))); return; }
+      $.scene.hidden = false;
+      this._load();
+
+      const state = c.state_entity && this._hass.states[c.state_entity], sun = this._hass.states["sun.sun"], rate = this._mm(c.rate_entity);
+      const m = read({ now, rate, on: state && state.state === "on", steps: this._hist, hours: this._hours, days: this._days });
+      const v = this._values(m, now, tz), p = parts(now, tz), month = this._day(now, tz, { month: "long" }), L = m.last;
+      const vars = {
+        name: c.name || (this._hass.config || {}).location_name || "", time: this._time(now, tz), rate: this._rainText(m.raining ? m.rate : 0, "/h"), month: month[0].toUpperCase() + month.slice(1), year: p.year,
+        peak: v.peak === null ? "-" : this._rainText(v.peak, null), peak_time: L && L.peak ? this._time(L.peak.t, tz) : "-", start: L ? this._time(L.start, tz) : "-", end: L ? this._time(L.end, tz) : "-", date: L ? this._day(L.start, tz) : "-",
+        ...Object.fromEntries(["hour", "today", "h24", "event", "week", "total"].map((k) => [k, this._rainText(v[k])])),
+      };
+
+      /* Title, one line of detail, and the number on the right */
+      let title, detail, num = "", of = "";
+      if (m.raining) {
+        const strong = m.rate >= 10 && v.hour !== null;
+        title = this._tr(`rain_${m.level}`, vars); detail = this._tr(strong ? "detail_hour" : L ? "detail_since" : "detail_today", vars);
+        if (rate) { num = vars.rate; of = L && L.peak && now - L.peak.t > 4 * MIN && L.peak.v > m.rate * 1.05 ? this._tr("now_peak", vars) : v.today !== null ? `${vars.today} ${this._tr("now_today", vars)}` : ""; }
+      } else if (L && m.exact && m.since < 2 * HOUR) {
+        title = this._tr("rain_stopped", vars); detail = this._tr("detail_stopped", vars);
+        if (v.today !== null) { num = vars.today; of = this._tr("now_today", vars); }
+      } else if (L) {
+        title = this._tr("dry_for", { ...vars, time: this._long(m.since) });
+        detail = this._tr(!m.exact ? "detail_last_day" : dayNumber(L.end, tz) === dayNumber(now, tz) ? "detail_last_today" : "detail_last", { ...vars, date: this._day(m.exact ? L.end : L.start, tz) });
+      } else { title = this._tr("dry_unknown", vars); detail = this._tr("detail_none", vars); }
+
+      const tap = (id) => (id ? ` data-e="${esc(id)}" role="button" tabindex="0"` : ""), head = this._title();
+      put($.hd, `<div${tap(c.rate_entity || c.daily_entity)}>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(title)}</div><div class="sub">${esc(detail)}</div></div>`
+        + `<div>${head ? `<div class="sub">${esc(vars.time)}</div>` : ""}${num ? `<div class="num">${esc(num)}</div><div class="sub">${esc(of)}</div>` : ""}</div>`);
+
+      this._fit($.hd.querySelector(".big"));
+
+      const alert = rainAlert(c, m.raining ? rate : null);
+      $.alert.hidden = !alert;
+      if (alert) {
+        $.alert.style.background = alert.bg; $.alert.style.color = alert.ink;
+        put($.alert, `<b><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 2.5l8 14.5H2zM10 8v4M10 14.4v.1"/></svg>${esc(this._tr("alert_title", { ...vars, level: this._tr(`alert_${alert.key}`, vars) }))}</b><span>${esc(this._tr(`alert_${alert.key}_msg`, vars))}</span>`);
+      }
+
+      const name = (k) => this._tr(k === "event" && !m.raining && m.since > 2 * HOUR ? "field_last_event" : `field_${k}`, vars), shown = (k) => (k === "peak" || k === "rate" ? this._rainText(v[k], "/h") : this._rainText(v[k]));
+      const cells = (list) => list.map((k) => `<div${tap(c[ENTITY[k]])}><span>${esc(name(k))}</span>${esc(shown(k))}</div>`).join("");
+      const view = this._geometry(m, v, now, tz, { name, shown, tap });
+      const fields = c.layout === "horizon" ? c.fields || [] : [];
+      $.fields.hidden = !fields.length;
+      if (fields.length) put($.fields, cells(fields));
+      const below = c.layout === "horizon";
+      $.days.hidden = !(below && c.days && this._days.length); $.totals.hidden = !(below && c.totals);
+      if (!$.days.hidden) put($.days, this._strip(now, tz));
+      if (!$.totals.hidden) put($.totals, `<div class="fields">${cells(["week", "month", "year"])}</div>`);
+
+      $.canvas.setAttribute("role", "img"); $.canvas.setAttribute("aria-label", [title, detail, num && `${num} ${of}`].filter(Boolean).join(", "));
+      this._view = view;
+      this._frozen = false;
+      if (!this._stillNow()) this._paint(m.wet > 0 && !this._rain.t ? 1.6 : 0);
+      this._run();
+    }
+
+    /* The location name when nobody chose a title. An empty title takes its whole line away, time included. */
+    _title() {
+      const c = this._config;
+      return c.show_header ? String((c.name === undefined ? (this._hass.config || {}).location_name : c.name) || "").trim() : "";
+    }
+
+    /* Long titles on narrow cards get smaller letters, and two lines only when nothing else helps */
+    _fit(big) {
+      big.style.cssText = "";
+      const k = big.clientWidth / (big.scrollWidth || 1);
+      if (k < 1) big.style.fontSize = `${Math.max(19, Math.floor(26 * k * 2) / 2)}px`;
+      if (big.scrollWidth > big.clientWidth + 1) big.style.cssText += ";white-space:normal;line-height:24px";
+    }
+
+    /* The last 30 days, one drop per day. The rounder and bigger, the more it rained. */
+    _strip(now, tz) {
+      const w = Math.max(200, this._width - 34), y = 31, first = dayNumber(now, tz) - 29, by = new Map(this._days.map((d) => [dayNumber(d.t + HOUR, tz), d.v]));
+      const today = this._mm(this._config.daily_entity);
+      if (today !== null) by.set(first + 29, today);
+      const X = (i) => 9 + (i * (w - 18)) / 29, size = (v) => clamp(2.2 * Math.sqrt(v), 1.7, 10.5);
+      let out = "", wet = 0;
+      for (let i = 0; i < 30; i++) {
+        const v = by.get(first + i) || 0, x = n1(X(i)), r = size(v), q = (k) => n1(r * k);
+        if (v >= 0.05) { wet++; out += `<path class="wet" d="M${x} ${n1(y - r * 2.05)}C${n1(+x + r * 0.32)} ${n1(y - r * 1.25)} ${n1(+x + r)} ${n1(y - r * 0.72)} ${n1(+x + r)} ${y}A${q(1)} ${q(1)} 0 1 1 ${n1(+x - r)} ${y}C${n1(+x - r)} ${n1(y - r * 0.72)} ${n1(+x - r * 0.32)} ${n1(y - r * 1.25)} ${x} ${n1(y - r * 2.05)}Z"/>`; }
+        else out += `<circle class="none" cx="${x}" cy="${y}" r="1.5"/>`;
+        if (i === 29 && v < 0.05) out += `<circle class="ring" cx="${x}" cy="${y}" r="5"/>`;
+      }
+      for (let i = 0; i < 27; i += 7) { const t = dayStart(now, tz, i - 29) + 12 * HOUR, d = parts(t, tz).day; out += `<text x="${i ? n1(X(i)) : 0}" y="62" text-anchor="${i ? "middle" : "start"}">${esc(!i || d <= 7 ? this._day(t, tz) : d)}</text>`; }
+      out += `<text class="on" x="${w}" y="62" text-anchor="end">${esc(this._raw("axis_today"))}</text>`;
+      const label = this._tr("days_wet", { days: wet });
+      return `<div class="line"><span>${esc(this._raw("days_title"))}</span><b>${esc(label)}</b></div><svg viewBox="0 0 ${w} 66" role="img" aria-label="${esc(`${this._raw("days_title")}, ${label}`)}">${out}</svg>`;
+    }
+
+    /* Everything the drawing needs, worked out once per update */
+    _geometry(m, v, now, tz, { name, shown, tap }) {
+      const c = this._config, $ = this._$, w = this._width - 2, head = $.hd.offsetHeight || 89, sun = this._hass.states["sun.sun"], g = { w, m, layout: c.layout, style: c.rain_style, col: colors(m, sun && sun.state === "below_horizon"), head };
+      const rows = [];
+      if (c.layout !== "layers") {
+        const span = pickWindow(m, c.window) * HOUR, from = now - span, L = c.layout === "both" ? 76 : 86, V = c.layout === "both" ? 50 : 56;
+        const steps = span <= 25 * HOUR ? this._hist : span <= 240 * HOUR ? asSteps(this._hours, HOUR) : asSteps(this._days, DAY), n = Math.max(12, Math.round(w / PITCH[c.rain_style])), p = w / n;
+        const rate = bins(steps, from, now, n), top = head + 13, peak = Math.max(...rate), full = Math.max(peak, span <= 25 * HOUR ? 8 : span <= 240 * HOUR ? 2.5 : 0.4);
+        const sum = rate.reduce((a, q) => a + q, 0) * (span / n / HOUR), rise = V * clamp(Math.sqrt(sum / 18), sum ? 0.42 : 0, 1);
+        g.base = top + L + (c.layout === "both" ? 8 + V : 74); g.top = top; g.p = p; g.span = span; g.from = from;
+        g.len = rate.map((q) => (q > 0.02 ? Math.max(4, L * Math.sqrt(q / full)) : 0));
+        /* The running total, as height over the ground, in steps of 4 pixels */
+        const k = Math.max(24, Math.round(w / 4) + 1), fine = bins(steps, from, now, (k - 1) * 2), raw = [0];
+        let acc = 0;
+        fine.forEach((q, i) => { acc += q; if (i % 2) raw.push(acc); });
+        const soft = raw.map((_, i) => { let s = 0, u = 0; for (let j = -3; j <= 3; j++) { const q = clamp(i + j, 0, raw.length - 1), a = 4 - Math.abs(j); s += raw[q] * a; u += a; } return s / u; });
+        g.rise = soft.map((q) => (acc ? (q / acc) * rise : 0));
+        g.live = (i) => m.raining && g.len[i] > 0 && i >= n - Math.max(3, Math.round(58 / p));
+        g.tips = g.len.map((l, i) => ({ i, x: (i + 0.5) * p, y: top + l })).filter((q) => g.live(q.i));
+        /* Peak label, only where it doesn't touch the falling drops */
+        const best = rate.indexOf(peak);
+        if (m.raining && span === DAY && best < n - Math.round(76 / p) && peak > 0.5 && m.last && m.last.peak && Math.abs(m.last.peak.t - (from + ((best + 0.5) * span) / n)) < 1.5 * HOUR) g.peak = { x: clamp((best + 0.5) * p, 18, w - 18), y: top + g.len[best] + 17, text: this._rainText(m.last.peak.v, null) };
+        /* Dry spell, measured like on a drawing */
+        if (!m.raining && m.exact && m.last && span >= 72 * HOUR && m.since < span) { const a = ((m.last.end - from) / span) * w + 6; if (w - 16 - a > 90) g.gap = { a, b: w - 16, text: this._short(m.since) }; }
+        g.ticks = this._ticks(from, now, span, w, tz);
+        /* The history rounds: three hours never show less than the last hour does */
+        g.sum = span === DAY && v.h24 !== null ? v.h24 : Math.max(sum, v.hour || 0);
+        /* Waves need more water above the hours */
+        g.dip = Math.round(7 * m.force);
+      }
+      if (c.layout === "horizon") {
+        const lines = Math.ceil((c.fields || []).length / 3);
+        g.h = g.base + 24 + (lines ? lines * 48 + 14 : 6);
+      } else {
+        /* Each row keeps its own color, also when the ones above are empty and stay out */
+        const both = c.layout === "both", list = rowsOf(c).map((k, i) => ({ k, color: Math.min(LAYER.length - 1, both ? i + 2 : i) })).filter(({ k }) => v[k] !== null && v[k] !== undefined && (v[k] >= 0.05 || k === "year"));
+        let y = both ? g.base + 25 + g.dip : head + (m.raining || m.wet > 0.02 ? 66 : 80);
+        g.edges = [];
+        const add = (label, value, h, id, color) => { const ink = color < 2 ? "#0a2a36" : "#ffffff"; rows.push(`<div class="row" style="top:${n1(y + h / 2 - 13 + 1)}px;color:${ink}"${tap(id)}><span>${esc(label)}</span><b>${esc(value)}</b></div>`); };
+        if (both) {
+          const days = g.span / DAY;
+          add(days >= 2 ? this._unit(Math.round(days), "day") : this._unit(Math.round(g.span / HOUR), "hour"), this._rainText(g.sum), 26, c.h24_entity || c.rate_entity, 0);
+          y += 32;
+        } else if (!m.raining && m.wet < 0.02 && v.event) {
+          /* The mark that the last rain left */
+          g.mark = y - 38;
+          rows.push(`<div class="row" style="top:${y - 32}px"><span>${esc(name("event"))}</span><b>${esc(shown("event"))}</b></div>`);
+        }
+        g.edge = both ? null : y;
+        list.forEach(({ k, color }, i) => {
+          /* The first layer needs room for its waves */
+          const swellRoom = !both && !i ? 11 * m.force : 0, h = thick(v[k]) + swellRoom;
+          g.edges.push({ y, color: LAYER[color] }); add(name(k), shown(k), h + swellRoom * 0.7, c[ENTITY[k]], color); y += h;
+        });
+        g.h = Math.round(y + 5);
+        if (!both && !g.edges.length) g.h = g.edge + 10;
+      }
+      put($.rows, rows.join(""));
+      $.scene.style.height = `${Math.round(g.h)}px`;
+      $.scene.style.background = c.layout === "horizon" ? g.col[2] : g.edges && g.edges.length ? g.edges[g.edges.length - 1].color : g.col[0];
+      return g;
+    }
+
+    _ticks(from, now, span, w, tz) {
+      const out = [], X = (t) => ((t - from) / span) * w, hours = span / HOUR, step = hours <= 4 ? 1 : hours <= 14 ? 3 : hours <= 30 ? 6 : 0;
+      if (step) {
+        let t = dayStart(from, tz);
+        for (; t < now; t += HOUR) if (t > from && parts(t, tz).hour % step === 0) out.push({ x: X(t), text: this._time(t, tz, true) });
+      } else {
+        const every = hours <= 80 ? 1 : hours <= 240 ? 2 : 7;
+        for (let i = 0, n = 0; i <= 31; i++) { const t = dayStart(from, tz, i); if (t < from || t > now) continue; if (n++ % every === 0) { const d = parts(t + HOUR, tz).day; out.push({ x: X(t), text: out.length && d > every ? String(d) : this._day(t + HOUR, tz) }); } }
+      }
+      /* Leave room for "Now" and for the edge of the card */
+      return out.filter((q) => q.x < w - 58 && q.x > 4);
+    }
+
+    /* ---- Drawing ---- */
+    _paint(dt) {
+      const v = this._view;
+      if (!v) return;
+      const { w, h, m, col } = v, C = this._$.canvas, d = Math.min(2, window.devicePixelRatio || 1), a = Math.round(w * d), b = Math.round(h * d);
+      if (C.width !== a || C.height !== b) { C.width = a; C.height = b; C.style.width = `${w}px`; C.style.height = `${h}px`; }
+      const g = C.getContext("2d"), R = this._rain, c = this._config, f = m.force, horizon = v.layout === "horizon", layers = v.layout === "layers", wetGround = horizon && c.reflection && m.wet > 0;
+      if (!this._font) this._font = getComputedStyle(this).fontFamily || "sans-serif";
+      g.setTransform(d, 0, 0, d, 0, 0);
+
+      /* The surface where drops land */
+      R.water.fit(w);
+      const wave = (0.7 + 5.2 * f) * m.wet, bed = (x) => { const q = clamp(x / w, 0, 0.9999) * (v.rise.length - 1), i = Math.floor(q); return lerp(v.rise[i], v.rise[i + 1], q - i); };
+      const sway = (x, i) => wave * (1 - i * 0.15) * Math.sin(x * (TAU / [118, 148, 177, 236, 354, 420][i % 6]) + (i % 2 ? -1 : 1) * R.t * (0.55 + 1.3 * f) + i * 1.7);
+      /* Crests may rise, troughs stay shallow: the first line of text is always under water */
+      const push = (x) => { const q = R.water.at(x); return q > 0 ? q / (1 + q / 8) : q; };
+      const surface = layers ? (x) => v.edge + sway(x, 0) + push(x) : horizon ? (x) => { const q = bed(x); return v.base - q + R.water.at(x) * clamp(q / 9); } : (x) => v.base - bed(x) + sway(x, 0) * 0.3 + R.water.at(x) * 0.8;
+      const floor = wetGround ? (x, z) => v.base + 3 + z * 30 : (x) => surface(x);
+      const drips = layers && v.style === "drip" && (m.raining || m.wet > 0), list = drips ? filmDrips(w, this._room(v), R.t, f) : null;
+      const o = { w, floor, force: f, wet: m.wet, raining: m.raining, calm: c.motion === "calm", style: v.style, layers, tilt: layers && v.style === "lines", start: layers ? -6 : v.top + 2, dim: layers ? 1 : 0.62, edge: v.edge, drop: layers ? v.edge : v.base - v.top, soft: wetGround,
+        few: layers ? (v.style === "dots" ? 0.22 : v.style === "drip" ? 0.4 : 1.25) : wetGround ? 1.15 : 0.6, tips: drips ? (m.raining ? list : []) : layers ? [] : v.tips, slow: drips ? 2.6 : 1 };
+      for (let left = dt; left > 1e-4; left -= 1 / 40) R.step(Math.min(left, 1 / 40), o);
+
+      /* Sky */
+      const low = horizon ? v.base : layers ? v.edge : v.base, sky = g.createLinearGradient(0, 0, 0, low);
+      sky.addColorStop(0, col[0]); sky.addColorStop(1, layers ? mix(col[0], col[1], 0.4) : col[1]); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      if (layers && v.style === "dots") this._drawBeads(g, R, v);
+      if (drips) { g.fillStyle = rgba(LAYER[0], 0.96 * clamp(m.wet * 3)); film(g, w, list, lerp(2.6, 3.4, f)); }
+      if (v.mark) { g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1.4; g.lineCap = "round"; g.setLineDash([2, 5]); g.beginPath(); g.moveTo(0, v.mark); g.lineTo(w, v.mark); g.stroke(); g.setLineDash([]); }
+
+      const trace = (y) => { let x0 = -6, y0 = y(0); for (let x = 0; x <= w + 11; x += 6) { const y1 = y(clamp(x, 0, w)); g.quadraticCurveTo(x0, y0, (x0 + x) / 2, (y0 + y1) / 2); x0 = x; y0 = y1; } };
+      const shape = (y) => { g.beginPath(); g.moveTo(-8, h + 2); g.lineTo(-8, y(0)); trace(y); g.lineTo(w + 8, h + 2); g.closePath(); };
+      if (!wetGround) this._drawFall(g, R, v);
+      if (!layers) {
+        /* The running total rises like water */
+        if (horizon && v.rise.some((q) => q > 0)) {
+          g.save(); g.beginPath(); g.rect(0, 0, w, v.base); g.clip();
+          shape(surface); g.fillStyle = rgba(AQUA, 0.42); g.fill();
+          g.beginPath(); g.moveTo(-8, surface(0)); trace(surface); g.strokeStyle = "#a8effa"; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+          g.restore();
+        }
+        g.strokeStyle = "rgba(255,255,255,.34)"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, v.top); g.lineTo(w, v.top); g.stroke();
+        const swells = (i) => (v.live(i) && !this._stillNow() ? swell(beat(i, R.t, f)) : v.live(i) ? 0.6 : 0), full = Math.max(...v.len, 1);
+        CHART[v.style](g, { color: horizon ? "#8be6f5" : LAYER[0], len: v.len, p: v.p, top: v.top, t: R.t, live: v.live, bulge: swells, size: (l) => lerp(1.5, Math.min(3.9, v.p * 0.42), l / full) });
+        if (v.gap) {
+          const y = v.top + 32, mid = (v.gap.a + v.gap.b) / 2;
+          this._text(g, v.gap.text, mid, y + 4.5, 13, "center", "#ffffff", 500);
+          const half = g.measureText(v.gap.text).width / 2 + 9;
+          g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.2; g.beginPath();
+          for (const [x1, x2] of [[v.gap.a, mid - half], [mid + half, v.gap.b]]) { g.moveTo(x1, y); g.lineTo(x2, y); }
+          for (const x of [v.gap.a, v.gap.b]) { g.moveTo(x, y - 5); g.lineTo(x, y + 5); }
+          g.stroke();
+        }
+        if (v.peak) this._text(g, v.peak.text, v.peak.x, v.peak.y, 12, "center", "#ffffff", 500);
+      }
+      if (horizon) {
+        g.fillStyle = col[2]; g.fillRect(0, v.base, w, h - v.base);
+        if (wetGround) this._mirror(g, v, R, d);
+        g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, v.base); g.lineTo(w, v.base);
+        for (const q of v.ticks) { g.moveTo(q.x, v.base); g.lineTo(q.x, v.base + 5); }
+        g.stroke();
+        this._axis(g, v, v.base + 18, "#ffffff");
+        if (wetGround) this._drawFall(g, R, v);
+      } else {
+        if (!layers) { shape(surface); g.fillStyle = LAYER[0]; g.fill(); this._axis(g, v, v.base + 19 + v.dip, "#0a2a36"); }
+        v.edges.forEach((e, i) => { const k = layers ? i : i + 1; shape((x) => e.y + sway(x, k) + push(x) * Math.pow(0.42, k)); g.fillStyle = e.color; g.fill(); });
+      }
+      /* Splashes, over the water */
+      g.fillStyle = rgba(ICE, 0.95); g.beginPath();
+      for (const s of R.splash) dot(g, s.x, s.y, s.r);
+      g.fill();
+    }
+
+    _text(g, s, x, y, size, align, color, weight = 400) { g.font = `${weight} ${size}px ${this._font}`; g.textAlign = align; g.fillStyle = color; g.fillText(s, x, y); }
+    _axis(g, v, y, color) {
+      g.globalAlpha = 0.9;
+      for (const q of v.ticks) this._text(g, q.text, Math.max(16 + (q.text.length > 5 ? 18 : 10), q.x), y, 12, "center", color);
+      g.globalAlpha = 1;
+      this._text(g, this._raw("axis_now"), v.w - 16, y, 12, "right", color, 500);
+    }
+
+    /* How low the drips on the top edge may go without touching the first line of text */
+    _room(v) {
+      const title = this._title(), long = (s) => s.length * 7 + 22;
+      if (!title) return () => 13;
+      const left = long(title), right = v.w - long(this._time(this._now, this._tz));
+      return (x) => (x < left || x > right ? 12 : 27);
+    }
+
+    /* Behind the words the water is faint, below them it comes into full color */
+    _behind(y, head) { return lerp(0.14, 0.95, ease((y - head + 8) / 26)); }
+
+    _drawFall(g, R, v) {
+      const layers = v.layout === "layers", behind = this._behind;
+      for (const q of R.fall) {
+        const a = q.a * (layers ? behind(q.y, v.head) : clamp((q.y - v.top + 4) / 10));
+        if (a <= 0.01) continue;
+        g.beginPath();
+        if (v.style === "lines") { const l = lerp(11, 24, v.m.force) * (q.g ? 0.5 : 1), dx = layers ? l * 0.176 : 0; g.moveTo(q.x + dx, q.y - l); g.lineTo(q.x, q.y); g.strokeStyle = rgba(ICE, a); g.lineWidth = q.r * 0.68; g.lineCap = "round"; g.stroke(); continue; }
+        if (v.style === "dots") dot(g, q.x, q.y, q.r); else drop(g, q.x, q.y, q.r, 2.5 + (q.v / 430) * 0.9);
+        g.fillStyle = rgba(ICE, a); g.fill();
+      }
+    }
+
+    _drawBeads(g, R, v) {
+      for (const b of R.beads) {
+        g.fillStyle = rgba(ICE, this._behind(b.y, v.head) * (b.v ? 0.8 : 0.36));
+        g.beginPath(); if (b.v) drop(g, b.x, b.y, b.r, 2.2); else dot(g, b.x, b.y, b.r); g.fill();
+      }
+    }
+
+    /* Wet ground: the picture above the horizon, upside down, broken by the drops that land */
+    _mirror(g, v, R, d) {
+      const deep = Math.min(92, v.h - v.base), k = 0.5, src = deep / k, M = this._copy || (this._copy = document.createElement("canvas")), s = d / 2, mw = Math.max(1, Math.round(v.w * s)), mh = Math.max(1, Math.round(src * s));
+      if (M.width !== mw || M.height !== mh) { M.width = mw; M.height = mh; }
+      const q = M.getContext("2d");
+      q.clearRect(0, 0, mw, mh); q.drawImage(this._$.canvas, 0, (v.base - src) * d, v.w * d, src * d, 0, 0, mw, mh);
+      /* In whole screen pixels, so that no seams show between the slices */
+      const far = 1 + v.m.force * 1.5, y0 = Math.round(v.base * d), step = Math.max(2, Math.round(1.5 * d)), rows = Math.round(deep * d);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      for (let y = 0; y < rows; y += step) {
+        const down = y / d, off = (Math.sin(down * 0.5 + R.t * 3.1) * (0.4 + down * 0.03) + Math.sin(down * 0.19 - R.t * 1.7) * down * 0.022) * far * d;
+        g.globalAlpha = 0.62 * v.m.wet * Math.pow(1 - y / rows, 1.15);
+        g.save(); g.translate(0, y0 + y + step); g.scale(1, -1); g.drawImage(M, 0, Math.max(0, mh - ((y + step) / rows) * mh), mw, Math.max(1, (step / rows) * mh), off - 3 * d, 0, (v.w + 6) * d, step); g.restore();
+      }
+      g.restore(); g.save();
+      g.lineWidth = 1.3; g.strokeStyle = ICE;
+      for (const r of R.rings) { g.globalAlpha = clamp(r.a) * 0.6; g.beginPath(); g.ellipse(r.x, r.y, r.r + 1, (r.r + 1) * 0.3, 0, 0, TAU); g.stroke(); }
+      g.restore();
+    }
+
+    _stillNow() { return this._config.motion === "still" || (this._quiet && this._quiet.matches); }
+    /* Moves only while the card is on screen and there is something to move */
+    _run() {
+      const v = this._view;
+      if (!v || !this.isConnected) return;
+      if (this._stillNow()) {
+        /* One quiet moment of the same rain */
+        if (!this._frozen) { this._frozen = true; this._rain.clear(); this._rain.water.n = 0; this._paint(v.m.wet > 0 ? 2.5 : 0); }
+        return;
+      }
+      if (this._raf || !this._seen) return;
+      let last = 0;
+      const step = (ts) => {
+        const q = this._view, R = this._rain;
+        if (!this._seen || !this.isConnected || this._stillNow()) { this._raf = 0; return; }
+        if (!q.m.raining && !q.m.wet && !R.fall.length && !R.beads.length && !R.water.h.some((x) => Math.abs(x) > 0.05)) { this._raf = 0; return; }
+        this._raf = requestAnimationFrame(step);
+        const wait = this._config.motion === "calm" ? 40 : 14;
+        if (!last) last = ts - 16;
+        if (ts - last < wait) return;
+        const dt = Math.min(0.1, (ts - last) / 1000);
+        last = ts;
+        this._paint(dt);
+      };
+      this._raf = requestAnimationFrame(step);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Visual editor, built on Home Assistant's own form                   */
+  /* ------------------------------------------------------------------ */
+  /* Only what the chosen layout uses. With the sensors in place, the look comes first. */
+  function editorSchema(E, X, c = {}) {
+    const layout = c.layout || DEFAULTS.layout, horizon = layout === "horizon", ready = !!(c.rate_entity || c.daily_entity);
+    const sensor = (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } }), toggle = (name) => ({ name, selector: { boolean: {} } });
+    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value: String(value), label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : name === "window" ? E[`w_${value}`] : E[value] })) } } });
+    const many = (name, list) => ({ name, selector: { select: { multiple: true, mode: "dropdown", options: list.map((value) => ({ value, label: { month: E.monthly_entity, year: E.yearly_entity }[value] || X[`field_${value}`] })) } } });
+    const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
+    return [
+      { name: "name", selector: { text: {} } },
+      toggle("show_header"),
+      { type: "expandable", title: E._sensors, icon: "mdi:weather-pouring", expanded: !ready, schema: [sensor("rate_entity"), { name: "state_entity", selector: { entity: { filter: [{ domain: "binary_sensor" }] } } }, ...["hourly_entity", "daily_entity", "h24_entity", "event_entity", "weekly_entity", "monthly_entity", "yearly_entity", "total_entity"].map(sensor)] },
+      { type: "expandable", title: E._look, icon: "mdi:water", expanded: ready, schema: [{ type: "grid", name: "", schema: [choice("layout", OPTIONS.layout), choice("rain_style", OPTIONS.rain_style), choice("motion", OPTIONS.motion), ...(layout === "layers" ? [] : [choice("window", WINDOWS)]), choice("language", OPTIONS.language), choice("units", OPTIONS.units)] }, ...(horizon ? [toggle("reflection")] : [])] },
+      { type: "expandable", title: E._show, icon: "mdi:format-list-bulleted", schema: horizon ? [many("fields", FIELDS), toggle("days"), toggle("totals")] : [many("rows", ROWS)] },
+      { type: "expandable", title: E._alert, icon: "mdi:alert-outline", schema: [toggle("alert"), { type: "grid", name: "", schema: [{ name: "alert_from", selector: { number: { min: 0, max: 100, step: 1, mode: "box" } } }, choice("alert_color", ["level", "red"], true)] }] },
+      texts("rain", "mdi:weather-rainy"), texts("values", "mdi:format-text"), texts("alert", "mdi:alert-outline"),
+    ];
+  }
+
+  /* Keep the YAML short: drop empty fields and defaults. Only an empty title means something: no title. */
+  function tidy(value) {
+    const keep = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined)), config = keep({ ...value, texts: keep(value.texts || {}) });
+    if (!Object.keys(config.texts).length) delete config.texts;
+    if (value.name === "") config.name = "";
+    if (config.window !== undefined && config.window !== "auto") config.window = +config.window;
+    for (const [k, v] of Object.entries(DEFAULTS)) if (JSON.stringify(config[k]) === JSON.stringify(v)) delete config[k];
+    if (JSON.stringify(config.rows) === JSON.stringify(ROW_DEFAULTS[config.layout || DEFAULTS.layout])) delete config.rows;
+    return config;
+  }
+
+  class MaiHaRainCardEditor extends HTMLElement {
+    setConfig(config) { this._config = config; this._render(); }
+    set hass(hass) { this._hass = hass; this._render(); }
+    _place() { return (this._hass.config || {}).location_name || ""; }
+    _render() {
+      if (!this._config || !this._hass) return;
+      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.addEventListener("value-changed", (e) => {
+          e.stopPropagation();
+          const value = { ...e.detail.value }, was = { ...DEFAULTS, ...this._config };
+          /* A new layout starts with its own rows */
+          if (value.layout !== was.layout) delete value.rows;
+          /* Home Assistant sends nothing for an emptied field */
+          value.name = value.name || "";
+          if (value.name === this._place()) delete value.name;
+          this._config = tidy(value);
+          this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+          this._render();
+        });
+        this.append(this._form);
+      }
+      const key = `${lang} ${this._config.layout || DEFAULTS.layout}`;
+      if (key !== this._made) {
+        const E = EDITOR[lang], X = TEXTS[lang];
+        /* The sections that are open at the start stay the same for the whole visit */
+        this._start = this._start || { rate_entity: this._config.rate_entity, daily_entity: this._config.daily_entity };
+        this._made = key;
+        this._form.schema = editorSchema(E, X, { layout: this._config.layout, ...this._start });
+        this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
+        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+      }
+      this._form.hass = this._hass;
+      const data = { ...DEFAULTS, ...this._config };
+      this._form.data = { ...data, name: data.name === undefined ? this._place() : data.name || "", rows: rowsOf(data), window: String(data.window), texts: data.texts || {} };
+    }
+  }
+
+  /* Home Assistant 2026.6 and later: offered in the card picker when you choose a rain sensor */
+  function suggestion(hass, id) {
+    const s = hass.states[id], found = findSensors(hass, id);
+    if (!s || !/^(sensor|binary_sensor)\./.test(id) || !Object.values(found).includes(id)) return null;
+    return { config: { type: `custom:${TAG}`, ...found } };
+  }
+
+  MaiHaRainCard.lib = { VERSION, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ROWS, WINDOWS, ENTITY, ENTITIES, DEFAULTS, ROW_DEFAULTS, toMm, levelOf, force, rainAlert, bins, amount, spell, asSteps, read, pickWindow, findSensors, dayStart, dayNumber, parts, inkOn, editorSchema, tidy, suggestion, Water, Rain };
+
+  if (!customElements.get(TAG)) {
+    customElements.define(TAG, MaiHaRainCard);
+    customElements.define(`${TAG}-editor`, MaiHaRainCardEditor);
+    window.customCards = window.customCards || [];
+    window.customCards.push({
+      type: TAG, name: "mAI HA Rain Card", preview: true,
+      description: "Your rain as moving water: every drop makes a wave, every total adds a layer.",
+      documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/rain/README.md",
+      getEntitySuggestion: suggestion,
+    });
+    console.info(`%c mAI HA Rain Card %c ${VERSION} `, "background:#6fdcf0;color:#0a2a36", "background:#0a2a36;color:#fff");
+  }
+}
+
+/*
+ * mAI HA Lightning Card
+ * The storm around your home, drawn from two numbers: strikes and distance. For Home Assistant.
+ * No dependencies, no build step: this file is the source.
+ *
+ * Testing project, built with AI. See the README.
+ */
+{
+  const VERSION = "0.1.0";
+  const TAG = "mai-ha-lightning-card";
+  const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
+
+  /* ------------------------------------------------------------------ */
+  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* ------------------------------------------------------------------ */
+  const TEXTS = {
+    en: {
+      storm_close: "Storm very close",
+      storm_coming: "Storm coming closer",
+      storm_leaving: "Storm moving away",
+      storm_area: "Storm in the area",
+      storm_over: "Storm over",
+      quiet: "No lightning",
+      offline: "No data",
+      detail_count: "{last30} in 30 minutes",
+      detail_thunder: "Thunder {thunder} later",
+      detail_far: "Thunder too far to hear",
+      detail_last_today: "Last strike at {last}",
+      detail_last: "Last storm {date}",
+      detail_none: "Nothing measured so far",
+      detail_offline: "The sensor is not answering",
+      now_ago: "{min} min ago",
+      now_just: "just now",
+      now_storm: "in this storm",
+      now_today: "today",
+      now_quiet: "without storms",
+      strikes_one: "{n} strike",
+      strikes_many: "{n} strikes",
+      chart_90: "Last hour and a half",
+      chart_hours: "Last {hours} hours",
+      chart_days: "Storm days: {days}",
+      drift_in: "Toward you, {speed}",
+      drift_out: "Moving away, {speed}",
+      period_30: "Last 30 days",
+      period_90: "Last 3 months",
+      period_365: "Last 12 months",
+      axis_60: "1 hour ago",
+      axis_30: "30 min",
+      axis_now: "Now",
+      axis_today: "Today",
+      field_last30: "Last 30 min",
+      field_today: "Strikes today",
+      field_closest: "Closest today",
+      field_thunder: "Thunder",
+      field_speed: "Speed",
+      field_arrival: "Here around",
+      field_last: "Last strike",
+      field_year: "{period}",
+      field_days: "Storm days",
+      field_peak_day: "Stormiest day",
+      field_year_closest: "Closest",
+      thunder_far: "Too far",
+      alert_far: "Keep an eye on it",
+      alert_near: "Get ready to go inside",
+      alert_close: "Stay inside",
+      alert_clear: "All clear",
+      alert_arrival: "Here around {arrival}",
+      alert_wait: "Clear in {wait} min",
+      alert_clear_msg: "30 min without a close strike",
+      line_quiet: "{days} since the last storm",
+      no_sensor: "Choose the strikes sensor and the distance sensor in the card settings",
+    },
+    it: {
+      storm_close: "Temporale vicinissimo",
+      storm_coming: "Temporale in arrivo",
+      storm_leaving: "Il temporale si allontana",
+      storm_area: "Temporale in zona",
+      storm_over: "Temporale finito",
+      quiet: "Nessun fulmine",
+      offline: "Nessun dato",
+      detail_count: "{last30} in 30 minuti",
+      detail_thunder: "Tuono dopo {thunder}",
+      detail_far: "Tuono troppo lontano",
+      detail_last_today: "Ultimo fulmine alle {last}",
+      detail_last: "Ultimo temporale il {date}",
+      detail_none: "Nessuna misura finora",
+      detail_offline: "Il sensore non risponde",
+      now_ago: "{min} min fa",
+      now_just: "adesso",
+      now_storm: "in questo temporale",
+      now_today: "oggi",
+      now_quiet: "senza temporali",
+      strikes_one: "{n} fulmine",
+      strikes_many: "{n} fulmini",
+      chart_90: "Ultima ora e mezza",
+      chart_hours: "Ultime {hours} ore",
+      chart_days: "Giorni di temporale: {days}",
+      drift_in: "Verso di te, {speed}",
+      drift_out: "Si allontana, {speed}",
+      period_30: "Ultimi 30 giorni",
+      period_90: "Ultimi 3 mesi",
+      period_365: "Ultimi 12 mesi",
+      axis_60: "1 ora fa",
+      axis_30: "30 min",
+      axis_now: "Ora",
+      axis_today: "Oggi",
+      field_last30: "Ultimi 30 min",
+      field_today: "Fulmini oggi",
+      field_closest: "Più vicino oggi",
+      field_thunder: "Tuono",
+      field_speed: "Velocità",
+      field_arrival: "Qui verso le",
+      field_last: "Ultimo fulmine",
+      field_year: "{period}",
+      field_days: "Giorni di temporale",
+      field_peak_day: "Giorno peggiore",
+      field_year_closest: "Più vicino",
+      thunder_far: "Troppo lontano",
+      alert_far: "Tienilo d'occhio",
+      alert_near: "Preparati a rientrare",
+      alert_close: "Resta al chiuso",
+      alert_clear: "Via libera",
+      alert_arrival: "Qui verso le {arrival}",
+      alert_wait: "Via libera tra {wait} min",
+      alert_clear_msg: "30 min senza fulmini vicini",
+      line_quiet: "{days} dall'ultimo temporale",
+      no_sensor: "Scegli il sensore dei fulmini e quello della distanza nelle impostazioni della card",
+    },
+  };
+
+  const TEXT_GROUPS = {
+    storm: ["storm_close", "storm_coming", "storm_leaving", "storm_area", "storm_over", "quiet", "offline", "detail_count", "detail_thunder", "detail_far", "detail_last_today", "detail_last", "detail_none",
+      "detail_offline", "now_ago", "now_just", "now_storm", "now_today", "now_quiet", "strikes_one", "strikes_many", "drift_in", "drift_out", "line_quiet"],
+    values: ["field_last30", "field_today", "field_closest", "field_thunder", "thunder_far", "field_speed", "field_arrival", "field_last", "field_year", "field_days", "field_peak_day", "field_year_closest",
+      "chart_90", "chart_hours", "chart_days", "period_30", "period_90", "period_365", "axis_60", "axis_30", "axis_now", "axis_today"],
+    alert: ["alert_far", "alert_near", "alert_close", "alert_clear", "alert_arrival", "alert_wait", "alert_clear_msg"],
+  };
+
+  /* Labels used in the visual editor */
+  const EDITOR = {
+    en: {
+      name: "Title (empty = no title)", language: "Language", units: "Units", auto: "Same as Home Assistant", km: "Kilometers", mi: "Miles",
+      strikes_entity: "Number of strikes", distance_entity: "Distance of the last strike", time_entity: "Time of the last strike (optional)",
+      look: "Look", soft: "Soft", flat: "Flat", line: "Line", stripes: "Stripes",
+      layout: "Layout", both: "Horizon and hanging bolts", horizon: "Horizon only", bolts: "Hanging bolts only",
+      light: "Light", sun: "Follow the sun", day: "Always day", sunset: "Always sunset", night: "Always night",
+      motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None",
+      quiet: "When there is no storm", card: "Whole card, with the last months", row: "One line", hidden: "Hide the card",
+      show_header: "Show title and time", fields: "Values during a storm", quiet_fields: "Values on quiet days",
+      alert: "Show a bar on top", alert_from: "Show it", any: "With every storm", near: "From 20 km", close: "From 10 km",
+      _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Bar on top", _t_storm: "Storm texts", _t_values: "Names of the values", _t_alert: "Bar texts", _default: "Default",
+      f_year: "Strikes, last 12 months", f_year_closest: "Closest, last 12 months",
+    },
+    it: {
+      name: "Titolo (vuoto = nessun titolo)", language: "Lingua", units: "Unità", auto: "Come Home Assistant", km: "Chilometri", mi: "Miglia",
+      strikes_entity: "Numero di fulmini", distance_entity: "Distanza dell'ultimo fulmine", time_entity: "Ora dell'ultimo fulmine (facoltativa)",
+      look: "Aspetto", soft: "Morbido", flat: "Piatto", line: "Linea", stripes: "Strisce",
+      layout: "Disposizione", both: "Orizzonte e fulmini appesi", horizon: "Solo orizzonte", bolts: "Solo fulmini appesi",
+      light: "Luce", sun: "Segui il sole", day: "Sempre giorno", sunset: "Sempre tramonto", night: "Sempre notte",
+      motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno",
+      quiet: "Quando non c'è temporale", card: "Card intera, con gli ultimi mesi", row: "Una riga", hidden: "Nascondi la card",
+      show_header: "Mostra titolo e ora", fields: "Valori durante il temporale", quiet_fields: "Valori nei giorni tranquilli",
+      alert: "Mostra una barra in alto", alert_from: "Mostrala", any: "A ogni temporale", near: "Da 20 km", close: "Da 10 km",
+      _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra in alto", _t_storm: "Testi temporale", _t_values: "Nomi dei valori", _t_alert: "Testi barra", _default: "Predefinito",
+      f_year: "Fulmini, ultimi 12 mesi", f_year_closest: "Più vicino, ultimi 12 mesi",
+    },
+  };
+
+  const OPTIONS = {
+    language: ["auto", "en", "it"],
+    units: ["auto", "km", "mi"],
+    look: ["soft", "flat", "line", "stripes"],
+    layout: ["both", "horizon", "bolts"],
+    light: ["sun", "day", "sunset", "night"],
+    motion: ["full", "calm", "still"],
+    quiet: ["card", "row", "hidden"],
+    alert_from: ["any", "near", "close"],
+  };
+  const FIELDS = ["last30", "today", "closest", "thunder", "speed", "arrival", "last", "year", "days", "peak_day", "year_closest"];
+  const ENTITIES = ["strikes_entity", "distance_entity", "time_entity"];
+  /* The sensor that opens when you tap a value */
+  const ENTITY = { closest: "distance_entity", thunder: "distance_entity", speed: "distance_entity", arrival: "distance_entity", year_closest: "distance_entity", last: "time_entity" };
+
+  const DEFAULTS = {
+    language: "auto", units: "auto", look: "soft", layout: "both", light: "sun", motion: "full", quiet: "card", show_header: true,
+    fields: ["last30", "today", "closest"], quiet_fields: ["year", "peak_day", "year_closest"],
+    alert: false, alert_from: "any",
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Small helpers                                                       */
+  /* ------------------------------------------------------------------ */
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = (k) => { const c = clamp(k); return c * c * (3 - 2 * c); };
+  const n1 = (v) => Math.round(v * 10) / 10;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const put = (node, html) => { if (node._html !== html) { node._html = html; node.innerHTML = html; } };
+  const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `#${A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, "0")).join("")}`; };
+  const rgba = (c, a) => `rgba(${hex(c).join(",")},${clamp(a).toFixed(3)})`;
+  /* Value from a table of pairs, [[0, 10], [5, 30]] */
+  const table = (l, v) => { let i = 1; while (i < l.length - 1 && l[i][0] < v) i++; const [a, u] = l[i - 1], [b, w] = l[i]; return lerp(u, w, clamp((v - a) / (b - a))); };
+  /* Color from a table of pairs, [[0, "#ffffff"], [60, "#000000"]] */
+  const along = (l, v) => { let i = 1; while (i < l.length - 1 && l[i][0] < v) i++; const [a, u] = l[i - 1], [b, w] = l[i]; return mix(u, w, (v - a) / (b - a)); };
+  const brightness = (c) => { const [r, g, b] = hex(c).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+
+  /* ---- Time in the Home Assistant time zone ---- */
+  const FORMATS = {};
+  function parts(ms, tz) {
+    const f = FORMATS[tz] || (FORMATS[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }));
+    return Object.fromEntries(f.formatToParts(ms).filter((p) => p.type !== "literal").map((p) => [p.type, +p.value]));
+  }
+  /* Clock time to milliseconds. Days are allowed to run over: day 0 is the last day of the month before. */
+  function wallTime(y, m, d, h, tz) {
+    const guess = Date.UTC(y, m - 1, d, h), off = (t) => { const p = parts(t, tz); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t; };
+    const once = guess - off(guess);
+    return guess - off(once);
+  }
+  /* Does this language write 10 PM or 22? Asked once per language. */
+  const TWELVE = new Map();
+  const twelve = (lang) => {
+    if (!TWELVE.has(lang)) TWELVE.set(lang, new Date(2023, 0, 1, 22).toLocaleString(lang).includes("10"));
+    return TWELVE.get(lang);
+  };
+  const dayStart = (ms, tz, add = 0) => { const p = parts(ms, tz); return wallTime(p.year, p.month, p.day + add, 0, tz); };
+  const dayNumber = (ms, tz) => { const p = parts(ms, tz); return Math.round(Date.UTC(p.year, p.month - 1, p.day) / DAY); };
+
+  /* How high the sun is, in degrees. Good to about half a degree, plenty for the color of a sky. */
+  function sunHeight(ms, lat, lon) {
+    const R = Math.PI / 180, d = ms / DAY - 10957.5, a = (357.529 + 0.98560028 * d) * R, L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(a) + 0.02 * Math.sin(2 * a)) * R, e = 23.439 * R;
+    const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), h = ((280.46062 + 360.98564737 * d + lon) % 360) * R - ra;
+    return Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(h)) / R;
+  }
+  /* Light of the scene: -60 at midday, 0 in the evening, 70 at sunset, 110 at night */
+  const lightOf = (height) => table([[-90, 110], [-7, 110], [0, 70], [11, 0], [28, -60], [90, -60]], height);
+  const LIGHTS = { day: -60, sunset: 62, night: 110 };
+
+  /* ------------------------------------------------------------------ */
+  /* The storm, out of two numbers                                       */
+  /* ------------------------------------------------------------------ */
+  /* Close means 10 km. After a close strike the danger lasts 30 minutes. */
+  const CLOSE = 10, NEAR = 20, WAIT = 30, OVER = 180;
+
+  const toKm = (v, unit = "") => v * ({ mi: 1.609344, m: 0.001, ft: 0.0003048, yd: 0.0009144, nmi: 1.852 }[unit.toLowerCase()] || 1);
+
+  /* Strikes between two readings of the counter. A much lower reading means that it started again from zero, as Ecowitt does at midnight. */
+  const rise = (was, is) => (was === null || is === was ? 0 : is > was ? is - was : is < was * 0.9 ? is : 0);
+  const valueAt = (list, t) => { let v = null; for (const q of list) { if (q.t > t) break; v = q.v; } return v; };
+  /* History of the counter and of the distance, as a list of strikes { t, n, km }. The distance can arrive a moment after the counter. */
+  function toStrikes(count, distance) {
+    const out = [];
+    let was = null;
+    for (const q of count) {
+      if (q.v === null) continue;
+      const n = rise(was, q.v);
+      if (n > 0) out.push({ t: q.t, n, km: valueAt(distance, q.t + 3e3) });
+      was = q.v;
+    }
+    return out;
+  }
+  const total = (list) => list.reduce((a, s) => a + s.n, 0);
+  const nearest = (list) => { const l = list.filter((s) => s.km !== null).map((s) => s.km); return l.length ? Math.min(...l) : null; };
+
+  /* Is it coming closer, and how fast? A straight line through the distances of the last 40 minutes, where recent strikes count more.
+     With too few strikes, or distances all over the place, it says nothing. */
+  function drift(strikes, now) {
+    const p = strikes.filter((s) => s.km !== null && now - s.t < 40 * MIN).map((s) => ({ x: (s.t - now) / MIN, y: s.km })), none = { trend: 0, speed: null, arrival: null }, n = p.length;
+    if (n < 3 || p[n - 1].x - p[0].x < 8) return none;
+    p.forEach((q) => (q.w = Math.pow(0.5, -q.x / 11)));
+    const W = p.reduce((a, q) => a + q.w, 0), many = (W * W) / p.reduce((a, q) => a + q.w * q.w, 0), mean = (k) => p.reduce((a, q) => a + q.w * q[k], 0) / W, x = mean("x"), y = mean("y");
+    const wide = p.reduce((a, q) => a + q.w * (q.x - x) ** 2, 0) / W, slope = p.reduce((a, q) => a + q.w * (q.x - x) * (q.y - y), 0) / W / wide, here = y - slope * x;
+    const miss = p.reduce((a, q) => a + q.w * (q.y - here - slope * q.x) ** 2, 0) / W, error = Math.sqrt(miss / wide / Math.max(1, many - 2)), speed = Math.abs(slope) * 60, sure = Math.abs(slope) / Math.max(error, 1e-6);
+    if (speed < 5 || sure < 1.8) return none;
+    const trend = slope < 0 ? 1 : -1, clear = n >= 4 && sure > 2.6 && speed <= 120, minutes = here / Math.abs(slope);
+    return { trend, speed: clear ? speed : null, arrival: clear && trend > 0 && here > CLOSE && minutes <= 120 ? now + minutes * MIN : null };
+  }
+
+  /* What is going on. `last` is the last strike that is known, `exact` tells if its time is known or only its day. */
+  function read({ now, strikes, days = [], time = null, midnight = now - DAY }) {
+    let last = strikes.length ? strikes[strikes.length - 1] : null, exact = true;
+    if (time !== null && (!last || time > last.t + HOUR)) last = { t: time, n: 0, km: null };
+    const day = [...days].reverse().find((d) => d.n > 0);
+    if (!last && day) { last = { t: day.t + DAY / 2, n: day.n, km: null }; exact = false; }
+    const ago = (s) => Math.max(0, now - s.t) / MIN, since = last ? ago(last) : Infinity, recent = strikes.filter((s) => ago(s) < WAIT), active = exact && since < WAIT;
+    /* This storm, or the last one: strikes with less than an hour between them */
+    let i = strikes.length - 1;
+    while (i > 0 && strikes[i].t - strikes[i - 1].t <= HOUR) i--;
+    const own = i >= 0 ? strikes.slice(i) : [], storm = own.length ? { start: own[0].t, end: own[own.length - 1].t, n: total(own), km: nearest(own) } : null;
+    const near = own.filter((s) => s.km !== null && s.km <= CLOSE).pop(), wait = near ? WAIT - ago(near) : 0, today = strikes.filter((s) => s.t >= midnight), way = active ? drift(strikes, now) : { trend: 0, speed: null, arrival: null };
+    return { now, last, exact, since, active, over: exact && !active && since < OVER, storm, last30: total(recent), today: total(today), closest: nearest(today), wait: Math.max(0, wait), clear: !!near && wait <= 0 && wait > -WAIT, ...way };
+  }
+  const titleOf = (m) => (m.active ? (m.last.km !== null && m.last.km <= CLOSE ? "storm_close" : m.trend > 0 ? "storm_coming" : m.trend < 0 ? "storm_leaving" : "storm_area") : m.over ? "storm_over" : "quiet");
+  /* Seconds between the flash and the thunder. Beyond some 16 km nobody hears it. */
+  const thunder = (km) => (km === null || km > 16 ? null : Math.round(km * 2.915));
+
+  /* Bar on top: neutral, amber within 20 km, red for 30 minutes after a strike within 10 km, then green once nothing strikes within 20 km */
+  const BARS = { far: ["#3b4a63", "#ffffff"], near: ["#f6b024", "#2a1d00"], close: ["#cf3520", "#ffffff"], clear: ["#1f7a4d", "#ffffff"] };
+  function stormBar(c, m) {
+    if (!c.alert) return null;
+    const near = m.active && m.last.km !== null && m.last.km <= NEAR, key = m.wait > 0 ? "close" : near ? (m.trend < 0 ? "far" : "near") : m.clear ? "clear" : m.active ? "far" : null, from = { any: ["far", "near", "close", "clear"], near: ["near", "close", "clear"], close: ["close", "clear"] }[c.alert_from] || [];
+    return key && from.includes(key) ? { key, bg: BARS[key][0], ink: BARS[key][1] } : null;
+  }
+
+  /* The distance sensor keeps its value until the next strike. So the lowest value of a day, or of an hour, can still be the one of the storm before.
+     `rows` are hours in order, { t, n, min, max }. An hour without strikes tells which value was waiting there. */
+  function closestOf(rows) {
+    let best = null;
+    rows.forEach((r, i) => {
+      if (!(r.n > 0) || r.min === null) return;
+      const before = rows[i - 1], after = rows[i + 1], held = before && r.t - before.t <= 1.5 * HOUR && !(before.n > 0) ? before.max : null;
+      let km = r.min;
+      if (held !== null && Math.abs(r.min - held) < 0.05 && r.max > held + 0.05) km = after && !(after.n > 0) && after.min !== null && after.t - r.t <= 1.5 * HOUR ? Math.min(r.max, after.min) : r.max;
+      best = best === null ? km : Math.min(best, km);
+    });
+    return best;
+  }
+
+  /* Sensors by name. One device at a time, the one that has both; Ecowitt counts in "strikes" and comes first. `near` asks for the device of a given sensor. */
+  function findSensors(hass, near) {
+    const text = (s) => `${s.entity_id} ${(s.attributes || {}).friendly_name || ""}`.toLowerCase().replace(/[_-]/g, " "), of = (s, k) => String((s.attributes || {})[k] || "").toLowerCase();
+    const list = Object.values((hass && hass.states) || {}).filter((s) => s.entity_id.startsWith("sensor.") && /lightning|thunder|fulmin/.test(text(s)) && !/batter|signal|azimuth|energy/.test(text(s) + of(s, "device_class")));
+    const is = {
+      time_entity: (s) => of(s, "device_class") === "timestamp",
+      distance_entity: (s) => of(s, "device_class") === "distance" || (/distan/.test(text(s)) && /^(km|mi|m)$/.test(of(s, "unit_of_measurement"))),
+      strikes_entity: (s) => of(s, "unit_of_measurement") === "strikes" || (/total/.test(of(s, "state_class")) || /count|number|strikes|numero|fulmini/.test(text(s))),
+    };
+    const device = (s) => (((hass && hass.entities) || {})[s.entity_id] || {}).device_id || s.entity_id.split(".")[1].split("_")[0], groups = {};
+    for (const s of list) (groups[device(s)] = groups[device(s)] || []).push(s);
+    const pick = (l) => { const out = {}; for (const k of ["time_entity", "distance_entity", "strikes_entity"]) { const s = l.find((q) => !Object.values(out).includes(q.entity_id) && is[k](q)); if (s) out[k] = s.entity_id; } return out; };
+    const score = (o) => (o.strikes_entity && o.distance_entity ? 4 : 0) + (o.strikes_entity && of(hass.states[o.strikes_entity], "unit_of_measurement") === "strikes" ? 2 : 0) + (o.time_entity ? 1 : 0);
+    const own = Object.values(groups).filter((l) => l.some((s) => s.entity_id === near)), best = (own.length ? own : Object.values(groups)).map(pick).sort((a, b) => score(b) - score(a))[0] || {};
+    return Object.fromEntries(ENTITIES.filter((k) => best[k]).map((k) => [k, best[k]]));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Drawing. Every look has a landscape and a chart, and they share     */
+  /* these shapes. W is the width of the card that is being drawn, UP    */
+  /* the room above the picture when the title needs a second line.      */
+  /* ------------------------------------------------------------------ */
+  const TAU = Math.PI * 2, HY = 192, SCENE = 308;
+  let W = 400, UP = 0;
+  /* Distance to pixels. On the ground: far strikes sit at the horizon, close ones at our feet. In the sky: far clouds hang low over the horizon. */
+  const GROUND = [[0, 88], [5, 72], [10, 53], [20, 31], [30, 17], [40, 7], [70, 0]], SKY = [[0, 150], [5, 104], [10, 76], [20, 45], [30, 27], [40, 14], [70, 3]];
+  const onGround = (km) => HY + table(GROUND, km), inClouds = (km) => HY - table(SKY, km), LAYERS = [40, 30, 20, 10, 5];
+  /* A bolt starts inside its cloud, but never behind the title */
+  const fromCloud = (km) => Math.max(94, inClouds(km) - 5);
+  const layerOf = (km) => (km > 30 ? 0 : km > 20 ? 1 : km > 10 ? 2 : km > 5 ? 3 : 4);
+  /* The last hour goes from left to right, the house stands after "now" */
+  const nowX = () => W - 78, hourX = (minutes) => nowX() - (minutes / 60) * (nowX() - 40);
+
+  const shade = (g, x0, y0, x1, y1, stops) => { const q = g.createLinearGradient(x0, y0, x1, y1); for (const [k, c] of stops) q.addColorStop(clamp(k), c); return q; };
+  const disc = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); g.fill(); };
+  const glow = (g, x, y, r, c, a, flat = 1) => { if (r <= 0 || a <= 0.005) return; g.save(); g.translate(x, y); g.scale(1, flat); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, rgba(c, a)); q.addColorStop(0.35, rgba(c, a * 0.42)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
+  const poly = (g, p, c, w, dash = []) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.setLineDash(dash); g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.setLineDash([]); };
+  /* The first part of a line, k from 0 to 1 */
+  const part = (p, k) => { if (k >= 1) return p; const n = (p.length - 1) * k, i = Math.floor(n), f = n - i, q = p.slice(0, i + 1); if (p[i + 1]) q.push([lerp(p[i][0], p[i + 1][0], f), lerp(p[i][1], p[i + 1][1], f)]); return q; };
+  /* No stars behind the words, where they look like dirt */
+  const stars = (g, n, a, h) => { for (let i = 0; i < n; i++) if (hash(i + 3) * h > 92 || (hash(i) * W > 225 && hash(i) * W < W - 110)) disc(g, hash(i) * W, hash(i + 3) * h, hash(i + 7) > 0.88 ? 1.25 : 0.75, rgba("#ffffff", a * (0.3 + 0.7 * hash(i + 9)))); };
+  const house = (g, x, y, s, wall, light, warm) => {
+    g.fillStyle = wall; g.beginPath(); g.moveTo(x - 13 * s, y); g.lineTo(x - 13 * s, y - 13 * s); g.lineTo(x - 16 * s, y - 13 * s); g.lineTo(x, y - 25 * s); g.lineTo(x + 6 * s, y - 20.4 * s); g.lineTo(x + 6 * s, y - 25 * s); g.lineTo(x + 10 * s, y - 25 * s); g.lineTo(x + 10 * s, y - 17.4 * s); g.lineTo(x + 16 * s, y - 13 * s); g.lineTo(x + 13 * s, y - 13 * s); g.lineTo(x + 13 * s, y); g.fill();
+    if (warm) glow(g, x, y - 7 * s, 26 * s, light, 0.5 * warm);
+    g.fillStyle = light; g.fillRect(x - 8.5 * s, y - 10.5 * s, 6 * s, 6 * s); g.fillRect(x + 2.5 * s, y - 10.5 * s, 6 * s, 6 * s);
+  };
+
+  /* A row of round cloud bellies that drifts and starts again */
+  const bumps = (seed, a, b) => { const l = []; let x = 0, i = 0; while (x < 2600) { const w = lerp(a, b, hash(seed * 37 + i)); l.push([x + w / 2, w]); x += w * 0.76; i++; } return { l, long: x }; };
+  /* `from`: where it starts to show, because the next cloud covers everything above */
+  const belly = (B, y, k, shift, from = -90) => { const p = new Path2D(); p.rect(-20, from, W + 40, Math.max(0, y - from)); for (const [q, w] of B.l) { const x = (((q + shift) % B.long) + B.long) % B.long - 90; if (x > W + 80 || x < -80) continue; p.moveTo(x + w / 2 + 1, y - 1); p.ellipse(x, y - 1, w / 2 + 1, w * k, 0, 0, Math.PI); p.closePath(); } return p; };
+  /* Height of a row of clouds: st goes from 0, all gone, to 1, all in place. The first one comes first and leaves last. */
+  const row = (k, st) => lerp(-50, inClouds(LAYERS[k]), ease(st * 1.3 - (4 - k) * 0.075)), above = (k, st) => (k < 4 ? row(k + 1, st) - 3 : -90);
+  const ridge = (y, a, f, s) => (x) => y - a * (0.62 * Math.sin(x * f + s) + 0.38 * Math.sin(x * f * 2.3 + s * 2.1));
+  const land = (fn, h) => { const p = new Path2D(); p.moveTo(-10, h + 10); for (let x = -10; x <= W + 15; x += 5) p.lineTo(x, fn(x)); p.lineTo(W + 15, h + 10); p.closePath(); return p; };
+  const HILLS = [[40, 1.6, 0.05, 1], [30, 2.4, 0.036, 2.4], [20, 3.6, 0.026, 4.1], [10, 5, 0.018, 0.6], [5, 5.5, 0.012, 3.3]].map(([km, a, f, s]) => ridge(onGround(km), a, f, s));
+  /* The hill we live on, always under the house on the right */
+  const home = (x) => SCENE - 22 - 20 * ease((x - W + 250) / 230) - 2 * Math.sin((x - W + 400) * 0.02);
+
+  /* A strike stands on the first hill that would not cover its mark, or in front of our own hill. -1: older than an hour. */
+  const place = (s) => { s.x = hourX(s.age); if (s.age > 62) return (s.layer = -1); const y = onGround(s.km) + 3; let k = layerOf(s.km); while (k < 4 && y > HILLS[k + 1](s.x)) k++; return (s.layer = y > home(s.x) ? 5 : k); };
+
+  /* Zigzag with clean corners from the cloud to the ground, and a branch of it */
+  const zigzag = (seed, x0, y0, x1, y1) => { const L = Math.max(4, y1 - y0), n = Math.round(clamp(L / 21, 3, 7)), amp = clamp(L * 0.085, 2.4, 11), s = hash(seed * 3.7) < 0.5 ? 1 : -1, p = [[x0, y0]]; for (let i = 1; i < n; i++) { const k = i / n + (hash(seed + i * 7) - 0.5) * (0.36 / n); p.push([lerp(x0, x1, k) + s * (i % 2 ? 1 : -1) * amp * lerp(0.65, 1.15, hash(seed + i * 3)), y0 + L * k]); } p.push([x1, y1]); return p; };
+  const twig = (p) => { const i = Math.max(1, Math.floor(p.length * 0.42)), a = p[i], b = p[p.length - 1], L = (b[1] - p[0][1]) * 0.34, d = a[0] > (p[i - 1] || a)[0] ? 1 : -1; return [a, [a[0] + d * L * 0.42, a[1] + L * 0.34], [a[0] + d * L * 0.3, a[1] + L * 0.52], [a[0] + d * L * 0.72, a[1] + L]]; };
+  /* Hanging bolt as one line, with the little step back that makes it read as lightning */
+  const jag = (x, y0, y1, a, step) => { const L = y1 - y0, n = Math.max(1, Math.round(L / step)), p = [[x + a * 0.6, y0]]; for (let i = 1; i < n; i++) { const y = y0 + (L * i) / n; p.push([x - a, y + 2.4], [x + a * 0.95, y - 2.4]); } p.push([x, y1]); return p; };
+  /* Solid bolt: slanted pieces with a notch between them and a sharp tip */
+  const solid = (g, x, y0, y1, w, c, pieces) => { const L = y1 - y0, n = pieces || clamp(Math.round(L / 34), 1, 5); if (L <= 0) return; g.fillStyle = c; g.beginPath(); for (let i = 0; i < n; i++) { const end = i === n - 1, wa = w * (1 - (i / n) * 0.55), wb = end ? 0.3 : w * (1 - ((i + 1) / n) * 0.55), oa = wa * 0.4, ob = end ? 0 : -wb * 0.4, ya = y0 + (L * i) / n - (i ? w * 0.42 : 0), yb = y0 + (L * (i + 1)) / n + (end ? 0 : w * 0.42); g.moveTo(x + oa - wa / 2, ya); g.lineTo(x + oa + wa / 2, ya); g.lineTo(x + ob + wb / 2, yb); g.lineTo(x + ob - wb / 2, yb); g.closePath(); } g.fill(); };
+  /* What stays after a strike: a straight trace that fades upward, taller when it was closer */
+  const stem = (g, x, y, h, c, a, w) => { if (a <= 0.02) return; g.fillStyle = shade(g, 0, y - h, 0, y, [[0, rgba(c, 0)], [1, rgba(c, a)]]); g.fillRect(x - w / 2, y - h, w, h); };
+  const stemOf = (km) => table(SKY, km) * 0.55 + table(GROUND, km) * 0.5;
+
+  /* Light after a strike, q seconds after it. The bolt flickers once, the sky only fades: never more than three flashes in a second. */
+  const flicker = (q) => (q < 0 ? 0 : q < 0.1 ? 0.35 : q < 0.17 ? 1 : q < 0.23 ? 0.5 : q < 0.32 ? 0.95 : Math.exp(-(q - 0.32) * 2.6));
+  const softly = (q) => (q < 0 ? 0 : q < 0.5 ? ease(q / 0.5) : Math.exp(-(q - 0.5) * 1.6));
+  const afterglow = (q) => (q < 0.08 ? 0 : q < 0.14 ? (q - 0.08) / 0.06 : Math.exp(-(q - 0.14) * 2.4));
+
+  /* What moves: the clouds, the flash of new strikes, the bolts that grow. `still` jumps straight to the end. */
+  class Air {
+    constructor() { this.t = 0; this.cover = null; this.clear(); }
+    clear() { this.marks = new Map(); this.slots = new Map(); this.edge = null; this.mode = ""; }
+    step(dt, v, { still, calm }) {
+      this.t += dt; this.calm = calm;
+      let busy = false;
+      const fast = (k) => (still ? 1 : 1 - Math.exp(-dt * k)), go = (from, to, k, near) => { const n = lerp(from, to, fast(k)); if (Math.abs(n - to) <= near) return to; busy = true; return n; };
+      /* Clouds roll in within some seconds when a storm begins */
+      this.cover = this.cover === null || still ? v.cover : go(this.cover, v.cover, 0.9, 0.004);
+      /* The last strike stays lit, a bit weaker as time goes by. When a new one comes, it leaves only its trace. */
+      const ids = new Set();
+      for (const s of v.marks) {
+        ids.add(s.id);
+        const to = s === v.newest ? lerp(0.95, 0.4, clamp(s.age / WAIT)) * (1 - ease((s.age - WAIT) / 10)) : 0;
+        let q = this.marks.get(s.id);
+        if (!q) this.marks.set(s.id, (q = { hold: s.fresh && !still ? 0 : to, born: [], fresh: !!s.fresh && !still }));
+        if (s.fresh > (q.n || 0)) { q.n = s.fresh; if (!still) for (let i = 0; i < Math.min(3, s.flashes); i++) q.born.push(this.t + 0.3 + i * 0.85); }
+        q.born = q.born.filter((b) => this.t - b < 4);
+        if (q.born.length) busy = true;
+        /* The bolt that stays lit takes over once it has struck */
+        if (!q.born.length || this.t - q.born[q.born.length - 1] > 0.3) q.hold = go(q.hold, to, 2.6, 0.01);
+      }
+      for (const id of [...this.marks.keys()]) if (!ids.has(id)) this.marks.delete(id);
+      const c = v.chart;
+      if (c) {
+        if (this.mode !== c.mode) { this.mode = c.mode; this.slots.clear(); this.edge = null; }
+        const keep = new Set();
+        for (const s of c.slots) {
+          keep.add(s.id);
+          let q = this.slots.get(s.id);
+          if (!q) this.slots.set(s.id, (q = { y: s.fresh && !still ? c.top : s.y, pop: 0, n: 0 }));
+          /* The chart waits for the flash in the landscape */
+          if (s.fresh > q.n) { q.n = s.fresh; if (!still) q.wait = this.t + 0.3; }
+          if (q.wait) { if (this.t < q.wait) { busy = true; continue; } q.wait = 0; q.pop = 1; }
+          q.y = go(q.y, s.y, 13, 0.4); q.pop = go(q.pop, 0, 2.4, 0.02);
+        }
+        for (const id of [...this.slots.keys()]) if (!keep.has(id)) this.slots.delete(id);
+        if (c.edge) { if (!this.edge || this.edge.length !== c.edge.length) this.edge = c.edge.slice(); else for (let i = 0; i < c.edge.length; i++) this.edge[i] = go(this.edge[i], c.edge[i], 2.6, 0.3); }
+      }
+      this.busy = busy;
+    }
+    /* Every flash of a strike that is running, and how bright its lasting bolt is */
+    flashes(s) { const q = this.marks.get(s.id), on = this.calm ? softly : flicker; return q.born.map((b, i) => ({ q: this.t - b, a: on(this.t - b), sky: this.calm ? softly(this.t - b) * 0.5 : afterglow(this.t - b), dx: i === q.born.length - 1 ? 0 : -14 - hash(s.seed + i * 5) * 56 })); }
+    hold(s) { return this.marks.get(s.id).hold; }
+    /* The mark on the ground comes with the bolt, not before it */
+    struck(s) { const q = this.marks.get(s.id); return !(q.fresh && q.born.length && this.t < q.born[0] + 0.1); }
+    /* The strongest light of the moment, for a cloud that lights up */
+    light(v, from = 0) { let a = 0; for (const s of v.marks) if (layerOf(s.km) >= from) for (const f of this.flashes(s)) a = Math.max(a, f.sky); return a; }
+    slot(s) { return this.slots.get(s.id) || { y: s.y, pop: 0 }; }
+  }
+
+  const LOOKS = {};
+  const byDistance = (km, close, near, far) => (km !== null && km <= CLOSE ? close : km !== null && km <= NEAR ? near : far);
+
+  /* ---- Soft: gradients, round clouds, glowing bolts. Colors follow the light, from midday to night ---- */
+  {
+    const C = {
+      top: [[-60, "#5d7f9f"], [0, "#4a78a6"], [45, "#3f5f94"], [75, "#2c3873"], [110, "#141b48"]], mid: [[-60, "#b9c4cd"], [0, "#c3c6cf"], [45, "#c9a3b0"], [75, "#8d6594"], [110, "#363f7c"]], low: [[-60, "#eee9d6"], [0, "#ffe2a6"], [45, "#ffc08a"], [75, "#ef8d78"], [110, "#6a639c"]],
+      near: [[-60, "#4a5c77"], [0, "#46557f"], [45, "#353f72"], [75, "#242b5c"], [110, "#12173a"]], land: [[-60, "#22384a"], [0, "#22304a"], [45, "#1c2747"], [75, "#161d3c"], [110, "#0c1129"]], haze: [[-60, "#7f9fbe"], [0, "#6a80b8"], [45, "#6a70b8"], [110, "#6a70b8"]],
+      clearTop: [[-60, "#1b5b99"], [0, "#22558f"], [45, "#2d4c88"], [75, "#28316b"], [110, "#0d1338"]], clearMid: [[-60, "#7db4e0"], [0, "#93b7d3"], [45, "#c39db4"], [75, "#8d6594"], [110, "#2f3873"]], clearLow: [[-60, "#dcebf0"], [0, "#ffe9bd"], [45, "#ffc592"], [75, "#ef9478"], [110, "#5d5891"]],
+    };
+    const tone = (km) => byDistance(km, "#ff6a52", "#ffc24d", "#c9c1ff"), at = (k, v) => along(C[k], v.light), warm = "#ffd58a";
+    const clouds = LAYERS.map((_, k) => bumps(k + 3, [9, 14, 24, 44, 78][k], [17, 27, 46, 84, 140][k])), front = bumps(21, 34, 78), back = bumps(33, 26, 60);
+    /* The violet edge keeps the bolt visible on a bright sky */
+    const glowing = (g, p, w, a) => { g.save(); g.globalCompositeOperation = "lighter"; for (const [m, q] of [[7, 0.1], [3.6, 0.2]]) poly(g, p, rgba("#9d8fff", a * q), w * m); g.restore(); poly(g, p, rgba("#7b6cf2", a * 0.55), w + 1.8); poly(g, p, rgba("#ffffff", a), w); };
+    LOOKS.soft = {
+      ground: (v) => at("land", v), edge: "rgba(255,255,255,.16)",
+      top(g, v, A, K) {
+        const st = A.cover, both = (a, b) => mix(at(a, v), at(b, v), ease(st)), sky = both("clearTop", "top"), mid = both("clearMid", "mid"), low = both("clearLow", "low"), near = at("near", v), soil = at("land", v), haze = at("haze", v), night = ease((v.light - 70) / 40);
+        g.fillStyle = shade(g, 0, 0, 0, HY + 6, [[0, sky], [0.42, mix(sky, mid, lerp(0.26, 0.7, st))], [lerp(0.82, 0.6, st), mid], [1, low]]); g.fillRect(0, -UP, W, SCENE + UP);
+        const calm = 1 - ease(st * 1.6);
+        if (night * calm > 0.02) stars(g, Math.round(W / 5), night * calm, HY - 18);
+        if (v.sun !== null && calm > 0.02) { const s = v.sunAt; g.save(); g.globalCompositeOperation = "lighter"; glow(g, s.x, s.y, 74, "#fff0c8", 0.34 * calm); g.restore(); disc(g, s.x, s.y, 11, rgba("#fff8e6", calm)); }
+        const strikes = (k) => {
+          for (const s of v.marks) {
+            if (s.layer !== k) continue;
+            const x = s.x, y1 = onGround(s.km), w = clamp(8.5 / s.km + 0.55, 0.9, 2.5), hold = A.hold(s), old = A.struck(s) ? clamp(1 - s.age / 60) ** 1.1 * (1 - clamp(hold * 0.8)) : 0, p = K.bolt(s);
+            if (old > 0.02) { stem(g, x, y1, stemOf(s.km), "#dcd6ff", old * 0.6, 1.1 + w * 0.25); disc(g, x, y1, 1.8 + w * 0.6 + Math.min(1.2, (s.n - 1) * 0.15), rgba(tone(s.km), old * 1.5)); }
+            g.save(); g.translate(x, 0);
+            const strike = (a, q, sky) => {
+              if (sky > 0.02) { const r = clamp(700 / s.km, 34, 165); g.globalCompositeOperation = "lighter"; glow(g, p[0][0], p[0][1] + 8, r, "#cfc6ff", sky * 0.75, 0.6); glow(g, 0, y1, r * 0.5, "#cfc6ff", sky * 0.5, 0.4); g.globalCompositeOperation = "source-over"; }
+              if (a > 0.02) { glowing(g, part(p, q / 0.1), w, a); if (p.length > 5 && q > 0.06) poly(g, twig(p), rgba("#ffffff", a * 0.75), w * 0.6); }
+            };
+            if (hold > 0.02) { strike(hold, 9, hold * 0.22); disc(g, 0, y1, 2.2 + w * 0.5, tone(s.km)); }
+            for (const f of A.flashes(s)) { g.save(); g.translate(f.dx, 0); strike(f.a, f.q, f.sky); g.restore(); }
+            g.restore();
+          }
+        };
+        LAYERS.forEach((km, k) => {
+          const c = mix(mix(mid, low, 0.55), near, [0.1, 0.32, 0.56, 0.8, 1][k]), y = row(k, st);
+          if (st > 0.01 && y > -40) { const down = [3, 5, 8, 15, 26][k], up = [13, 18, 31, 28, 60][k]; g.fillStyle = shade(g, 0, y - up, 0, y + down, [[0, mix(c, near, [0.42, 0.5, 0.55, 0.6, 0.2][k])], [1, mix(c, k > 3 ? mid : low, [0.42, 0.38, 0.34, 0.34, 0.24][k])]]); g.fill(belly(clouds[k], y, 0.25, A.t * [0.4, 0.7, 1.2, 2, 3.2][k] + k * 90, above(k, st))); }
+          const hill = mix(mix(low, haze, 0.72), soil, [0.1, 0.3, 0.52, 0.74, 0.9][k]), yk = onGround(km); g.fillStyle = shade(g, 0, yk - 4, 0, yk + [12, 18, 28, 30, 40][k], [[0, hill], [1, mix(hill, soil, 0.5)]]); g.fill(K.hills[k]);
+          if (night * calm > 0.02 && k < 4) for (let i = 0; i < 7; i++) { const x = (hash(i + k * 31) * 0.5 + hash(k + 90) * 0.5) * (W - 90) + 30; disc(g, x, HILLS[k](x) + 3 + hash(i + k * 17) * [3, 5, 9, 12][k], 0.7 + k * 0.12, rgba("#ffd9a0", 0.75 * night * calm)); }
+          strikes(k);
+        });
+        g.fillStyle = soil; g.fill(K.home); strikes(5); house(g, W - 34, home(W - 34) + 1, 0.92, mix(soil, "#000000", 0.45), warm, lerp(0.35, 0.8, ease((v.light + 20) / 90)));
+      },
+      low(g, v, A, K) {
+        const c = v.chart, { top, gy, h, big } = c, near = at("near", v), low = at("low", v), soil = at("land", v), fl = big ? A.light(v) : 0;
+        if (big) {
+          const up = mix(at("top", v), near, 0.35); g.fillStyle = shade(g, 0, 0, 0, gy, [[0, up], [0.45, mix(up, at("mid", v), 0.55)], [1, mix(at("mid", v), low, 0.7)]]); g.fillRect(0, -UP, W, h + UP);
+          if (fl > 0.02) { g.save(); g.globalCompositeOperation = "lighter"; glow(g, c.nowX, top, 240, "#b9aeff", fl * 0.5, 0.6); g.restore(); }
+          for (const q of c.lines) poly(g, [[0, q.y], [W, q.y]], `rgba(255,255,255,${q.km === CLOSE ? 0.6 : 0.32})`, 1.1, [3, 5]);
+        } else {
+          for (const q of c.lines) poly(g, [[0, q.y], [W, q.y]], rgba("#ff6a52", 0.75), 1.1, [3, 5]);
+          poly(g, [[0, top], [W, top]], "rgba(255,255,255,.38)", 1.2);
+          if (!c.year) poly(g, [[c.nowX, top + 2], [c.nowX, gy]], "rgba(255,255,255,.18)", 1);
+        }
+        for (const s of c.slots) {
+          const q = A.slot(s), color = tone(s.km), p = jag(s.x, top - (big ? 6 : 0), q.y, c.wave, big ? 21 : 15), w = 1.5 + Math.min(big ? 1.5 : 1, s.n * (c.year ? 0.02 : 0.35));
+          if (q.y < top + 2) continue;
+          if (q.pop > 0.02) { g.save(); g.globalCompositeOperation = "lighter"; for (const [e, a] of [[9, 0.12], [5, 0.2]]) poly(g, p, rgba(color, a * q.pop), w + e); g.restore(); }
+          poly(g, p, mix(color, "#ffffff", 0.12 + q.pop * 0.88), w);
+          if (big) glow(g, s.x, q.y, 9 + q.pop * 16, color, 0.4 + q.pop * 0.3);
+          disc(g, s.x, q.y, 1.9 + q.pop * 1.6, mix(color, "#ffffff", 0.35 + q.pop * 0.6));
+        }
+        if (!big) return;
+        g.fillStyle = mix(near, low, 0.22 + fl * 0.3); g.fill(belly(back, top, 0.2, A.t * 1.4 + 40));
+        g.fillStyle = shade(g, 0, 0, 0, top + 8, [[0, mix(near, "#0b1030", 0.25)], [1, mix(near, "#b9aeff", 0.06 + fl * 0.3)]]); g.fill(belly(front, top - 8, 0.2, A.t * 2.2));
+        g.fillStyle = mix(soil, low, 0.24); g.fill(K.far); g.fillStyle = soil; g.fill(K.here); house(g, c.homeX, K.floor(c.homeX) + 1, 0.8, mix(soil, "#000000", 0.45), warm, 0.6);
+      },
+    };
+  }
+
+  /* ---- Flat: solid layers, no gradients and no glow. In the chart the cloud itself comes down as the storm gets closer ---- */
+  {
+    const DAYS = ["#f6f0da", "#d3e5d8", "#9cc8c1", "#5f9fa6", "#367888", "#1e5469", "#103a4c"], NIGHTS = ["#3b7385", "#326779", "#29596b", "#214c5e", "#1a4051", "#143444", "#0e2836"];
+    const dark = (v) => ease((v.light - 55) / 60), ink = (k, v) => mix(DAYS[k], NIGHTS[k], dark(v)), tone = (km, v) => byDistance(km, "#ff5f3f", "#ffcb2e", dark(v) > 0.3 ? "#fffaf0" : "#1e5469");
+    const clouds = LAYERS.map((_, k) => bumps(k + 8, [10, 16, 26, 48, 84][k], [18, 28, 48, 88, 150][k])), low = bumps(43, 40, 74);
+    LOOKS.flat = {
+      ground: (v) => ink(6, v), edge: "rgba(255,255,255,.14)",
+      top(g, v, A, K) {
+        const st = A.cover, calm = 1 - ease(st * 1.6), light = LAYERS.map((_, k) => A.light(v, k)), lit = (k) => light[k], tint = (k, c) => mix(c, "#fffbe8", lit(k) * (k > 3 ? 0.18 : 0.32)), clear = mix("#2c7387", "#123b4d", dark(v));
+        /* The pale sky of a storm only shows once the first cloud is behind the title */
+        g.fillStyle = tint(0, mix(ink(0, v), clear, 1 - ease((st - 0.55) / 0.35))); g.fillRect(0, -UP, W, SCENE + UP);
+        if (calm > 0.02) {
+          stars(g, Math.round(W / 8), dark(v) * calm, HY - 22);
+          if (v.sun !== null) [[62, 3], [45, 2], [30, 1], [16, 0]].forEach(([r, k]) => disc(g, v.sunAt.x, v.sunAt.y, r * v.sunAt.r, rgba(ink(k, v), calm)));
+        }
+        const strikes = (k) => {
+          for (const s of v.marks) {
+            if (s.layer !== k) continue;
+            const back = ink(Math.min(6, k + 1), v), x = s.x, y0 = fromCloud(s.km), y1 = onGround(s.km), w = clamp(34 / s.km + 3, 4.2, 11), color = tone(s.km, v), hold = A.hold(s), keep = clamp(1 - s.age / 60) ** 1.1;
+            const strike = (a, q) => { if (a <= 0.02) return; const grow = ease(q / 0.14); g.save(); g.globalAlpha = clamp(a); if (grow < 1) { g.beginPath(); g.rect(-W, 0, W * 3, lerp(y0, y1 + 2, grow)); g.clip(); } solid(g, 0, y0, y1 + 1, w, color, clamp(Math.round((y1 - y0) / 32), 2, 5)); g.restore(); }, there = A.struck(s);
+            if (there) g.fillStyle = rgba(mix(ink(6, v), back, 0.35), 0.55 * keep * (1 - clamp(hold))); if (there) g.fillRect(x - 0.75, y1 - stemOf(s.km), 1.5, stemOf(s.km));
+            g.save(); g.translate(x, 0); if (hold > 0.02) strike(hold > 0.35 ? 1 : hold / 0.35, 9); for (const f of A.flashes(s)) { g.save(); g.translate(f.dx, 0); strike(f.a > 0.3 ? 1 : f.a / 0.3, f.q); g.restore(); } g.restore();
+            if (there) disc(g, x, y1, 1.9 + w * 0.22 + Math.min(1.2, (s.n - 1) * 0.15), mix(back, color, 0.25 + keep * 0.8));
+          }
+        };
+        LAYERS.forEach((km, k) => {
+          const y = row(k, st);
+          if (st > 0.01 && y > -40) { g.fillStyle = tint(k, ink(k + 1, v)); g.fill(belly(clouds[k], y, 0.2, A.t * [0.4, 0.7, 1.2, 2, 3.2][k] + k * 70, above(k, st))); }
+          g.fillStyle = tint(k, mix(ink(k + 1, v), ink(6, v), 0.12)); g.fill(K.hills[k]);
+          strikes(k);
+        });
+        g.fillStyle = ink(6, v); g.fill(K.home); strikes(5); house(g, W - 34, home(W - 34) + 1, 0.92, mix("#f6f0da", "#9fc4c0", dark(v) * 0.5), "#ff7a4d", 0);
+      },
+      low(g, v, A, K) {
+        const c = v.chart, { top, gy, h, big } = c, E = c.edge && (A.edge || c.edge), fl = A.light(v), k = big ? 1 : 0.62, edge = (x, off) => { if (!E) return top + off; const q = clamp((x + 10) / 4, 0, E.length - 1.001), i = Math.floor(q); return Math.min(gy - 12, lerp(E[i], E[i + 1], q - i) + off); };
+        g.fillStyle = mix(ink(1, v), "#fffbe8", 0.35 * (1 - dark(v)) + fl * 0.4); g.fillRect(0, -UP, W, h + UP);
+        for (const q of c.lines) poly(g, [[0, q.y], [W, q.y]], rgba(mix(ink(5, v), ink(1, v), 0.3), q.km === CLOSE ? 0.75 : 0.35), 1.2, q.km === CLOSE ? [5, 4] : []);
+        const cloud = (off, shift) => { const p = new Path2D(), long = low.long * k; p.moveTo(-10, -90); p.lineTo(W + 10, -90); p.lineTo(W + 10, edge(W + 10, off)); for (let x = W + 10; x >= -10; x -= 4) p.lineTo(x, edge(x, off)); p.closePath(); for (const [q, wide] of low.l) { const w = wide * k, x = (((q * k + shift) % long) + long) % long - 60; if (x > W + 50 || x < -50) continue; const y = edge(x, off) - 3 * k, z = Math.atan2(edge(x + 12, off) - edge(x - 12, off), 24); p.moveTo(x + w * 0.52 * Math.cos(z), y + w * 0.52 * Math.sin(z)); p.ellipse(x, y, w * 0.52, w * 0.2, z, 0, TAU); } return p; };
+        g.fillStyle = ink(big ? 3 : 4, v); g.fill(cloud(9 * k, A.t * 0.9 + 25));
+        for (const s of c.slots) {
+          const q = A.slot(s), color = s.km !== null && s.km <= NEAR ? tone(s.km, v) : mix(ink(4, v), "#ffffff", q.pop * 0.6), w = Math.min(c.pitch * (E ? 0.62 : 0.8), (6.4 + Math.min(3, s.n * (c.year ? 0.05 : 1))) * (big ? 1 : 0.78)) + q.pop * 2.5 * k;
+          if (!E) { solid(g, s.x, top - 6 * k, q.y, w, color, big ? 0 : 2); continue; }
+          const y0 = edge(s.x, 0), long = (big ? 44 : 23) * clamp((q.y - top) / Math.max(1, s.y - top)) + q.pop * 8 * k;
+          if (long > 4) solid(g, s.x, y0 - 6 * k, Math.min(gy + 4, y0 + long), w, color, 2);
+        }
+        g.fillStyle = mix(big ? ink(5, v) : ink(6, v), "#ffffff", big ? fl * 0.12 : 0); g.fill(cloud(0, A.t * 1.5));
+        g.fillStyle = ink(6, v); if (!big) { g.fillRect(0, gy, W, h - gy); return; }
+        g.fill(K.here); house(g, c.homeX, K.floor(c.homeX) + 1, 0.86, ink(6, v), "#ffcb2e", 0);
+      },
+    };
+  }
+
+  /* ---- Line: thin strokes in the colors of the theme ---- */
+  {
+    const tone = (T, km) => byDistance(km, T.hot, T.mid, T.far), clouds = LAYERS.map((_, k) => bumps(k + 14, [11, 17, 28, 50, 92][k], [18, 28, 46, 84, 140][k])), front = bumps(51, 34, 70);
+    const home2 = (g, x, y, s, T) => { const p = new Path2D(`M${x - 12 * s} ${y}V${y - 13 * s}H${x - 15 * s}L${x} ${y - 25 * s}L${x + 15 * s} ${y - 13 * s}H${x + 12 * s}V${y}`); g.fillStyle = T.bg; g.fill(p); g.fillStyle = T.win; g.fillRect(x - 6.5 * s, y - 10 * s, 5 * s, 5 * s); g.fillRect(x + 1.5 * s, y - 10 * s, 5 * s, 5 * s); g.strokeStyle = T.ink; g.lineWidth = 1.7; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(p); };
+    const ring = (g, x, y, a, b, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.stroke(); };
+    LOOKS.line = {
+      ground: () => "", edge: "var(--divider-color)",
+      top(g, v, A, K) {
+        const T = v.theme, st = A.cover, calm = 1 - ease(st * 1.6); g.fillStyle = T.bg; g.fillRect(0, -UP, W, SCENE + UP);
+        if (calm > 0.02) {
+          g.save(); g.globalAlpha = calm;
+          if (v.sun !== null) { const s = v.sunAt; ring(g, s.x, s.y, 11, 11, T.mid, 1.8); for (let i = 0; i < 12; i++) { const a = (i * TAU) / 12; poly(g, [[s.x + Math.cos(a) * 16, s.y + Math.sin(a) * 16], [s.x + Math.cos(a) * 20.5, s.y + Math.sin(a) * 20.5]], T.mid, 1.6); } }
+          else for (let i = 0; i < W / 40; i++) { const x = ((i + 0.2 + 0.6 * hash(i + 2)) * W) / Math.floor(W / 40 + 1), y = 104 + hash(i + 3) * 66, r = hash(i + 7) > 0.6 ? 3.4 : 2.2, c = mix(T.bg, T.ink, 0.45 + 0.3 * hash(i + 9)); poly(g, [[x - r, y], [x + r, y]], c, 1.3); poly(g, [[x, y - r], [x, y + r]], c, 1.3); }
+          g.restore();
+        }
+        const strikes = (k) => {
+          for (const s of v.marks) {
+            if (s.layer !== k) continue;
+            const x = s.x, y1 = onGround(s.km), p = K.bolt(s), keep = clamp(1 - s.age / 60), color = tone(T, s.km), wide = clamp(8 / s.km + 0.8, 1.1, 2.4), hold = A.hold(s), dot = 1.3 + wide * 0.7 + Math.min(1.2, (s.n - 1) * 0.15);
+            const there = A.struck(s);
+            if (there && hold < 0.98) stem(g, x, y1, stemOf(s.km), color, keep * 0.75 * (1 - hold), 1.3);
+            g.save(); g.translate(x, 0);
+            const strike = (a, q) => { if (a <= 0.02) return; g.save(); g.globalAlpha = clamp(a); poly(g, part(p, q / 0.12), color, wide * (1 + a * 0.35)); if (q > 0.1 && p.length > 5) poly(g, twig(p), color, wide * 0.7); g.restore(); };
+            if (hold > 0.02) strike(hold > 0.4 ? 1 : hold / 0.4, 9);
+            for (const f of A.flashes(s)) { g.save(); g.translate(f.dx, 0); strike(f.a, f.q); if (f.q > 0.12) { g.globalAlpha = clamp(f.a); ring(g, 0, y1, 5 + (1 - f.a) * 16, 2 + (1 - f.a) * 5, color, 1.2); } g.restore(); }
+            if (there) { g.globalAlpha = clamp(0.3 + keep * 0.9); disc(g, 0, y1, dot + 0.8, T.bg); disc(g, 0, y1, dot, color); }
+            g.restore();
+          }
+        };
+        LAYERS.forEach((km, k) => {
+          const c = mix(T.soft, T.ink, [0, 0.12, 0.3, 0.6, 1][k]), y = row(k, st), w = [0.9, 1, 1.2, 1.5, 1.8][k];
+          if (st > 0.01 && y > -40) { const b = belly(clouds[k], y, 0.2, A.t * [0.4, 0.7, 1.2, 2, 3][k] + k * 70); g.strokeStyle = c; g.lineWidth = w * 2; g.stroke(b); g.fillStyle = mix(T.bg, T.soft, [0.1, 0.16, 0.22, 0.3, 0.42][k] * (T.dark ? 0.7 : 1)); g.fill(b); }
+          g.fillStyle = T.bg; g.fill(K.hills[k]); g.strokeStyle = c; g.lineWidth = w; g.stroke(K.hills[k]);
+          strikes(k);
+        });
+        g.fillStyle = T.bg; g.fill(K.home); g.strokeStyle = T.ink; g.lineWidth = 1.8; g.stroke(K.home); strikes(5); home2(g, W - 34, home(W - 34), 0.95, T);
+      },
+      low(g, v, A, K) {
+        const c = v.chart, T = v.theme, { top, gy, h, big } = c; g.fillStyle = T.bg; g.fillRect(0, -UP, W, h + UP);
+        for (const q of c.lines) poly(g, [[0, q.y], [W, q.y]], q.km === CLOSE ? T.hot : T.soft, 1, q.km === CLOSE ? [4, 4] : []);
+        if (!big) poly(g, [[0, top], [W, top]], T.soft, 1.2);
+        for (const s of c.slots) {
+          const q = A.slot(s), color = tone(T, s.km), r = 2 + Math.min(big ? 3 : 1.4, s.n * (c.year ? 0.03 : 0.8)) * (big ? 1 : 0.7);
+          if (q.y < top + 2) continue;
+          poly(g, jag(s.x, top - (big ? 2 : 0), q.y, c.wave, big ? 22 : 15), color, 1.6 + q.pop); disc(g, s.x, q.y, r + 1.6, T.bg); disc(g, s.x, q.y, r, color);
+          if (q.pop > 0.06) { g.save(); g.globalAlpha = q.pop; ring(g, s.x, q.y, r + 3 + (1 - q.pop) * 11, r + 3 + (1 - q.pop) * 11, color, 1.4); g.restore(); }
+        }
+        if (!big) { if (!c.year) poly(g, [[c.nowX, top + 2], [c.nowX, gy]], T.soft, 1); return; }
+        const b = belly(front, top - 6, 0.2, A.t * 1.6); g.strokeStyle = T.ink; g.lineWidth = 3.6; g.stroke(b); g.fillStyle = mix(T.bg, T.soft, T.dark ? 0.3 : 0.42); g.fill(b);
+        poly(g, [[0, gy], [W, gy]], T.ink, 1.8); home2(g, c.homeX, gy, 0.86, T);
+      },
+    };
+  }
+
+  /* ---- Stripes: no clouds and no hills, every stripe is 5 km ---- */
+  {
+    const RAMP = ["#ffd6a3", "#f7a884", "#de8390", "#b76ca0", "#8a5fae", "#6352a8", "#453f92", "#2e3177", "#1e2460"], ink = (i, v) => mix(RAMP[i], "#0a0f33", ease((v.light - 60) / 60) * 0.5), tone = (km) => byDistance(km, "#ff6448", "#ffc13d", "#ffffff"), base = (v) => mix(ink(8, v), "#070a26", 0.45), EDGES = [45, 40, 35, 30, 25, 20, 15, 10, 5];
+    LOOKS.stripes = {
+      ground: base, edge: "rgba(255,255,255,.14)",
+      top(g, v, A) {
+        const st = A.cover, calm = 1 - ease(st * 1.2), hit = EDGES.map(() => 0);
+        for (const s of v.marks) for (const f of A.flashes(s)) { const i = clamp(Math.floor((45 - s.km) / 5), 0, 8); hit[i] = Math.max(hit[i], f.sky); }
+        const rows = EDGES.map((km, i) => { const c = ink(i, v), bright = i > 4 ? "#bdb6ff" : "#fff3d8"; return { up: mix(mix(c, bright, hit[i] * (i > 6 ? 0.4 : 0.6)), ink(Math.max(0, i - 2), v), calm * (i > 5 ? 0.45 : 0.75)), down: mix(mix(c, "#070a26", 0.34), bright, hit[i] * (i > 6 ? 0.4 : 0.6)), y: inClouds(km), z: onGround(km) }; });
+        g.fillStyle = ink(0, v); g.fillRect(0, -UP, W, SCENE + UP);
+        for (const r of rows) { g.fillStyle = r.up; g.fillRect(0, -UP, W, r.y + UP); }
+        if (calm > 0.02) { stars(g, Math.round(W / 9), ease((v.light - 75) / 30) * calm, inClouds(20)); if (v.sun !== null) disc(g, v.sunAt.x, v.sunAt.y, 15, rgba("#fff3dc", calm)); }
+        for (const r of rows) { g.fillStyle = r.down; g.fillRect(0, r.z, W, SCENE - r.z); }
+        for (const s of [...v.marks].sort((a, b) => b.km - a.km)) {
+          if (s.layer < 0) continue;
+          const x = s.x, y0 = fromCloud(s.km), y1 = onGround(s.km), w = clamp(34 / s.km + 3, 4.2, 11), hold = A.hold(s), keep = clamp(1 - s.age / 60) ** 1.1, r = (2 + w * 0.26 + Math.min(1.2, (s.n - 1) * 0.15)) * 1.25;
+          const strike = (a, q) => { if (a <= 0.02) return; const grow = ease(q / 0.14); g.save(); g.globalAlpha = clamp(a); if (grow < 1) { g.beginPath(); g.rect(-W, 0, W * 3, lerp(y0, y1 + 2, grow)); g.clip(); } solid(g, 0, y0, y1 + 1, w, s.km > 30 && v.light < 70 ? "#5a3a96" : "#ffffff", clamp(Math.round((y1 - y0) / 32), 2, 5)); g.restore(); }, there = A.struck(s);
+          if (there) { g.fillStyle = rgba("#ffffff", 0.42 * keep * (1 - clamp(hold))); g.fillRect(x - 0.9, y1 - stemOf(s.km), 1.8, stemOf(s.km)); }
+          g.save(); g.translate(x, 0); if (hold > 0.02) strike(hold > 0.4 ? 1 : hold / 0.4, 9); for (const f of A.flashes(s)) { g.save(); g.translate(f.dx, 0); strike(f.a > 0.3 ? 1 : f.a / 0.3, f.q); g.restore(); }
+          if (there) { g.fillStyle = rgba(tone(s.km), 0.25 + keep * 0.9); g.beginPath(); g.moveTo(0, y1 - r); g.lineTo(r, y1); g.lineTo(0, y1 + r); g.lineTo(-r, y1); g.fill(); }
+          g.restore();
+        }
+        house(g, W - 34, SCENE - 34, 0.92, "#ffffff", "#ff8a5c", 0);
+      },
+      low(g, v, A) {
+        const c = v.chart, { top, gy, h, big } = c, n = big ? 8 : 4, step = (gy - top) / n, km = 40 / n, hit = Array(n).fill(0);
+        for (const s of v.marks) for (const f of A.flashes(s)) for (let i = 0; i < clamp(Math.ceil((40 - s.km) / km), 1, n); i++) hit[i] = Math.max(hit[i], f.sky);
+        g.fillStyle = base(v); g.fillRect(0, -UP, W, h + UP);
+        for (let i = 0; i < n; i++) { g.fillStyle = mix(mix(ink(7, v), ink(5, v), 0.1 + (i / n) * 0.44), "#ffffff", hit[i] * 0.16); g.fillRect(0, top + i * step + 0.75, W, step - 1.5); }
+        const y20 = top + (gy - top) * 0.5, y10 = top + (gy - top) * 0.75;
+        for (const s of c.slots) {
+          const q = A.slot(s), y1 = q.y; if (y1 < top + 2) continue;
+          const z = (y) => clamp((y - top) / (y1 - top)), lit = (color) => mix(color, "#ffffff", q.pop), fill = g.createLinearGradient(0, top, 0, y1);
+          for (const [a, color] of [[0, "#c5bdff"], [z(y20), "#8f82f2"], [z(y20) + 1e-4, "#ffc13d"], [z(y10), "#ffc13d"], [z(y10) + 1e-4, "#ff6448"], [1, "#ff6448"]]) if (a <= 1) fill.addColorStop(a, lit(color));
+          solid(g, s.x, top, y1, Math.min(c.pitch * 0.62, 5 + Math.min(4, s.n * (c.year ? 0.05 : 1.1))) * (big ? 1 : 0.85) + q.pop * 2, fill, big ? 0 : clamp(Math.round((y1 - top) / 20), 1, 3));
+        }
+        g.fillStyle = base(v); for (let i = 0; i <= n; i++) g.fillRect(0, top + i * step - 0.9, W, 1.8); g.fillRect(0, gy, W, h);
+        if (big) house(g, c.homeX, gy, 0.86, "#ffffff", "#ff8a5c", 0);
+      },
+    };
+  }
+
+  const CSS = `
+    :host{display:block;font-family:var(--elements-font,inherit)}
+    [hidden]{display:none!important}
+    ha-card{overflow:hidden;color:var(--primary-text-color)}
+    .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:20px}
+    .bar b{display:flex;align-items:center;gap:10px;font-weight:500}.bar span{font-size:13px}svg{flex:none}
+    .body,.row{transition:opacity .2s}
+    .body{position:relative;display:flex;flex-direction:column;color:var(--ink);--ink:#fff;--dim:rgba(255,255,255,.88)}
+    .line{--ink:var(--primary-text-color);--dim:var(--secondary-text-color)}
+    .hd{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;justify-content:space-between;gap:12px;padding:16px 16px 0}
+    .hd>div{min-width:0}.hd>div+div{text-align:right;flex:none}
+    .sub{font-size:13px;line-height:19px}
+    .big{font-size:26px;font-weight:500;line-height:33px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+    .num{font-size:18px;font-weight:500;line-height:30px;margin-top:5px;white-space:nowrap}
+    .scene,.chart{position:relative;overflow:hidden}.chart.whole{order:-1}
+    canvas{display:block}
+    .mk{position:absolute;transform:translate(-50%,-50%);font-size:12px;line-height:14px;white-space:nowrap}
+    .mk.at{transform:translateY(-50%);font-size:11px}.mk.now{font-weight:500}
+    .soft .scene .at{text-shadow:0 0 2px rgba(18,20,46,.85),0 0 4px rgba(18,20,46,.85)}.soft .chart .at{text-shadow:0 0 2px var(--ground),0 0 3px var(--ground),0 0 4px var(--ground),0 0 5px var(--ground)}.soft .chart:not(.whole) .at{color:#ffb3a5}
+    .flat .at,.stripes .scene .at{border-radius:4px;padding:1px 6px;font-weight:500;background:rgba(16,58,76,.94)}.stripes .scene .at{background:rgba(12,14,48,.72)}
+    .line .at{background:var(--paper);padding:0 4px;margin-left:-4px;color:var(--dim)}.chart .at{font-weight:500}.line .chart .mk{color:var(--dim)}.line .chart .now{color:var(--ink)}.line .chart .hot{color:var(--hot)}
+    .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:10px 16px 12px}
+    .fields div{font-size:15px;font-weight:500;line-height:20px;font-variant-numeric:tabular-nums}
+    .fields span{display:block;font-size:12px;font-weight:400;line-height:16px;color:var(--dim)}
+    .fields div:nth-child(3n+2){text-align:center}.fields div:nth-child(3n){text-align:right}
+    .cap{display:flex;justify-content:space-between;gap:12px;padding:10px 16px 6px;border-top:1px solid var(--edge);font-size:13px;line-height:19px}
+    .row{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13px;line-height:19px}
+    .row b{font-size:15px;font-weight:500;white-space:nowrap}.row span{margin-left:auto;text-align:right;color:var(--secondary-text-color)}
+    .msg{padding:16px;font-size:14px;line-height:1.45}
+    [data-e]{cursor:pointer}:focus-visible{outline:2px solid #8f82f2;outline-offset:2px}
+  `;
+  const BODY = `<ha-card><div class="bar" id="bar" hidden></div><div class="row" id="row" hidden></div><div class="body" id="body"><div class="hd" id="hd"></div><div class="scene" id="scene"><canvas id="sky"></canvas><div id="skyMarks"></div></div><div class="fields" id="fields"></div><div class="cap" id="cap"></div><div class="chart" id="chart"><canvas id="bolts"></canvas><div id="boltMarks"></div></div></div><div class="msg" id="msg" hidden></div></ha-card>`;
+  const BOLT = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7,2V13H10V22L17,10H13L17,2H7Z"/></svg>`;
+
+  /* Any CSS color as hex. A see-through one lies on `under`. */
+  function toHex(color, under) {
+    if (/^#[0-9a-f]{6}$/i.test(color || "")) return color;
+    const g = document.createElement("canvas").getContext("2d");
+    g.fillStyle = "#010203"; g.fillStyle = color || "#010203";
+    const c = String(g.fillStyle), q = (c.match(/[\d.]+/g) || []).map(Number);
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c === "#010203" ? under : c;
+    return q.length === 4 ? mix(under, `#${q.slice(0, 3).map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("")}`, q[3]) : under;
+  }
+
+  /* The closest strike of a past day never changes, so it is worked out once for all cards on the page */
+  const CLOSEST = new Map();
+
+  /* Strikes in the landscape: one mark per minute and distance */
+  function marksOf(strikes, now) {
+    const by = new Map();
+    for (const s of strikes) {
+      if (s.km === null || now - s.t > 64 * MIN) continue;
+      const id = `${Math.floor(s.t / MIN)} ${n1(s.km)}`, m = by.get(id) || { id, t: s.t, km: Math.max(1, s.km), n: 0, fresh: 0, flashes: 0, seed: Math.floor(s.t / 1000) % 99991 };
+      m.n += s.n;
+      if (s.live && now - s.t < 2 * MIN) { m.fresh = s.live; m.flashes = s.n; }
+      by.set(id, m);
+    }
+    return [...by.values()];
+  }
+
+  /* The chart: one bolt per slot of time, as long as the closest strike in it. Minutes during a storm, days when it is quiet. */
+  function slotsOf(list, { from, now, size, X, Y, origin = 0 }) {
+    const by = new Map();
+    for (const s of list) {
+      if (s.t < from || !(s.n > 0)) continue;
+      const k = Math.floor((s.t - origin) / size), b = by.get(k) || { id: k, x: X(Math.min(now, origin + (k + 0.5) * size)), km: null, n: 0, fresh: 0 };
+      b.n += s.n; if (s.km !== null) b.km = b.km === null ? s.km : Math.min(b.km, s.km);
+      if (s.live && now - s.t < 2 * MIN) b.fresh = s.live;
+      by.set(k, b);
+    }
+    return [...by.values()].map((b) => ({ ...b, y: Y(b.km === null ? 34 : b.km) }));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* The card                                                            */
+  /* ------------------------------------------------------------------ */
+  class MaiHaLightningCard extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = `<style>${CSS}</style>${BODY}`;
+      this._$ = Object.fromEntries(["bar", "row", "body", "hd", "scene", "sky", "skyMarks", "fields", "cap", "chart", "bolts", "boltMarks", "msg"].map((k) => [k, root.getElementById(k)]));
+      this._$.card = root.querySelector("ha-card");
+      this._width = 0; this._seen = true; this._air = new Air(); this._serial = 0; this._answered = false; this._since = Date.now();
+      /* Home Assistant keeps the card alive while it hides itself */
+      this.connectedWhileHidden = true;
+      this.forget();
+      const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
+      root.addEventListener("click", open);
+      root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
+    }
+
+    /* ---- Home Assistant card API ---- */
+    setConfig(config) {
+      if (!config) throw new Error("Invalid configuration");
+      const check = (key, value, list) => { if (value !== undefined && value !== null && value !== "" && !list.includes(value)) throw new Error(`${key}: "${value}" is not valid. Use one of: ${list.join(", ")}`); };
+      for (const key of Object.keys(OPTIONS)) check(key, config[key], OPTIONS[key]);
+      for (const key of ["fields", "quiet_fields"]) [].concat(config[key] || []).forEach((f) => check(key, f, FIELDS));
+      const clean = Object.fromEntries(Object.entries(config).filter(([, v]) => v !== undefined && v !== null && v !== "")), old = this._config;
+      /* No title setting means the location name, an empty one means no title */
+      this._config = { ...DEFAULTS, ...clean, name: config.name === null ? "" : config.name, texts: config.texts || {} };
+      if (!old || ["look", "layout"].some((k) => old[k] !== this._config[k])) { this._air.clear(); this._kitKey = ""; }
+      if (!old || ENTITIES.some((k) => old[k] !== this._config[k])) this.forget();
+      this._update();
+    }
+
+    set hass(hass) {
+      const old = this._hass, c = this._config || {};
+      this._hass = hass;
+      this._listen();
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || old.themes !== hass.themes || ENTITIES.some((k) => c[k] && old.states[c[k]] !== hass.states[c[k]])) this._update();
+    }
+
+    getCardSize() { const c = this._config || DEFAULTS; return { both: 10, horizon: 7, bolts: 7 }[c.layout]; }
+    getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
+    static getStubConfig(hass) { return findSensors(hass); }
+    static getConfigElement() { return document.createElement(`${TAG}-editor`); }
+
+    /* ---- Life cycle ---- */
+    connectedCallback() {
+      this._ro = new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== this._width) { this._width = w; this._update(); } });
+      this._ro.observe(this);
+      this._io = new IntersectionObserver((l) => { this._seen = l[l.length - 1].isIntersecting; this._run(); });
+      this._io.observe(this);
+      this._quiet = matchMedia("(prefers-reduced-motion:reduce)");
+      this._timer = setInterval(() => this._update(), MIN);
+      this._late = setTimeout(() => this._update(), 1600);
+      this._update();
+    }
+    disconnectedCallback() {
+      if (this._ro) this._ro.disconnect();
+      if (this._io) this._io.disconnect();
+      clearInterval(this._timer); clearTimeout(this._late); cancelAnimationFrame(this._raf);
+      this._raf = 0;
+    }
+
+    /* ---- Data ---- */
+    /* previewNow lets a demo page fix the clock, forget() drops what was loaded. Home Assistant uses neither. */
+    get _now() { return this.previewNow || Date.now(); }
+    forget() { this._past = []; this._live = []; this._end = 0; this._loaded = false; this._days = []; this._first = null; this._count = null; this._key = this._yearKey = ""; }
+    get _tz() { return (this._hass.config || {}).time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone; }
+    _state(key) { const id = this._config && this._config[key]; return (id && this._hass && this._hass.states[id]) || null; }
+    _value(key) { const s = this._state(key), v = s ? parseFloat(s.state) : NaN; return Number.isNaN(v) ? null : key === "distance_entity" ? toKm(v, (s.attributes || {}).unit_of_measurement) : v; }
+    get _strikes() { return this._live.length ? [...this._past, ...this._live] : this._past; }
+
+    /* Strikes that arrive while the card is open. The distance can follow a moment after the counter. */
+    _listen() {
+      const s = this._state("strikes_entity"), v = this._value("strikes_entity"), when = (q) => Date.parse(q.last_updated || q.last_changed || "") || this._now;
+      if (v !== null) {
+        const n = rise(this._count, v);
+        /* Only what somebody can see flashes. Otherwise all the strikes in between would flash together later. */
+        if (n > 0) this._live.push({ t: when(s), n, km: this._value("distance_entity"), live: this._seen && !document.hidden ? ++this._serial : 0 });
+        this._count = v;
+      }
+      const last = this._live[this._live.length - 1], d = this._state("distance_entity");
+      if (last && d && Math.abs(when(d) - last.t) < 3e3) last.km = this._value("distance_entity");
+    }
+
+    async _load() {
+      const c = this._config, h = this._hass, now = this._now, tz = this._tz, a = c.strikes_entity, b = c.distance_entity, unit = ((this._state("distance_entity") || {}).attributes || {}).unit_of_measurement;
+      if (!h.callWS || !a || !b) return;
+      const iso = (t) => new Date(t).toISOString(), ask = (q) => Promise.resolve(h.callWS(q)).catch((err) => { console.warn(`${TAG}: no history available`, err); return null; });
+      const statistics = (period, from, to) => ask({ type: "recorder/statistics_during_period", statistic_ids: [a, b], period, start_time: iso(from), end_time: iso(to), types: ["change", "min", "max"], units: { distance: "km" } });
+      const rows = (r) => { const by = new Map(); for (const [id, set] of [[a, (o, q) => (o.n = Math.max(0, Math.round(q.change || 0)))], [b, (o, q) => { o.min = q.min ?? null; o.max = q.max ?? null; }]]) for (const q of (r && r[id]) || []) { const t = +q.start, o = by.get(t) || { t, n: 0, min: null, max: null }; set(o, q); by.set(t, o); } return [...by.values()].sort((x, y) => x.t - y.t); };
+
+      /* The last 25 hours, strike by strike */
+      const key = [a, b, Math.floor(now / ((this._strikes.length ? 5 : 30) * MIN))].join();
+      if (key !== this._key) {
+        this._key = key;
+        ask({ type: "history/history_during_period", entity_ids: [a, b], start_time: iso(now - 25 * HOUR), end_time: iso(now), minimal_response: true, no_attributes: true, significant_changes_only: false }).then((r) => {
+          this._answered = true;
+          if (!r || !r[a] || key !== this._key) return this._update();
+          const list = (id, f) => (r[id] || []).map((q) => { const v = parseFloat(q.s); return { t: Math.round((q.lu || q.lc) * 1000), v: Number.isNaN(v) ? null : f(v) }; }).filter((q) => q.t).sort((x, y) => x.t - y.t);
+          const count = list(a, (v) => v);
+          this._past = toStrikes(count, list(b, (v) => toKm(v, unit)));
+          this._end = count.length ? count[count.length - 1].t : 0;
+          /* Strikes that came in after the last line of the history stay. The others are in it, but the card saw their distance first. */
+          for (const s of this._live) { const same = this._past.find((q) => Math.abs(q.t - s.t) < 50); if (same) { same.live = s.live; if (s.km !== null) same.km = s.km; } }
+          this._live = this._live.filter((s) => s.t > this._end + 1);
+          this._loaded = true;
+          this._update();
+        });
+      }
+
+      /* A year, day by day. Only on days when the distance is in doubt it looks at the hours. */
+      const yearKey = [a, b, Math.floor(now / HOUR)].join();
+      if (yearKey === this._yearKey) return;
+      this._yearKey = yearKey;
+      const list = rows(await statistics("day", dayStart(now, tz, -365), now));
+      if (yearKey !== this._yearKey || !list.length) return;
+      this._first = list[0].t;
+      const midnight = dayStart(now, tz), stormy = list.map((d, i) => ({ d, before: list[i - 1] })).filter(({ d }) => d.n > 0 && d.t < midnight);
+      this._days = stormy.map(({ d }) => ({ t: d.t, n: d.n, km: d.min }));
+      this._update();
+      await Promise.all(stormy.map(async ({ d, before }, i) => {
+        if (d.min === null || (before && !(before.n > 0) && before.max !== null && d.min < before.max - 0.05)) return;
+        const id = `${b} ${d.t}`;
+        if (!CLOSEST.has(id)) CLOSEST.set(id, statistics("hour", d.t - HOUR, dayStart(d.t + 12 * HOUR, tz, 1)).then((r) => closestOf(rows(r).map((q) => (q.t < d.t ? { ...q, n: 0 } : q)))));
+        const km = await CLOSEST.get(id);
+        if (km !== null && this._days[i] && this._days[i].t === d.t) this._days[i] = { ...this._days[i], km };
+      }));
+      this._update();
+    }
+
+    /* ---- Words and numbers ---- */
+    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
+    /* English (GB) keeps its own way of writing, unless the card speaks another language */
+    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _ampm() {
+      const h = this._hass.locale || {}, f = h.time_format;
+      if (f === "12" || f === "24") return f === "12";
+      return twelve(f === "system" ? undefined : h.language || this._hass.language || "en") && twelve(this._locale());
+    }
+    _raw(k) { return this._config.texts[k] || TEXTS[this._lang()][k]; }
+    _tr(k, vars = {}) { return this._raw(k).replace(/\{(\w+)\}/g, (a, v) => (v in vars ? vars[v] : a)); }
+    _number(v) {
+      const f = (this._hass.locale || {}).number_format, loc = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH" }[f] || this._locale();
+      return new Intl.NumberFormat(loc, { maximumFractionDigits: 0, useGrouping: f === "none" ? false : "always" }).format(v);
+    }
+    _miles() {
+      const u = this._config.units, s = this._state("distance_entity");
+      return u === "mi" || (u !== "km" && (s ? String((s.attributes || {}).unit_of_measurement || "").toLowerCase() === "mi" : ((this._hass.config || {}).unit_system || {}).length === "mi"));
+    }
+    _distance(km, unit) { return km === null || km === undefined ? "-" : `${this._number(this._miles() ? km / 1.609344 : km)}\u00a0${unit || (this._miles() ? "mi" : "km")}`; }
+    /* Rounded to 5, because it is an estimate */
+    _speed(v) { return v === null ? "-" : this._distance((Math.round((this._miles() ? v / 1.609344 : v) / 5) * 5 || 5) * (this._miles() ? 1.609344 : 1), this._miles() ? "mph" : "km/h"); }
+    _count30(n) { return this._tr(n === 1 ? "strikes_one" : "strikes_many", { n: this._number(n) }).replace(" ", "\u00a0"); }
+    /* "16:30" or "4:30 PM". On the axis "4 PM" is enough. */
+    _time(ms, tz, axis) { const ap = this._ampm(); return new Intl.DateTimeFormat(this._locale(), { hour: ap ? "numeric" : "2-digit", ...(ap && axis ? {} : { minute: "2-digit" }), hourCycle: ap ? "h12" : "h23", timeZone: tz }).format(ms); }
+    _day(ms, tz, o = { month: "short", day: "numeric" }) { return new Intl.DateTimeFormat(this._locale(), { ...o, timeZone: tz }).format(ms); }
+    _daysLong(n) { return new Intl.NumberFormat(this._lang(), { style: "unit", unit: "day", unitDisplay: "long" }).format(n); }
+
+    /* ---- Building the card ---- */
+    _update() {
+      if (!this._config || !this._hass || !this.isConnected) return;
+      const c = this._config, $ = this._$, now = this._now, tz = this._tz, none = !c.strikes_entity || !c.distance_entity;
+      $.msg.hidden = !none;
+      if (none) { this._hide(false); [$.bar, $.row, $.body].forEach((n) => (n.hidden = true)); this._view = null; put($.msg, esc(this._raw("no_sensor"))); return; }
+      this._load();
+
+      const midnight = dayStart(now, tz), stamp = this._state("time_entity"), time = stamp ? Date.parse(stamp.state) : NaN, off = (s) => !s || s.state === "unavailable";
+      const m = read({ now, strikes: this._strikes, days: this._days, time: Number.isNaN(time) ? null : time, midnight }), offline = off(this._state("strikes_entity")) || off(this._state("distance_entity"));
+      /* Without a history the counter itself knows today, because Ecowitt starts it again at midnight */
+      if (!this._loaded && !m.today) m.today = this._value("strikes_entity") || 0;
+      /* Nothing is said before the history has answered, or the card would open with "No lightning" in the middle of a storm */
+      const wait = !this._answered && !!this._hass.callWS && Date.now() - this._since < 1500;
+      $.body.style.opacity = $.row.style.opacity = wait ? 0 : 1;
+      /* A quiet day can be one line, or nothing at all. While you edit the dashboard, or when the sensor is off, it stays. */
+      const calm = !m.active && !m.over, small = calm && c.quiet !== "card";
+      this._hide(small && c.quiet === "hidden" && !offline && !this.preview);
+      if (this.hidden) { this._view = null; return; }
+
+      const Y = this._year(m, now, tz, midnight), L = m.last, gone = L ? dayNumber(now, tz) - dayNumber(L.t, tz) : 0, sound = L && m.active ? thunder(L.km) : null;
+      const vars = {
+        name: this._title(), time: this._time(now, tz), last30: this._count30(m.last30), today: this._number(m.today), closest: this._distance(m.closest), distance: L ? this._distance(L.km) : "-",
+        last: L && m.exact ? this._time(L.t, tz) : "-", date: L ? this._day(L.t, tz, { month: "long", day: "numeric" }) : "-", min: Math.max(1, Math.floor(m.since)), thunder: sound === null ? "-" : `${sound}\u00a0s`,
+        speed: this._speed(m.speed), arrival: m.arrival ? this._time(Math.round(m.arrival / (5 * MIN)) * 5 * MIN, tz) : "-", wait: Math.max(1, Math.ceil(m.wait)), days: this._number(Y.days), period: this._raw(`period_${Y.span}`),
+      };
+      const title = offline ? "offline" : titleOf(m), titleText = this._tr(title, vars), fields = (calm ? c.quiet_fields : c.fields) || [];
+      const detail = offline ? "detail_offline" : m.active ? (L.km === null || !fields.includes("last30") ? "detail_count" : sound === null ? "detail_far" : "detail_thunder") : !L ? "detail_none" : m.exact && (gone === 0 || m.over) ? "detail_last_today" : "detail_last", detailText = this._tr(detail, vars);
+      let num = "", of = "";
+      if (m.active && L.km !== null) { num = vars.distance; of = this._tr(m.since < 1 ? "now_just" : "now_ago", vars); }
+      else if (m.over && m.storm) { num = this._count30(m.storm.n); of = this._tr("now_storm", vars); }
+      else if (L && gone > 0) { num = this._daysLong(gone); of = this._tr("now_quiet", vars); }
+      else if (L && m.today) { num = this._count30(m.today); of = this._tr("now_today", vars); }
+
+      const bar = offline ? null : stormBar(c, m);
+      $.bar.hidden = !bar;
+      if (bar) {
+        $.bar.style.background = bar.bg; $.bar.style.color = bar.ink;
+        const side = bar.key === "close" ? "alert_wait" : bar.key === "clear" ? "alert_clear_msg" : m.arrival ? "alert_arrival" : "";
+        put($.bar, `<b>${BOLT}${esc(this._tr(`alert_${bar.key}`, vars))}</b>${side ? `<span>${esc(this._tr(side, vars))}</span>` : ""}`);
+      }
+
+      const tap = (id) => (id ? ` data-e="${esc(id)}" role="button" tabindex="0"` : ""), head = this._title();
+      $.row.hidden = !small; $.body.hidden = small;
+      if (small) {
+        this._view = null;
+        put($.row, `${BOLT}<b${tap(c.strikes_entity)}>${esc(titleText)}</b><span>${esc(!offline && L && gone > 0 ? this._tr("line_quiet", { ...vars, days: this._daysLong(gone) }) : detailText)}</span>`);
+        return;
+      }
+      if (!this._width) return;
+      put($.hd, `<div${tap(c.strikes_entity)}>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(titleText)}</div><div class="sub">${esc(detailText)}</div></div>`
+        + `<div${num ? tap(c.distance_entity) : ""}>${head ? `<div class="sub">${esc(vars.time)}</div>` : ""}${num ? `<div class="num">${esc(num)}</div><div class="sub">${esc(of)}</div>` : ""}</div>`);
+      this._fit($.hd.querySelector(".big"));
+
+      const shown = { ...vars, thunder: !m.active ? "-" : sound === null ? (L.km === null ? "-" : this._raw("thunder_far")) : vars.thunder, last: gone > 0 && L ? this._day(L.t, tz) : vars.last, year: this._count30(Y.n), peak_day: Y.peak ? this._day(Y.peak.t + 12 * HOUR, tz) : "-", year_closest: this._distance(Y.km) };
+      $.fields.hidden = !fields.length;
+      put($.fields, fields.map((k) => `<div${tap(c[ENTITY[k]] || c.strikes_entity)}><span>${esc(this._tr(`field_${k}`, vars))}</span>${esc(shown[k])}</div>`).join(""));
+
+      const v = this._geometry(m, Y, now, tz, calm);
+      $.cap.hidden = c.layout !== "both";
+      if (c.layout === "both") put($.cap, calm ? `<div>${esc(vars.period)}</div><div>${esc(this._tr("chart_days", vars))}</div>` : `<div>${esc(v.chart.hours === 1.5 ? this._raw("chart_90") : this._tr("chart_hours", { hours: v.chart.hours }))}</div><div>${m.speed !== null ? esc(this._tr(m.trend > 0 ? "drift_in" : "drift_out", vars)) : ""}</div>`);
+      for (const [node, words] of [[$.sky, [titleText, detailText, num && `${num} ${of}`]], [$.bolts, [calm ? `${vars.period}, ${this._tr("chart_days", vars)}` : titleText]]]) { node.setAttribute("role", "img"); node.setAttribute("aria-label", words.filter(Boolean).join(", ")); }
+      this._view = v;
+      this._paint(0);
+      this._run();
+    }
+
+    /* The location name when nobody chose a title. An empty title takes its whole line away, time included. */
+    _title() {
+      const c = this._config;
+      return c.show_header ? String((c.name === undefined ? (this._hass.config || {}).location_name : c.name) || "").trim() : "";
+    }
+
+    /* Hiding, the way Home Assistant's own cards do it */
+    _hide(on) {
+      if (!!this.hidden === on) return;
+      this.style.display = on ? "none" : ""; this.toggleAttribute("hidden", on);
+      this.dispatchEvent(new CustomEvent("card-visibility-changed", { bubbles: true, composed: true, detail: { value: !on } }));
+    }
+
+    /* Long titles on narrow cards get smaller letters, and two lines only when nothing else helps */
+    _fit(big) {
+      big.style.cssText = "";
+      const k = big.clientWidth / (big.scrollWidth || 1);
+      if (k < 1) big.style.fontSize = `${Math.max(19, Math.floor(26 * k * 2) / 2)}px`;
+      if (big.scrollWidth > big.clientWidth + 1) big.style.cssText += ";white-space:normal;line-height:24px";
+    }
+
+    /* The last months: 30 days, 90 or a year, whatever the station has already seen */
+    _year(m, now, tz, midnight) {
+      const age = this._first === null ? 0 : (now - this._first) / DAY, span = age <= 31 ? 30 : age <= 92 ? 90 : 365, from = dayStart(now, tz, -span), today = m.today > 0 && (this._loaded || m.exact) ? [{ t: midnight, n: m.today, km: m.closest }] : [];
+      const list = [...this._days.filter((d) => d.t >= from && d.t < midnight), ...today];
+      return { span, from, list, days: list.length, n: total(list), km: nearest(list), peak: list.reduce((a, d) => (!a || d.n > a.n ? d : a), null) };
+    }
+
+    _theme() {
+      const s = getComputedStyle(this._$.card), dark = !!(this._hass.themes || {}).darkMode, under = dark ? "#1c1c1c" : "#ffffff", bg = toHex(s.backgroundColor, under), night = brightness(bg) < 0.3, ink = toHex(s.color, night ? "#e1e1e1" : "#212121");
+      return { bg, ink, dark: night, soft: mix(bg, ink, 0.25), far: night ? "#a79eff" : "#7468ee", mid: night ? "#ffb938" : "#d98a00", hot: night ? "#ff6a52" : "#e4412b", win: "#ffc53d" };
+    }
+
+    /* Everything the drawing needs, worked out once per update */
+    _geometry(m, Y, now, tz, calm) {
+      const c = this._config, $ = this._$, w = $.body.clientWidth || this._width - 2, where = this._hass.config || {}, height = where.latitude === undefined ? 40 : sunHeight(now, where.latitude, where.longitude), light = LIGHTS[c.light] ?? lightOf(height);
+      W = w;
+      /* On clear days the sun stands as high as it really is, squeezed below the title */
+      const up = c.light === "day" ? 40 : c.light === "sunset" ? 2 : c.light === "night" ? -20 : height, r = Math.min(1, w / 400), v = { w, light, m, top: c.layout !== "bolts", sun: up > -1 ? up : null, sunAt: { x: w / 2, y: HY - 6 - 48 * clamp(up / 45), r }, cover: m.exact ? 1 - ease((m.since - 25) / 25) : 0, marks: marksOf(this._strikes, now), theme: this._theme(), chart: null, up: clamp(($.hd.offsetHeight || 89) - 89, -19, 80) };
+      for (const s of v.marks) s.age = Math.max(0, now - s.t) / MIN;
+      v.newest = v.marks.reduce((a, s) => (!a || s.t >= a.t ? s : a), null);
+
+      let room = v.up;
+      const label = (text, x, y, cls = "") => `<div class="mk ${cls}" style="left:${n1(x)}px;top:${n1(y + room)}px">${esc(text)}</div>`, distance = (km, x, y, hot) => label(this._distance(km), x, y, hot ? "at hot" : "at");
+      $.scene.hidden = !v.top;
+      if (v.top) put($.skyMarks, calm || !v.marks.some((s) => s.age < 62) ? "" : [40, 20, 10, 5].map((km) => distance(km, 16, onGround(km))).join("") + `<div class="mk at" style="left:16px;top:${SCENE - 14 + v.up}px;font-size:12px;background:none;padding:0;margin:0;font-weight:400;text-shadow:none;color:inherit">${esc(this._raw("axis_60"))}</div>` + label(this._raw("axis_30"), hourX(30), SCENE - 14) + label(this._raw("axis_now"), nowX(), SCENE - 14, "now"));
+
+      $.chart.hidden = c.layout === "horizon";
+      if (c.layout !== "horizon") {
+        const big = c.layout === "bolts", flat = c.look === "flat", stripes = c.look === "stripes", top = big ? 90 : flat ? 8 : 5, gy = big ? 252 : 76, h = big ? 294 : 104, right = w - (big ? 54 : 38), left = 16, low = flat && !big && !calm, pad = big ? (flat ? 10 : 14) : low ? 0 : 8, floor = low ? gy - 14 : gy, wide = right - left;
+        const yOf = stripes ? (km) => Math.max(top + (gy - top) * 0.075, top + ((40 - Math.min(40, km)) / 40) * (gy - top)) : (km) => floor - (Math.min(40, km) / 40) ** 0.8 * (floor - top - pad);
+        let from, size, list, hours = 0, origin = 0, ticks = [];
+        if (calm) {
+          const days = [1, 2, 3, 4, 7, 14].find((d) => (wide / Y.span) * d >= 6) || 14;
+          from = Y.from; size = days * DAY; list = Y.list.map((d) => ({ ...d, t: d.t + DAY / 2 })); origin = from;
+        } else {
+          hours = m.active ? 1.5 : [1.5, 3, 6, 12, 24].find((q) => now - (m.storm ? m.storm.start : m.last.t) <= q * HOUR) || 24;
+          from = now - hours * HOUR; size = ([1, 2, 3, 4, 5, 10, 15, 20, 30, 60].find((q) => (wide / (hours * 60)) * q >= 14) || 60) * MIN; list = this._strikes;
+        }
+        const X = (t) => right - ((now - t) / (now - from)) * wide, slots = slotsOf(list, { from: calm ? from : from - size, now, size, X, Y: yOf, origin }), pitch = (wide / (now - from)) * size;
+        const lines = (stripes ? [] : c.look === "line" && big ? [30, 20, CLOSE] : big || flat ? [20, CLOSE] : [CLOSE]).map((km) => ({ km, y: yOf(km) }));
+        room = big ? v.up : 0;
+        v.chart = { big, top, gy, h, up: room, nowX: right, homeX: w - 25, slots, pitch, wave: Math.min(big ? 3.9 : 3, pitch * 0.25), lines, year: calm, hours, mode: `${calm} ${hours} ${size} ${big} ${w}` };
+        /* During a storm the cloud of the flat look hangs as low as the storm is close */
+        if (flat && !calm) v.chart.edge = Array.from({ length: Math.ceil((w + 24) / 4) + 1 }, (_, i) => { const x = Math.min(right, i * 4 - 10); let a = 0, b = 1e-4; for (const s of slots) { const e = Math.exp(-(((s.x - x) / 28) ** 2)); a += e * (40 - Math.min(40, s.km === null ? 34 : s.km)); b += e; } return Math.max(big ? top - 6 : top, yOf(40 - a / Math.max(b, 0.8))); });
+
+        const axis = big ? gy + 26 : gy + 14, out = (stripes ? (big ? [30, 20, 10] : [20, 10]).map((km) => [km, yOf(km) - (big ? 7 : 6)]) : lines.map((q) => [q.km, q.y - (flat ? 0 : big ? 9 : 8)])).filter(([km]) => big || km === CLOSE).map(([km, y]) => distance(km, 16, y, km === CLOSE));
+        if (calm) ticks = this._dates(Y, now, tz, X, right);
+        else if (hours === 1.5) ticks = [[this._raw("axis_60"), X(now - HOUR)], [this._raw("axis_30"), X(now - 30 * MIN)]];
+        else { const step = { 3: 1, 6: 2, 12: 3, 24: 6 }[hours]; for (let t = dayStart(from, tz); t < now; t += HOUR) if (t > from && parts(t, tz).hour % step === 0 && X(t) > 24 && X(t) < right - 46) ticks.push([this._time(t, tz, true), X(t)]); }
+        put($.boltMarks, out.join("") + ticks.map(([s, x]) => label(s, x, axis)).join("") + (calm && Y.span === 365 ? "" : label(this._raw(calm ? "axis_today" : "axis_now"), right, axis, "now")));
+        $.chart.style.height = `${h + room}px`; $.chart.className = `chart${big ? " whole" : ""}`;
+      }
+      $.body.className = `body ${c.look}`;
+      const look = LOOKS[c.look];
+      const ground = look.ground(v);
+      $.body.style.background = ground; $.body.style.setProperty("--ground", ground || v.theme.bg); $.body.style.setProperty("--edge", look.edge); $.body.style.setProperty("--paper", v.theme.bg); $.body.style.setProperty("--hot", v.theme.dark ? "#ff8a73" : "#c4301b");
+      return v;
+    }
+
+    /* Months under a year, dates under less */
+    _dates(Y, now, tz, X, right) {
+      const out = [];
+      if (Y.span === 365) {
+        const p = parts(Y.from, tz);
+        for (let i = 0; i <= 12; i++) { const a = Math.max(Y.from, wallTime(p.year, p.month + i, 1, 0, tz)), b = Math.min(now, wallTime(p.year, p.month + i + 1, 1, 0, tz)); if (b - a > 14 * DAY) out.push([this._day((a + b) / 2, tz, { month: "narrow" }), X((a + b) / 2)]); }
+        return out;
+      }
+      const every = Y.span === 30 ? 7 : 21;
+      for (let i = every; i < Y.span; i += every) { const t = dayStart(now, tz, -i) + 12 * HOUR; if (X(t) > 34 && X(t) < right - 34) out.push([this._day(t, tz), X(t)]); }
+      return out;
+    }
+
+    /* ---- Drawing ---- */
+    /* Shapes that stay the same as long as the card has this size */
+    _kit(v) {
+      const key = `${v.w} ${this._config.look} ${v.chart ? v.chart.h : 0}`;
+      if (key !== this._kitKey) {
+        const gy = v.chart ? v.chart.gy : 0, flat = this._config.look === "flat", floor = flat ? ridge(gy + 6, 4, 0.014, 1) : ridge(gy + 9, 4, 0.012, 5), bolts = new Map();
+        this._kitKey = key;
+        this._shapes = { hills: HILLS.map((f) => land(f, SCENE)), home: land(home, SCENE), floor, here: land(floor, v.chart ? v.chart.h : 0), far: land(ridge(gy + 1, 5, 0.017, 2), v.chart ? v.chart.h : 0),
+          bolt: (s) => { if (bolts.size > 300) bolts.clear(); if (!bolts.has(s.id)) bolts.set(s.id, zigzag(s.seed + 11, (hash(s.seed + 60) - 0.5) * 26, fromCloud(s.km), 0, onGround(s.km))); return bolts.get(s.id); } };
+      }
+      return this._shapes;
+    }
+    _pen(canvas, w, h, up) {
+      const d = clamp(window.devicePixelRatio || 1, 1, 2), a = Math.round(w * d), b = Math.round((h + up) * d);
+      if (canvas.width !== a || canvas.height !== b) { canvas.width = a; canvas.height = b; canvas.style.width = `${w}px`; canvas.style.height = `${h + up}px`; }
+      const g = canvas.getContext("2d");
+      UP = up; g.setTransform(d, 0, 0, d, 0, up * d); g.clearRect(0, -up, w, h + up);
+      return g;
+    }
+    _paint(dt) {
+      const v = this._view, A = this._air, c = this._config, now = this._now;
+      if (!v) return;
+      W = v.w;
+      for (const s of v.marks) { s.age = Math.max(0, now - s.t) / MIN; place(s); }
+      A.step(dt, v, { still: this._stillNow(), calm: c.motion === "calm" });
+      const K = this._kit(v), look = LOOKS[c.look];
+      if (v.top) look.top(this._pen(this._$.sky, v.w, SCENE, v.up), v, A, K);
+      /* The small chart only moves when something happens in it */
+      if (v.chart && (!dt || A.busy || v.chart.big || c.look === "flat")) look.low(this._pen(this._$.bolts, v.w, v.chart.h, v.chart.up), v, A, K);
+    }
+
+    _stillNow() { return this._config.motion === "still" || (this._quiet && this._quiet.matches); }
+    /* Moves only while the card is on screen and there is a storm. A calm sky stands still. */
+    _run() {
+      if (!this._view || !this.isConnected || this._stillNow() || this._raf || !this._seen) return;
+      let last = 0;
+      const step = (ts) => {
+        const A = this._air;
+        if (!this._view || !this._seen || !this.isConnected || this._stillNow() || (!A.busy && !(A.cover > 0.01))) { this._raf = 0; return; }
+        this._raf = requestAnimationFrame(step);
+        /* Clouds are slow, so they get few frames. A flash gets all of them. */
+        const calm = this._config.motion === "calm", wait = A.busy ? (calm ? 40 : 14) : calm ? 125 : 48;
+        if (!last) last = ts - 16;
+        if (ts - last < wait) return;
+        const dt = Math.min(0.15, (ts - last) / 1000);
+        last = ts;
+        this._paint(dt);
+      };
+      this._raf = requestAnimationFrame(step);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Visual editor, built on Home Assistant's own form                   */
+  /* ------------------------------------------------------------------ */
+  function editorSchema(E, X, ready) {
+    const sensor = (name, more = {}) => ({ name, selector: { entity: { filter: [{ domain: "sensor", ...more }] } } }), toggle = (name) => ({ name, selector: { boolean: {} } });
+    const choice = (name) => ({ name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: name === "language" && value !== "auto" ? { en: "English", it: "Italiano" }[value] : E[value] })) } } });
+    const many = (name) => ({ name, selector: { select: { multiple: true, mode: "dropdown", options: FIELDS.map((value) => ({ value, label: E[`f_${value}`] || X[`field_${value}`] })) } } });
+    const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
+    return [
+      { name: "name", selector: { text: {} } },
+      toggle("show_header"),
+      { type: "expandable", title: E._sensors, icon: "mdi:flash", expanded: !ready, schema: [sensor("strikes_entity"), sensor("distance_entity"), sensor("time_entity", { device_class: "timestamp" })] },
+      { type: "expandable", title: E._look, icon: "mdi:palette", expanded: ready, schema: [{ type: "grid", name: "", schema: ["look", "layout", "light", "motion", "language", "units"].map(choice) }] },
+      { type: "expandable", title: E._show, icon: "mdi:format-list-bulleted", schema: [many("fields"), choice("quiet"), many("quiet_fields")] },
+      { type: "expandable", title: E._alert, icon: "mdi:alert-outline", schema: [toggle("alert"), choice("alert_from")] },
+      texts("storm", "mdi:weather-lightning"), texts("values", "mdi:format-text"), texts("alert", "mdi:alert-outline"),
+    ];
+  }
+
+  /* Keep the YAML short: drop empty fields and defaults. Only an empty title means something: no title. */
+  function tidy(value) {
+    const keep = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined)), config = keep({ ...value, texts: keep(value.texts || {}) });
+    if (!Object.keys(config.texts).length) delete config.texts;
+    if (value.name === "") config.name = "";
+    for (const [k, v] of Object.entries(DEFAULTS)) if (JSON.stringify(config[k]) === JSON.stringify(v)) delete config[k];
+    return config;
+  }
+
+  class MaiHaLightningCardEditor extends HTMLElement {
+    setConfig(config) { this._config = config; this._render(); }
+    set hass(hass) { this._hass = hass; this._render(); }
+    _place() { return (this._hass.config || {}).location_name || ""; }
+    _render() {
+      if (!this._config || !this._hass) return;
+      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.addEventListener("value-changed", (e) => {
+          e.stopPropagation();
+          /* Home Assistant sends nothing for an emptied field */
+          const value = { ...e.detail.value, name: e.detail.value.name || "" };
+          if (value.name === this._place()) delete value.name;
+          this._config = tidy(value);
+          this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+          this._render();
+        });
+        this.append(this._form);
+        /* The sections that are open at the start stay the same for the whole visit */
+        this._ready = !!(this._config.strikes_entity && this._config.distance_entity);
+      }
+      if (lang !== this._made) {
+        const E = EDITOR[lang], X = TEXTS[lang];
+        this._made = lang;
+        this._form.schema = editorSchema(E, X, this._ready);
+        this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
+        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+      }
+      this._form.hass = this._hass;
+      const data = { ...DEFAULTS, ...this._config };
+      this._form.data = { ...data, name: data.name === undefined ? this._place() : data.name || "", texts: data.texts || {} };
+    }
+  }
+
+  /* Home Assistant 2026.6 and later: offered in the card picker when you choose a lightning sensor */
+  function suggestion(hass, id) {
+    const found = findSensors(hass, id);
+    if (!hass.states[id] || !Object.values(found).includes(id) || !found.strikes_entity || !found.distance_entity) return null;
+    return { config: { type: `custom:${TAG}`, ...found } };
+  }
+
+  MaiHaLightningCard.lib = { VERSION, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ENTITIES, DEFAULTS, LOOKS, toKm, rise, toStrikes, drift, read, titleOf, thunder, stormBar, closestOf, findSensors, marksOf, slotsOf, sunHeight, lightOf, dayStart, dayNumber, parts, flicker, softly, afterglow, editorSchema, tidy, suggestion };
+
+  if (!customElements.get(TAG)) {
+    customElements.define(TAG, MaiHaLightningCard);
+    customElements.define(`${TAG}-editor`, MaiHaLightningCardEditor);
+    window.customCards = window.customCards || [];
+    window.customCards.push({
+      type: TAG, name: "mAI HA Lightning Card", preview: true,
+      description: "The storm around your home, strike by strike, and whether it's coming or leaving.",
+      documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/lightning/README.md",
+      getEntitySuggestion: suggestion,
+    });
+    console.info(`%c mAI HA Lightning Card %c ${VERSION} `, "background:#ffc24d;color:#1c1230", "background:#1c1230;color:#fff");
+  }
+}
+
+/*
+ * mAI HA Plant Card
+ * Soil moisture of up to five plants on one shared ground, for Home Assistant.
+ * No dependencies, no build step: this file is the source.
+ *
+ * Testing project, built with AI. See the README.
+ */
+{
+  const VERSION = "0.2.0";
+  const TAG = "mai-ha-plant-card";
+  const MAX = 5;
+  const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
+
+  /* ------------------------------------------------------------------ */
+  /* Texts. Every key can be overridden in the card config under `texts` */
+  /* ------------------------------------------------------------------ */
+  const TEXTS = {
+    en: {
+      alert_names: "Needs water: {plants}",
+      alert_count: "{count} plants need water",
+      alert_dry: "Time to water",
+      alert_urgent: "Water now",
+      wet_names: "Too wet: {plants}",
+      wet_count: "{count} plants are too wet",
+      wet_message: "Let it dry",
+      all_happy: "All happy",
+      all_fine: "Doing fine",
+      thirsty_one: "1 plant is thirsty",
+      thirsty_many: "{count} plants are thirsty",
+      thirsty_all: "All thirsty",
+      soaked_one: "1 plant is too wet",
+      soaked_many: "{count} plants are too wet",
+      detail_many: "Driest: {driest}, {value}",
+      detail_wet: "Wettest: {wettest}, {value}",
+      detail_one: "Soil moisture {value}",
+      detail_none: "No values from the sensors",
+      state_withered: "Almost gone",
+      state_wilting: "Thirsty",
+      state_okay: "Doing fine",
+      state_good: "Happy",
+      state_thriving: "Thriving",
+      state_soaked: "Too wet",
+      state_unknown: "No answer",
+      watered_on: "Watered {when}",
+      watered_now: "Just now",
+      watered_unknown: "No date yet",
+      no_plants: "Add your first plant in the card settings",
+    },
+    it: {
+      alert_names: "Serve acqua: {plants}",
+      alert_count: "{count} piante hanno bisogno d'acqua",
+      alert_dry: "È ora di annaffiare",
+      alert_urgent: "Annaffia subito",
+      wet_names: "Troppa acqua: {plants}",
+      wet_count: "{count} piante hanno troppa acqua",
+      wet_message: "Lascia asciugare",
+      all_happy: "Tutte felici",
+      all_fine: "Tutto bene",
+      thirsty_one: "1 pianta ha sete",
+      thirsty_many: "{count} piante hanno sete",
+      thirsty_all: "Hanno tutte sete",
+      soaked_one: "1 pianta ha troppa acqua",
+      soaked_many: "{count} piante hanno troppa acqua",
+      detail_many: "La più asciutta: {driest}, {value}",
+      detail_wet: "La più bagnata: {wettest}, {value}",
+      detail_one: "Umidità del terreno {value}",
+      detail_none: "Nessun valore dai sensori",
+      state_withered: "Quasi secca",
+      state_wilting: "Ha sete",
+      state_okay: "Se la cava",
+      state_good: "Sta bene",
+      state_thriving: "In gran forma",
+      state_soaked: "Troppa acqua",
+      state_unknown: "Non risponde",
+      watered_on: "Annaffiata {when}",
+      watered_now: "Adesso",
+      watered_unknown: "Nessuna data",
+      no_plants: "Aggiungi la prima pianta nelle impostazioni della card",
+    },
+  };
+  const TEXT_GROUPS = {
+    alert: ["alert_names", "alert_count", "alert_dry", "alert_urgent", "wet_names", "wet_count", "wet_message"],
+    title: ["all_happy", "all_fine", "thirsty_one", "thirsty_many", "thirsty_all", "soaked_one", "soaked_many", "detail_many", "detail_wet", "detail_one", "detail_none"],
+    state: ["state_withered", "state_wilting", "state_okay", "state_good", "state_thriving", "state_soaked", "state_unknown"],
+    watered: ["watered_on", "watered_now", "watered_unknown"],
+  };
+
+  /* Labels used in the visual editor and in the playground */
+  const EDITOR = {
+    en: {
+      name: "Title (empty = no title)", show_header: "Show the title and the summary", language: "Language", auto: "Same as Home Assistant",
+      _plants: "Plants", _add: "Add a plant: choose its moisture sensor", _full: "Five plants is the maximum for one card. For more, add another card.", _up: "Move up", _down: "Move down", _remove: "Remove",
+      entity: "Moisture sensor", plant_name: "Name", plant: "Plant or flower", place: "Where it stands", color: "Flower or fruit color", pot_color: "Pot color", message: "Message when it is dry (empty = the message of the card)",
+      dry_below: "Dry below (%)", thriving_above: "Thriving above (%)", too_wet_above: "Too wet above (%)", _limits: "Moisture limits", _own: "Own moisture limits", _look: "Look", _alert: "Banner", _t_alert: "Banner texts", _t_title: "Summary texts", _t_state: "One plant alone", _t_watered: "Last watering texts", _watered: "Last watering", _default: "Default", _auto_kind: "From the name",
+      look: "Background", scene: "Sky, day and night", plain: "None, theme colors", ground: "Ground", g_auto: "Soil outdoors, shelf when all are in pots", g_soil: "Soil", g_shelf: "Shelf",
+      percent: "Percentage", below: "Under the plant", above: "Over the plant", none: "Hidden", states: "How plants change", s_5: "5 states", s_3: "3 states", s_smooth: "Smoothly, with every percent", motion: "Motion", full: "Gentle breeze", still: "None",
+      alert: "Show a banner when a plant is dry", alert_message: "Your message (empty = default)", alert_color: "Banner color", level: "By urgency: yellow, then red", red: "Always red",
+      alert_wet: "Show a banner when a plant is too wet", alert_wet_message: "Your message when it is too wet (empty = default)", alert_wet_color: "Banner color when it is too wet",
+      watered: "Style", watering_rise: "It counts as watering when the moisture goes up by (points)",
+      w_both: "Days and date", w_ago: "Days", w_date: "Date", w_weekday: "Weekday and date", w_date_time: "Date and time", w_calendar: "Calendar page", w_none: "Hidden",
+      k_leafy: "Leafy plant", k_monstera: "Monstera", k_fern: "Fern", k_snake: "Snake plant", k_herb: "Basil and herbs", k_tomato: "Tomato", k_cactus: "Cactus", k_bonsai: "Bonsai", k_tulip: "Tulip", k_daisy: "Daisy", k_sunflower: "Sunflower", k_lavender: "Lavender", k_rose: "Rose", k_orchid: "Orchid",
+      p_ground: "In the ground", p_pot: "Terracotta pot", p_ceramic: "Ceramic vase", p_glass: "Glass jar", p_box: "Wooden box",
+      c_red: "Red", c_orange: "Orange", c_yellow: "Yellow", c_pink: "Pink", c_purple: "Purple", c_blue: "Blue", c_white: "White", c_terracotta: "Terracotta", c_cream: "Cream", c_indigo: "Indigo", c_sage: "Sage", c_black: "Black", c_custom: "Another color", _pick: "Pick the color",
+    },
+    it: {
+      name: "Titolo (vuoto = nessun titolo)", show_header: "Mostra il titolo e il riassunto", language: "Lingua", auto: "Come Home Assistant",
+      _plants: "Piante", _add: "Aggiungi una pianta: scegli il suo sensore di umidità", _full: "Cinque piante sono il massimo per una card. Per averne altre, aggiungi un'altra card.", _up: "Sposta su", _down: "Sposta giù", _remove: "Rimuovi",
+      entity: "Sensore di umidità", plant_name: "Nome", plant: "Pianta o fiore", place: "Dove si trova", color: "Colore di fiori o frutti", pot_color: "Colore del vaso", message: "Messaggio quando è asciutta (vuoto = messaggio della card)",
+      dry_below: "Asciutta sotto (%)", thriving_above: "In gran forma sopra (%)", too_wet_above: "Troppa acqua sopra (%)", _limits: "Limiti di umidità", _own: "Limiti di umidità propri", _look: "Aspetto", _alert: "Banner", _t_alert: "Testi del banner", _t_title: "Testi del riassunto", _t_state: "Una pianta da sola", _t_watered: "Testi dell'ultima annaffiatura", _watered: "Ultima annaffiatura", _default: "Predefinito", _auto_kind: "Dal nome",
+      look: "Sfondo", scene: "Cielo, giorno e notte", plain: "Nessuno, colori del tema", ground: "Terreno", g_auto: "Terra all'aperto, mensola se sono tutte in vaso", g_soil: "Terra", g_shelf: "Mensola",
+      percent: "Percentuale", below: "Sotto la pianta", above: "Sopra la pianta", none: "Nascosta", states: "Come cambiano le piante", s_5: "5 stati", s_3: "3 stati", s_smooth: "Gradualmente, a ogni punto", motion: "Movimento", full: "Brezza leggera", still: "Nessuno",
+      alert: "Mostra un banner quando una pianta è asciutta", alert_message: "Il tuo messaggio (vuoto = predefinito)", alert_color: "Colore del banner", level: "Per urgenza: giallo, poi rosso", red: "Sempre rosso",
+      alert_wet: "Mostra un banner quando una pianta ha troppa acqua", alert_wet_message: "Il tuo messaggio quando ha troppa acqua (vuoto = predefinito)", alert_wet_color: "Colore del banner quando ha troppa acqua",
+      watered: "Stile", watering_rise: "Vale come annaffiatura quando l'umidità sale di (punti)",
+      w_both: "Giorni e data", w_ago: "Giorni", w_date: "Data", w_weekday: "Giorno della settimana e data", w_date_time: "Data e ora", w_calendar: "Foglio di calendario", w_none: "Nascosta",
+      k_leafy: "Pianta verde", k_monstera: "Monstera", k_fern: "Felce", k_snake: "Sansevieria", k_herb: "Basilico ed erbe", k_tomato: "Pomodoro", k_cactus: "Cactus", k_bonsai: "Bonsai", k_tulip: "Tulipano", k_daisy: "Margherita", k_sunflower: "Girasole", k_lavender: "Lavanda", k_rose: "Rosa", k_orchid: "Orchidea",
+      p_ground: "In terra", p_pot: "Vaso di terracotta", p_ceramic: "Vaso di ceramica", p_glass: "Vaso di vetro", p_box: "Cassetta di legno",
+      c_red: "Rosso", c_orange: "Arancione", c_yellow: "Giallo", c_pink: "Rosa", c_purple: "Viola", c_blue: "Blu", c_white: "Bianco", c_terracotta: "Terracotta", c_cream: "Crema", c_indigo: "Indaco", c_sage: "Salvia", c_black: "Nero", c_custom: "Un altro colore", _pick: "Scegli il colore",
+    },
+  };
+
+  const OPTIONS = {
+    language: ["auto", "en", "it"],
+    look: ["scene", "plain"],
+    ground: ["auto", "soil", "shelf"],
+    percent: ["below", "above", "none"],
+    states: ["5", "3", "smooth"],
+    watered: ["both", "ago", "date", "weekday", "date_time", "calendar", "none"],
+    motion: ["full", "still"],
+  };
+  const DEFAULTS = {
+    language: "auto", show_header: true, look: "scene", ground: "auto", percent: "below", states: "5", motion: "full",
+    dry_below: 20, thriving_above: 60, too_wet_above: 90, watered: "both", watering_rise: 8,
+    alert: true, alert_color: "level", alert_wet: true, alert_wet_color: "blue",
+  };
+  const FLOWER_COLORS = ["red", "orange", "yellow", "pink", "purple", "blue", "white"], POT_COLORS = ["terracotta", "cream", "white", "indigo", "sage", "yellow", "pink", "black"];
+
+  /* ------------------------------------------------------------------ */
+  /* Small helpers                                                       */
+  /* ------------------------------------------------------------------ */
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = (k) => { const c = clamp(k); return c * c * (3 - 2 * c); };
+  const n1 = (v) => Math.round(v * 10) / 10;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const put = (node, html) => { if (node._html !== html) { node._html = html; node.innerHTML = html; } };
+  const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `#${A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, "0")).join("")}`; };
+
+  /* White or near-black, whichever reads better on a hex color */
+  function inkOn(color) {
+    const [r, g, b] = hex(color).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)), l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return 1.05 / (l + 0.05) >= (l + 0.05) / 0.06 ? "#ffffff" : "#1c1a14";
+  }
+  /* Any CSS color as hex, so it can be mixed. Unknown colors become the fallback. */
+  function toHexColor(color, fallback = "#cf3a3a") {
+    if (Array.isArray(color)) return `#${color.map((x) => clamp(Math.round(x), 0, 255).toString(16).padStart(2, "0")).join("")}`;
+    if (/^#[0-9a-f]{6}$/i.test(color)) return color;
+    if (typeof document === "undefined") return fallback;
+    const g = document.createElement("canvas").getContext("2d");
+    g.fillStyle = "#010203"; g.fillStyle = color;
+    return /^#[0-9a-f]{6}$/i.test(g.fillStyle) && g.fillStyle !== "#010203" ? g.fillStyle : fallback;
+  }
+  /* Flower and pot colors by name. Any CSS color works too. */
+  const COLORS = { red: "#e0433f", orange: "#f0803c", yellow: "#f9b91c", pink: "#f07fae", purple: "#8b6fd6", blue: "#3373bd", white: "#ffffff", terracotta: "#cf7044", cream: "#f3ede1", indigo: "#2b4c7e", sage: "#8fae8b", black: "#33383b" };
+
+
+  /* ------------------------------------------------------------------ */
+  /* Plants and moisture                                                 */
+  /* ------------------------------------------------------------------ */
+  /* From dry to happy, with the health that is drawn */
+  const HEALTH = { withered: 0, wilting: 0.27, okay: 0.54, good: 0.8, thriving: 1, soaked: 1, unknown: 0.55 };
+  const limitsOf = (c, p) => { const num = (v, d) => (v === undefined || v === null || v === "" || Number.isNaN(+v) ? d : +v), dry = clamp(num(p.dry_below, +c.dry_below), 0, 99); const happy = clamp(num(p.thriving_above, +c.thriving_above), dry + 1, 100); return { dry, happy, wet: clamp(num(p.too_wet_above, +c.too_wet_above), happy, 100) }; };
+
+  /* Half of the dry limit is urgent. Between dry and thriving there are two steps. A wet limit of 100 is never passed. */
+  function stateOf(value, { dry, happy, wet = 100 }, states = "5") {
+    if (value === null) return "unknown";
+    if (value > wet) return "soaked";
+    if (states === "3") return value < dry ? "wilting" : value < happy ? "okay" : "thriving";
+    return value < dry / 2 ? "withered" : value < dry ? "wilting" : value < (dry + happy) / 2 ? "okay" : value < happy ? "good" : "thriving";
+  }
+  function healthOf(value, limits, states = "5") {
+    if (value === null) return HEALTH.unknown;
+    if (states === "3") return { wilting: 0.12, okay: 0.66, thriving: 1, soaked: 1 }[stateOf(value, limits, "3")];
+    if (states !== "smooth") return HEALTH[stateOf(value, limits)];
+    const { dry, happy } = limits, P = [[0, 0], [dry / 2, 0.14], [dry, 0.42], [(dry + happy) / 2, 0.68], [happy, 1], [101, 1]];
+    for (let i = 1; i < P.length; i++) if (value <= P[i][0]) { const [a, b] = [P[i - 1], P[i]]; return b[0] === a[0] ? b[1] : lerp(a[1], b[1], (value - a[0]) / (b[0] - a[0])); }
+    return 1;
+  }
+
+  /* How much of the too wet look: all of it, or little by little with `smooth` */
+  const soakOf = (value, { wet }, states = "5") => (value === null || !(value > wet) ? 0 : states === "smooth" ? clamp((value - wet) / Math.min(6, 100 - wet)) : 1);
+
+  /* The last watering in a list of points { t, v }, where a value holds until the next one: the moisture goes up
+     by `rise` points or more within three hours. The moment is when it starts to go up. */
+  function lastWatering(points, rise = 8, span = 3 * HOUR) {
+    let found = null, seen = -1;
+    const low = [];
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      /* `low` keeps the lowest points of the last hours, the lowest one first */
+      while (low.length && points[low[0] + 1].t < p.t - span) low.shift();
+      if (low.length && p.v - points[low[0]].v >= rise) {
+        const k = low[0];
+        /* Still going up: the same watering */
+        if (found && k < seen) { found.to = Math.max(found.to, p.v); found.end = p.t; } else found = { t: points[k + 1].t, from: points[k].v, to: p.v, end: p.t };
+        seen = i;
+      }
+      while (low.length && points[low[low.length - 1]].v >= p.v) low.pop();
+      low.push(i);
+    }
+    return found;
+  }
+
+  /* ---- Time in the Home Assistant time zone ---- */
+  const FORMATS = {};
+  function parts(ms, tz) {
+    const f = FORMATS[tz] || (FORMATS[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hourCycle: "h23" }));
+    return Object.fromEntries(f.formatToParts(ms).filter((p) => p.type !== "literal").map((p) => [p.type, +p.value]));
+  }
+  const dayNumber = (ms, tz) => { const p = parts(ms, tz); return Math.round(Date.UTC(p.year, p.month - 1, p.day) / DAY); };
+  /* Does this language write 10 PM or 22? Asked once per language. */
+  const TWELVE = new Map();
+  const twelve = (lang) => {
+    if (!TWELVE.has(lang)) TWELVE.set(lang, new Date(2023, 0, 1, 22).toLocaleString(lang).includes("10"));
+    return TWELVE.get(lang);
+  };
+
+  /* The drawing that fits a name, in English and Italian */
+  const GUESS = [
+    ["monstera", /monstera/], ["fern", /fern\b|ferns\b|felc[ei]/], ["snake", /snake|sansev|suocera/], ["tomato", /tomato|pomodor|pepper|peperon|chil[il]/], ["cactus", /cact|succulent|grass[ae]\b|aloe/],
+    ["tulip", /tulip/], ["daisy", /dais|margherit|c[h]?amom/], ["sunflower", /sunflower|girasol/], ["lavender", /lavend|lavand/], ["orchid", /orchid/], ["rose", /\bros(e|es|a|aio|ai)\b/],
+    ["herb", /basil|\bmint\b|\bmenta\b|parsley|prezzemol|herb|\berb[ae]\b|oregan|thyme|\btimo\b|\bsage\b|salvia|rosemary|rosmarin|coriand/], ["bonsai", /bonsai|\btree\b|alber|olive\b|uliv|oliv[oi]\b|lemon|limon/],
+  ];
+  const guess = (name) => (GUESS.find(([, test]) => test.test(String(name).toLowerCase())) || ["leafy"])[0];
+  /* "Basil Soil Moisture" becomes "Basil" */
+  const NOISE = new Set(["soil", "moisture", "humidity", "sensor", "level", "umidità", "umidita", "terreno", "terra", "suolo", "sensore", "del", "della", "of", "the"]);
+  function shortName(name) { const left = String(name).split(/[\s_]+/).filter((w) => !NOISE.has(w.toLowerCase())).join(" "); return /\p{L}{2}|\d/u.test(left) ? left : String(name); }
+
+  /* Soil moisture sensors: by class, or by name when they measure in percent */
+  function isSoil(s) {
+    const a = s.attributes || {}, t = `${s.entity_id} ${a.friendly_name || ""}`.toLowerCase().replace(/[_-]/g, " ");
+    if (!s.entity_id.startsWith("sensor.") || /battery|signal|batteria/.test(`${a.device_class} ${t}`)) return false;
+    return a.device_class === "moisture" || (a.unit_of_measurement === "%" && /\bsoil|\bterreno|\bsuolo|soilmoisture/.test(t));
+  }
+  const findSensors = (hass) => Object.values((hass && hass.states) || {}).filter(isSoil).map((s) => s.entity_id);
+
+  /* `plants` can hold sensors alone, or a list of options for each */
+  function plantsOf(config) {
+    const list = config.plants === undefined || config.plants === null ? [] : config.plants;
+    if (!Array.isArray(list)) throw new Error("plants: use a list, one line for each plant");
+    if (list.length > MAX) throw new Error(`plants: ${list.length} are too many for one card, the maximum is ${MAX}. Add another card for the others`);
+    return list.map((p) => (typeof p === "string" ? { entity: p } : { ...p }));
+  }
+
+  /* Banner color: by urgency, always red, or any color */
+  const ALERTS = { dry: ["#f4c430", "#3d2c00"], urgent: ["#cf3a3a", "#ffffff"] };
+  function wetColors(c) { const bg = toHexColor(COLORS[c.alert_wet_color] || c.alert_wet_color || COLORS.blue, "#2f74b5"); return { bg, ink: inkOn(bg) }; }
+  function alertColors(c, urgent) {
+    if (!c.alert_color || c.alert_color === "level") { const [bg, ink] = ALERTS[urgent ? "urgent" : "dry"]; return { bg, ink }; }
+    const bg = c.alert_color === "red" ? "#cf3a3a" : toHexColor(COLORS[c.alert_color] || c.alert_color);
+    return { bg, ink: inkOn(bg) };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Drawing. Every plant is a set of stems and leaves that follow one   */
+  /* number, its health: 1 stands up and blooms, 0 hangs and turns brown */
+  /* A second one, `soak`, is for too much water: limp and yellow leaves */
+  /* ------------------------------------------------------------------ */
+  const RAD = Math.PI / 180;
+  /* Angles are in degrees from straight up, to the right. `u` runs along the angle, `v` to its right. */
+  const from = (x, y, a, u, v = 0) => { const s = Math.sin(a * RAD), c = Math.cos(a * RAD); return [x + u * s + v * c, y - u * c + v * s]; };
+  const xy = (p) => `${n1(p[0])} ${n1(p[1])}`;
+  /* A soft line through points */
+  function soft(pts, start = "M") {
+    let d = `${start}${xy(pts[0])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i - 1] || pts[i], b = pts[i], c = pts[i + 1], e = pts[i + 2] || c;
+      d += `C${xy([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6])} ${xy([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6])} ${xy(c)}`;
+    }
+    return d;
+  }
+  const ramp = (stops, k) => { let i = 1; while (i < stops.length - 1 && k > stops[i][0]) i++; const [a, b] = [stops[i - 1], stops[i]]; return mix(a[1], b[1], clamp((k - a[0]) / (b[0] - a[0]))); };
+
+  const BROWN = "#8b6239", STRAW = "#cba441", LIME = "#a9b53f", DEEP = "#0b4038", SUN = "#d9ee82";
+
+  class Sketch {
+    constructor(health, { seed = 1, color, soak = 0, floor = () => -2 } = {}) {
+      const h = (this.h = clamp(health)), k = (this.soak = clamp(soak));
+      this.d = Math.max(Math.pow(1 - h, 1.65), 0.44 * k); this.greens = 0; this.size = lerp(0.88, 1.03, h); this.plump = lerp(0.52, 1, Math.pow(h, 0.75)); this.bloom = clamp((h - 0.08) / 0.85) * (1 - 0.5 * k);
+      this.seed = seed; this.color = color; this.floor = floor; this.out = ""; this.top = -20; this.lost = 0;
+    }
+    see(p, r = 0) { if (p[1] - r < this.top) this.top = p[1] - r; }
+    fill(d, color, more = "") { this.out += `<path d="${d}" fill="${color}"${more}/>`; }
+    line(d, color, w, more = "") { this.out += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${n1(w)}" stroke-linecap="round" stroke-linejoin="round"${more}/>`; }
+    dot(p, r, color) { this.out += `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${n1(r)}" fill="${color}"/>`; }
+
+    /* Greens turn to lime, straw and brown. `tone` makes a leaf darker (below 0) or lighter (above 0). */
+    green(base, tone = 0) {
+      let c = ramp([[0, BROWN], [0.25, mix(STRAW, base, 0.1)], [0.5, mix(LIME, base, 0.42)], [0.75, mix(base, LIME, 0.14)], [1, base]], this.h);
+      /* Too much water: some leaves are pale, some already yellow */
+      if (this.soak) c = mix(c, hash(this.greens++ * 1.9 + this.seed) > 0.55 ? "#e3cf58" : "#a9c27a", this.soak * (0.52 + 0.3 * hash(this.greens + this.seed * 3)));
+      return tone < 0 ? mix(c, this.h < 0.3 ? "#4a2f1c" : DEEP, -tone) : mix(c, this.h < 0.3 ? "#d9b77c" : SUN, tone);
+    }
+    /* Petals and fruits keep their color longer, then fade */
+    petal(base, tone = 0) {
+      const c = mix(ramp([[0, "#8a6547"], [0.25, mix(base, "#b0885a", 0.55)], [0.55, mix(base, "#d8c39a", 0.16)], [0.8, base], [1, base]], this.h), "#c9b99a", 0.42 * this.soak);
+      return tone < 0 ? mix(c, "#3d1230", -tone) : mix(c, "#ffffff", tone);
+    }
+    /* Leaves that are gone when the plant is almost gone */
+    keep(i) { const on = this.h > 0.3 || hash(i * 3.7 + this.seed) > (0.3 - this.h) * 1.25; if (!on) this.lost++; return on; }
+
+    /* A stem as a list of points. The drier, the more its end turns to the ground. */
+    stem({ x = 0, y = 0, a = 0, len, bend = 0, limp = 1, side, n = 12, lift = 0 }) {
+      const end = a + bend, s = side || (a + bend * 0.5 < 0 ? -1 : 1), step = (len * this.size) / n, pts = [];
+      let p = [x, y];
+      for (let i = 0; i <= n; i++) {
+        const q = i / n, ang = a + bend * q + (s * 168 - end) * this.d * limp * Math.pow(q, 1.25);
+        pts.push([p[0], p[1], ang, q]);
+        const next = from(p[0], p[1], ang, step), low = this.floor(next[0]) - lift * Math.min(1, q * 2);
+        p = [next[0], Math.min(next[1], Math.max(low, y))];
+      }
+      this.see(pts[n]);
+      pts.forEach((q) => this.see(q));
+      return pts;
+    }
+    on(pts, q) { const i = clamp(q) * (pts.length - 1), a = Math.min(pts.length - 2, Math.floor(i)), k = i - a, A = pts[a], B = pts[a + 1]; return [lerp(A[0], B[0], k), lerp(A[1], B[1], k), lerp(A[2], B[2], k)]; }
+    /* A long shape along a stem, `w(q)` wide */
+    ribbon(pts, w) {
+      const L = pts.map((p) => from(p[0], p[1], p[2], 0, -w(p[3]) / 2)), R = pts.map((p) => from(p[0], p[1], p[2], 0, w(p[3]) / 2)).reverse();
+      return `${soft(L)}${soft(R, "L")}Z`;
+    }
+    /* Turns to the ground by `k`. A leaf that would go through the ground lies down on it. */
+    hang(p, a, k, len) {
+      const s = a < 0 ? -1 : 1;
+      a += (s * 172 - a) * clamp(k);
+      for (let i = 0; i < 30 && Math.abs(a) > 62; i++) { const t = from(p[0], p[1], a, len); if (t[1] <= this.floor(t[0]) + 1.5) break; a -= s * 5; }
+      return a;
+    }
+
+    /* One leaf: a flat shape with a darker half */
+    leaf(p, a, len, w, { c = "#2f9b57", tone = 0, rib = 0, limp = 0.78, shape = "oval", lost } = {}) {
+      if (lost !== undefined && !this.keep(lost)) return;
+      w *= this.plump / 2; len *= lerp(0.86, 1, this.h); a = this.hang(p, a, this.d * limp, len);
+      const s = a < 0 ? -1 : 1, curl = s * (0.06 + this.d * 0.3), P = (u, v) => xy(from(p[0], p[1], a, u * len, v * w + u * u * curl * len * 0.5));
+      const half = { oval: (k) => `C${P(0.1, 1.05 * k)} ${P(0.55, 1.3 * k)} ${P(1, 0)}`, round: (k) => `C${P(0.02, 1.3 * k)} ${P(0.86, 1.4 * k)} ${P(1, 0)}`, heart: (k) => `C${P(-0.2, 0.7 * k)} ${P(-0.12, 1.5 * k)} ${P(0.3, 1.1 * k)}C${P(0.6, 0.9 * k)} ${P(0.84, 0.32 * k)} ${P(1, 0)}` }[shape];
+      const col = this.green(c, tone), back = `Q${P(0.5, 0)} ${P(0, 0)}`;
+      this.see(from(p[0], p[1], a, len));
+      this.fill(`M${P(0, 0)}${half(-s)}${back}Z`, col);
+      this.fill(`M${P(0, 0)}${half(s)}${back}Z`, mix(col, this.h < 0.3 ? "#4a2f1c" : DEEP, 0.24));
+      if (rib) this.line(`M${P(0, 0)}Q${P(0.5, 0)} ${P(0.86, 0)}`, mix(col, SUN, 0.45), rib);
+    }
+    /* Dry leaves on the ground */
+    fallen(c = BROWN, wide = 30) {
+      for (let i = 0; i < Math.min(4, Math.ceil(this.lost * 0.7)); i++) {
+        const x = (hash(i * 5.1 + this.seed) - 0.5) * 2 * wide, s = i % 2 ? 1 : -1, y = this.floor(x) + 1.4;
+        this.fill(`M${xy([x - 5.5 * s, y])}Q${xy([x - 1 * s, y - 4.6])} ${xy([x + 5.5 * s, y - 0.6])}Q${xy([x, y + 1.2])} ${xy([x - 5.5 * s, y])}Z`, mix(c, i % 2 ? "#4a2f1c" : "#d9b77c", 0.22));
+      }
+    }
+    /* A flower seen from the front, at the end of a stem. It turns to the ground with the stem. */
+    head(p, r, draw) {
+      const tilt = clamp(Math.abs(p[2]) / 150), keep = this.out;
+      this.out = ""; draw(r * lerp(0.72, 1, this.h));
+      const inner = this.out;
+      this.out = `${keep}<g transform="translate(${n1(p[0])} ${n1(p[1])}) rotate(${n1(p[2])}) scale(1 ${n1(lerp(1, 0.62, tilt) * 10) / 10})">${inner}</g>`;
+      this.see(p, r);
+    }
+    /* A ring of petals around 0,0. Dry flowers lose some, the others close. */
+    ring(n, r, w, color, { turn = 0, point = 1, gone = 0 } = {}) {
+      let d = "";
+      for (let i = 0; i < n; i++) {
+        if (this.h < 0.45 && hash(i * 2.3 + this.seed + n) < gone * (0.45 - this.h) * 2) continue;
+        const a = turn + (i * 360) / n, long = r * (this.h < 0.45 ? lerp(0.72, 1, hash(i + 5)) : 1), P = (u, v) => xy(from(0, 0, a, u * long, v * w * 0.5 * lerp(0.6, 1, this.h)));
+        d += `M${P(0.12, 0)}C${P(0.3, -1)} ${P(point ? 0.78 : 1, -1.15)} ${P(1, 0)}C${P(point ? 0.78 : 1, 1.15)} ${P(0.3, 1)} ${P(0.12, 0)}Z`;
+      }
+      this.fill(d, color);
+    }
+  }
+
+  /* Back to front, as [angle, length, bend, tone] */
+  const KINDS = {
+    /* ---- Plants ---- */
+    leafy: {
+      type: "plant",
+      draw(g) {
+        const c = "#2a9a5b";
+        for (const [a, len, bend, tone] of [[-17, 60, -12, -0.22], [19, 55, 14, -0.22], [1, 84, 4, 0]]) {
+          const pts = g.stem({ a, len, bend, limp: 0.72, side: a < 0 ? -1 : 1 }), n = Math.round(len / 11);
+          g.line(soft(pts), g.green("#4b8a43", -0.15), 3);
+          for (let i = 0; i < n; i++) { const q = lerp(0.24, 0.93, i / (n - 1)), p = g.on(pts, q), s = (i + (a > 0)) % 2 ? 1 : -1; g.leaf(p, p[2] * 0.5 + s * lerp(74, 40, q), lerp(31, 23, q), 17, { c, tone: tone + (i % 3 === 0 ? 0.07 : 0), rib: tone ? 0 : 0.9, lost: i + len }); }
+          g.leaf(pts[12], pts[12][2], 24, 13, { c, tone: tone + 0.24 * g.h, rib: tone ? 0 : 0.9 });
+        }
+      },
+    },
+    monstera: {
+      type: "plant",
+      draw(g) {
+        const c = "#17855a", split = (p, a, size, tone, lost) => {
+          if (!g.keep(lost)) return;
+          const len = size * lerp(0.86, 1, g.h), w = size * 0.55 * lerp(0.6, 1, g.plump);
+          a = g.hang(p, a, g.d * 0.8, len);
+          const s = a < 0 ? -1 : 1, curl = s * (0.04 + g.d * 0.22), P = (u, v) => xy(from(p[0], p[1], a, u * len, v * w + u * u * curl * len));
+          /* A wide heart with narrow cuts that point to its middle */
+          const side = (k) => `C${P(-0.2, 0.1 * k)} ${P(-0.3, 0.86 * k)} ${P(-0.02, 1 * k)}Q${P(0.08, 1.05 * k)} ${P(0.19, 1.02 * k)}Q${P(0.1, 0.66 * k)} ${P(0.09, 0.36 * k)}Q${P(0.17, 0.72 * k)} ${P(0.3, 0.98 * k)}Q${P(0.38, 0.95 * k)} ${P(0.46, 0.87 * k)}Q${P(0.33, 0.58 * k)} ${P(0.29, 0.3 * k)}Q${P(0.41, 0.6 * k)} ${P(0.56, 0.78 * k)}Q${P(0.64, 0.7 * k)} ${P(0.7, 0.6 * k)}Q${P(0.55, 0.42 * k)} ${P(0.5, 0.24 * k)}Q${P(0.64, 0.42 * k)} ${P(0.78, 0.48 * k)}Q${P(0.94, 0.24 * k)} ${P(1, 0)}`;
+          const col = g.green(c, tone), end = `Q${P(0.5, 0)} ${P(0, 0)}Z`;
+          g.fill(`M${P(0, 0)}${side(-s)}${end}`, col); g.fill(`M${P(0, 0)}${side(s)}${end}`, mix(col, g.h < 0.3 ? "#4a2f1c" : DEEP, 0.24));
+          g.line(`M${P(0, 0)}Q${P(0.5, 0)} ${P(0.86, 0)}`, mix(col, SUN, 0.4), 1.1);
+          g.see(from(p[0], p[1], a, len));
+        };
+        [[-24, 58, -16, 31, -0.26, -44], [23, 60, 14, 31, -0.26, 46], [-3, 66, 5, 36, -0.06, 12], [-38, 30, -26, 29, 0.02, -72], [38, 32, 24, 30, 0.02, 74], [-12, 38, -6, 27, 0.12, -26]].forEach(([a, len, bend, size, tone, turn], i) => {
+          const pts = g.stem({ a, len, bend, limp: 0.78 });
+          g.line(soft(pts), g.green("#3f8f4f", -0.1), 2.4); split(pts[12], g.h > 0.5 ? turn : lerp(pts[12][2], turn, g.h * 2), size, tone, i + 2);
+        });
+      },
+    },
+    fern: {
+      type: "plant",
+      draw(g) {
+        const c = "#46a34a";
+        [[-20, 66, -62, -0.24], [19, 68, 60, -0.24], [-7, 78, -30, -0.12], [8, 76, 36, -0.12], [-38, 54, -66, 0], [38, 56, 64, 0], [-1, 78, 12, 0.05], [-54, 36, -50, 0.12], [52, 38, 52, 0.12]].forEach(([a, len, bend, tone], i) => {
+          if (i > 3 && !g.keep(i * 1.9)) return;
+          const pts = g.stem({ a, len, bend, limp: 0.8, n: 16 }), col = g.green(c, tone), n = 13;
+          let d = "";
+          for (let k = 0; k < n; k++) {
+            const q = lerp(0.16, 0.97, k / (n - 1)), p = g.on(pts, q), long = 13.5 * Math.sin(Math.PI * clamp(lerp(0.2, 0.95, q))) * lerp(0.62, 1, g.h), wide = 2.5 * g.plump;
+            for (const s of [-1, 1]) { const b = p[2] + s * lerp(64, 38, q), P = (u, v) => xy(from(p[0], p[1], b, u, v)); d += `M${P(0, 0)}Q${P(long * 0.45, -wide)} ${P(long, 0)}Q${P(long * 0.45, wide)} ${P(0, 0)}Z`; }
+          }
+          g.fill(d, col); g.line(soft(pts), mix(col, DEEP, 0.2), 1.5);
+        });
+      },
+    },
+    snake: {
+      type: "plant",
+      draw(g) {
+        const c = "#1f8060";
+        [[-7, 80, -3, 11, -0.24, -7], [8, 88, 3, 11, -0.2, 7], [0, 97, 2, 12, 0, 0], [-15, 60, -9, 11, 0.02, -12], [14, 66, 8, 11, 0.02, 12], [-5, 44, -8, 10, 0.12, -5], [9, 34, 10, 9.5, 0.14, 6]].forEach(([a, len, bend, w, tone, x], i) => {
+          const pts = g.stem({ x, a, len, bend, limp: 0.56 + 0.12 * (i % 3), side: a < 0 || (!a && g.seed % 2) ? -1 : 1 }), shape = (k) => (q) => k * lerp(0.62, 1, g.plump) * w * (q < 0.55 ? lerp(0.62, 1, ease(q / 0.55)) : Math.pow(1 - ease((q - 0.55) / 0.45), 0.75)), col = g.green(c, tone);
+          g.fill(g.ribbon(pts, shape(1)), g.green("#c9cf6a", tone * 0.6)); g.fill(g.ribbon(pts, shape(0.62)), col);
+          let d = "";
+          for (let k = 1; k < 7; k++) { const q = k / 8.2, p = g.on(pts, q), r = shape(0.5)(q) / 2; d += `M${xy(from(p[0], p[1], p[2], -1.4, -r))}Q${xy(from(p[0], p[1], p[2], 2.6, 0))} ${xy(from(p[0], p[1], p[2], -1.4, r))}`; }
+          g.line(d, mix(col, SUN, 0.28), 1.5);
+        });
+      },
+    },
+    herb: {
+      type: "plant",
+      draw(g) {
+        const c = "#3aa84c";
+        [[-27, 56, -10, -0.24, -1], [26, 58, 10, -0.24, 1], [-9, 74, -4, -0.06, -1], [13, 68, 6, -0.06, 1], [-46, 34, -18, 0.04, -1], [46, 32, 18, 0.04, 1]].forEach(([a, len, bend, tone, side], i) => {
+          const pts = g.stem({ a, len, bend, limp: 0.84, side }), n = Math.max(2, Math.round(len / 21));
+          g.line(soft(pts), g.green("#6a9a4a", -0.1), 2.2);
+          for (let k = 0; k < n; k++) { const q = lerp(0.4, 0.8, k / (n - 1)), p = g.on(pts, q); for (const s of [-1, 1]) g.leaf(p, p[2] + s * lerp(78, 60, q), lerp(20, 17, q), 14, { c, tone: tone + (k % 2 ? 0.06 : 0), rib: i > 1 ? 0.7 : 0, lost: i * 7 + k * 2 + s }); }
+          const p = pts[12];
+          for (const s of [-42, 42, 0]) g.leaf(p, p[2] + s, s ? 14 : 15, 10.5, { c, tone: tone + (s ? 0.1 : 0.26) * g.h, rib: i > 1 && !s ? 0.7 : 0 });
+        });
+      },
+    },
+    tomato: {
+      type: "plant", color: "#e2412f",
+      draw(g) {
+        const c = "#3a9a4c";
+        g.line("M7 0L4 -100", "#c9a36a", 2.6); g.see([4, -101]);
+        const pts = g.stem({ x: -2, a: 2, len: 90, bend: 3, limp: 0.36, side: -1 });
+        g.line(soft(pts), g.green("#5b9a4a"), 3.2);
+        const spray = (q, s, len, tone, i) => {
+          const p = g.on(pts, q), b = g.stem({ x: p[0], y: p[1], a: s * 58, len, bend: s * 22, limp: 0.85, side: s, n: 6 });
+          if (!g.keep(i)) return;
+          g.line(soft(b), g.green("#5b9a4a"), 1.8);
+          for (const [k, t] of [[0.45, -1], [0.45, 1], [0.78, -1], [0.78, 1], [1, 0]]) { const w = g.on(b, k); g.leaf(w, w[2] + t * 52, k === 1 ? 17 : 13, 9.5, { c, tone: tone + (k === 1 ? 0.08 : 0) }); }
+        };
+        spray(0.9, -1, 20, -0.16, 1); spray(0.98, 1, 18, 0.12, 2); spray(0.72, 1, 25, -0.1, 3); spray(0.56, -1, 27, 0.02, 4); spray(0.38, 1, 25, 0.04, 5); spray(0.24, -1, 22, 0.08, 6);
+        const ripe = (i) => ramp([[0, "#7d5a34"], [0.3, "#b98a3e"], [0.5, mix("#d9a53a", g.color, 0.35)], [0.74, i % 3 ? g.color : mix(g.color, "#f0a03a", 0.55)], [1, g.color]], g.h);
+        [[0.8, -1, 7.2], [0.64, 1, 7.6], [0.45, -1, 8], [0.3, 1, 7.4], [0.6, 1, 6]].forEach(([q, s, r], i) => {
+          if (i > 2 && g.h < 0.4) return;
+          const p = g.on(pts, q), z = r * lerp(0.62, 1, g.h), at = [p[0] + s * (8 + (i === 4 ? 9 : 0)), p[1] + 9 + g.d * 4];
+          g.line(`M${xy(p)}Q${xy([at[0], p[1]])} ${xy([at[0], at[1] - z])}`, g.green("#5b9a4a"), 1.4);
+          g.dot(at, z, ripe(i)); g.fill(`M${xy([at[0] + z * 0.35, at[1] - z * 0.93])}A${n1(z)} ${n1(z)} 0 0 1 ${xy([at[0] - z * 0.5, at[1] + z * 0.86])}A${n1(z * 1.5)} ${n1(z * 1.5)} 0 0 0 ${xy([at[0] + z * 0.35, at[1] - z * 0.93])}Z`, mix(ripe(i), "#5a1010", 0.2));
+          g.line(`M${xy([at[0] - z * 0.55, at[1] - z * 0.82])}L${xy([at[0], at[1] - z * 0.7])}L${xy([at[0] + z * 0.55, at[1] - z * 0.82])}`, g.green("#2f7f3f"), 1.7);
+        });
+      },
+    },
+    cactus: {
+      type: "plant", color: "#f2679f",
+      draw(g) {
+        const c = "#2f9468", w = lerp(17, 27, g.h), col = g.green(c), dark = mix(col, g.h < 0.3 ? "#4a2f1c" : DEEP, 0.26), pale = mix(col, SUN, 0.35);
+        const arm = (y, s, out, up) => {
+          const r = w * 0.56, drop = g.d * up * 1.25, x = s * (w * 0.5 + out), Y = y - (up - drop);
+          const d = `M0 ${n1(y)}H${n1(x - s * 5)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y - 5 * (g.d > 0.8 ? -1 : 1))}V${n1(Y)}`;
+          g.line(d, s > 0 ? dark : col, r); if (s < 0) g.line(`M${n1(x)} ${n1(y - 3)}V${n1(Y)}`, pale, 1.2);
+          g.see([x, Y], r / 2);
+          return [x, Y - r / 2];
+        };
+        const A = arm(-36, 1, 9, 25), B = arm(-28, -1, 8, 24);
+        const pts = g.stem({ a: 0, len: 76, bend: 1, limp: 0.16, side: 1 }), D = soft(pts), top = pts[12];
+        g.out += `<path d="${D}" fill="none" stroke="${col}" stroke-width="${n1(w)}"/>`; g.dot(top, w / 2, col);
+        /* The darker side, then the ribs */
+        g.fill(g.ribbon(pts.map((p) => { const q = from(p[0], p[1], p[2], 0, w * 0.31); return [q[0], q[1], p[2], p[3]]; }), (q) => w * 0.38 * (q > 0.97 ? 0.82 : 1)), dark);
+        const cap = from(top[0], top[1], top[2], w * 0.33, w * 0.18); g.fill(`M${xy(from(top[0], top[1], top[2], 0, w * 0.12))}Q${xy(from(top[0], top[1], top[2], w * 0.36, w * 0.12))} ${xy(cap)}Q${xy(from(top[0], top[1], top[2], w * 0.26, w * 0.46))} ${xy(from(top[0], top[1], top[2], 0, w * 0.5))}Z`, dark);
+        for (const v of [-0.27, 0]) g.line(soft(pts.slice(1).map((p) => from(p[0], p[1], p[2], 0, w * v))), v ? pale : mix(col, DEEP, 0.12), 1.2);
+        let s = "";
+        for (let i = 0; i < 9; i++) { const p = g.on(pts, 0.1 + i * 0.1), v = [-0.27, 0.02, 0.3][i % 3] * w, q = from(p[0], p[1], p[2], 0, v); s += `M${xy([q[0] - 1.7, q[1] - 1.5])}L${xy(q)}L${xy([q[0] + 1.7, q[1] - 1.5])}`; }
+        g.line(s, "#fff6d8", 0.9, ' opacity=".85"');
+        g.see(top, w / 2);
+        if (g.h > 0.6) {
+          const k = clamp((g.h - 0.6) / 0.4), flower = (p, r) => { g.head([p[0], p[1], 0], r, (z) => { g.ring(9, z, z * 0.62, g.petal(g.color, -0.12)); g.ring(9, z * 0.72, z * 0.5, g.petal(g.color, 0.18), { turn: 20 }); g.dot([0, 0], z * 0.26, "#ffd95e"); }); };
+          flower([top[0], top[1] - w / 2 - 1], 6 + 4 * k); if (k > 0.6) { flower([A[0], A[1] + 1], 5.5); flower([B[0], B[1] + 1], 5); }
+        }
+      },
+    },
+    bonsai: {
+      type: "plant",
+      draw(g) {
+        const c = "#2b8a55", bark = mix("#7a5236", "#94704a", 1 - g.h), T = [[-3, 1, 4], [2, -14, 26], [9, -28, -8], [5, -42, -38], [-6, -53, -14], [-5, -66, 22]].map((p, i, l) => [...p, i / (l.length - 1)]);
+        const sag = g.d * 9, twig = (a, b, w) => g.line(`M${xy(a)}Q${xy([(a[0] + b[0]) / 2, a[1] - 3])} ${xy(b)}`, bark, w);
+        const pad = (x, y, w, tone, i) => {
+          const col = g.green(c, tone), dark = mix(col, g.h < 0.3 ? "#4a2f1c" : DEEP, 0.26), k = lerp(0.6, 1, g.h), W = (w / 2) * lerp(0.74, 1, g.h), H = w * 0.36 * k, n = 5;
+          y += sag;
+          /* A flat cloud: bumps above, an almost straight line below */
+          const B = [[-0.78, 0.5], [-0.36, 0.95], [0.12, 1.12], [0.55, 0.82], [0.86, 0.42]].map(([u, v]) => [x + u * W, y - v * H]);
+          let d = `M${xy([x - W, y])}C${xy([x - W * 1.12, y - H * 0.5])} ${xy([B[0][0] - W * 0.12, B[0][1] - H * 0.2])} ${xy(B[0])}`;
+          for (let b = 1; b < 5; b++) { const [p, q] = [B[b - 1], B[b]], e = Math.min(p[1], q[1]) - H * 0.42; d += `C${xy([p[0] + W * 0.02, e])} ${xy([q[0] - W * 0.04, e])} ${xy(q)}`; }
+          d += `C${xy([x + W * 1.08, y - H * 0.5])} ${xy([x + W * 1.08, y - H * 0.1])} ${xy([x + W, y])}`;
+          const base = `Q${xy([x, y + 5])} ${xy([x - W, y])}Z`;
+          if (g.h < 0.32) {
+            /* Bare twigs with the last leaves */
+            const m = Math.round(w / 6); let t = "";
+            for (let q = 0; q < m; q++) { const X = x - W + ((q + 0.5) * 2 * W) / m, Y = y - H * (0.5 + hash(q + i * 9) * 0.9); t += `M${xy([x, y + 2])}Q${xy([(x + X) / 2, y - 1])} ${xy([X, Y])}`; }
+            g.line(t, bark, 1.1);
+            for (let q = 0; q < m * 2.4 * (0.45 + g.h * 1.8); q++) { const X = x - W + hash(q * 1.7 + i * 5) * 2 * W, Y = y - hash(q * 2.9 + i) * H * 1.35; g.dot([X, Y], 2 + hash(q) * 1.6, mix(col, "#4a2f1c", hash(q + 3) * 0.4)); }
+            g.lost++;
+          } else {
+            g.fill(`${d}${base}`, col); g.fill(`M${xy([x - W, y])}C${xy([x - W * 0.55, y - H * 0.5])} ${xy([x - W * 0.2, y - H * 0.1])} ${xy([x + W * 0.1, y - H * 0.42])}S${xy([x + W * 0.6, y - H * 0.2])} ${xy([x + W * 0.97, y - H * 0.42])}Q${xy([x + W * 1.05, y - H * 0.15])} ${xy([x + W, y])}${base}`, dark);
+          }
+          g.see([x, y - H * 1.55]);
+        };
+        twig([7, -34], [26, -44 + sag], 3); twig([2, -46], [-26, -56 + sag], 2.8);
+        g.fill(g.ribbon(T, (q) => lerp(13, 3.5, Math.pow(q, 0.7))), bark);
+        g.fill(g.ribbon(T.map((p) => { const q = from(p[0], p[1], p[2], 0, lerp(3.4, 0.9, p[3])); return [q[0], q[1], p[2], p[3]]; }), (q) => lerp(6, 1.6, q)), mix(bark, "#3a2418", 0.32));
+        g.fill("M-17 1Q-9 -1 -7 -9L-2 -9L-2 1Z", bark); g.fill("M2 1L4 -8Q6 -1 14 1Z", mix(bark, "#3a2418", 0.32));
+        pad(28, -43, 38, -0.04, 1); pad(-26, -55, 42, 0.02, 2); pad(1, -70, 48, 0.1, 3);
+      },
+    },
+    /* ---- Flowers ---- */
+    tulip: {
+      type: "flower", color: "#e8474c",
+      draw(g) {
+        const c = "#4fa564", blade = (a, len, bend, w, tone) => { const pts = g.stem({ a, len, bend, limp: 0.7 }); g.fill(g.ribbon(pts, (q) => w * g.plump * Math.sin(Math.PI * clamp(0.18 + q * 0.82)) + 0.4), g.green(c, tone)); };
+        const cup = (p, z, tone) => {
+          const a = p[2], open = lerp(0.68, 1.12, g.bloom), Z = z * lerp(0.74, 1, g.h), P = (u, v) => xy(from(p[0], p[1], a, u * Z, v * Z * 0.5));
+          g.fill(`M${P(0, 0)}C${P(0, 1)} ${P(0.5, 1.1)} ${P(1.02, 0.94 * open)}Q${P(0.8, 0.5)} ${P(0.96, 0)}Q${P(0.8, -0.5)} ${P(1.02, -0.94 * open)}C${P(0.5, -1.1)} ${P(0, -1)} ${P(0, 0)}Z`, g.petal(g.color, -0.2 + tone));
+          g.fill(`M${P(0, 0)}C${P(-0.02, -1)} ${P(0.5, -1.2)} ${P(0.98, -0.9 * open)}C${P(0.8, -0.2)} ${P(0.4, 0)} ${P(0, 0)}Z`, g.petal(g.color, 0.06)); g.fill(`M${P(0, 0)}C${P(-0.02, 1)} ${P(0.5, 1.2)} ${P(0.98, 0.9 * open)}C${P(0.8, 0.2)} ${P(0.4, 0)} ${P(0, 0)}Z`, g.petal(g.color, -0.1));
+          g.fill(`M${P(0, 0)}C${P(0.1, -0.74)} ${P(0.66, -0.7)} ${P(0.97, 0)}C${P(0.66, 0.7)} ${P(0.1, 0.74)} ${P(0, 0)}Z`, g.petal(g.color, 0.2));
+          g.see(from(p[0], p[1], a, Z));
+        };
+        blade(-24, 52, -20, 12, -0.2); blade(26, 50, 20, 12, -0.2);
+        [[-17, 62, 2, 25, -1], [16, 66, 2, 25, 1], [-1, 80, 3, 28, 1]].forEach(([a, len, bend, z, side], i) => { const pts = g.stem({ a, len, bend, limp: 0.96, side, lift: 17 }); g.line(soft(pts), g.green("#5fae5a", i < 2 ? -0.1 : 0), 3.2); cup(pts[12], z, i < 2 ? -0.02 : 0); });
+        blade(-9, 46, -22, 13, 0.02); blade(12, 40, 22, 13, 0.1);
+      },
+    },
+    daisy: {
+      type: "flower", color: "#ffffff",
+      draw(g) {
+        const c = "#3f9d50";
+        [[-58, 26, -24, -0.2], [58, 26, 24, -0.2], [-34, 32, -20, 0], [36, 32, 20, 0], [-8, 26, -8, 0.06], [14, 28, 10, 0.1]].forEach(([a, len, , tone], i) => g.leaf([0, 0], a, len, 12, { c, tone, lost: i }));
+        [[-30, 58, -6, 11.5, -1], [31, 54, 8, 11, 1], [-11, 74, -2, 12.5, -1], [15, 78, 2, 12.5, 1], [2, 54, -2, 12, 1]].forEach(([a, len, bend, r, side], i) => {
+          const pts = g.stem({ a, len, bend, limp: 0.98, side, lift: 6 });
+          g.line(soft(pts), g.green("#5aa550", i < 2 ? -0.14 : 0), 2.2);
+          g.head(pts[12], r, (z) => { const w = g.color === "#ffffff" ? "#dfe6ee" : g.color; g.ring(13, z, z * 0.46, g.petal(w, g.color === "#ffffff" ? 0 : -0.16), { point: 0, gone: 1, turn: 14 }); g.ring(13, z * 0.94, z * 0.44, g.petal(g.color), { point: 0, gone: 1 }); g.dot([0, 0], z * 0.36, ramp([[0, "#5d4228"], [0.4, "#c98f2e"], [1, "#ffc62e"]], g.h)); g.dot([z * 0.08, z * 0.1], z * 0.22, ramp([[0, "#4a3320"], [0.4, "#b07820"], [1, "#eda51c"]], g.h)); });
+        });
+      },
+    },
+    sunflower: {
+      type: "flower", color: "#fbb917",
+      draw(g) {
+        const c = "#3f9a4a", pts = g.stem({ a: -2, len: 84, bend: 5, limp: 0.9, side: 1, lift: 14 });
+        g.line(soft(pts), g.green("#5a9f48"), 4.6);
+        [[0.2, -1, 27, -0.06], [0.33, 1, 30, 0], [0.52, -1, 28, 0.04], [0.68, 1, 23, 0.1]].forEach(([q, s, len, tone], i) => { const p = g.on(pts, q), b = from(p[0], p[1], s * 62, 6); g.line(`M${xy(p)}L${xy(b)}`, g.green("#5a9f48"), 2); g.leaf(b, s * lerp(80, 62, q), len, 21, { c, tone, rib: 1, shape: "heart", lost: i + 3 }); });
+        g.head(pts[12], 23, (z) => {
+          g.ring(15, z, z * 0.42, g.petal(g.color, -0.16), { turn: 12, gone: 1 }); g.ring(15, z * 0.95, z * 0.4, g.petal(g.color), { gone: 1 });
+          g.dot([0, 0], z * 0.47, g.h < 0.3 ? "#4a3423" : "#6b3f1f"); g.dot([0, 0], z * 0.3, g.h < 0.3 ? "#3a281b" : "#4b2a16");
+          for (let i = 0; i < 11; i++) g.dot(from(0, 0, i * 32.7, z * 0.385), z * 0.032, "#e0a040");
+        });
+      },
+    },
+    lavender: {
+      type: "flower", color: "#8b6fd6",
+      draw(g) {
+        const c = "#7ea67c";
+        [[-40, 26], [40, 26], [-24, 32], [26, 32], [-8, 28], [10, 30], [-54, 18], [54, 18]].forEach(([a, len], i) => g.leaf([0, 0], a, len, 5.5, { c, tone: i % 2 ? -0.12 : 0.04, lost: i }));
+        [[-34, 64, -8], [33, 62, 9], [-24, 76, -4], [23, 74, 5], [-13, 84, -3], [14, 82, 4], [-4, 74, -2], [5, 90, 1], [-1, 60, 6]].forEach(([a, len, bend], i) => {
+          const pts = g.stem({ a, len, bend, limp: 0.88 });
+          g.line(soft(pts), g.green("#76a06c", i < 4 ? -0.12 : 0), 1.7);
+          const n = 7; let l = "", d = "";
+          for (let k = 0; k < n; k++) { const p = g.on(pts, lerp(0.6, 0.97, k / (n - 1))), r = lerp(4, 2.3, k / (n - 1)) * lerp(0.6, 1, g.h); for (const s of [-1, 1]) { const q = from(p[0], p[1], p[2], 0, s * r * 0.72), B = (u, v) => xy(from(q[0], q[1], p[2] + s * 34, u, v)), t = `M${B(-r * 0.8, 0)}Q${B(0, -r)} ${B(r * 1.25, 0)}Q${B(0, r)} ${B(-r * 0.8, 0)}Z`; if (s < 0) l += t; else d += t; } }
+          const T = i < 4 ? -0.14 : 0;
+          g.fill(d, g.petal(g.color, T - 0.12)); g.fill(l, g.petal(g.color, i < 4 ? 0 : 0.14)); g.dot(from(pts[12][0], pts[12][1], pts[12][2], 1), 1.9 * lerp(0.6, 1, g.h), g.petal(g.color, i < 4 ? 0 : 0.2)); g.see(pts[12], 3);
+        });
+      },
+    },
+    rose: {
+      type: "flower", color: "#de3667",
+      draw(g) {
+        const c = "#22804f";
+        [[-24, 56, -4, 12, -1, -0.14], [25, 60, 3, 12, 1, -0.14], [0, 80, 3, 15, 1, 0]].forEach(([a, len, bend, r, side, tone], i) => {
+          const pts = g.stem({ a, len, bend, limp: 0.84, side, lift: 8 });
+          g.line(soft(pts), g.green("#4a8a48", tone), 3);
+          let t = ""; for (const q of [0.2, 0.42, 0.62]) { const p = g.on(pts, q); t += `M${xy(from(p[0], p[1], p[2], 0, 1))}L${xy(from(p[0], p[1], p[2], 2.4, 4.2))}`; } g.line(t, g.green("#4a8a48", -0.2), 1.3);
+          [[0.3, 1], [0.48, -1], [0.7, 1]].forEach(([q, s], k) => { const p = g.on(pts, q); for (const [b, l] of [[96, 13], [28, 13], [60, 17]]) g.leaf(p, p[2] * 0.4 + s * (i === 1 ? -1 : 1) * b, l, 11, { c, tone: tone + (l > 14 ? 0.05 : -0.05), lost: i * 9 + k * 3 }); });
+          g.head(pts[12], r, (z) => {
+            const P = (tn) => g.petal(g.color, tn), open = lerp(0.72, 1, g.bloom), Z = z * open;
+            g.fill(`M${n1(-z * 0.5)} ${n1(z * 0.4)}L${n1(-z * 0.85)} ${n1(z * 0.92)}L0 ${n1(z * 0.78)}L${n1(z * 0.85)} ${n1(z * 0.92)}L${n1(z * 0.5)} ${n1(z * 0.4)}Z`, g.green("#3c8a45"));
+            for (const [b, q, tn] of [[-68, 0.5, -0.16], [68, 0.5, -0.24], [180, 0.36, -0.1], [-128, 0.44, -0.05], [128, 0.44, -0.16], [0, 0.36, -0.2]]) g.dot(from(0, 0, b, Z * q), Z * 0.56, P(tn));
+            g.dot([0, -Z * 0.05], Z * 0.6, P(0.04)); g.dot([Z * 0.04, -Z * 0.1], Z * 0.43, P(-0.14)); g.dot([0, -Z * 0.12], Z * 0.3, P(0.16));
+            g.line(`M${n1(-Z * 0.13)} ${n1(-Z * 0.1)}a${n1(Z * 0.13)} ${n1(Z * 0.13)} 0 1 1 ${n1(Z * 0.18)} ${n1(Z * 0.1)}`, P(-0.3), z * 0.09);
+          });
+        });
+      },
+    },
+    orchid: {
+      type: "flower", color: "#d96fc4",
+      draw(g) {
+        const c = "#2f8a55";
+        [[-66, 38, 15, -0.12], [64, 40, 15, -0.12], [-40, 34, 15, 0.02], [42, 33, 15, 0.08]].forEach(([a, len, w, tone], i) => g.leaf([0, 0], a, len, w, { c, tone, rib: 0.9, limp: 0.62 }));
+        [[-5, 104, -66, -1, 4], [10, 84, 66, 1, 3]].forEach(([a, len, bend, side, n], i) => {
+          const pts = g.stem({ a, len, bend, limp: 0.8, side });
+          g.line(soft(pts), g.green("#6c8f4a", -0.1), 2.2);
+          for (let k = 0; k < n; k++) {
+            const q = lerp(0.46, 0.97, k / (n - 1)), p = g.on(pts, q), r = lerp(13.5, 9.5, k / (n - 1));
+            if (g.h < 0.4 && k % 2) { g.lost++; continue; }
+            const at = [p[0] + side * 1.5, p[1] + r * 0.42, clamp(p[2] * 0.3, -40, 40)];
+            g.head(at, r, (z) => {
+              g.ring(3, z, z * 0.62, g.petal(g.color, -0.1), { point: 1 });
+              for (const s of [-1, 1]) g.fill(`M0 0C${n1(s * z * 0.2)} ${n1(-z * 0.85)} ${n1(s * z * 1.1)} ${n1(-z * 0.75)} ${n1(s * z)} ${n1(-z * 0.05)}C${n1(s * z * 0.9)} ${n1(z * 0.4)} ${n1(s * z * 0.3)} ${n1(z * 0.3)} 0 0Z`, g.petal(g.color, s < 0 ? 0.3 : 0.16));
+              g.fill(`M0 ${n1(-z * 0.1)}C${n1(z * 0.32)} ${n1(z * 0.05)} ${n1(z * 0.26)} ${n1(z * 0.5)} 0 ${n1(z * 0.52)}C${n1(-z * 0.26)} ${n1(z * 0.5)} ${n1(-z * 0.32)} ${n1(z * 0.05)} 0 ${n1(-z * 0.1)}Z`, g.petal(g.color, -0.42)); g.dot([0, -z * 0.02], z * 0.13, g.h < 0.3 ? "#a07a3a" : "#ffd95e");
+            });
+          }
+        });
+      },
+    },
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Where a plant stands. Every pot gets darker up to the moisture.     */
+  /* ------------------------------------------------------------------ */
+  const DRY_SOIL = "#b8895c", WET_SOIL = "#3b2418";
+  const soil = (m) => ramp([[0, DRY_SOIL], [0.35, "#8a5f3f"], [1, "#4a2e1f"]], m);
+  let clips = 0;
+  /* `h` height, `r` half of the opening, `scale` of the plant in it */
+  const PLACES = {
+    ground: { h: 0, r: 0, scale: 1, draw: (m) => `<path d="M-19 1.5Q-9 -4.4 0 -4.4T19 1.5Z" fill="${soil(m)}"/>` },
+    pot: {
+      h: 35, r: 23, scale: 0.86, color: "#cf7044",
+      draw(m, c) {
+        const dark = mix(c, "#4a1c10", 0.24), X = (y) => 14.5 + (y / 27) * 5, y = lerp(1.5, 26, m), damp = `M${-n1(X(0))} 0L${-n1(X(y))} ${-n1(y)}Q${n1(-X(y) / 2)} ${n1(-y - 1.6)} 0 ${-n1(y)}T${n1(X(y))} ${-n1(y)}L${n1(X(0))} 0Z`;
+        return `<path d="M-14.5 0L-19.8 -28H19.8L14.5 0Z" fill="${c}"/><path d="M4 0L6 -28H19.8L14.5 0Z" fill="${dark}"/><path d="${damp}" fill="#4a1c10" opacity=".42"/><path d="M-20 -26.5H20L19.5 -23.5H-19.5Z" fill="#4a1c10" opacity=".28"/><rect x="-23" y="-36" width="46" height="10" rx="2" fill="${mix(c, "#ffffff", 0.1)}"/><path d="M7 -36H21A2 2 0 0 1 23 -34V-28A2 2 0 0 1 21 -26H7Z" fill="${dark}"/><path d="M-19.5 -36Q-9 -40 0 -40T19.5 -36Z" fill="${soil(m)}"/>`;
+      },
+    },
+    ceramic: {
+      h: 34, r: 21, scale: 0.86, color: "#f3ede1",
+      draw(m, c) {
+        const id = `mai-pot-${++clips}`, body = "M-12 0C-26 -3 -27 -24 -20 -35H20C27 -24 26 -3 12 0Z", y = lerp(2, 31, m), dark = mix(c, "#24343f", 0.16);
+        return `<clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><path d="${body}" fill="${c}"/><rect x="7" y="-36" width="22" height="37" fill="${dark}"/><path d="M-30 1V${-n1(y)}Q-15 ${-n1(y + 3)} 0 ${-n1(y)}T30 ${-n1(y)}V1Z" fill="#2c6f86" opacity=".78"/><path d="M7 1V-40H30V1Z" fill="#0d2f3c" opacity=".14"/></g><rect x="-21.5" y="-36.5" width="43" height="4.4" rx="2.2" fill="${mix(c, "#ffffff", 0.35)}"/><path d="M-18 -36.5Q-9 -40 0 -40T18 -36.5Z" fill="${soil(m)}"/>`;
+      },
+    },
+    glass: {
+      h: 36, r: 21, scale: 0.86, color: "#ffffff",
+      draw(m, c) {
+        const id = `mai-pot-${++clips}`, body = "M-17 0Q-21 0 -21 -4V-31Q-21 -35 -18 -36H18Q21 -35 21 -31V-4Q21 0 17 0Z", y = lerp(3, 32, m), stones = [[-14, -3, 3.6], [-6, -2.6, 3.2], [1.5, -3, 3.7], [9, -2.6, 3.1], [15, -3.2, 3.5]].map(([a, b, r], i) => `<ellipse cx="${a}" cy="${b}" rx="${r + 0.6}" ry="${r}" fill="${i % 2 ? "#d9d4c8" : "#b9b6ad"}"/>`).join("");
+        return `<clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><rect x="-22" y="-37" width="44" height="38" fill="${mix(c, "#cfeaf0", 0.5)}" opacity=".5"/><rect x="-22" y="-37" width="44" height="38" fill="#b98c60"/><path d="M-22 1V${-n1(y)}Q-11 ${-n1(y + 3)} 0 ${-n1(y)}T22 ${-n1(y)}V1Z" fill="${WET_SOIL}"/>${stones}<rect x="-17.5" y="-40" width="4" height="34" rx="2" fill="#fff" opacity=".42"/><rect x="-11.6" y="-40" width="1.7" height="28" rx=".8" fill="#fff" opacity=".3"/></g><path d="${body}" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="1.5"/><path d="M-18 -35.6Q-9 -39.6 0 -39.6T18 -35.6Z" fill="${soil(m)}"/><path d="M-20 -36.4H20" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>`;
+      },
+    },
+    box: {
+      h: 29, r: 33, scale: 0.9, color: "#b98350",
+      draw(m, c) {
+        const dark = mix(c, "#3a2010", 0.3), y = lerp(4, 25, m);
+        return `<path d="M-29 0H-22V-6H-29ZM22 0H29V-6H22Z" fill="${mix(c, "#3a2010", 0.5)}"/><rect x="-33" y="-29" width="66" height="26" rx="1.6" fill="${c}"/><path d="M-33 -4.6V${-n1(y + 1)}Q-16 ${-n1(y + 3)} 0 ${-n1(y + 1)}T33 ${-n1(y + 1)}V-4.6A1.6 1.6 0 0 1 31.4 -3H-31.4A1.6 1.6 0 0 1 -33 -4.6Z" fill="#3a2010" opacity=".4"/><path d="M-33 -20.4H33M-33 -11.6H33" stroke="${dark}" stroke-width="1.3"/><path d="M-27 -29V-3M27 -29V-3" stroke="${mix(c, "#ffffff", 0.22)}" stroke-width="4"/><path d="M-30 -29Q-15 -33 0 -33T30 -29Z" fill="${soil(m)}"/>`;
+      },
+    },
+  };
+
+  /* Water that the soil can't take: a flat puddle in front of the plant, `w` from 0 to 1 */
+  function puddle(x, y, k, w, place = "ground") {
+    if (!(w > 0)) return "";
+    const r = (place === "ground" ? 33 : PLACES[place].r + 14) * k * lerp(0.3, 1, w), h = 4.6 * k * lerp(0.4, 1, w), P = (a, b) => xy([x + a * r, y + b * h]);
+    return `<g opacity="${n1(w * 10) / 10}"><path d="M${P(-1, 0)}C${P(-1, -0.9)} ${P(-0.5, -0.7)} ${P(-0.2, -1)}S${P(0.7, -1)} ${P(0.86, -0.5)}S${P(1.1, 0.6)} ${P(0.62, 0.8)}S${P(0.1, 0.8)} ${P(-0.3, 1.05)}S${P(-1, 0.8)} ${P(-1, 0)}Z" fill="#5fb4d8"/><path d="M${P(-0.62, -0.1)}Q${P(-0.2, -0.62)} ${P(0.22, -0.3)}M${P(0.34, 0.16)}Q${P(0.5, -0.04)} ${P(0.66, 0.08)}" fill="none" stroke="#dff4fb" stroke-width="${n1(1.3 * k)}" stroke-linecap="round"/></g>`;
+  }
+
+  /* One plant with its pot, standing on 0,0. `moisture` is 0 to 1. Returns the drawing and the height of its top. */
+  function drawPlant({ plant = "leafy", place = "ground", health = 1, soak = 0, moisture = health, color, pot_color, seed = 1, flip = false }) {
+    const K = KINDS[plant] || KINDS.leafy, P = PLACES[place] || PLACES.ground, z = P.scale;
+    const g = new Sketch(health, { seed, soak, color: color ? toHexColor(COLORS[color] || color, K.color) : K.color, floor: (x) => (P.h && Math.abs(x) * z > P.r + 1 ? (P.h - 5) / z : -2) });
+    K.draw(g);
+    const plantOnly = g.out; g.out = ""; if (!P.h || g.lost > 3) { const f = g.floor; g.floor = () => (P.h ? P.h / z : 0) - 1; g.fallen(undefined, P.h ? 40 : 32); g.floor = f; }
+    const s = flip ? -1 : 1, pot = P.draw(clamp(moisture), pot_color ? toHexColor(COLORS[pot_color] || pot_color, P.color) : P.color);
+    return { svg: `${pot}<g transform="translate(0 ${-P.h - (P.h ? 2.4 : 0)}) scale(${n1(s * z * 100) / 100} ${n1(z * 100) / 100})">${g.out}<g class="sway">${plantOnly}</g></g>`, top: -P.h + g.top * z };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* The scene: one ground for everybody                                 */
+  /* ------------------------------------------------------------------ */
+  const SKY = { day: ["#15565c", "#4a9791", "#cfe8dc"], night: ["#0a1a24", "#1b4350", "#4a7f82"] };
+  const STRIP = { soil: WET_SOIL, shelf: "#123f42" };
+
+  /* Sizes in card pixels. More plants, smaller plants. */
+  function layout({ width, head = 0, plants, percent = "below", ground = "auto", watered = "none" }) {
+    const n = Math.max(1, plants.length), garden = ground === "soil" || (ground === "auto" && plants.some((p) => (p.place || "ground") === "ground")), side = 10, slot = (width - side * 2) / n;
+    const k = clamp(slot / 94, 0.5, 1.26), tall = Math.max(...plants.map((p) => { const P = PLACES[p.place] || PLACES.ground; return P.h + 112 * P.scale; }), 100) * k;
+    const base = Math.round(head + tall + (percent === "above" ? 34 : 8)), deep = garden ? 42 : 9, lines = { none: 0, both: slot < 150 ? 2 : 1, date_time: slot < 104 ? 2 : 1, calendar: 2.4 }[watered] ?? 1;
+    const strip = Math.round((percent === "below" ? 64 : 44) + (lines ? lines * 16 + 3 : 0));
+    return { width, garden, slot, lines, k, base, deep, strip, line: base + deep, height: base + deep + strip, xs: plants.map((_, i) => side + slot * (i + 0.5)) };
+  }
+  const surface = (L, x) => L.base + (L.garden ? 2.4 * Math.sin((x / L.width) * 7.5 + 0.6) : 0);
+
+  /* Damp soil rises under every plant as high as its moisture. `list` holds { x, m } of the plants in the ground. */
+  function damp(L, list, x) {
+    const P = list.length ? list : [{ x: 0, m: 0.42 }];
+    let m = P[0].m;
+    for (let i = 0; i < P.length; i++) { if (x >= P[i].x) { const q = P[i + 1]; m = q ? lerp(P[i].m, q.m, ease((x - P[i].x) / (q.x - P[i].x))) : P[i].m; } }
+    return L.base + 9 + (1 - clamp(m)) * (L.deep - 10) + 0.8 * Math.sin(x * 0.07 + 1);
+  }
+
+  function groundSvg(L, plants) {
+    const w = L.width, H = L.height, N = Math.max(12, Math.round(w / 8)), X = (i) => (i * w) / N, across = (f) => Array.from({ length: N + 1 }, (_, i) => xy([X(i), f(X(i))])).join("L");
+    const pools = plants.map((p) => puddle(p.x, surface(L, p.x) + 3, L.k, p.w, p.place)).join("");
+    if (!L.garden) return `<rect y="${n1(L.base)}" width="${w}" height="${H - L.base}" fill="${STRIP.shelf}"/><rect y="${n1(L.base)}" width="${w}" height="6" fill="#ecd9b4"/><rect y="${n1(L.base + 6)}" width="${w}" height="3" fill="#0a2b2e"/>${pools}`;
+    const own = plants.filter((p) => p.place === "ground").map((p) => ({ x: p.x, m: p.m, h: p.h, w: p.w, seed: p.seed })), wet = (x) => damp(L, own, x), k = L.k;
+    let out = `<path d="M0 ${H}L${across((x) => surface(L, x))}L${w} ${H}Z" fill="${DRY_SOIL}"/><path d="M${across((x) => surface(L, x) + 1)}" fill="none" stroke="#d3a677" stroke-width="2"/>`;
+    /* Pebbles, always the same ones */
+    for (let i = 0; i < Math.round(w / 34); i++) { const x = (i + 0.2 + 0.6 * hash(i + 3)) * 34, y = L.base + 9 + hash(i + 21) * (L.deep - 12), r = 1.4 + hash(i + 8) * 2.2; out += `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(r * 1.35)}" ry="${n1(r)}" fill="${i % 3 ? "#a3764b" : "#cfa57a"}"/>`; }
+    /* Cracks where it is dry */
+    for (const p of own) {
+      const a = clamp((0.26 - p.m) / 0.16);
+      if (a <= 0) continue;
+      let d = "";
+      for (const [dx, long] of [[-33, 14], [-13, 20], [17, 17], [36, 11]]) { const x = p.x + dx * k, y = surface(L, x), z = long * (0.5 + 0.5 * a); d += `M${xy([x, y])}l${n1(2.4)} ${n1(z * 0.36)}l-4 ${n1(z * 0.3)}l2.2 ${n1(z * 0.34)}M${xy([x - 1.5, y + z * 0.64])}l-4.5 ${n1(z * 0.16)}`; }
+      out += `<path d="${d}" fill="none" stroke="#6f492d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="${n1(a * 10) / 10}"/>`;
+    }
+    out += `<path d="M0 ${H}L${across((x) => wet(x) - 6)}L${w} ${H}Z" fill="#7c5335"/><path d="M0 ${H}L${across(wet)}L${w} ${H}Z" fill="${STRIP.soil}"/>`;
+    /* Roots go down to the damp part */
+    for (const p of own) {
+      let d = ""; const y = surface(L, p.x), z = lerp(0.62, 1, p.h) * (L.deep - 8);
+      for (const [dx, dy] of [[-17, 0.62], [-8, 0.9], [1, 1], [10, 0.86], [19, 0.58]]) d += `M${xy([p.x + dx * 0.1, y])}C${xy([p.x + dx * 0.16 * k, y + z * dy * 0.45])} ${xy([p.x + dx * k, y + z * dy * 0.4])} ${xy([p.x + dx * k * 1.1, y + z * dy])}`;
+      out += `<path d="${d}" fill="none" stroke="${mix("#a57c55", "#f0d3ab", p.h)}" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>`;
+      /* Water between the grains, where the soil is full */
+      if (p.w > 0) for (let i = 0; i < 11; i++) out += `<circle cx="${n1(p.x + (hash(i + p.seed * 5) - 0.5) * 78 * k)}" cy="${n1(y + 11 + hash(i + 30) * (L.deep - 13))}" r="${n1(1 + hash(i + 60) * 1.3)}" fill="#7cc4e2" opacity="${n1(p.w * 8) / 10}"/>`;
+    }
+    return out + pools;
+  }
+
+  function skySvg(L, night, id) {
+    const w = L.width, b = L.base, C = SKY[night ? "night" : "day"], light = night ? 0.09 : 0.2;
+    const disc = L.garden ? "" : `<circle cx="${n1(w * 0.76)}" cy="${n1(b - 62)}" r="78" fill="#fff" opacity="${night ? 0.06 : 0.16}"/>`;
+    const hills = L.garden ? `<path d="M0 ${b + 6}V${b - 34}C${n1(w * 0.16)} ${b - 58} ${n1(w * 0.32)} ${b - 50} ${n1(w * 0.48)} ${b - 28}S${n1(w * 0.82)} ${b - 46} ${w} ${b - 56}V${b + 6}Z" fill="#fff" opacity="${light}"/><path d="M0 ${b + 6}V${b - 12}C${n1(w * 0.2)} ${b - 20} ${n1(w * 0.36)} ${b - 4} ${n1(w * 0.56)} ${b - 16}S${n1(w * 0.86)} ${b - 34} ${w} ${b - 20}V${b + 6}Z" fill="${night ? "#3b7274" : "#9fd0b8"}" opacity=".6"/>` : "";
+    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".42" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs><rect width="${w}" height="${b + 6}" fill="url(#${id})"/>${disc}${hills}`;
+  }
+
+  const CSS = `
+    :host{display:block;font-family:var(--elements-font,inherit)}
+    [hidden]{display:none!important}
+    ha-card{overflow:hidden;color:var(--primary-text-color)}
+    .alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:1.4}
+    .alert b{display:flex;align-items:center;gap:8px;font-weight:500}.alert span{font-size:13px}.alert svg{flex:none}
+    .scene{position:relative;overflow:hidden;color:#fff}.plain{color:var(--primary-text-color)}
+    .scene>svg{position:absolute;left:0;top:0;display:block}
+    .hd{position:relative;padding:16px 16px 0;pointer-events:none}
+    .sub{font-size:13px;line-height:19px;opacity:.93}
+    .plain .sub{color:var(--secondary-text-color);opacity:1}
+    .big{font-size:26px;font-weight:500;line-height:33px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+    .tags{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+    .tag{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:9px 3px 0;text-align:center;color:#fff;pointer-events:auto;box-sizing:border-box}
+    .tag span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px}
+    .tag b,.over{font-size:17px;font-weight:500;line-height:24px;font-variant-numeric:tabular-nums;border-radius:12px;padding:0 8px;margin-bottom:2px}
+    .tag .when{display:flex;flex-direction:column;align-items:center;margin-top:2px;max-width:100%;font-size:12px;line-height:16px;opacity:.86}.when i{font-style:normal;white-space:nowrap}.tight .when{font-size:11px;letter-spacing:-.01em}.tight .when svg{display:none}.when svg{vertical-align:-1.5px;margin-right:3px}
+    .page{display:grid;width:36px;margin-top:3px;border-radius:5px;overflow:hidden;background:#fff;color:#23302c;text-align:center;font-style:normal}.page i{font-style:normal;background:#5fb4d8;color:#0b2a38;font-size:10px;line-height:13px;font-weight:500}.page em{font-style:normal;font-size:16px;line-height:21px;font-weight:500}
+    .over{position:absolute;transform:translate(-50%,-100%);margin:0;background:rgba(255,255,255,.94);color:#123f42;font-size:15px;transition:top .9s ease}
+    .plain .over{background:var(--secondary-background-color,#eee);color:var(--primary-text-color)}
+    .msg{padding:16px;font-size:14px;line-height:1.45}
+    .off{filter:grayscale(1);opacity:.45}
+    [data-e]{cursor:pointer}g[data-e]{outline:none}.tag:focus-visible{outline:2px solid #ffd95e;outline-offset:-4px;border-radius:10px}
+    .sway{animation:sway 4.6s ease-in-out infinite alternate}
+    .drop{opacity:0;animation:fall .95s cubic-bezier(.5,0,.9,.6) 3}
+    @keyframes sway{from{transform:rotate(calc(var(--s,1deg)*-1))}to{transform:rotate(var(--s,1deg))}}
+    @keyframes fall{0%{transform:translateY(-46px);opacity:0}18%{opacity:1}86%{opacity:1}100%{transform:translateY(0);opacity:0}}
+    .still .sway,.still .drop{animation:none}
+    @media (prefers-reduced-motion:reduce){.sway,.drop{animation:none}.over{transition:none}}
+  `;
+  const BODY = `<ha-card><div class="alert" id="alert" role="status" hidden></div><div class="alert" id="wet" role="status" hidden></div><div class="scene" id="scene"><svg id="art" aria-hidden="true"></svg><div class="hd" id="hd"></div><div class="tags" id="tags"></div></div><div class="msg" id="msg" hidden></div></ha-card>`;
+  const DROP = `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 1.8C11 5.6 15.8 8.4 15.8 12.6A5.8 5.8 0 0 1 4.2 12.6C4.2 8.4 9 5.6 10 1.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.8v4M10 14.6v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  const FULL = `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 1.8C10.8 4.9 14.6 7.1 14.6 10.4A4.6 4.6 0 0 1 5.4 10.4C5.4 7.1 9.2 4.9 10 1.8Z" fill="currentColor"/><path d="M1.8 17.4q2.05-1.8 4.1 0t4.1 0t4.1 0t4.1 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  const SMALL = `<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true"><path d="M4 .4C4.6 3 7.4 4.6 7.4 7.2A3.4 3.4 0 0 1 .6 7.2C.6 4.6 3.4 3 4 .4Z" fill="#7cc4e2"/></svg>`;
+  /* History goes back ten days in most homes, the hourly statistics much further */
+  const RECENT = 10 * DAY, LONG = 60 * DAY;
+  let cards = 0;
+
+  /* ------------------------------------------------------------------ */
+  /* The card                                                            */
+  /* ------------------------------------------------------------------ */
+  class MaiHaPlantCard extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = `<style>${CSS}</style>${BODY}`;
+      this._$ = Object.fromEntries(["alert", "wet", "scene", "art", "hd", "tags", "msg"].map((k) => [k, root.getElementById(k)]));
+      this._width = 0; this._shown = []; this._live = {}; this._poured = {}; this._pour = []; this._id = `mai-plant-sky-${++cards}`;
+      const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
+      root.addEventListener("click", open);
+      root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
+    }
+
+    /* ---- Home Assistant card API ---- */
+    setConfig(config) {
+      if (!config) throw new Error("Invalid configuration");
+      const check = (key, value, list) => { if (value !== undefined && value !== null && value !== "" && !list.includes(String(value))) throw new Error(`${key}: "${value}" is not valid. Use one of: ${list.join(", ")}`); };
+      for (const key of Object.keys(OPTIONS)) check(key, config[key], OPTIONS[key]);
+      const plants = plantsOf(config);
+      plants.forEach((p) => { check("plant", p.plant, Object.keys(KINDS)); check("place", p.place, Object.keys(PLACES)); });
+      const clean = Object.fromEntries(Object.entries(config).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+      const ids = (l) => l.map((p) => p.entity).join(), old = this._config;
+      /* No title setting means the location name, an empty one means no title */
+      this._config = { ...DEFAULTS, ...clean, states: String(clean.states || DEFAULTS.states), name: config.name === null ? "" : config.name, texts: config.texts || {}, plants };
+      if (old && ids(old.plants) !== ids(plants)) { this._shown = []; this._pour = []; this.forget(); }
+      this._update();
+    }
+
+    set hass(hass) {
+      const old = this._hass;
+      this._hass = hass;
+      const ids = [...((this._config || {}).plants || []).map((p) => p.entity), "sun.sun"].filter(Boolean);
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
+    }
+
+    getCardSize() { return 6; }
+    getGridOptions() { return { columns: 12, min_columns: 4, rows: "auto" }; }
+    static getStubConfig(hass) { return { plants: findSensors(hass).slice(0, 3).map((entity) => ({ entity })) }; }
+    static getConfigElement() { return document.createElement(`${TAG}-editor`); }
+
+    /* ---- Life cycle ---- */
+    connectedCallback() {
+      this._ro = new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== this._width) { this._width = w; this._update(); } });
+      this._ro.observe(this);
+      this._timer = setInterval(() => this._update(), 5 * MIN);
+      this._update();
+    }
+    disconnectedCallback() { if (this._ro) this._ro.disconnect(); cancelAnimationFrame(this._raf); this._raf = 0; clearTimeout(this._dry); clearInterval(this._timer); }
+
+    /* ---- Words and numbers ---- */
+    _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
+    _raw(k) { return this._config.texts[k] || TEXTS[this._lang()][k]; }
+    _tr(k, vars) { return this._fill(this._raw(k), vars); }
+    _fill(text, vars) { return String(text).replace(/\{(\w+)\}/g, (a, v) => (v in vars ? vars[v] : a)); }
+    _percent(v) { return v === null ? "-" : `${Math.round(v)}%`; }
+    _title() { const c = this._config; return String((c.name === undefined ? (this._hass.config || {}).location_name : c.name) || "").trim(); }
+
+    /* English (GB) keeps its own way of writing, unless the card speaks another language */
+    _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+    _ampm() {
+      const h = this._hass.locale || {}, f = h.time_format;
+      if (f === "12" || f === "24") return f === "12";
+      return twelve(f === "system" ? undefined : h.language || this._hass.language || "en") && twelve(this._locale());
+    }
+    get _tz() { return (this._hass.config || {}).time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone; }
+    _time(ms) { const ap = this._ampm(); return new Intl.DateTimeFormat(this._locale(), { hour: ap ? "numeric" : "2-digit", minute: "2-digit", hourCycle: ap ? "h12" : "h23", timeZone: this._tz }).format(ms); }
+    _day(ms, o = { month: "short", day: "numeric" }) { return new Intl.DateTimeFormat(this._locale(), { ...o, timeZone: this._tz }).format(ms); }
+
+    /* ---- Last watering ---- */
+    /* previewNow lets a demo page fix the clock, forget() drops what was loaded from the history. The playground uses both. */
+    _now() { return this.previewNow || Date.now(); }
+    forget() { this._key = ""; this._hist = {}; this._old = {}; }
+    /* Every new value goes at the end of the list, so a watering shows up without loading anything */
+    _note() {
+      const c = this._config, now = this._now();
+      if (!c || !this._hass) return;
+      for (const { entity } of c.plants) {
+        const s = entity && this._hass.states[entity], v = s ? parseFloat(s.state) : NaN;
+        if (Number.isNaN(v)) continue;
+        const L = this._live[entity] || (this._live[entity] = []), t = Math.min(now, Date.parse(s.last_updated || "") || now), last = L[L.length - 1];
+        if (!last || last.v !== v) L.push({ t: last ? Math.max(t, last.t + 1) : t, v });
+        while (L.length > 2 && L[1].t < now - 6 * HOUR) L.shift();
+      }
+    }
+    /* The history of the last days. For the plants that got no water in it, the hourly averages of two months. */
+    async _load() {
+      const c = this._config, h = this._hass, now = this._now(), ids = [...new Set(c.plants.map((p) => p.entity).filter((e) => e && h.states[e]))];
+      if (c.watered === "none" || !h.callWS || !ids.length) return;
+      const key = [ids, c.watering_rise, Math.floor(now / HOUR)].join();
+      if (key === this._key) return;
+      this._key = key;
+      const iso = (t) => new Date(t).toISOString(), soft = (p) => p.catch((err) => { console.warn(`${TAG}: no history available`, err); return null; });
+      const list = (rows, t, v) => (rows || []).map((q) => ({ t: t(q), v: v(q) })).filter((q) => q.t && !Number.isNaN(q.v)).sort((a, b) => a.t - b.t);
+      const hist = await soft(h.callWS({ type: "history/history_during_period", entity_ids: ids, start_time: iso(now - RECENT), end_time: iso(now), minimal_response: true, no_attributes: true, significant_changes_only: false }));
+      if (key !== this._key) return;
+      this._hist = Object.fromEntries(ids.map((id) => [id, list(hist && hist[id], (q) => (q.lu || q.lc) * 1000, (q) => parseFloat(q.s))]));
+      this._update();
+      const more = ids.filter((id) => !this._last(id));
+      if (!more.length) return;
+      const stats = await soft(h.callWS({ type: "recorder/statistics_during_period", statistic_ids: more, period: "hour", start_time: iso(now - LONG), end_time: iso(now), types: ["mean"] }));
+      if (key !== this._key || !stats) return;
+      this._old = Object.fromEntries(more.map((id) => [id, list(stats[id], (q) => +q.start, (q) => (q.mean === null || q.mean === undefined ? NaN : +q.mean))]));
+      this._update();
+    }
+    _rise() { return clamp(+this._config.watering_rise || DEFAULTS.watering_rise, 1, 100); }
+    _last(id) {
+      const H = (this._hist || {})[id] || [], end = H.length ? H[H.length - 1].t : 0, w = lastWatering([...H, ...(this._live[id] || []).filter((q) => q.t > end)], this._rise()) || lastWatering((this._old || {})[id] || [], this._rise());
+      return w ? w.t : null;
+    }
+    /* "3 days ago", "5 hours ago", "just now" */
+    _ago(t) {
+      const now = this._now(), days = dayNumber(now, this._tz) - dayNumber(t, this._tz), say = (n, unit, o) => { const w = new Intl.RelativeTimeFormat(this._lang(), o).format(-n, unit); return w[0].toUpperCase() + w.slice(1); };
+      if (now - t < HOUR) return this._raw("watered_now");
+      return days < 1 ? say(Math.max(1, Math.floor((now - t) / HOUR)), "hour") : say(days, "day", days === 1 ? { numeric: "auto" } : undefined);
+    }
+    /* The line, or the two lines, under the name */
+    _when(p) {
+      const style = this._config.watered, L = this._L, t = p.watered;
+      if (style === "none") return "";
+      const box = (...l) => `<div class="when">${l.map((s, i) => `<i>${i ? "" : SMALL}${esc(s)}</i>`).join("")}</div>`;
+      if (t === null) return box(this._raw("watered_unknown"));
+      const two = (a, b) => (L.lines >= 2 ? box(a, b) : box(`${a}, ${b}`));
+      if (style === "calendar") return `<div class="page"><i>${esc(this._day(t, { month: "short" }).replace(".", ""))}</i><em>${parts(t, this._tz).day}</em></div>`;
+      if (style === "both") return two(this._ago(t), this._day(t));
+      if (style === "date_time") return two(this._day(t), this._time(t));
+      return box(style === "ago" ? this._ago(t) : style === "weekday" ? this._day(t, { weekday: "short", month: "short", day: "numeric" }) : this._day(t));
+    }
+
+    /* Everything known about each plant */
+    _read() {
+      const c = this._config, H = this._hass.states;
+      return c.plants.map((p, i) => {
+        const s = p.entity && H[p.entity], v = s ? parseFloat(s.state) : NaN, value = Number.isNaN(v) ? null : v, limits = limitsOf(c, p);
+        const name = p.name || shortName((s && (s.attributes || {}).friendly_name) || p.entity || "?"), plant = p.plant || guess(`${name} ${p.entity || ""}`.replace(/_/g, " "));
+        return { ...p, i, name, plant, place: p.place || "ground", value, limits, state: stateOf(value, limits, c.states), health: healthOf(value, limits, c.states), soak: soakOf(value, limits, c.states), watered: c.watered === "none" ? null : this._last(p.entity), wet: value !== null && value > limits.wet, dry: value !== null && value < limits.dry, urgent: value !== null && value < limits.dry / 2, seed: i + 1 };
+      });
+    }
+
+    /* ---- Building the card ---- */
+    _update() {
+      if (!this._config || !this._hass || !this.isConnected || !this._width) return;
+      this._note();
+      const c = this._config, $ = this._$, list = this._read(), none = !list.length;
+      $.msg.hidden = !none; $.scene.hidden = none;
+      if (none) { $.alert.hidden = $.wet.hidden = true; put($.msg, esc(this._raw("no_plants"))); return; }
+      this._load();
+      const known = list.filter((p) => p.value !== null), dry = list.filter((p) => p.dry), wet = list.filter((p) => p.wet), driest = known.reduce((a, p) => (!a || p.value - p.limits.dry < a.value - a.limits.dry ? p : a), null);
+      const names = (l) => { try { return new Intl.ListFormat(this._lang(), { type: "conjunction" }).format(l.map((p) => p.name)); } catch { return l.map((p) => p.name).join(", "); } };
+      const wettest = known.reduce((a, p) => (!a || p.value - p.limits.wet > a.value - a.limits.wet ? p : a), null);
+      const vars = { count: dry.length, plants: names(dry.length ? dry : list), driest: driest ? driest.name : "-", wettest: wettest ? wettest.name : "-", value: driest ? this._percent(driest.value) : "-" };
+      const flood = { ...vars, count: wet.length, plants: names(wet), value: wettest ? this._percent(wettest.value) : "-" };
+      const bar = (node, icon, col, title, text) => { node.style.background = col.bg; node.style.color = col.ink; put(node, `<b>${icon}<i style="font-style:normal">${esc(title)}</i></b><span>${esc(text)}</span>`); };
+
+      /* Banner */
+      const show = c.alert && dry.length > 0;
+      $.alert.hidden = !show;
+      if (show) {
+        const urgent = dry.some((p) => p.urgent), own = (dry.length === 1 && dry[0].message) || c.alert_message;
+        bar($.alert, DROP, alertColors(c, urgent), this._tr(dry.length < 3 ? "alert_names" : "alert_count", vars), own ? this._fill(own, vars) : this._tr(urgent ? "alert_urgent" : "alert_dry", vars));
+      }
+      $.wet.hidden = !(c.alert_wet && wet.length);
+      if (!$.wet.hidden) bar($.wet, FULL, wetColors(c), this._tr(wet.length < 3 ? "wet_names" : "wet_count", flood), c.alert_wet_message ? this._fill(c.alert_wet_message, flood) : this._tr("wet_message", flood));
+
+      /* Summary */
+      let title, detail;
+      if (list.length === 1) { title = this._tr(`state_${list[0].state}`, { ...vars, plants: list[0].name }); detail = known.length ? this._tr("detail_one", vars) : this._raw("detail_none"); }
+      else {
+        title = !known.length ? this._raw("all_fine") : dry.length === list.length ? this._raw("thirsty_all") : dry.length ? this._tr(dry.length === 1 ? "thirsty_one" : "thirsty_many", vars) : wet.length ? this._tr(wet.length === 1 ? "soaked_one" : "soaked_many", flood) : this._raw(known.every((p) => p.state === "good" || p.state === "thriving") ? "all_happy" : "all_fine");
+        detail = !known.length ? this._raw("detail_none") : wet.length && !dry.length ? this._tr("detail_wet", flood) : this._tr("detail_many", vars);
+        if (!known.length) title = "-";
+      }
+      $.hd.hidden = !c.show_header;
+      if (c.show_header) { const t = this._title(); put($.hd, `${t ? `<div class="sub">${esc(t)}</div>` : ""}<div class="big">${esc(title)}</div><div class="sub">${esc(detail)}</div>`); this._fit($.hd.querySelector(".big")); }
+
+      /* Scene */
+      const w = Math.max(160, this._width - 2), sun = this._hass.states["sun.sun"], night = !!sun && sun.state === "below_horizon", plain = c.look === "plain";
+      const L = (this._L = layout({ width: w, head: c.show_header ? $.hd.offsetHeight || 87 : 10, plants: list, percent: c.percent, ground: c.ground, watered: c.watered }));
+      $.scene.className = `scene${plain ? " plain" : ""}${c.motion === "still" ? " still" : ""}${L.slot < 82 ? " tight" : ""}`;
+      $.scene.style.height = `${L.height}px`; $.scene.style.background = plain ? "transparent" : SKY[night ? "night" : "day"][0];
+      $.art.setAttribute("width", w); $.art.setAttribute("height", L.height); $.art.setAttribute("viewBox", `0 0 ${w} ${L.height}`);
+      const frame = [w, L.height, L.base, L.garden, night, plain, list.length].join();
+      if (frame !== this._frame || !this._G) {
+        this._frame = frame;
+        $.art.innerHTML = `${plain ? "" : skySvg(L, night, this._id)}<g id="plants">${list.map((p) => `<g class="spot"></g>`).join("")}</g><g id="ground"></g><g id="water"></g>`;
+        const q = (s) => $.art.querySelector(s);
+        this._G = { spots: [...($.art.querySelectorAll ? $.art.querySelectorAll(".spot") : [])], ground: q("#ground"), water: q("#water") };
+        this._drawn = [];
+      }
+      list.forEach((p, i) => {
+        const g = this._G.spots[i];
+        if (!g) return;
+        g.setAttribute("transform", `translate(${n1(L.xs[i])} ${n1(surface(L, L.xs[i]) + (p.place === "ground" ? 1 : 2.5))}) scale(${n1(L.k * 100) / 100})`);
+        g.setAttribute("class", `spot${p.value === null ? " off" : ""}`);
+        if (g.dataset) g.dataset.e = p.entity || "";
+      });
+
+      /* Names and percentages */
+      const over = c.percent === "above", col = (p) => { if (!p.dry && !p.wet) return ""; const a = p.wet ? wetColors(c) : alertColors(c, p.urgent); return ` style="background:${a.bg};color:${a.ink}"`; };
+      put($.tags, list.map((p, i) => `<div class="tag" data-e="${esc(p.entity || "")}" role="button" tabindex="0" aria-label="${esc(`${p.name}, ${this._percent(p.value)}, ${this._tr(`state_${p.state}`, { ...vars, plants: p.name })}${p.watered ? `, ${this._tr("watered_on", { when: `${this._day(p.watered)}, ${this._time(p.watered)}` })}` : ""}`)}" title="${esc(p.name + (p.watered ? `. ${this._tr("watered_on", { when: `${this._day(p.watered)}, ${this._time(p.watered)}` })}` : ""))}" style="left:${n1(L.xs[i] - L.slot / 2)}px;width:${n1(L.slot)}px;height:${L.strip}px">${c.percent === "below" ? `<b${col(p)}>${esc(this._percent(p.value))}</b>` : ""}<span>${esc(p.name)}</span>${this._when(p)}</div>`).join("")
+        + (over ? list.map((p, i) => `<div class="over" data-i="${i}"${col(p).replace('style="', `style="left:${n1(L.xs[i])}px;`) || ` style="left:${n1(L.xs[i])}px"`} aria-hidden="true">${esc(this._percent(p.value))}</div>`).join("") : ""));
+      this._over = over ? [...($.tags.querySelectorAll ? $.tags.querySelectorAll(".over") : [])] : [];
+
+      this._list = list;
+      this._water();
+      this._run();
+    }
+
+    /* Long titles on narrow cards get smaller letters, and two lines only when nothing else helps */
+    _fit(big) {
+      big.style.cssText = "";
+      const k = big.clientWidth / (big.scrollWidth || 1);
+      if (k < 1) big.style.fontSize = `${Math.max(18, Math.floor(26 * k * 2) / 2)}px`;
+      if (big.scrollWidth > big.clientWidth + 1) big.style.cssText += ";white-space:normal;line-height:24px";
+    }
+
+    /* Somebody is watering right now: a few drops on that plant */
+    _water() {
+      const now = Date.now(), c = this._config, L = this._L;
+      this._list.forEach((p, i) => { const w = lastWatering(this._live[p.entity] || [], this._rise()); if (w && w.t !== this._poured[p.entity] && this._now() - w.end < MIN) { this._poured[p.entity] = w.t; this._pour[i] = now; } });
+      if (c.motion === "still") return;
+      const on = this._list.filter((p, i) => this._pour[i] && now - this._pour[i] < 3400), key = on.map((p) => `${p.i}:${this._pour[p.i]}`).join();
+      if (key === this._raining) return;
+      this._raining = key;
+      put(this._G.water, on.map((p) => { const x = L.xs[p.i], y = surface(L, x) - PLACES[p.place].h * L.k - 6; return Array.from({ length: 9 }, (_, j) => { const dx = (hash(j + p.i * 7) - 0.5) * 66 * L.k, dy = -hash(j + 40) * 44 * L.k, r = 2.1 + hash(j + 9) * 1.2; return `<g transform="translate(${n1(x + dx)} ${n1(y + dy)})"><path class="drop" style="animation-delay:${n1(hash(j + 3) * 9) / 10}s" d="M0 ${n1(-r * 2.7)}C${n1(r * 0.3)} ${n1(-r * 1.5)} ${n1(r)} ${n1(-r * 0.75)} ${n1(r)} 0A${n1(r)} ${n1(r)} 0 0 1 ${n1(-r)} 0C${n1(-r)} ${n1(-r * 0.75)} ${n1(-r * 0.3)} ${n1(-r * 1.5)} 0 ${n1(-r * 2.7)}Z" fill="${c.look === "plain" ? "#4aa9d6" : "#e4f8fc"}"/></g>`; }).join(""); }).join(""));
+      clearTimeout(this._dry);
+      if (on.length) this._dry = setTimeout(() => { this._raining = ""; if (this._G) put(this._G.water, ""); }, 4200);
+    }
+
+    _still() { return this._config.motion === "still" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion:reduce)").matches); }
+    /* Plants move from the old state to the new one in about a second, then the drawing rests */
+    _run() {
+      const goal = this._list.map((p) => ({ h: p.health, m: p.value === null ? 0.4 : clamp(p.value / 100), w: p.soak }));
+      if (this._shown.length !== goal.length) this._shown = goal.map((g) => ({ ...g }));
+      if (this._still()) this._shown = goal.map((g) => ({ ...g }));
+      this._goal = goal;
+      this._start = this._shown.map((g) => ({ ...g })); this._t0 = 0;
+      this._paint();
+      if (this._raf || !this._moving()) return;
+      const step = (ts) => {
+        this._raf = 0;
+        if (!this.isConnected) return;
+        if (!this._t0) this._t0 = ts;
+        const k = ease((ts - this._t0) / 1100);
+        this._shown = this._goal.map((g, i) => ({ h: lerp(this._start[i].h, g.h, k), m: lerp(this._start[i].m, g.m, k), w: lerp(this._start[i].w, g.w, k) }));
+        this._paint();
+        if (this._moving()) this._raf = requestAnimationFrame(step);
+      };
+      this._raf = requestAnimationFrame(step);
+    }
+    _moving() { return this._goal.some((g, i) => Math.abs(g.h - this._shown[i].h) > 0.001 || Math.abs(g.m - this._shown[i].m) > 0.001 || Math.abs(g.w - this._shown[i].w) > 0.001); }
+
+    _paint() {
+      const L = this._L, G = this._G, list = this._list, S = this._shown;
+      list.forEach((p, i) => {
+        const key = [p.plant, p.place, p.color, p.pot_color, n1(S[i].h * 100), n1(S[i].m * 100), n1(S[i].w * 100)].join();
+        if (this._drawn[i] && this._drawn[i].key === key) return;
+        const d = drawPlant({ plant: p.plant, place: p.place, health: S[i].h, soak: S[i].w, moisture: S[i].m, color: p.color, pot_color: p.pot_color, seed: p.seed, flip: i > 0 && (i % 2 === 1 || i === list.length - 1) });
+        this._drawn[i] = { key, top: d.top };
+        if (G.spots[i]) { G.spots[i].innerHTML = d.svg; if (G.spots[i].style.setProperty) { G.spots[i].style.setProperty("--s", `${n1(lerp(3, 11, S[i].h)) / 10}deg`); } const s = G.spots[i].querySelector && G.spots[i].querySelector(".sway"); if (s && s.style) s.style.animationDelay = `${-1.3 * i}s`; }
+      });
+      const key = S.map((s) => n1(s.m * 100) + ":" + n1(s.h * 20) + ":" + n1(s.w * 50)).join() + this._frame + list.map((p) => p.place).join();
+      if (key !== this._soil) { this._soil = key; put(G.ground, groundSvg(L, list.map((p, i) => ({ place: p.place, x: L.xs[i], m: S[i].m, h: S[i].h, w: S[i].w, seed: p.seed })))); }
+      this._over.forEach((n, i) => { n.style.top = `${n1(surface(L, L.xs[i]) + this._drawn[i].top * L.k - 5)}px`; });
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Visual editor: a list of plants, and Home Assistant's own forms     */
+  /* ------------------------------------------------------------------ */
+  const labelsOf = (E, prefix, list) => list.map((value) => ({ value, label: E[prefix + value] }));
+  const select = (name, options) => ({ name, selector: { select: { mode: "dropdown", options } } });
+  /* Colors: a menu with names, and a color picker for any other color */
+  const MENUS = { color: FLOWER_COLORS, pot_color: POT_COLORS, alert_color: ["level", "red", "orange", "blue", "purple"], alert_wet_color: ["blue", "indigo", "purple", "orange", "red"] };
+  const isOther = (k, v) => v !== undefined && v !== null && v !== "" && !MENUS[k].includes(v);
+  const colorField = (E, k, v) => [select(k, [...MENUS[k], "custom"].map((c) => ({ value: c, label: E[c === "level" ? "level" : k === "alert_color" && c === "red" ? "red" : `c_${c}`] }))), ...(isOther(k, v) ? [{ name: `${k}_rgb`, selector: { color_rgb: {} } }] : [])];
+  /* What the form shows for a config, and back */
+  function toForm(data) { const out = { ...data }; for (const k of Object.keys(MENUS)) if (isOther(k, data[k])) { out[k] = "custom"; out[`${k}_rgb`] = hex(toHexColor(data[k], COLORS.blue)); } return out; }
+  function fromForm(value) { const out = { ...value }; for (const k of Object.keys(MENUS)) { if (out[k] === "custom") out[k] = toHexColor(out[`${k}_rgb`] || COLORS.blue); delete out[`${k}_rgb`]; } return out; }
+  const number = (name) => ({ name, selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } });
+
+  function plantSchema(E, p, kind) {
+    const has = KINDS[p.plant || kind] || KINDS.leafy, flowers = [...Object.keys(KINDS)];
+    return [
+      { name: "entity", required: true, selector: { entity: { filter: [{ domain: "sensor" }] } } },
+      { name: "name", selector: { text: {} } },
+      { type: "grid", name: "", schema: [
+        select("plant", [{ value: "auto", label: `${E._auto_kind}: ${E[`k_${kind}`]}` }, ...labelsOf(E, "k_", flowers)]), select("place", labelsOf(E, "p_", Object.keys(PLACES))),
+        ...(has.color ? colorField(E, "color", p.color) : []), ...(p.place && p.place !== "ground" ? colorField(E, "pot_color", p.pot_color) : []),
+      ] },
+      { type: "expandable", title: E._own, icon: "mdi:water-percent", schema: [{ type: "grid", name: "", schema: [number("dry_below"), number("thriving_above"), number("too_wet_above")] }] },
+      { name: "message", selector: { text: {} } },
+    ];
+  }
+  const topSchema = () => [{ name: "name", selector: { text: {} } }, { name: "show_header", selector: { boolean: {} } }];
+  function editorSchema(E, c = {}) {
+    const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
+    return [
+      { type: "expandable", title: E._limits, icon: "mdi:water-percent", schema: [{ type: "grid", name: "", schema: [number("dry_below"), number("thriving_above"), number("too_wet_above")] }] },
+      { type: "expandable", title: E._watered, icon: "mdi:watering-can-outline", schema: [select("watered", labelsOf(E, "w_", OPTIONS.watered)), { name: "watering_rise", selector: { number: { min: 2, max: 50, step: 1, mode: "slider" } } }] },
+      { type: "expandable", title: E._alert, icon: "mdi:alert-outline", schema: [{ name: "alert", selector: { boolean: {} } }, { name: "alert_message", selector: { text: {} } }, ...colorField(E, "alert_color", c.alert_color),
+        { name: "alert_wet", selector: { boolean: {} } }, { name: "alert_wet_message", selector: { text: {} } }, ...colorField(E, "alert_wet_color", c.alert_wet_color)] },
+      { type: "expandable", title: E._look, icon: "mdi:flower-tulip-outline", schema: [{ type: "grid", name: "", schema: [
+        select("states", labelsOf(E, "s_", OPTIONS.states)), select("percent", OPTIONS.percent.map((v) => ({ value: v, label: E[v] }))), select("look", OPTIONS.look.map((v) => ({ value: v, label: E[v] }))), select("ground", labelsOf(E, "g_", OPTIONS.ground)),
+        select("motion", OPTIONS.motion.map((v) => ({ value: v, label: E[v === "still" ? "still" : "full"] }))), select("language", [{ value: "auto", label: E.auto }, { value: "en", label: "English" }, { value: "it", label: "Italiano" }]),
+      ] }] },
+      texts("alert", "mdi:message-alert-outline"), texts("title", "mdi:format-title"), texts("state", "mdi:sprout-outline"), texts("watered", "mdi:watering-can-outline"),
+    ];
+  }
+
+  /* Keep the YAML short: drop empty fields and defaults. Only an empty title means something: no title. */
+  function tidy(value) {
+    const keep = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined));
+    const { plants, ...rest } = value, config = keep({ ...rest, texts: keep(value.texts || {}) });
+    if (!Object.keys(config.texts).length) delete config.texts;
+    if (value.name === "") config.name = "";
+    for (const [k, v] of Object.entries(DEFAULTS)) if (String(config[k]) === String(v)) delete config[k];
+    const list = (plants || []).map((p) => { const q = keep(p); if (q.plant === "auto") delete q.plant; if (q.place === "ground") delete q.place; if (!q.place) delete q.pot_color; return q; });
+    /* Type first, then the plants, then the rest */
+    const { type, name, ...others } = config;
+    return { ...(type ? { type } : {}), ...(name !== undefined ? { name } : {}), plants: list, ...others };
+  }
+
+  const EDITOR_CSS = `
+    .h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px;font-weight:500;font-size:16px}.h span{font-weight:400;font-size:14px;color:var(--secondary-text-color)}
+    details{border:1px solid var(--divider-color,#ddd);border-radius:12px;margin-bottom:8px;overflow:hidden}
+    summary{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;min-height:56px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+    summary svg.mini{width:44px;height:48px;flex:none}summary div{flex:1;min-width:0;line-height:1.35}summary b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}summary small{color:var(--secondary-text-color);font-size:13px}
+    summary button{width:40px;height:40px;border:0;border-radius:20px;background:none;color:var(--secondary-text-color);cursor:pointer;padding:9px;flex:none}summary button:hover{background:var(--secondary-background-color,#eee)}summary button[disabled]{opacity:.25;pointer-events:none}
+    summary:focus-visible,summary button:focus-visible{outline:2px solid var(--primary-color,#03a9f4);outline-offset:-2px}
+    details>ha-form{display:block;padding:4px 12px 14px}.full{font-size:14px;line-height:1.45;color:var(--secondary-text-color);margin:4px 0 0}.rest{display:block;margin-top:20px}
+  `;
+  const ICON = { up: "M11 17V5M5.5 10.5L11 5l5.5 5.5", down: "M11 5v12M5.5 11.5L11 17l5.5-5.5", remove: "M4 6h14M9 6V4h4v2M6 6l1 12h8l1-12M9.5 9.5v5.5M12.5 9.5v5.5" };
+
+  class MaiHaPlantCardEditor extends HTMLElement {
+    setConfig(config) { this._config = { ...config, plants: plantsOf(config) }; this._render(); }
+    set hass(hass) { this._hass = hass; this._render(); }
+    _place() { return (this._hass.config || {}).location_name || ""; }
+    _send(config) {
+      this._config = tidy(config);
+      this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+      this._render();
+    }
+    _form(host, changed) {
+      const f = document.createElement("ha-form");
+      f.addEventListener("value-changed", (e) => { e.stopPropagation(); changed(fromForm(e.detail.value)); });
+      host.append(f);
+      return f;
+    }
+    _label(s) { const E = this._E, X = TEXTS[this._ui]; return /_rgb$/.test(s.name || "") ? E._pick : X[s.name] ? s.name.replace(/_/g, " ") : E[s.name] || s.title || s.name; }
+    _help(s) { const X = TEXTS[this._ui]; return X[s.name] ? `${this._E._default}: ${X[s.name]}` : undefined; }
+
+    _render() {
+      if (!this._config || !this._hass) return;
+      const ui = (this._hass.language || "en").startsWith("it") ? "it" : "en", c = this._config, plants = c.plants;
+      if (!this._made || this._ui !== ui) {
+        this._ui = ui; this._E = EDITOR[ui]; this._made = true; this._count = -1;
+        this.innerHTML = `<style>${EDITOR_CSS}</style><div class="top"></div><div class="h"><div>${esc(this._E._plants)}</div><span></span></div><div class="list"></div><div class="add"></div><p class="full" hidden>${esc(this._E._full)}</p><div class="rest"></div>`;
+        const $ = (s) => this.querySelector(s);
+        this._list = $(".list"); this._note = $(".h span"); this._full = $(".full"); this._addBox = $(".add");
+        this._top = this._form($(".top"), (v) => { const name = v.name || ""; const next = { ...this._config, ...v, name }; if (name === this._place()) delete next.name; this._send(next); });
+        this._rest = this._form($(".rest"), (v) => { const next = { ...this._config, ...v }; for (const k of ["alert_message", "alert_wet_message"]) if (!(k in v)) delete next[k]; this._send(next); });
+        const say = (f) => { f.computeLabel = (s) => this._label(s); f.computeHelper = (s) => this._help(s); };
+        [this._top, this._rest].forEach(say);
+        this._top.schema = topSchema(); this._colors = "";
+      }
+      /* The rows are made again only when a plant is added, moved or removed */
+      if (this._count !== plants.length || this._again) {
+        this._count = plants.length; this._again = false; this._list.innerHTML = "";
+        /* A new, empty field for the next plant */
+        this._addBox.innerHTML = "";
+        this._add = this._form(this._addBox, (v) => { if (v.add && this._config.plants.length < MAX) { this._open = this._config.plants.length; this._send({ ...this._config, plants: [...this._config.plants, { entity: v.add }] }); } });
+        this._add.computeLabel = () => this._E._add; this._add.schema = [{ name: "add", selector: { entity: { filter: [{ domain: "sensor" }] } } }]; this._add.data = {};
+        this._rows = plants.map((_, i) => {
+          const d = document.createElement("details"), E = this._E, b = (k, off) => `<button type="button" data-do="${k}" aria-label="${esc(E[`_${k}`])}" title="${esc(E[`_${k}`])}"${off ? " disabled" : ""}><svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg></button>`;
+          d.open = this._open === i;
+          d.innerHTML = `<summary><svg class="mini" viewBox="-60 -128 120 132" aria-hidden="true"></svg><div><b></b><small></small></div>${b("up", i === 0)}${b("down", i === plants.length - 1)}${b("remove")}</summary>`;
+          d.addEventListener("click", (e) => {
+            const n = e.target.closest && e.target.closest("[data-do]");
+            if (!n) return;
+            e.preventDefault(); e.stopPropagation();
+            const next = [...this._config.plants], to = { up: i - 1, down: i + 1 }[n.dataset.do], [p] = next.splice(i, 1);
+            if (to !== undefined) next.splice(to, 0, p);
+            this._open = -1; this._again = true; this._send({ ...this._config, plants: next });
+          });
+          this._list.append(d);
+          const form = this._form(d, (v) => { const next = [...this._config.plants]; if (!v.entity) return; next[i] = v; this._send({ ...this._config, plants: next }); });
+          form.computeLabel = (s) => (s.name === "name" ? this._E.plant_name : this._label(s));
+          return { d, form };
+        });
+      }
+      plants.forEach((p, i) => {
+        const r = this._rows[i], s = this._hass.states[p.entity], auto = shortName((s && (s.attributes || {}).friendly_name) || p.entity || "?"), name = p.name || auto, kind = guess(`${name} ${p.entity || ""}`.replace(/_/g, " ")), v = s ? parseFloat(s.state) : NaN, E = this._E;
+        r.d.querySelector("b").textContent = name;
+        r.d.querySelector("small").textContent = [Number.isNaN(v) ? "-" : `${Math.round(v)}%`, E[`k_${p.plant || kind}`], E[`p_${p.place || "ground"}`]].join(", ");
+        const key = [p.plant || kind, p.place, p.color, p.pot_color].join(), form = [p.plant || kind, p.place, isOther("color", p.color), isOther("pot_color", p.pot_color), kind].join();
+        if (r.key !== key) { r.key = key; r.d.querySelector(".mini").innerHTML = drawPlant({ plant: p.plant || kind, place: p.place, health: 1, moisture: 0.6, color: p.color, pot_color: p.pot_color }).svg; }
+        if (r.shape !== form) { r.shape = form; r.form.schema = plantSchema(E, p, kind); }
+        r.form.hass = this._hass; r.form.data = { ...toForm(p), name: p.name || "", plant: p.plant || "auto", place: p.place || "ground" };
+      });
+      this._note.textContent = `${plants.length} / ${MAX}`;
+      this._full.hidden = plants.length < MAX; this._addBox.hidden = plants.length >= MAX;
+      const data = { ...DEFAULTS, ...c };
+      this._top.hass = this._add.hass = this._rest.hass = this._hass;
+      this._top.data = { name: c.name === undefined ? this._place() : c.name || "", show_header: data.show_header };
+      const { plants: _p, name: _n, show_header: _s, type: _t, ...rest } = data;
+      const colors = `${isOther("alert_color", c.alert_color)} ${isOther("alert_wet_color", c.alert_wet_color)}`;
+      if (colors !== this._colors) { this._colors = colors; this._rest.schema = editorSchema(this._E, c); }
+      this._rest.data = { ...toForm(rest), states: String(rest.states), texts: rest.texts || {} };
+    }
+  }
+
+  /* Home Assistant 2026.6 and later: offered in the card picker when you choose a moisture sensor */
+  function suggestion(hass, id) {
+    const s = hass.states[id];
+    return s && isSoil(s) ? { config: { type: `custom:${TAG}`, plants: [{ entity: id }] } } : null;
+  }
+
+  MaiHaPlantCard.lib = { VERSION, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, suggestion };
+
+  if (!customElements.get(TAG)) {
+    customElements.define(TAG, MaiHaPlantCard);
+    customElements.define(`${TAG}-editor`, MaiHaPlantCardEditor);
+    window.customCards = window.customCards || [];
+    window.customCards.push({
+      type: TAG, name: "mAI HA Plant Card", preview: true,
+      description: "See who is thirsty: soil moisture as plants that stand up, or don't.",
+      documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/plant/README.md",
+      getEntitySuggestion: suggestion,
+    });
+    console.info(`%c mAI HA Plant Card %c ${VERSION} `, "background:#9fd36a;color:#12352b", "background:#12352b;color:#fff");
+  }
+}
+
+{
+/*
+ * Shared by the weather cards: wind, temperature, humidity, pressure and feels like.
+ * build.mjs puts this file and those cards in one block, so these names stay private to them.
+ *
+ * Testing project, built with AI. See the README.
+ */
+const MIN = 6e4, HOUR = 36e5, DAY = 864e5, TAU = Math.PI * 2, RAD = Math.PI / 180;
+
+/* ------------------------------------------------------------------ */
+/* Small helpers                                                       */
+/* ------------------------------------------------------------------ */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = (k) => { const c = clamp(k); return c * c * (3 - 2 * c); };
+const n1 = (v) => Math.round(v * 10) / 10, known = (v) => v !== null && v !== undefined && !Number.isNaN(v);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const put = (node, html) => { if (node._html !== html) { node._html = html; node.innerHTML = html; } };
+const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `#${A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, "0")).join("")}`; };
+const rgba = (c, a) => `rgba(${hex(c).join(",")},${Math.round(clamp(a) * 1000) / 1000})`;
+
+/* White or near-black, whichever reads better on a hex color */
+function inkOn(color) {
+  const [r, g, b] = hex(color).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)), l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.06 ? "#ffffff" : "#1c1a14";
+}
+/* Any CSS color as hex. Unknown colors become the fallback. */
+function toHexColor(color, fallback = "#cf3a3a") {
+  if (Array.isArray(color)) return `#${color.map((x) => clamp(Math.round(x), 0, 255).toString(16).padStart(2, "0")).join("")}`;
+  if (/^#[0-9a-f]{6}$/i.test(color)) return color;
+  if (typeof document === "undefined") return fallback;
+  const g = document.createElement("canvas").getContext("2d");
+  g.fillStyle = "#010203"; g.fillStyle = color;
+  return /^#[0-9a-f]{6}$/i.test(g.fillStyle) && g.fillStyle !== "#010203" ? g.fillStyle : fallback;
+}
+/* A color from a list of [value, color] */
+function scale(stops, v) {
+  if (v <= stops[0][0]) return stops[0][1];
+  for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (v - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
+  return stops[stops.length - 1][1];
+}
+
+/* ---- Time in the Home Assistant time zone ---- */
+const FORMATS = {};
+function parts(ms, tz) {
+  const f = FORMATS[tz] || (FORMATS[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }));
+  return Object.fromEntries(f.formatToParts(ms).filter((p) => p.type !== "literal").map((p) => [p.type, +p.value]));
+}
+/* Clock time to milliseconds. Days are allowed to run over: day 0 is the last day of the month before. */
+function wallTime(y, m, d, h, tz) {
+  const guess = Date.UTC(y, m - 1, d, h), off = (t) => { const p = parts(t, tz); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t; };
+  const once = guess - off(guess);
+  return guess - off(once);
+}
+/* Does this language write 10 PM or 22? Asked once per language. */
+const TWELVE = new Map();
+const twelve = (lang) => {
+  if (!TWELVE.has(lang)) TWELVE.set(lang, new Date(2023, 0, 1, 22).toLocaleString(lang).includes("10"));
+  return TWELVE.get(lang);
+};
+const dayStart = (ms, tz, add = 0) => { const p = parts(ms, tz); return wallTime(p.year, p.month, p.day + add, 0, tz); };
+
+/* ---- The sun: height above the horizon and compass direction, in degrees ---- */
+function sunAt(ms, lat, lon) {
+  const d = ms / DAY - 10957.5, g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d, l = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 3.6e-7 * d) * RAD;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(e) * Math.sin(l)), h = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * RAD - ra, f = lat * RAD;
+  return { height: Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(h)) / RAD, azimuth: (((Math.atan2(-Math.sin(h), Math.tan(dec) * Math.cos(f) - Math.sin(f) * Math.cos(h)) / RAD) % 360) + 360) % 360 };
+}
+/* Sky colors by the height of the sun, the same as on the solar card: height, top, horizon */
+const SKY = [[-18, "#070b1f", "#18214a"], [-10, "#121a42", "#3f4079"], [-4, "#2a3265", "#c0705a"], [0, "#374a80", "#f0a067"], [6, "#38639d", "#f4cd9c"], [15, "#2667a8", "#a6d2f1"], [90, "#1f5fa3", "#93ccf5"]];
+const skyAt = (height) => [1, 2].map((i) => scale(SKY.map((s) => [s[0], s[i]]), height));
+const groundOf = (top) => mix(top, "#060d1a", 0.52);
+
+/* ------------------------------------------------------------------ */
+/* Units. Inside the cards everything is °C, m/s, hPa, percent.        */
+/* ------------------------------------------------------------------ */
+const SPEED = { "m/s": 1, "km/h": 3.6, mph: 2.236936, kn: 1.943844, "ft/s": 3.28084 };
+const PRESSURE = { hPa: 1, mbar: 1, Pa: 100, kPa: 0.1, mmHg: 0.750062, inHg: 0.02953, psi: 0.0145038 };
+const BASE = {
+  temp: (v, u) => (/F/.test(u) ? (v - 32) / 1.8 : /K/.test(u) ? v - 273.15 : v),
+  speed: (v, u) => v / (SPEED[u] || (/^kt/i.test(u) ? SPEED.kn : /^km/i.test(u) ? 3.6 : /^mi|mph/i.test(u) ? SPEED.mph : 1)),
+  pressure: (v, u) => v / (PRESSURE[u] || 1),
+  deficit: (v, u) => v / (PRESSURE[u] || PRESSURE.kPa),
+  plain: (v) => v,
+};
+
+/* ------------------------------------------------------------------ */
+/* Air                                                                 */
+/* ------------------------------------------------------------------ */
+/* Water in the air as pressure, in hPa */
+const vapor = (t, rh) => (rh / 100) * 6.105 * Math.exp((17.27 * t) / (237.7 + t));
+const dewPoint = (t, rh) => { const k = Math.log(clamp(rh, 1, 100) / 100) + (17.27 * t) / (237.7 + t); return (237.7 * k) / (17.27 - k); };
+/* Wet bulb temperature, Stull 2011 */
+const wetBulb = (t, rh) => t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh) - Math.atan(rh - 1.676331) + 0.00391838 * rh ** 1.5 * Math.atan(0.023101 * rh) - 4.686035;
+
+/* Colors for a temperature, from hard frost to a heat wave */
+const HEAT = [[-15, "#8a7bf2"], [-6, "#6b97f5"], [0, "#6cbcf6"], [6, "#79d6e4"], [12, "#97e0b4"], [17, "#d3e27f"], [22, "#ffd95e"], [27, "#ffb648"], [32, "#ff873f"], [37, "#f2553c"], [44, "#c23262"]];
+const heat = (t) => scale(HEAT, t);
+
+/* ------------------------------------------------------------------ */
+/* Lists of readings { t, v, lo, hi }, oldest first                    */
+/* ------------------------------------------------------------------ */
+/* Averages in n equal slots between a and b. Gaps up to an hour are bridged, longer ones stay null. */
+function slots(list, a, b, n, key = "v") {
+  const size = (b - a) / n, sum = new Array(n).fill(0), count = new Array(n).fill(0);
+  for (const q of list) {
+    if (q.t < a || q.t > b || !known(q.v)) continue;
+    const i = Math.min(n - 1, Math.floor((q.t - a) / size));
+    sum[i] += known(q[key]) ? q[key] : q.v; count[i]++;
+  }
+  const out = sum.map((s, i) => (count[i] ? s / count[i] : null)), reach = Math.max(2, Math.round(HOUR / size));
+  let last = -1;
+  out.forEach((v, i) => {
+    if (v === null) return;
+    if (last >= 0 && i - last > 1 && i - last <= reach) for (let k = last + 1; k < i; k++) out[k] = lerp(out[last], v, (k - last) / (i - last));
+    last = i;
+  });
+  return out;
+}
+/* The reading closest to a moment, or null when there is none within reach */
+function around(list, t, reach = 25 * MIN) {
+  const near = list.filter((q) => known(q.v) && Math.abs(q.t - t) <= Math.min(reach, 10 * MIN));
+  if (near.length) return near.reduce((s, q) => s + q.v, 0) / near.length;
+  let best = null;
+  for (const q of list) if (known(q.v) && Math.abs(q.t - t) <= reach && (!best || Math.abs(q.t - t) < Math.abs(best.t - t))) best = q;
+  return best ? best.v : null;
+}
+/* Lowest, highest and average between two moments */
+function range(list, a, b) {
+  let min = null, max = null, sum = 0, n = 0;
+  for (const q of list) {
+    if (q.t < a || q.t > b || !known(q.v)) continue;
+    const lo = known(q.lo) ? q.lo : q.v, hi = known(q.hi) ? q.hi : q.v;
+    if (!min || lo < min.v) min = { v: lo, t: q.t };
+    if (!max || hi >= max.v) max = { v: hi, t: q.t };
+    sum += q.v; n++;
+  }
+  return n ? { min, max, mean: sum / n } : null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Finding sensors: by kind and name, one device at a time             */
+/* ------------------------------------------------------------------ */
+const nameOf = (s) => `${s.entity_id.split(".")[1] || ""} ${(s.attributes || {}).friendly_name || ""}`.toLowerCase().replace(/[_-]/g, " ");
+function fits(s, w) {
+  const a = s.attributes || {}, text = nameOf(s);
+  if (w.no && w.no.test(text)) return 0;
+  const kind = w.kind.includes(a.device_class), said = w.yes.test(text);
+  if (w.must ? !said : !kind && !said) return 0;
+  if (w.unit && !w.unit.test(a.unit_of_measurement || "")) return 0;
+  return 1 + (kind ? 2 : 0) + (said ? 3 : 0) + (w.best && w.best.test(text) ? 2 : 0);
+}
+function discover(hass, wanted, near) {
+  const all = Object.values((hass && hass.states) || {}).filter((s) => s.entity_id.startsWith("sensor.")), device = (s) => (((hass && hass.entities) || {})[s.entity_id] || {}).device_id || "", groups = {};
+  for (const s of all) (groups[device(s)] = groups[device(s)] || []).push(s);
+  const best = (list, w, taken) => list.filter((s) => !taken.includes(s.entity_id)).map((s) => [fits(s, w), s.entity_id]).filter(([k]) => k).sort((a, b) => b[0] - a[0] || a[1].length - b[1].length)[0];
+  const pick = (list, out = {}) => { for (const [key, w] of Object.entries(wanted)) if (!out[key]) { const f = best(list, w, Object.values(out)); if (f) out[key] = f[1]; } return out; };
+  const own = Object.values(groups).filter((l) => l.some((s) => s.entity_id === near));
+  const lists = (own.length ? own : Object.values(groups)).map((l) => pick(l)), weight = (o) => Object.keys(o).reduce((n, k) => n + (wanted[k].main ? 10 : 1), 0);
+  const first = lists.sort((a, b) => weight(b) - weight(a))[0] || {};
+  /* A sensor of its own, like a black globe, may sit on another device */
+  return Object.keys(first).length ? pick(all, first) : {};
+}
+
+/* ------------------------------------------------------------------ */
+/* Drawing                                                             */
+/* ------------------------------------------------------------------ */
+/* A soft line through points [x, y]. With `on` it continues the current path. */
+function curve(g, p, on) {
+  if (on) g.lineTo(p[0][0], p[0][1]); else g.moveTo(p[0][0], p[0][1]);
+  for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+  if (p.length > 1) g.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+}
+/* A row of values as pieces of points, split where nothing is known */
+function pieces(values, X, Y) {
+  const out = []; let now = null;
+  values.forEach((v, i) => { if (v === null) { now = null; return; } if (!now) out.push((now = [])); now.push([X(i), Y(v)]); });
+  return out.filter((p) => p.length > 1);
+}
+function fillUnder(g, list, base) {
+  for (const p of list) { g.beginPath(); g.moveTo(p[0][0], base); curve(g, p, true); g.lineTo(p[p.length - 1][0], base); g.closePath(); g.fill(); }
+}
+function stroke(g, list, color, width, dash) {
+  g.strokeStyle = color; g.lineWidth = width; g.lineJoin = g.lineCap = "round"; g.setLineDash(dash || []);
+  for (const p of list) { g.beginPath(); curve(g, p); g.stroke(); }
+  g.setLineDash([]);
+}
+function paintSky(g, w, h, [top, low]) {
+  const s = g.createLinearGradient(0, 0, 0, h);
+  s.addColorStop(0, top); s.addColorStop(0.3, mix(top, low, 0.16)); s.addColorStop(1, low);
+  g.fillStyle = s; g.fillRect(0, 0, w, h);
+}
+function stars(g, w, h, alpha, t = 0) {
+  if (alpha <= 0.02) return;
+  for (let i = 0; i < 38; i++) {
+    g.fillStyle = `rgba(255,255,255,${Math.round(alpha * (0.25 + 0.55 * hash(i + 90)) * (0.82 + 0.18 * Math.sin(t * (0.4 + hash(i)) + i)) * 1000) / 1000})`;
+    g.beginPath(); g.arc(hash(i) * w, hash(i + 40) * h, 0.6 + hash(i + 70) * 0.8, 0, TAU); g.fill();
+  }
+}
+const dot = (g, x, y, r, color, ring) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (ring) { g.strokeStyle = ring; g.lineWidth = 2; g.stroke(); } };
+
+/* ------------------------------------------------------------------ */
+/* Page of a card                                                      */
+/* ------------------------------------------------------------------ */
+const CSS = `
+  :host{display:block;font-family:var(--elements-font,inherit)}
+  [hidden]{display:none!important}
+  ha-card{overflow:hidden;color:var(--primary-text-color)}
+  .alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:1.4}
+  .alert b{display:flex;align-items:center;gap:8px;font-weight:500}.alert span{font-size:13px}.alert svg{flex:none}
+  .alert path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .scene{position:relative;overflow:hidden;color:#fff}.scene.plain{color:var(--primary-text-color)}
+  canvas{position:absolute;left:0;top:0;display:block}
+  .hd{position:relative;display:flex;justify-content:space-between;gap:12px;padding:16px 16px 0;z-index:1}
+  .hd>div{min-width:0}.hd>div+div{text-align:right;flex:none}
+  .sub{font-size:13px;line-height:19px}.hd .sub{opacity:.93}
+  .big{font-size:26px;font-weight:500;line-height:33px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+  .num{font-size:18px;font-weight:500;line-height:30px;margin-top:5px;white-space:nowrap}
+  .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+  .fields div{font-size:15px;font-weight:500;line-height:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fields span{display:block;font-size:12px;font-weight:400;line-height:17px;overflow:hidden;text-overflow:ellipsis}
+  .fields.tight{grid-template-columns:repeat(3,minmax(0,auto));justify-content:space-between}
+  .fields.tight div{overflow:hidden;text-overflow:ellipsis}
+  .fields.small div{font-size:14px}
+  .fields div:nth-child(3n+2){text-align:center}.fields div:nth-child(3n){text-align:right}
+  #press{grid-template-columns:auto 1fr auto;gap:0}
+  .scene>.fields{position:absolute;left:16px;right:16px;bottom:16px;z-index:1}.scene .fields span{opacity:.88}
+  .fields i{display:inline-block;width:14px;height:0;border-top:3px solid;border-radius:2px;margin-right:6px;vertical-align:3px}
+  .over span{position:absolute;font-size:12px;line-height:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .over .here{font-size:21px;line-height:24px;margin-top:-12px;font-weight:500;letter-spacing:-.01em}.over .here.long{font-size:17px}
+  .over .mid{transform:translateX(-50%)}.over .end{transform:translateX(-100%)}.over .up{margin-top:-9px}.over .on{font-weight:500}.over .dim{opacity:.72}
+  .over .pill{background:rgba(6,16,32,.5);border-radius:5px;padding:0 6px}.plain .over .pill{background:var(--card-background-color,#fff);padding:0 4px 0 0;color:var(--secondary-text-color)}
+  .plain .over .dim,.plain .fields span{opacity:1;color:var(--secondary-text-color)}
+  section{padding:12px 16px 14px}
+  .line{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:19px;color:var(--secondary-text-color)}.line b{font-weight:500;color:var(--primary-text-color)}
+  .msg{padding:16px;font-size:14px;line-height:1.45}
+  [data-e]{cursor:pointer}:focus-visible{outline:2px solid #8fe0f5;outline-offset:2px}
+`;
+const BODY = `<ha-card><div class="alert" id="alert" hidden></div><div class="scene" id="scene"><canvas></canvas><div class="hd" id="hd"></div><div class="over" id="over" aria-hidden="true"></div><div class="fields" id="fields"></div></div><div class="msg" id="msg" hidden></div></ha-card>`;
+const WARNING = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 2.5l8 14.5H2zM10 8v4M10 14.4v.1"/></svg>';
+const ALARM = { yellow: ["#f4c430", "#3d2c00"], orange: ["#f08a3c", "#3f1a00"], red: ["#cf3a3a", "#ffffff"], purple: ["#7e4fc0", "#ffffff"], blue: ["#2f74b5", "#ffffff"] };
+
+/* Words that every weather card needs */
+const COMMON = {
+  en: {
+    name: "Title (empty = no title)", show_header: "Show title and time", language: "Language", units: "Units", auto: "Same as Home Assistant", look: "Look", layout: "Layout", fields: "Values",
+    motion: "Motion", full: "Full", calm: "Calm, for wall tablets", still: "None", plain: "Theme colors",
+    alert: "Show a warning bar on top", alert_color: "Bar color", level: "Follow the level", red: "Always red",
+    _sensors: "Sensors", _look: "Look", _show: "What to show", _alert: "Warning bar", _default: "Default",
+  },
+  it: {
+    name: "Titolo (vuoto = nessun titolo)", show_header: "Mostra titolo e ora", language: "Lingua", units: "Unità", auto: "Come Home Assistant", look: "Aspetto", layout: "Disposizione", fields: "Valori",
+    motion: "Movimento", full: "Completo", calm: "Calmo, per tablet a muro", still: "Nessuno", plain: "Colori del tema",
+    alert: "Mostra una barra di avviso in alto", alert_color: "Colore della barra", level: "Segui il livello", red: "Sempre rosso",
+    _sensors: "Sensori", _look: "Aspetto", _show: "Cosa mostrare", _alert: "Barra di avviso", _default: "Predefinito",
+  },
+};
+const LANGUAGES = ["auto", "en", "it"], MOTIONS = ["full", "calm", "still"];
+/* Forms and hand-written YAML may send "24" where the list of options has 24 */
+const asListed = (list, v) => { const one = (x) => { const k = (list || []).find((o) => String(o) === String(x)); return k === undefined ? x : k; }; return Array.isArray(v) ? v.map(one) : one(v); };
+
+/* ------------------------------------------------------------------ */
+/* The card every weather card starts from.                            */
+/* A card brings its `spec` and these methods:                         */
+/*   want(now, tz)   which history it needs                            */
+/*   model(now, tz)  every number and word, null without its sensors   */
+/*   plan(m)         height of the scene and the labels on it          */
+/*   draw(g, v, dt)  one picture of the scene                          */
+/* ------------------------------------------------------------------ */
+class WeatherCard extends HTMLElement {
+  constructor() {
+    super();
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>${CSS}</style>${BODY}`;
+    this._$ = Object.fromEntries(["alert", "scene", "hd", "over", "fields", "msg"].map((k) => [k, root.getElementById(k)]));
+    this._$.canvas = root.querySelector("canvas"); this._$.card = root.querySelector("ha-card");
+    this._width = 0; this._seen = true; this._clock = 0; this.forget();
+    const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
+    root.addEventListener("click", open);
+    root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
+  }
+
+  /* ---- Home Assistant card API ---- */
+  setConfig(config) {
+    if (!config) throw new Error("Invalid configuration");
+    const { options, defaults, sensors } = this.constructor.spec, old = this._config;
+    const check = (key, value, list) => { if (value !== undefined && value !== null && value !== "" && !list.map(String).includes(String(value))) throw new Error(`${key}: "${value}" is not valid. Use one of: ${list.join(", ")}`); };
+    for (const [key, list] of Object.entries(options)) [].concat(config[key] === undefined || config[key] === null ? [] : config[key]).forEach((v) => check(key, v, list));
+    const clean = Object.fromEntries(Object.entries(config).filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => [k, asListed(options[k], v)]));
+    /* No title setting means the location name, an empty one means no title */
+    this._config = { ...defaults, ...clean, name: config.name === null ? "" : config.name, texts: config.texts || {} };
+    if (!old || Object.keys(sensors).some((k) => old[k] !== this._config[k])) this.forget();
+    this._update();
+  }
+
+  set hass(hass) {
+    const old = this._hass, c = this._config || {}, ids = Object.keys(this.constructor.spec.sensors).map((k) => c[k]).filter(Boolean);
+    this._hass = hass;
+    /* Keep the chart going between two loads of the history */
+    for (const [id, list] of Object.entries(this._live)) {
+      const s = hass.states[id];
+      if (!s || (old && old.states[id] === s)) continue;
+      const v = parseFloat(s.state);
+      if (!Number.isNaN(v)) list.push({ t: Date.parse(s.last_updated || s.last_changed || "") || this._now, v: this._base(id, v) });
+    }
+    if (!old || ["language", "config", "locale", "themes"].some((k) => old[k] !== hass[k]) || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
+  }
+
+  getCardSize() { return Math.max(4, Math.round(((this._view || {}).h || 340) / 50)); }
+  getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
+  static getStubConfig(hass) { return discover(hass, this.spec.sensors); }
+  static getConfigElement() { return document.createElement(`${this.spec.tag}-editor`); }
+
+  /* ---- Life cycle ---- */
+  connectedCallback() {
+    this._ro = new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== this._width) { this._width = w; this._update(); } });
+    this._ro.observe(this);
+    this._io = new IntersectionObserver((l) => { this._seen = l[l.length - 1].isIntersecting; this._run(); });
+    this._io.observe(this);
+    this._quiet = matchMedia("(prefers-reduced-motion:reduce)");
+    this._timer = setInterval(() => this._update(), MIN);
+    this._update();
+  }
+  disconnectedCallback() {
+    if (this._ro) this._ro.disconnect();
+    if (this._io) this._io.disconnect();
+    clearInterval(this._timer); cancelAnimationFrame(this._raf);
+    this._raf = 0;
+  }
+
+  /* ---- Data ---- */
+  /* previewNow lets a demo page fix the clock, forget() drops the history it has loaded. Home Assistant uses neither. */
+  get _now() { return this.previewNow || Date.now(); }
+  forget() { this._key = ""; this._past = {}; this._live = {}; }
+  get _tz() { return (this._hass.config || {}).time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone; }
+  get _sun() { const p = this._hass.config || {}; return known(p.latitude) ? sunAt(this._now, p.latitude, p.longitude) : { height: 30, azimuth: 180 }; }
+  _unitOf(id) { const s = id && this._hass && this._hass.states[id]; return (s && (s.attributes || {}).unit_of_measurement) || ""; }
+  _kindOf(id) { const c = this._config, e = Object.entries(this.constructor.spec.sensors).find(([k]) => c[k] === id); return e ? e[1].base || "plain" : "plain"; }
+  _base(id, v) { return BASE[this._kindOf(id)](v, this._unitOf(id)); }
+  /* The value of a sensor now, in the unit the card works with */
+  _get(key) {
+    const id = this._config[key], s = id && this._hass.states[id], v = s ? parseFloat(s.state) : NaN;
+    return Number.isNaN(v) ? null : this._base(id, v);
+  }
+  /* Its history, in the same unit. What arrived after the last load is added at the end. */
+  _list(key) {
+    const id = this._config[key], past = this._past[id] || [], end = past.length ? past[past.length - 1].t : -Infinity;
+    return [...past, ...(this._live[id] || []).filter((q) => q.t > end)];
+  }
+
+  /* Averages every 5 minutes (every hour for long charts) from the statistics. Sensors without statistics give their history. */
+  async _load(now, tz) {
+    const h = this._hass, want = this.want(now, tz).filter((q) => q.id && h.states[q.id]);
+    if (!h.callWS || !want.length) return;
+    const early = Math.min(...want.map((q) => q.from)), every = (now - early > 4 * DAY ? 30 : 5) * MIN, key = JSON.stringify([want.map((q) => [q.id, Math.round((now - q.from) / HOUR), q.raw]), Math.floor(now / every)]);
+    if (key === this._key) return;
+    this._key = key;
+    const iso = (t) => new Date(t).toISOString(), soft = (p) => p.catch((err) => { console.warn(`${this.constructor.spec.tag}: no history available`, err); return null; });
+    const ids = (l) => [...new Set(l.map((q) => q.id))], from = (l) => Math.min(...l.map((q) => q.from)), long = now - from(want) > 4 * DAY;
+    const stats = async (l) => {
+      const r = l.length && (await soft(h.callWS({ type: "recorder/statistics_during_period", statistic_ids: ids(l), period: long ? "hour" : "5minute", start_time: iso(from(l)), end_time: iso(now), types: ["mean", "min", "max"] })));
+      return Object.fromEntries(Object.entries(r || {}).map(([id, list]) => { const b = (v) => (known(v) ? this._base(id, v) : null); return [id, list.map((q) => ({ t: +q.start + (long ? HOUR : 5 * MIN) / 2, v: b(q.mean), lo: b(q.min), hi: b(q.max) })).filter((q) => q.t && known(q.v))]; }));
+    };
+    const history = async (l) => {
+      const r = l.length && (await soft(h.callWS({ type: "history/history_during_period", entity_ids: ids(l), start_time: iso(from(l)), end_time: iso(now), minimal_response: true, no_attributes: true, significant_changes_only: false })));
+      return Object.fromEntries(Object.entries(r || {}).map(([id, list]) => [id, this._even(id, list, now)]));
+    };
+    const [a, b] = await Promise.all([stats(want.filter((q) => !q.raw)), history(want.filter((q) => q.raw))]);
+    const rest = await history(want.filter((q) => !q.raw && !(a[q.id] && a[q.id].length)));
+    if (key !== this._key) return;
+    this._past = { ...a, ...b, ...rest };
+    for (const q of want) this._live[q.id] = this._live[q.id] || [];
+    this._update();
+  }
+  /* The history only has changes: a value holds until the next one. This reads it every 5 minutes. */
+  _even(id, list, now) {
+    const q = list.map((s) => ({ t: (s.lu || s.lc) * 1000, v: parseFloat(s.s) })).filter((s) => s.t).sort((x, y) => x.t - y.t), out = [];
+    for (let t = q.length ? q[0].t : now, i = 0; t < now; t += 5 * MIN) {
+      while (i + 1 < q.length && q[i + 1].t <= t) i++;
+      if (q[i] && !Number.isNaN(q[i].v)) out.push({ t, v: this._base(id, q[i].v) });
+    }
+    return out;
+  }
+
+  /* ---- Words and numbers ---- */
+  _lang() { const c = this._config.language, l = c && c !== "auto" ? c : this._hass.language || "en"; return l.startsWith("it") ? "it" : "en"; }
+  /* English (GB) keeps its own way of writing, unless the card speaks another language */
+  _locale() { const l = (this._hass.locale || {}).language || this._hass.language || ""; return l.startsWith(this._lang()) ? l : this._lang(); }
+  /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in Italian keeps 24. */
+  _ampm() {
+    const h = this._hass.locale || {}, f = h.time_format;
+    if (f === "12" || f === "24") return f === "12";
+    return twelve(f === "system" ? undefined : h.language || this._hass.language || "en") && twelve(this._locale());
+  }
+  _raw(k) { return this._config.texts[k] || this.constructor.spec.texts[this._lang()][k] || ""; }
+  _tr(k, vars = {}) { return this._raw(k).replace(/\{(\w+)\}/g, (a, v) => (v in vars ? vars[v] : a)); }
+  _number(v, digits = 0, sign, exact) {
+    const f = (this._hass.locale || {}).number_format, loc = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH" }[f] || this._locale();
+    return new Intl.NumberFormat(loc, { maximumFractionDigits: digits, minimumFractionDigits: exact ? digits : 0, useGrouping: f === "none" || exact ? false : "always", signDisplay: sign ? "exceptZero" : "negative" }).format(v).replace(/^-/, "\u2212");
+  }
+  _time(ms, tz, axis) { const ap = this._ampm(); return new Intl.DateTimeFormat(this._locale(), { hour: ap ? "numeric" : "2-digit", ...(ap && axis ? {} : { minute: "2-digit" }), hourCycle: ap ? "h12" : "h23", timeZone: tz }).format(ms); }
+  _day(ms, tz, o = { month: "short", day: "numeric" }) { const s = new Intl.DateTimeFormat(this._locale(), { ...o, timeZone: tz }).format(ms); return s[0].toUpperCase() + s.slice(1); }
+  /* Fahrenheit when the card or the sensor asks for it */
+  _isF() { const u = this._config.units; return u === "F" || (u !== "C" && /F/.test(this._unitOf(this._config[Object.keys(this.constructor.spec.sensors).find((k) => this.constructor.spec.sensors[k].base === "temp" && this._config[k])]))); }
+  _deg(v, digits = 1, unit) { return known(v) ? `${this._number(this._isF() ? v * 1.8 + 32 : v, digits)}${unit ? `\u00a0°${this._isF() ? "F" : "C"}` : "°"}` : "-"; }
+  _diff(v, digits = 1, sign = true) { return known(v) ? `${this._number(this._isF() ? v * 1.8 : v, digits, sign)}°` : "-"; }
+
+  /* ---- Building the card ---- */
+  _update() {
+    if (!this._config || !this._hass || !this.isConnected || !this._width) return;
+    const c = this._config, $ = this._$, now = this._now, tz = this._tz, look = getComputedStyle($.card), plain = c.look === "plain";
+    this._ink = toHexColor(look.color, "#212121"); this._paper = toHexColor(look.backgroundColor, "#ffffff");
+    const m = this.model(now, tz), tap = (id) => (id ? ` data-e="${esc(id)}" role="button" tabindex="0"` : "");
+    $.msg.hidden = !!m; $.scene.hidden = !m;
+    if (!m) { $.alert.hidden = true; put($.msg, esc(this._raw("no_sensor"))); this._view = null; return; }
+    this._load(now, tz);
+    $.scene.classList.toggle("plain", plain);
+
+    const head = this._title(), h = m.head;
+    put($.hd, `<div${tap(h.id)}>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`
+      + `<div${tap(h.numId || h.id)}>${head ? `<div class="sub">${esc(this._time(now, tz))}</div>` : ""}${h.num ? `<div class="num">${esc(h.num)}</div><div class="sub">${esc(h.of || "")}</div>` : ""}</div>`);
+    this._fit($.hd.querySelector(".big"));
+
+    $.alert.hidden = !m.alert;
+    if (m.alert) {
+      const own = c.alert_color && c.alert_color !== "level" ? (c.alert_color === "red" ? ALARM.red[0] : toHexColor(c.alert_color)) : null, [bg, ink] = own ? [own, inkOn(own)] : ALARM[m.alert.level];
+      $.alert.style.background = bg; $.alert.style.color = ink;
+      put($.alert, `<b>${WARNING}${esc(m.alert.title)}</b><span>${esc(m.alert.text)}</span>`);
+    }
+
+    const cells = m.cells || [];
+    $.fields.hidden = !cells.length; $.fields.classList.toggle("small", this._width < 345); $.fields.classList.remove("tight");
+    if (cells.length) put($.fields, cells.map((q) => `<div${tap(q.id)}><span>${q.color ? `<i style="border-color:${q.color}${q.dotted ? ";border-top-style:dotted" : ""}"></i>` : ""}${esc(q.label)}</span>${esc(q.value)}</div>`).join(""));
+    /* A long value gets more room than its neighbors */
+    if ([...$.fields.children].some((n) => n.scrollWidth > n.clientWidth + 1)) $.fields.classList.add("tight");
+
+    const v = this.plan(m, { w: this._width, top: head ? 103 : 84, foot: cells.length ? Math.ceil(cells.length / 3) * 48 - 10 + 16 : 0, plain });
+    this._view = { ...v, w: this._width, m, plain };
+    $.scene.style.height = `${v.h}px`; $.fields.style.bottom = `${16 + (v.below || 0)}px`;
+    put($.over, (v.labels || []).map((q) => `<span class="${q.on || ""}" style="left:${n1(q.x)}px;top:${n1(q.y)}px${q.color ? `;color:${q.color}` : ""}">${esc(q.text)}</span>`).join(""));
+    $.canvas.setAttribute("role", "img"); $.canvas.setAttribute("aria-label", [h.title, h.detail, h.num && `${h.num} ${h.of || ""}`].filter(Boolean).join(", "));
+    this._paint(0);
+    this._run();
+  }
+
+  /* The location name when nobody chose a title. An empty title takes its whole line away, time included. */
+  _title() {
+    const c = this._config;
+    return c.show_header ? String((c.name === undefined ? (this._hass.config || {}).location_name : c.name) || "").trim() : "";
+  }
+  /* Long titles on narrow cards get smaller letters, and two lines only when nothing else helps */
+  _fit(big) {
+    big.style.cssText = "";
+    const k = big.clientWidth / (big.scrollWidth || 1);
+    if (k < 1) big.style.fontSize = `${Math.max(19, Math.floor(26 * k * 2) / 2)}px`;
+    if (big.scrollWidth > big.clientWidth + 1) big.style.cssText += ";white-space:normal;line-height:24px";
+  }
+  /* Hours below a chart that goes from a to b: every 6 hours, fewer on narrow cards */
+  _hours(a, b, X, y, tz, step = 6, now) {
+    const out = [], first = dayStart(a, tz), narrow = this._width < 330;
+    for (let i = 0; i <= 60; i++) {
+      const p = parts(first, tz), t = wallTime(p.year, p.month, p.day, i * step * (narrow ? 2 : 1), tz);
+      if (t < a - MIN || t > b + MIN) continue;
+      const x = X(t);
+      if (now && x > X(now) - 68) continue;
+      if (x >= 30 && x <= this._width - 30) out.push({ x, y, text: this._time(t, tz, true), on: "mid dim" });
+    }
+    if (now) out.push({ x: this._width - 16, y, text: this._raw("now"), on: "end on" });
+    return out;
+  }
+
+  /* ---- Painting ---- */
+  _paint(dt) {
+    const v = this._view, C = this._$.canvas;
+    if (!v) return;
+    const d = clamp(window.devicePixelRatio || 1, 1, 2), a = Math.round(v.w * d), b = Math.round(v.h * d), g = C.getContext("2d");
+    if (C.width !== a || C.height !== b) { C.width = a; C.height = b; C.style.width = `${v.w}px`; C.style.height = `${v.h}px`; }
+    this._clock += dt;
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, v.w, v.h);
+    this.draw(g, v, dt);
+  }
+  _stillNow() { return this._config.motion === "still" || (this._quiet && this._quiet.matches); }
+  _run() {
+    if (!this._view || !this.isConnected || this._raf || !this._seen || this._stillNow()) return;
+    let last = 0;
+    const step = (ts) => {
+      if (!this._view || !this._seen || !this.isConnected || this._stillNow()) { this._raf = 0; return; }
+      this._raf = requestAnimationFrame(step);
+      const calm = this._config.motion === "calm";
+      if (!last) last = ts - 16;
+      if (ts - last < (calm ? 40 : 14)) return;
+      const dt = Math.min(0.1, (ts - last) / 1000);
+      last = ts;
+      this._paint(calm ? dt * 0.55 : dt);
+    };
+    this._raf = requestAnimationFrame(step);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The visual editor, made from the spec                               */
+/* ------------------------------------------------------------------ */
+/* Keep the YAML short: drop empty fields and defaults. Only an empty title means something: no title. */
+function tidyConfig({ defaults, options }, value) {
+  const keep = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined).map(([k, v]) => [k, asListed(options[k], v)])), config = keep({ ...value, texts: keep(value.texts || {}) });
+  if (!Object.keys(config.texts).length) delete config.texts;
+  if (value.name === "") config.name = "";
+  for (const [k, v] of Object.entries(defaults)) if (JSON.stringify(config[k]) === JSON.stringify(v)) delete config[k];
+  return config;
+}
+/* The pieces every form is made of */
+function formParts(spec, lang) {
+  const E = { ...COMMON[lang], ...spec.editor[lang] }, X = spec.texts[lang], label = (name, v) => (name === "language" && v !== "auto" ? { en: "English", it: "Italiano" }[v] : E[`${name}_${v}`] || E[v] || X[`field_${v}`] || String(v));
+  const pick = (list) => list.map((v) => ({ value: String(v), label: v }));
+  return {
+    E, X,
+    sensor: (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } }),
+    toggle: (name) => ({ name, selector: { boolean: {} } }),
+    number: (name, min, max, step, unit) => ({ name, selector: { number: { min, max, step, mode: "box", ...(unit ? { unit_of_measurement: unit } : {}) } } }),
+    choice: (name, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: pick(spec.options[name] || ["level", "red"]).map((o) => ({ ...o, label: label(name, o.label) })) } } }),
+    many: (name) => ({ name, selector: { select: { multiple: true, mode: "dropdown", options: pick(spec.options[name]).map((o) => ({ ...o, label: label(name, o.label) })) } } }),
+    grid: (...schema) => ({ type: "grid", name: "", schema }),
+    group: (title, icon, schema, expanded) => ({ type: "expandable", title: E[title] || title, icon, expanded: !!expanded, schema }),
+    words: (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: spec.groups[group].map((name) => ({ name, selector: { text: {} } })) }),
+  };
+}
+function editorOf(Card) {
+  const S = Card.spec;
+  return class extends HTMLElement {
+    setConfig(config) { this._config = config; this._render(); }
+    set hass(hass) { this._hass = hass; this._render(); }
+    _place() { return (this._hass.config || {}).location_name || ""; }
+    _render() {
+      if (!this._config || !this._hass) return;
+      const lang = (this._hass.language || "en").startsWith("it") ? "it" : "en";
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.addEventListener("value-changed", (e) => {
+          e.stopPropagation();
+          const value = { ...e.detail.value };
+          /* Home Assistant sends nothing for an emptied field */
+          value.name = value.name || "";
+          if (value.name === this._place()) delete value.name;
+          this._config = tidyConfig(S, value);
+          this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+          this._render();
+        });
+        this.append(this._form);
+      }
+      const data = { ...S.defaults, ...this._config }, key = `${lang} ${data.look} ${data.layout}`;
+      if (key !== this._made) {
+        const p = formParts(S, lang), { E, X } = p;
+        this._made = key;
+        /* Sensors are open at the start only when some are missing */
+        this._ready = this._ready === undefined ? Object.entries(S.sensors).every(([k, w]) => !w.main || this._config[k]) : this._ready;
+        this._form.schema = [{ name: "name", selector: { text: {} } }, p.toggle("show_header"), ...S.form(p, data, this._ready), ...Object.entries(S.groups).map(([g]) => p.words(g, "mdi:format-text"))];
+        this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
+        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+      }
+      this._form.hass = this._hass;
+      const text = Object.fromEntries(Object.entries(S.options).filter(([k]) => !Array.isArray(data[k])).map(([k]) => [k, String(data[k])]));
+      this._form.data = { ...data, ...text, name: data.name === undefined ? this._place() : data.name || "", texts: data.texts || {} };
+    }
+  };
+}
+
+/* Makes the card known to Home Assistant */
+function register(Card, lib) {
+  const S = Card.spec;
+  /* Home Assistant 2026.6 and later: offered in the card picker when you choose one of its sensors */
+  const suggestion = (hass, id) => {
+    const s = hass.states[id], found = discover(hass, S.sensors, id), offer = Object.entries(S.sensors).filter(([, w]) => w.main || w.offer).map(([k]) => found[k]);
+    return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...found } } : null;
+  };
+  Card.lib = { VERSION: S.version, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, ...lib };
+  if (customElements.get(S.tag)) return;
+  customElements.define(S.tag, Card);
+  customElements.define(`${S.tag}-editor`, editorOf(Card));
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: S.tag, name: S.name, preview: true, description: S.description, documentationURL: `https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/${S.tag.slice(7, -5)}/README.md`, getEntitySuggestion: suggestion });
+  console.info(`%c ${S.name} %c ${S.version} `, `background:${S.badge};color:#0a1626`, "background:#0a1626;color:#fff");
+}
+
+/*
+ * mAI HA Temperature Card
+ * Two values, kept apart: the air, compared with yesterday and the day before, and what it feels like,
+ * from sun (black globe), wind and humidity.
+ */
+{
+  const TEXTS = {
+    en: {
+      much_warmer: "Much warmer today", warmer: "Warmer today", same: "Like yesterday", colder: "Colder today", much_colder: "Much colder today",
+      damper: "More humid today", drier: "Drier today",
+      level_freezing: "Freezing", level_cold: "Cold", level_chilly: "Chilly", level_mild: "Mild", level_warm: "Warm", level_hot: "Hot",
+      detail_more: "{diff} more than yesterday at this time", detail_less: "{diff} less than yesterday at this time", detail_same: "The same as yesterday at this time", detail_none: "No values from yesterday yet",
+      note_air: "air", note_humidity: "humidity {humidity}", note_max: "max {max}",
+      feels_like: "Feels like", feels_deadly_cold: "Dangerous cold", feels_very_cold: "Very cold", feels_cold: "Cold", feels_chilly: "Chilly", feels_cool: "Cool", feels_good: "Comfortable", feels_warm: "Warm", feels_hot: "Hot", feels_very_hot: "Very hot", feels_deadly_hot: "Dangerous heat",
+      sun_adds: "the sun adds {n}", sky_takes: "the clear sky takes {n}", wind_takes: "the wind takes {n}", damp_adds: "humidity adds {n}", dry_takes: "dry air takes {n}", why_none: "About the same as the air", why_colder: "{n} colder than the air", why_warmer: "{n} warmer than the air", why_station: "As your station works it out",
+      step_air: "Air", step_sun: "Sun", step_sky: "Night sky", step_humidity: "Humidity", step_wind: "Wind",
+      day_0: "Today", day_1: "Yesterday", day_2: "{weekday}", last_0: "Last 24 h", last_1: "24 h before", last_2: "48 h before",
+      humidity: "Humidity {humidity}", dew: "dew point {dew}",
+      field_min: "Lowest today", field_max: "Highest today", field_average: "Average today", field_dew: "Dew point", field_humidity: "Humidity", field_yesterday: "Yesterday now", field_before: "{weekday} now",
+      field_shade: "Feels, in the shade", field_sun: "Feels, in the sun", field_feels_max: "Felt at most", field_feels_min: "Felt at least", field_globe: "Black globe", field_wbgt: "WBGT", field_radiant: "Radiant heat", field_station: "Station says", field_wind: "Wind",
+      now: "Now",
+      alert_title: "Heat stress", alert_msg: "Drink, slow down. {shade} in the shade.", alert_title_cold: "Bitter cold", alert_msg_cold: "Cover your hands and face.", alert_title_frost: "Frost risk", alert_msg_frost: "{temperature} now. Cover the plants.",
+      no_sensor: "Choose a temperature sensor in the card settings.",
+    },
+    it: {
+      much_warmer: "Oggi molto più caldo", warmer: "Oggi più caldo", same: "Come ieri", colder: "Oggi più freddo", much_colder: "Oggi molto più freddo",
+      damper: "Oggi più umido", drier: "Oggi più secco",
+      level_freezing: "Sotto zero", level_cold: "Freddo", level_chilly: "Fresco", level_mild: "Mite", level_warm: "Caldo", level_hot: "Molto caldo",
+      detail_more: "{diff} in più di ieri a quest'ora", detail_less: "{diff} in meno di ieri a quest'ora", detail_same: "Uguale a ieri a quest'ora", detail_none: "Ancora nessun valore di ieri",
+      note_air: "aria", note_humidity: "umidità {humidity}", note_max: "massima {max}",
+      feels_like: "Percepita", feels_deadly_cold: "Freddo pericoloso", feels_very_cold: "Molto freddo", feels_cold: "Freddo", feels_chilly: "Freddino", feels_cool: "Fresco", feels_good: "Piacevole", feels_warm: "Tiepido", feels_hot: "Caldo", feels_very_hot: "Molto caldo", feels_deadly_hot: "Caldo pericoloso",
+      sun_adds: "il sole aggiunge {n}", sky_takes: "il cielo sereno toglie {n}", wind_takes: "il vento toglie {n}", damp_adds: "l'umidità aggiunge {n}", dry_takes: "l'aria secca toglie {n}", why_none: "Più o meno come l'aria", why_colder: "{n} più freddo dell'aria", why_warmer: "{n} più caldo dell'aria", why_station: "Calcolata dalla tua stazione",
+      step_air: "Aria", step_sun: "Sole", step_sky: "Cielo notturno", step_humidity: "Umidità", step_wind: "Vento",
+      day_0: "Oggi", day_1: "Ieri", day_2: "{weekday}", last_0: "Ultime 24 h", last_1: "24 h prima", last_2: "48 h prima",
+      humidity: "Umidità {humidity}", dew: "punto di rugiada {dew}",
+      field_min: "Minima oggi", field_max: "Massima oggi", field_average: "Media oggi", field_dew: "Punto di rugiada", field_humidity: "Umidità", field_yesterday: "Ieri a quest'ora", field_before: "{weekday} a quest'ora",
+      field_shade: "Percepita all'ombra", field_sun: "Percepita al sole", field_feels_max: "Percepita massima", field_feels_min: "Percepita minima", field_globe: "Globo nero", field_wbgt: "WBGT", field_radiant: "Calore radiante", field_station: "Per la stazione", field_wind: "Vento",
+      now: "Ora",
+      alert_title: "Stress da caldo", alert_msg: "Bevi, rallenta. {shade} all'ombra.", alert_title_cold: "Freddo pungente", alert_msg_cold: "Copri mani e viso.", alert_title_frost: "Rischio gelo", alert_msg_frost: "{temperature} adesso. Copri le piante.",
+      no_sensor: "Scegli un sensore di temperatura nelle impostazioni della card.",
+    },
+  };
+  /* Up to which perceived temperature each word goes. Close to the classes of thermal stress used in Europe (UTCI). */
+  const FEELS = [[-27, "deadly_cold"], [-13, "very_cold"], [0, "cold"], [9, "chilly"], [16, "cool"], [26, "good"], [30, "warm"], [35, "hot"], [41, "very_hot"], [Infinity, "deadly_hot"]];
+  const FIELDS = ["min", "max", "average", "dew", "humidity", "yesterday", "before", "shade", "sun", "feels_max", "feels_min", "globe", "wbgt", "radiant", "station", "wind"];
+  const GROUPS = {
+    words: ["much_warmer", "warmer", "same", "colder", "much_colder", "damper", "drier", "level_freezing", "level_cold", "level_chilly", "level_mild", "level_warm", "level_hot", "detail_more", "detail_less", "detail_same", "detail_none", "note_air", "note_humidity", "note_max"],
+    feels: ["feels_like", ...FEELS.map(([, k]) => `feels_${k}`), "sun_adds", "sky_takes", "wind_takes", "damp_adds", "dry_takes", "why_none", "why_colder", "why_warmer", "why_station", "step_air", "step_sun", "step_sky", "step_humidity", "step_wind"],
+    values: ["day_0", "day_1", "day_2", "last_0", "last_1", "last_2", "humidity", "dew", ...FIELDS.map((k) => `field_${k}`), "now"],
+    alert: ["alert_title", "alert_msg", "alert_title_cold", "alert_msg_cold", "alert_title_frost", "alert_msg_frost"],
+  };
+  const EDITOR = {
+    en: {
+      temp_entity: "Temperature", humidity_entity: "Humidity", wind_entity: "Wind speed", globe_entity: "Black globe temperature (BGT)", feels_entity: "Feels like of your station (optional)", wbgt_entity: "WBGT (optional)", globe_size: "Size of the globe (mm)",
+      feels: "Feels like", feels_sun: "In the sun, with the black globe", feels_shade: "In the shade", feels_station: "As my station says", feels_none: "Hidden", steps: "Show how it adds up: sun, humidity, wind",
+      ridges: "Ridges", lines: "Lines", stripes: "Stripes", layout: "Chart", both: "Temperature and humidity", temperature: "Temperature only", humidity: "Humidity only", none: "No chart",
+      window: "Compare", window_day: "Midnight to midnight", window_rolling: "The last 24 hours", units_C: "Celsius", units_F: "Fahrenheit", days: "The three days, with lowest and highest",
+      field_before: "Two days ago now", heat_from: "Heat from (°C, perceived)", cold_from: "Cold from (°C, perceived)", frost: "Warn about frost, too", frost_from: "Frost from (°C, air)",
+      _feels: "Feels like", _t_words: "Title texts", _t_feels: "Texts for feels like", _t_values: "Names of the values", _t_alert: "Warning texts",
+    },
+    it: {
+      temp_entity: "Temperatura", humidity_entity: "Umidità", wind_entity: "Velocità del vento", globe_entity: "Temperatura del globo nero (BGT)", feels_entity: "Percepita della stazione (facoltativa)", wbgt_entity: "WBGT (facoltativo)", globe_size: "Diametro del globo (mm)",
+      feels: "Percepita", feels_sun: "Al sole, con il globo nero", feels_shade: "All'ombra", feels_station: "Come dice la stazione", feels_none: "Nascosta", steps: "Mostra come si arriva al valore: sole, umidità, vento",
+      ridges: "Crinali", lines: "Linee", stripes: "Strisce", layout: "Grafico", both: "Temperatura e umidità", temperature: "Solo temperatura", humidity: "Solo umidità", none: "Nessun grafico",
+      window: "Confronta", window_day: "Da mezzanotte a mezzanotte", window_rolling: "Le ultime 24 ore", units_C: "Celsius", units_F: "Fahrenheit", days: "I tre giorni, con minima e massima",
+      field_before: "Due giorni fa a quest'ora", heat_from: "Caldo da (°C, percepiti)", cold_from: "Freddo da (°C, percepiti)", frost: "Avvisa anche per il gelo", frost_from: "Gelo da (°C, aria)",
+      _feels: "Percepita", _t_words: "Testi del titolo", _t_feels: "Testi della percepita", _t_values: "Nomi dei valori", _t_alert: "Testi avviso",
+    },
+  };
+  const OPTIONS = {
+    feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
+    fields: FIELDS,
+  };
+  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level" };
+  const OUT = /outdoor|outside|estern/;
+  const SENSORS = {
+    globe_entity: { offer: true, base: "temp", kind: [], must: true, yes: /black ?globe|globe ?temp|\bbgt\b|globo/, no: /wbgt|wet/ },
+    wbgt_entity: { base: "temp", kind: [], must: true, yes: /wbgt|wet ?bulb ?globe/ },
+    feels_entity: { base: "temp", kind: ["temperature"], must: true, yes: /feels|apparent|percepi/, no: /indoor/ },
+    temp_entity: { main: true, base: "temp", kind: ["temperature"], yes: /outdoor temp|outside temp|temperatur\S* (estern|outdoor)|^temp/, best: OUT, no: /indoor|intern|dew|rugiada|feels|apparent|percepi|chill|heat index|globe|globo|bgt|wbgt|soil|suolo|water|acqua|\bch ?\d|cpu|wet ?bulb/ },
+    humidity_entity: { main: true, kind: ["humidity"], yes: /outdoor hum|outside hum|umidit\S* estern/, best: OUT, no: /indoor|intern|soil|suolo|leaf|\bch ?\d/ },
+    wind_entity: { base: "speed", kind: ["wind_speed"], yes: /wind ?speed|velocit\S* (del )?vento/, no: /gust|raffic|max|avg|average|media|10 ?m/ },
+  };
+  const LEVELS = [[0, "freezing"], [7, "cold"], [13, "chilly"], [19, "mild"], [26, "warm"], [Infinity, "hot"]];
+  const WET = [[20, "#d8f3f8"], [45, "#9fe2ee"], [65, "#5fbdd3"], [82, "#2787a5"], [100, "#0f4d68"]];
+  const N = 96, HUM = "#74cfe2", WARM = "#e4632c", COOL = "#2389b3", COLD = "#8fb6ff", LIGHT = "#fff3c4", GLOBE = "#0c111a";
+
+  /* The three days to compare, today first: from, to */
+  const daysOf = (now, tz, rolling) => [0, 1, 2].map((i) => (rolling ? [now - (i + 1) * DAY, now - i * DAY] : [dayStart(now, tz, -i), dayStart(now, tz, -i) + DAY]));
+  /* Which word fits a difference in °C (or in percent for the humidity) */
+  const compare = (d, wet) => (d === null ? null : wet ? (d >= 4 ? "damper" : d <= -4 ? "drier" : "same") : d >= 5 ? "much_warmer" : d >= 0.8 ? "warmer" : d <= -5 ? "much_colder" : d <= -0.8 ? "colder" : "same");
+
+  /* ---- Perceived temperature ---- */
+  const SIGMA = 5.67e-8, ZERO = 273.15;
+  /* The heat that comes from everything around (sun, sky, walls), as a temperature. ISO 7726, black globe of `size` meters: Ecowitt's has 0.06, the one in the standard 0.15. */
+  function radiant(globe, air, wind, size = 0.06) {
+    const h = Math.max(1.4 * (Math.abs(globe - air) / size) ** 0.25, (6.3 * wind ** 0.6) / size ** 0.4);
+    return Math.max(0, (globe + ZERO) ** 4 + (h / (0.95 * SIGMA)) * (globe - air)) ** 0.25 - ZERO;
+  }
+  /* Steadman's apparent temperature, the formula of the Australian weather service: air + humidity + wind + sun.
+     A person takes in about half of what a black ball does: skin and clothes reflect some, and one side is always turned away. */
+  function perceive(t, rh, wind, globe = null, size = 0.06) {
+    const damp = 0.348 * vapor(t, rh) - 4.25, air = -0.7 * wind, tr = globe === null ? null : radiant(globe, t, wind, size);
+    const sun = tr === null ? 0 : (0.7 * 0.5 * SIGMA * ((tr + ZERO) ** 4 - (t + ZERO) ** 4)) / (wind + 10);
+    return { feels: t + damp + air + sun, shade: t + damp + air, sun, damp, wind: air, radiant: tr };
+  }
+  const levelOf = (v) => FEELS.find(([k]) => v < k)[1];
+
+  /* Air that flows from the left around a ball. The lines are short pieces of the way the air takes. */
+  class Flow {
+    constructor() { this.list = []; this.n = 0; }
+    draw(g, dt, { w, x0, y0, y1, cx, cy, r, wind, color, still }) {
+      const force = clamp(wind / 12), speed = lerp(9, 170, force ** 0.7), many = Math.round(clamp(lerp(11, 40, force ** 0.8) * ((w - x0) / 220), 9, 60)), reach = lerp(24, 120, force), R = r + 5;
+      const field = (x, y) => { const a = x - cx, b = y - cy, q = Math.max(R * R, a * a + b * b), k = (R * R) / (q * q); return [1 - k * (a * a - b * b), -2 * k * a * b]; };
+      const born = (q, first) => { const i = ++this.n; q.x = lerp(x0, w * (first ? 1.1 : 0.9), hash(i * 1.7)); q.y = lerp(y0, y1, (i * 0.618) % 1); q.age = first ? (still ? 0.5 : hash(i * 3.1)) : 0; q.life = lerp(2.2, 4.4, hash(i * 4.7)); q.size = lerp(0.6, 1.25, hash(i * 5.3)); return q; };
+      while (this.list.length < many) this.list.push(born({}, true));
+      this.list.length = many; g.lineCap = "round"; g.lineJoin = "round"; g.setLineDash([]);
+      for (const q of this.list) {
+        const [u, z] = field(q.x, q.y); q.x += u * speed * q.size * dt; q.y += z * speed * q.size * dt; q.age += dt / q.life;
+        if (q.age >= 1 || q.x > w + reach) born(q);
+        if (Math.hypot(q.x - cx, q.y - cy) < R + 1) continue;
+        g.strokeStyle = rgba(color, Math.sin(clamp(q.age) * Math.PI) * lerp(0.14, 0.46, (q.size - 0.6) / 0.65)); g.lineWidth = 0.8 + q.size * 0.7;
+        g.beginPath(); g.moveTo(q.x, q.y);
+        for (let i = 0, x = q.x, y = q.y; i < 12; i++) { const [a, b] = field(x, y), l = Math.hypot(a, b) || 1; x -= ((a / l) * reach * q.size) / 12; y -= ((b / l) * reach * q.size) / 12; if (x < x0) break; g.lineTo(x, y); }
+        g.stroke();
+      }
+    }
+  }
+
+  const PART = `.feels{position:absolute;left:0;right:0;bottom:0;z-index:1;box-sizing:border-box;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
+  .feels .big{white-space:normal;line-height:29px;margin:1px 0 3px}.feels .sub{opacity:.94;text-wrap:balance}
+  .feels .globe{display:grid;place-items:center;color:#fff;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .feels .steps{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:8px;align-self:start;font-size:15px;font-weight:500;line-height:20px;font-variant-numeric:tabular-nums}.feels .steps span{display:block;font-size:12px;font-weight:400;line-height:16px;opacity:.86}`;
+
+  class MaiHaTemperatureCard extends WeatherCard {
+    constructor() {
+      super(); this._flow = new Flow();
+      const style = document.createElement("style"), part = document.createElement("div");
+      style.textContent = PART; part.className = "feels"; part.id = "feels"; this.shadowRoot.append(style); this._$.scene.append(part); this._$.feels = part;
+    }
+
+    /* The history of the temperature and the humidity, and of the wind and the globe when the highest or lowest felt value is shown */
+    want(now, tz) {
+      const c = this._config, from = daysOf(now, tz, c.window === "rolling")[2][0], today = dayStart(now, tz), felt = (c.fields || []).some((k) => /^feels_/.test(k));
+      return [{ id: c.temp_entity, from }, { id: c.humidity_entity, from }, ...(felt ? ["wind_entity", "globe_entity"].map((k) => ({ id: c[k], from: today })) : [])];
+    }
+
+    /* What it feels like now: value, word, reasons */
+    _felt(now, tz, t, rh) {
+      const c = this._config, wind = this._get("wind_entity"), globe = this._get("globe_entity"), said = this._get("feels_entity"), size = clamp(+c.globe_size || 60, 20, 400) / 1000, P = known(t) && known(rh) ? perceive(t, rh, wind || 0, globe, size) : null;
+      const station = known(said) && (c.feels === "station" || !P), shade = c.feels === "shade", value = station ? said : P ? (shade ? P.shade : P.feels) : null, sun = P && !shade ? P.sun : 0, whole = (v) => this._diff(Math.abs(v), 0, false);
+      /* The two things that matter most, in words */
+      const parts = P && !station ? [[sun, "sun_adds", "sky_takes"], [P.wind, "", "wind_takes"], [P.damp, "damp_adds", rh < 45 ? "dry_takes" : ""]].map(([v, up, down]) => ({ v: Math.abs(v), k: v > 0 ? up : down })).filter((q) => q.k && q.v >= 0.95).sort((a, b) => b.v - a.v).slice(0, 2).map((q) => this._tr(q.k, { n: whole(q.v) })).join(", ") : "";
+      const why = station ? this._raw("why_station") : parts ? parts[0].toUpperCase() + parts.slice(1) : value === null ? "" : Math.abs(value - t) < 0.95 ? this._raw("why_none") : this._tr(value < t ? "why_colder" : "why_warmer", { n: whole(value - t) });
+      const step = (k, v) => ({ label: this._raw(`step_${k}`), value: this._diff(v, 1) }), steps = P && !station ? [{ label: this._raw("step_air"), value: this._deg(t) }, ...(shade || !known(globe) ? [] : [step(sun < 0 ? "sky" : "sun", sun)]), step("humidity", P.damp), ...(c.wind_entity ? [step("wind", P.wind)] : [])] : [];
+      /* The highest and lowest felt value of today, only when somebody asks for it */
+      let low = value, high = value;
+      if (P && (c.fields || []).some((k) => /^feels_/.test(k))) {
+        const from = dayStart(now, tz), n = Math.max(4, Math.round((now - from) / (15 * MIN))), row = (k) => slots(this._list(k), from, now, n), H = row("humidity_entity"), W = row("wind_entity"), G = row("globe_entity");
+        row("temp_entity").forEach((v, i) => { if (v === null || H[i] === null || (c.globe_entity && !shade && G[i] === null)) return; const p = perceive(v, H[i], W[i] || 0, shade ? null : G[i], size).feels; low = Math.min(low, p); high = Math.max(high, p); });
+      }
+      return { value, P, wind: wind || 0, globe, said, why, steps, low, high, word: known(value) ? this._raw(`feels_${levelOf(value)}`) : "-", gain: P && known(globe) && !shade && !station ? clamp((P.radiant - t) / 52, -0.4, 1) : 0, id: station ? c.feels_entity : c.globe_entity || c.feels_entity || c.temp_entity };
+    }
+
+    model(now, tz) {
+      const c = this._config, onlyWet = c.layout === "humidity" || !c.temp_entity, onlyTemp = c.layout === "temperature" || !c.humidity_entity, bare = c.layout === "none";
+      if (!c.temp_entity && !c.humidity_entity) return null;
+      const days = daysOf(now, tz, c.window === "rolling"), T = this._list("temp_entity"), H = this._list("humidity_entity"), t = this._get("temp_entity"), h = this._get("humidity_entity"), F = c.temp_entity ? this._felt(now, tz, t, h) : null, felt = F && c.feels !== "none" && known(F.value) ? F : null;
+      const cut = (list, v) => days.map(([a, b], i) => { const s = slots(list.filter((q) => q.t <= now), a, b, N); if (i === 0 && known(v)) { const k = Math.min(N - 1, Math.floor(((now - a) / (b - a)) * N)); s[k] = v; for (let j = k + 1; j < N; j++) s[j] = null; } return s; });
+      const temps = cut(T, t), wets = cut(H, h), R = days.map(([a, b]) => range(T, a, Math.min(b, now))), W = days.map(([a, b]) => range(H, a, Math.min(b, now)));
+      const old = onlyWet ? around(H, now - DAY) : around(T, now - DAY), older = onlyWet ? around(H, now - 2 * DAY) : around(T, now - 2 * DAY), here = onlyWet ? h : t, diff = known(old) && known(here) ? here - old : null;
+      const wet = (v) => (known(v) ? `${this._number(v)}%` : "-"), word = compare(diff, onlyWet), gap = diff === null ? "" : onlyWet ? wet(Math.abs(diff)) : this._diff(Math.abs(diff), 1, false), weekday = this._day(now - 2 * DAY, tz, { weekday: "long" });
+      const flat = diff !== null && (onlyWet ? Math.abs(diff) < 0.5 : Math.abs(this._isF() ? diff * 1.8 : diff) < 0.05), top = R[0] ? Math.max(R[0].max.v, t ?? -99) : t, low = R[0] ? Math.min(R[0].min.v, t ?? 99) : t, P = F && F.P, dew = known(t) && known(h) ? this._deg(dewPoint(t, h)) : "-";
+      const vars = { diff: gap, weekday, temperature: this._deg(t), humidity: wet(h), max: this._deg(top), dew, shade: this._deg(P && P.shade) };
+      const round = this._width < 350 ? 0 : 1, span = (r, f) => (r ? `${f(r.min.v)} – ${f(r.max.v)}` : "-"), names = days.map((d, i) => this._tr(`${c.window === "rolling" ? "last" : "day"}_${i}`, vars));
+      const speed = () => { const u = this._unitOf(c.wind_entity), s = SPEED[u] ? u : "km/h"; return F && c.wind_entity && known(this._get("wind_entity")) ? `${this._number(F.wind * SPEED[s], s === "m/s" ? 1 : 0)}\u00a0${s}` : "-"; }, wbgt = this._get("wbgt_entity") ?? (P && known(F.globe) ? 0.7 * wetBulb(t, h) + 0.2 * F.globe + 0.1 * t : null);
+      const value = { min: this._deg(low), max: this._deg(top), average: this._deg(R[0] && R[0].mean), dew, humidity: wet(h), yesterday: onlyWet ? wet(old) : this._deg(old), before: onlyWet ? wet(older) : this._deg(older), shade: vars.shade, sun: this._deg(P && known(F.globe) ? P.feels : null), feels_max: this._deg(F && F.high), feels_min: this._deg(F && F.low), globe: this._deg(F && F.globe), wbgt: this._deg(wbgt), radiant: this._deg(P && P.radiant, 0), station: this._deg(F && F.said), wind: speed() };
+      const id = onlyWet ? c.humidity_entity : c.temp_entity, ids = { humidity: c.humidity_entity, dew: c.humidity_entity, sun: c.globe_entity, feels_max: c.globe_entity, feels_min: c.globe_entity, globe: c.globe_entity, radiant: c.globe_entity, wbgt: c.wbgt_entity, station: c.feels_entity, wind: c.wind_entity };
+      /* The three days double as the legend, so each one gets the color of its line */
+      const plain = c.look === "plain", ink = plain ? this._ink : "#ffffff", lines = [plain ? (onlyWet ? COOL : WARM) : onlyWet ? HUM : heat(t ?? 10), rgba(ink, plain ? 0.6 : 0.78), rgba(ink, 0.42)];
+      const feels = felt && felt.value, hot = known(feels) && feels >= +c.heat_from, cold = known(feels) && feels <= +c.cold_from, frost = c.frost && known(t) && t <= +c.frost_from;
+      const bar = (level, key) => ({ level, title: this._tr(`alert_title${key}`, vars), text: this._tr(`alert_msg${key}`, vars) });
+      return {
+        now, tz, days, temps, wets, t, h, onlyWet, onlyTemp, bare, names, felt,
+        head: {
+          title: word ? this._raw(word) : known(t) ? this._raw(`level_${LEVELS.find(([k]) => t <= k)[1]}`) : "-", detail: diff === null ? this._raw("detail_none") : this._tr(flat ? "detail_same" : diff > 0 ? "detail_more" : "detail_less", vars),
+          num: onlyWet ? wet(h) : this._deg(t, 1, true), of: onlyWet ? (known(t) ? this._deg(t, 1, true) : "") : felt ? this._raw("note_air") : known(h) ? this._tr("note_humidity", vars) : this._tr("note_max", vars), id,
+        },
+        legend: c.days && !bare ? names.map((label, i) => ({ label, color: c.look === "stripes" ? null : lines[i], dotted: i === 2 && c.look !== "ridges", value: onlyWet ? span(W[i], wet) : span(R[i], (v) => this._deg(v, round)), id })) : [],
+        extra: (c.fields || []).map((k) => ({ label: this._tr(`field_${k}`, vars), value: value[k], id: ids[k] || id })),
+        wetNow: known(h) ? this._tr("humidity", vars) : "", dewNow: known(t) && known(h) ? this._tr("dew", vars) : "",
+        alert: c.alert && (hot || cold) ? (hot ? bar(feels >= 46 ? "purple" : feels >= 38 ? "red" : "orange", "") : bar(feels <= -27 ? "purple" : "blue", "_cold")) : frost ? bar(t <= 0 ? "blue" : "yellow", "_frost") : null,
+        get cells() { return [...this.legend, ...this.extra]; },
+      };
+    }
+
+    /* Room for a chart between the lowest and highest value of the three days */
+    _scale(rows, least, pad) {
+      const all = rows.flat().filter(known);
+      if (!all.length) return { lo: 0, hi: 1 };
+      const a = Math.min(...all), b = Math.max(...all), size = Math.max(least, b - a), mid = (a + b) / 2, lo = Math.min(a, mid - size / 2), hi = Math.max(b, mid + size / 2);
+      return { lo: lo - size * pad, hi: hi + size * 0.12 };
+    }
+
+    plan(m, { w, top, foot, plain }) {
+      const c = this._config, sun = this._sun.height, sky = skyAt(sun), dark = ease((-sun - 2) / 8), look = c.look, stripes = look === "stripes", labels = [], n = N, rolling = c.window === "rolling", end = rolling ? w - 11 : w, X = (i) => (rolling && i >= n - 1 ? end : ((i + 0.5) / n) * end), two = !m.onlyTemp && !m.onlyWet, strips = [];
+      let y = top + (m.bare ? 8 : stripes ? 16 : 12), main = null, second = null;
+      const [a, b] = m.days[0], nowX = ((m.now - a) / (b - a)) * end;
+      if (m.bare) { /* Only the values */ }
+      else if (stripes) {
+        const row = (list, high, color, kind) => list.forEach((values, i) => { strips.push({ y, high, values, color, kind, i }); y += high + (kind === "wet" ? 2 : 3); });
+        if (!m.onlyWet) row(m.temps, 34, heat, "temp");
+        if (!m.onlyTemp) { if (!m.onlyWet) y += 5; row(m.wets, m.onlyWet ? 34 : 13, (v) => scale(WET, v), "wet"); }
+        y -= 2;
+      } else {
+        const chart = (list, y0, high, least, pad, kind) => {
+          const s = this._scale(list, least, pad); if (kind === "wet") { s.hi = Math.min(s.hi, 104); s.lo = Math.max(0, s.lo); }
+          const Y = (v) => y0 + high - ((v - s.lo) / (s.hi - s.lo)) * high, f = kind === "temp" && this._isF(), out = f ? (v) => v * 1.8 + 32 : (v) => v, back = f ? (v) => (v - 32) / 1.8 : (v) => v, L = out(s.lo), T = out(s.hi), step = [1, 2, 5, 10, 20, 25, 50].find((q) => (T - L) / q <= high / 26) || 50, lines = [];
+          for (let v = Math.ceil(L / step) * step; v <= T; v += step) { const at = Y(back(v)); if (at > y0 + 8 && at < y0 + high - 14 && (kind !== "wet" || v <= 100)) { lines.push(at); labels.push({ x: 16, y: at, text: kind === "wet" ? `${v}%` : `${this._number(v)}°`, on: "up pill" }); } }
+          return { list, y0, high, base: y0 + high, Y, lines, kind, s };
+        };
+        const wet = m.onlyWet;
+        main = chart(wet ? m.wets : m.temps, y, two ? 126 : 150, wet ? 24 : 6, wet ? 0.25 : 0.2, wet ? "wet" : "temp"); y = main.base;
+        if (two) { labels.push({ x: 16, y: y + 9, text: m.wetNow, on: "on" }, { x: w - 16, y: y + 9, text: m.dewNow, on: "end dim" }); second = chart(m.wets, y + 26, 54, 30, 0.12, "wet"); second.lines = []; labels.splice(0, labels.length, ...labels.filter((q) => !(q.y > second.y0 && /pill/.test(q.on)))); y = second.base; }
+      }
+      if (!m.bare) labels.push(...(rolling ? this._hours(a, b, (t) => ((t - a) / (b - a)) * end, y + 7, m.tz, 6, m.now) : [6, 12, 18].map((h) => ({ x: (h / 24) * w, y: y + 7, text: this._time(a + h * HOUR, m.tz, true), on: "mid dim" }))));
+      if (stripes) strips.forEach((r) => { if (r.kind === "wet" && !m.onlyWet) return; const first = r.values.find(known); labels.push({ x: 16, y: r.y + r.high / 2, text: m.names[r.i], on: "up on", color: first === undefined ? undefined : inkOn(r.color(first)) }); });
+      const body = y + (m.bare ? (foot ? 12 : 0) : 32) + (foot || (m.bare ? 8 : 2));
+      /* The part for what it feels like, below everything else: a flat field in the color of the heat */
+      let part = null;
+      if (m.felt) {
+        const r = w < 340 ? 40 : 46, steps = c.steps && m.felt.steps.length > 1 ? 50 : 0, warm = heat(m.felt.value), tone = plain ? mix(this._paper, warm, 0.24) : mix(warm, "#0b1838", 0.52 * dark);
+        const high = Math.max(2 * r + 26, this._words || 0);
+        part = { y: body, h: high + steps, r, cx: w - 16 - r, cy: body + high / 2, steps, tone, ink: plain ? this._ink : inkOn(tone), up: sun > -0.8 };
+      }
+      return { h: body + (part ? part.h : 0), below: part ? part.h : 0, top, sky, dark, look, plain, labels, strips, main, second, nowX, rolling, base: y, X, part };
+    }
+
+    _update() {
+      super._update();
+      const v = this._view, $ = this._$.feels, F = v && v.part && v.m.felt;
+      $.hidden = !F;
+      if (!F) return;
+      const { h, r, steps, ink } = v.part, text = this._deg(F.value);
+      $.style.cssText = `height:${h}px;color:${ink};grid-template-rows:${h - steps}px${steps ? ` ${steps}px` : ""}`; $.dataset.e = F.id || ""; $.setAttribute("role", "button"); $.setAttribute("tabindex", "0");
+      put($, `<div><div class="sub">${esc(this._raw("feels_like"))}</div><div class="big">${esc(F.word)}</div><div class="sub">${esc(F.why)}</div></div><div class="globe" style="width:${2 * r}px;height:${2 * r}px;font-size:${Math.round(r * (text.length > 5 ? 0.5 : 0.57))}px"><span style="padding-left:.2em">${esc(text)}</span></div>`
+        + (steps ? `<div class="steps">${F.steps.map((q) => `<div><span>${esc(q.label)}</span>${esc(q.value)}</div>`).join("")}</div>` : ""));
+      /* Words on more lines need a higher part */
+      const words = $.firstElementChild.offsetHeight + 24, was = this._words;
+      this._words = words;
+      if (words !== was && Math.max(2 * r + 26, words) + steps !== h) this._update();
+    }
+
+    draw(g, v, dt) {
+      const { w, h, m, plain, look, X } = v, ink = plain ? this._ink : "#ffffff", ground = plain ? this._paper : groundOf(v.sky[0]), edge = v.main ? v.main.base : m.bare && !m.cells.length ? h : v.base;
+      if (!plain) { paintSky(g, w, edge, m.bare ? [v.sky[0], mix(v.sky[0], v.sky[1], 0.35)] : v.sky); stars(g, w, v.top + 30, v.dark, this._clock); }
+      g.fillStyle = ground; g.fillRect(0, edge, w, h);
+      if (look === "stripes" && v.strips.length) this._stripes(g, v); else for (const c of [v.main, v.second]) if (c) this._chart(g, v, c, X, ink);
+      if (v.part) this._part(g, v, dt);
+    }
+
+    _stripes(g, v) {
+      const { w, h } = v; g.fillRect(0, v.strips[0].y - 3, w, h);
+      for (const r of v.strips) {
+        const n = 48, size = w / n;
+        for (let i = 0; i < n; i++) {
+          const a = r.values[i * 2], b = r.values[i * 2 + 1], q = known(a) && known(b) ? (a + b) / 2 : known(a) ? a : b;
+          g.fillStyle = known(q) ? r.color(q) : rgba("#ffffff", 0.06); g.fillRect(i * size - 0.3, r.y, size + 0.6, r.high);
+        }
+        if (r.i === 0) { const x = clamp(v.nowX, 2, w - 2); g.fillStyle = "#ffffff"; g.fillRect(x - 1, r.y - 2, 2, r.high + 4); }
+      }
+    }
+
+    _chart(g, v, c, X, ink) {
+      const { w, m, plain, look } = v, beat = 0.5 + 0.5 * Math.sin(this._clock * 1.6);
+      const wet = c.kind === "wet", small = c === v.second, [today, before, older] = c.list.map((l) => pieces(l, X, c.Y).map((p) => { const q = p.slice(); if (q[0][0] < 8) q.unshift([-2, q[0][1]]); if (q[q.length - 1][0] > w - 14 && (look === "ridges" || !v.rolling)) q.push([w + 2, q[q.length - 1][1]]); return q; }));
+      const now = wet ? m.h : m.t, end = known(now) ? [v.nowX, c.Y(now)] : null;
+      if (end && today.length && !v.rolling) { const l = today[today.length - 1]; if (Math.abs(l[l.length - 1][0] - end[0]) < 24) { while (l.length > 1 && l[l.length - 1][0] > end[0] - 1) l.pop(); l.push(end); } }
+      const main = plain ? (wet ? COOL : WARM) : wet ? HUM : null, tint = (alpha) => { if (main) return rgba(main, alpha); const q = g.createLinearGradient(0, c.y0, 0, c.base); for (let i = 0; i <= 6; i++) q.addColorStop(i / 6, rgba(heat(lerp(c.s.hi, c.s.lo, i / 6)), alpha)); return q; };
+      g.save(); g.beginPath(); g.rect(0, c.y0 - 8, w, c.high + 8); g.clip();
+      if (look === "ridges") {
+        g.fillStyle = plain ? rgba(ink, 0.07) : small ? rgba(HUM, 0.13) : rgba("#ffffff", 0.16); fillUnder(g, older, c.base + 1);
+        g.fillStyle = plain ? rgba(ink, 0.1) : small ? rgba(HUM, 0.2) : rgba("#ffffff", 0.24); fillUnder(g, before, c.base + 1);
+        g.fillStyle = tint(small ? 0.72 : 0.9); fillUnder(g, today, c.base + 1);
+      }
+      g.strokeStyle = rgba(ink, plain ? 0.16 : 0.24); g.lineWidth = 1; g.setLineDash([2, 4]); for (const y of c.lines) { g.beginPath(); g.moveTo(16, y); g.lineTo(w - 16, y); g.stroke(); } g.setLineDash([]);
+      const thin = look === "ridges" ? 1.3 : 1.7;
+      stroke(g, older, rgba(ink, plain ? 0.42 : 0.5), thin, look === "ridges" ? null : [1, 4.5]);
+      stroke(g, before, rgba(ink, plain ? 0.6 : 0.78), thin);
+      stroke(g, today, look === "ridges" && !plain ? "#ffffff" : tint(1), small ? 2 : 2.6);
+      if (end) {
+        g.strokeStyle = rgba(ink, 0.6); g.lineWidth = 1.4; g.setLineDash([1.5, 3.5]); g.beginPath(); g.moveTo(end[0], end[1]); g.lineTo(end[0], c.base); g.stroke(); g.setLineDash([]);
+        const x = clamp(end[0], 8, w - 8), tone = main || heat(now);
+        g.fillStyle = rgba(plain ? tone : "#ffffff", 0.22 * (1 - beat)); g.beginPath(); g.arc(x, end[1], 6 + 6 * beat, 0, TAU); g.fill();
+        dot(g, x, end[1], small ? 3.6 : 4.8, plain ? tone : "#ffffff", plain ? this._paper : null); if (!plain) dot(g, x, end[1], small ? 2 : 2.8, tone);
+      }
+      g.restore();
+      g.fillStyle = rgba(ink, plain ? 0.22 : 0.42); g.fillRect(0, c.base - 0.5, w, 1);
+    }
+
+    /* The black globe: as much sun on it as it gets now, and as much wind around it */
+    _part(g, v, dt) {
+      const { w, m, plain } = v, { y, h, r, cx, cy, tone, ink, up } = v.part, F = m.felt, gain = Math.max(0, F.gain), t = this._clock, hot = heat(Math.min(39, known(F.globe) ? F.globe : F.value));
+      g.save(); g.beginPath(); g.rect(0, y, w, h + 2); g.clip();
+      g.fillStyle = tone; g.fillRect(0, y, w, h + 2);
+      const sx = cx - Math.max(118, w * 0.33), sy = y + 3, dx = cx - sx, dy = cy - sy, far = Math.hypot(dx, dy), nx = -dy / far, ny = dx / far, sunny = up && gain > 0.03;
+      if (sunny) {
+        const beam = g.createLinearGradient(sx, sy, cx, cy), soft = 0.97 + 0.03 * Math.sin(t * 1.1); beam.addColorStop(0, rgba(LIGHT, 0.2 + 0.65 * gain)); beam.addColorStop(1, rgba(LIGHT, 0.06 + 0.4 * gain));
+        g.fillStyle = beam; g.beginPath(); g.moveTo(sx + nx * 17, sy + ny * 17); g.lineTo(cx + nx * r, cy + ny * r); g.lineTo(cx - nx * r, cy - ny * r); g.lineTo(sx - nx * 17, sy - ny * 17); g.closePath(); g.fill();
+        dot(g, sx, sy, 28 * soft, rgba(LIGHT, 0.2 + 0.3 * gain)); dot(g, sx, sy, 18, mix(tone, "#fff3b8", 0.5 + 0.5 * gain));
+      }
+      if (F.wind >= 0.2) this._flow.draw(g, dt, { w, x0: cx - r - clamp(w * 0.2, 46, 120), y0: y - 4, y1: y + h - v.part.steps + 4, cx, cy, r, wind: F.wind, color: ink, still: this._stillNow() });
+      /* The heat it gives back, or the cold of a clear night */
+      for (let i = 2; i > 0; i--) dot(g, cx, cy, r + i * (2 + 5 * Math.abs(F.gain)) * (1 + 0.12 * Math.sin(t * 1.1 - i * 0.8)), rgba(F.gain >= 0 ? LIGHT : COLD, 0.1 + 0.2 * Math.abs(F.gain)));
+      dot(g, cx, cy, r, GLOBE);
+      g.save(); g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.clip();
+      const lx = sunny ? cx - (dx / far) * r * 0.9 : cx - r * 0.4, ly = sunny ? cy - (dy / far) * r * 0.9 : cy - r * 0.95, lit = g.createRadialGradient(lx, ly, 0, lx, ly, r * (sunny ? 1.25 : 1.1)), glow = sunny ? hot : "#7f95c4", strong = sunny ? 0.25 + 0.7 * gain : 0.26;
+      lit.addColorStop(0, rgba(glow, strong)); lit.addColorStop(0.5, rgba(glow, strong * 0.4)); lit.addColorStop(1, rgba(glow, 0)); g.fillStyle = lit; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+      g.restore();
+      if (plain) { g.strokeStyle = rgba("#ffffff", 0.18); g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r - 0.5, 0, TAU); g.stroke(); }
+      if (v.part.steps) { g.fillStyle = rgba(ink, 0.16); g.fillRect(16, y + h - v.part.steps - 1, w - 32, 1); }
+      g.restore();
+    }
+  }
+
+  MaiHaTemperatureCard.spec = {
+    tag: "mai-ha-temperature-card", name: "mAI HA Temperature Card", version: "0.1.0", badge: "#ffd95e", description: "Is it warmer than yesterday? And what does it really feel like out there? Best with a black globe.",
+    texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
+    form: (p, c, ready) => [
+      p.group("_sensors", "mdi:thermometer", ["temp_entity", "humidity_entity", "wind_entity", "globe_entity", "feels_entity", "wbgt_entity"].map(p.sensor), !ready),
+      p.group("_feels", "mdi:sun-thermometer-outline", [p.choice("feels"), p.toggle("steps"), p.number("globe_size", 20, 400, 1, "mm")], ready),
+      p.group("_look", "mdi:palette-outline", [p.grid(p.choice("look"), p.choice("layout"), p.choice("window"), p.choice("units"), p.choice("motion"), p.choice("language"))], ready),
+      p.group("_show", "mdi:format-list-bulleted", [p.toggle("days"), p.many("fields")]),
+      p.group("_alert", "mdi:alert-outline", [p.toggle("alert"), p.grid(p.number("heat_from", 20, 60, 1, "°C"), p.number("cold_from", -50, 10, 1, "°C")), p.toggle("frost"), p.grid(p.number("frost_from", -10, 10, 0.5, "°C"), p.choice("alert_color", true))]),
+    ],
+  };
+  register(MaiHaTemperatureCard, { daysOf, compare, radiant, perceive, levelOf });
+}
+
+/*
+ * mAI HA Wind Card
+ * The wind as it blows now, a wind rose with where it came from, the speed hour by hour,
+ * and one small line about the pressure: when it drops, more wind is on its way.
+ */
+{
+  const TEXTS = {
+    en: {
+      force_0: "Calm", force_1: "Light air", force_2: "Light breeze", force_3: "Gentle breeze", force_4: "Moderate breeze", force_5: "Fresh breeze", force_6: "Strong breeze",
+      force_7: "Near gale", force_8: "Gale", force_9: "Strong gale", force_10: "Storm", force_11: "Violent storm", force_12: "Hurricane",
+      detail: "From the {from}", detail_up: "From the {from}, picking up", detail_down: "From the {from}, easing", detail_calm: "Lately mostly from the {main}", detail_none: "No direction right now",
+      gusts: "gusts {gust}",
+      n: "north", ne: "northeast", e: "east", se: "southeast", s: "south", sw: "southwest", w: "west", nw: "northwest",
+      field_speed: "Wind", field_gust: "Gusts", field_max: "Max today", field_average: "Average, {time}", field_direction: "Direction", field_main: "Mostly from", field_force: "Beaufort", field_name: "Wind name",
+      letters: "N E S W", now: "Now",
+      pressure: "Pressure", soon: "Usually means", soon_storm: "A storm", soon_more: "More wind", soon_less: "Calmer weather", soon_same: "No change",
+      alert_title: "Strong gusts", alert_msg: "{gust} now. Secure what can fly away.", alert_title_storm: "Storm gusts", alert_msg_storm: "{gust} now. Stay away from trees.", alert_title_drop: "Wind on its way", alert_msg_drop: "Pressure fell {change} in 3 hours.",
+      no_sensor: "Choose a wind speed sensor in the card settings.",
+    },
+    it: {
+      force_0: "Calma", force_1: "Bava di vento", force_2: "Brezza leggera", force_3: "Brezza tesa", force_4: "Vento moderato", force_5: "Vento teso", force_6: "Vento fresco",
+      force_7: "Vento forte", force_8: "Burrasca", force_9: "Burrasca forte", force_10: "Tempesta", force_11: "Tempesta violenta", force_12: "Uragano",
+      detail: "{name} da {from}", detail_up: "{name} da {from}, in aumento", detail_down: "{name} da {from}, in calo", detail_calm: "Ultimamente soprattutto da {main}", detail_none: "Nessuna direzione al momento",
+      gusts: "raffiche {gust}",
+      n: "nord", ne: "nord-est", e: "est", se: "sud-est", s: "sud", sw: "sud-ovest", w: "ovest", nw: "nord-ovest",
+      field_speed: "Vento", field_gust: "Raffiche", field_max: "Massima oggi", field_average: "Media, {time}", field_direction: "Direzione", field_main: "Soprattutto da", field_force: "Beaufort", field_name: "Nome del vento",
+      letters: "N E S O", now: "Ora",
+      pressure: "Pressione", soon: "Di solito annuncia", soon_storm: "Una tempesta", soon_more: "Più vento", soon_less: "Tempo più calmo", soon_same: "Nessun cambio",
+      alert_title: "Raffiche forti", alert_msg: "{gust} adesso. Fissa ciò che può volare.", alert_title_storm: "Raffiche di burrasca", alert_msg_storm: "{gust} adesso. Stai lontano dagli alberi.", alert_title_drop: "Vento in arrivo", alert_msg_drop: "Pressione scesa di {change} in 3 ore.",
+      no_sensor: "Scegli un sensore di velocità del vento nelle impostazioni della card.",
+    },
+  };
+  const FORCES = [...Array(13).keys()].map((i) => `force_${i}`), POINTS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"], FIELDS = ["speed", "gust", "max", "average", "direction", "main", "force", "name"];
+  /* The names of the Mediterranean wind rose, the same in every language */
+  const NAMES = ["Tramontana", "Grecale", "Levante", "Scirocco", "Ostro", "Libeccio", "Ponente", "Maestrale"];
+  const GROUPS = {
+    wind: [...FORCES, "detail", "detail_up", "detail_down", "detail_calm", "detail_none", "gusts", ...POINTS],
+    values: [...FIELDS.map((k) => `field_${k}`), "letters", "now", "pressure", "soon", "soon_storm", "soon_more", "soon_less", "soon_same"],
+    alert: ["alert_title", "alert_msg", "alert_title_storm", "alert_msg_storm", "alert_title_drop", "alert_msg_drop"],
+  };
+  const EDITOR = {
+    en: {
+      wind_entity: "Wind speed", gust_entity: "Gusts", max_entity: "Strongest gust today (optional)", direction_entity: "Direction", pressure_entity: "Pressure (optional)",
+      sky: "Sky", both: "Rose and chart", chart: "Chart only", layout_rose: "Rose only",
+      rose: "Wind rose", petals: "Petals: how often it came from each side", trail: "Trail: how it turned, hour by hour", window: "Period", window_12: "12 hours", window_24: "24 hours", window_48: "2 days", window_168: "7 days",
+      units_bft: "Beaufort", "units_km/h": "km/h", "units_m/s": "m/s", units_mph: "mph", units_kn: "Knots",
+      field_average: "Average", alert_from: "Show it from gusts of (km/h)", drop_from: "Or when the pressure drops by (hPa in 3 hours)", _t_wind: "Wind texts", _t_values: "Names of the values", _t_alert: "Warning texts",
+    },
+    it: {
+      wind_entity: "Velocità del vento", gust_entity: "Raffiche", max_entity: "Raffica più forte di oggi (facoltativa)", direction_entity: "Direzione", pressure_entity: "Pressione (facoltativa)",
+      sky: "Cielo", both: "Rosa e grafico", chart: "Solo grafico", layout_rose: "Solo rosa",
+      rose: "Rosa dei venti", petals: "Petali: quante volte è arrivato da ogni lato", trail: "Scia: come è girato, ora per ora", window: "Periodo", window_12: "12 ore", window_24: "24 ore", window_48: "2 giorni", window_168: "7 giorni",
+      units_bft: "Beaufort", "units_km/h": "km/h", "units_m/s": "m/s", units_mph: "mph", units_kn: "Nodi",
+      field_average: "Media", alert_from: "Mostra da raffiche di (km/h)", drop_from: "O quando la pressione scende di (hPa in 3 ore)", _t_wind: "Testi vento", _t_values: "Nomi dei valori", _t_alert: "Testi avviso",
+    },
+  };
+  const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS };
+  const DEFAULTS = { look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level" };
+  const SENSORS = {
+    wind_entity: { main: true, base: "speed", kind: ["wind_speed"], yes: /wind ?speed|velocit\S* (del )?vento/, no: /gust|raffic|max|avg|average|media|10 ?m/ },
+    direction_entity: { offer: true, kind: ["wind_direction"], yes: /wind (direction|bearing)|direzione/, no: /avg|average|media|10 ?m/ },
+    max_entity: { base: "speed", kind: ["wind_speed"], must: true, yes: /(max|daily|giorn).*(gust|raffic)|(gust|raffic).*(max|daily|giorn)/ },
+    gust_entity: { offer: true, base: "speed", kind: ["wind_speed"], must: true, yes: /gust|raffic/, no: /max|daily|giorn|10 ?m/ },
+    pressure_entity: { base: "pressure", kind: ["pressure", "atmospheric_pressure"], yes: /(abs|rel|assolut|baro|air|atmo).*press|press.*(abs|rel|assolut|atmo)/, best: /abs|assolut/, no: /vpd|deficit|vapou?r|water|acqua|tyre|tire|boiler|caldaia/, unit: /^(hPa|mbar|mmHg|inHg|kPa|Pa)$/ },
+  };
+
+  /* ---- Wind ---- */
+  const STEPS = [0.3, 1.6, 3.4, 5.5, 8, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
+  const beaufort = (v) => STEPS.filter((s) => v >= s).length;
+  const point = (deg, n = 8) => Math.round((((deg % 360) + 360) % 360) / (360 / n)) % n;
+  /* 0 to 1, from still air to a storm. It drives everything that moves. */
+  const push = (v) => clamp((v / 24) ** 0.72);
+  /* The color of a wind speed in m/s, from a breath to a storm */
+  const BLOW = [[0, "#d9f1fa"], [3, "#a5e3ee"], [6.5, "#5fcfd6"], [11, "#ffd45e"], [16, "#ff9550"], [22, "#f0525c"], [31, "#b3408f"]], blow = (v) => scale(BLOW, v);
+  /* The petals tell four winds apart: up to 12, 29 and 50 km/h, and above */
+  const CLASSES = [3.4, 8, 13.9], TONES = [2, 6.5, 11.5, 19].map(blow);
+  /* The direction in the middle of a list, going around the circle */
+  function meanDirection(list) {
+    let x = 0, y = 0;
+    for (const d of list) if (d !== null) { x += Math.sin(d * RAD); y += Math.cos(d * RAD); }
+    return Math.hypot(x, y) <= 0.02 * list.length ? null : ((Math.atan2(x, y) / RAD) + 360) % 360;
+  }
+  /* The same for n equal slots between a and b */
+  function directions(list, a, b, n) {
+    const x = new Array(n).fill(0), y = new Array(n).fill(0), size = (b - a) / n;
+    for (const q of list) if (q.t >= a && q.t <= b) { const i = Math.min(n - 1, Math.floor((q.t - a) / size)); x[i] += Math.sin(q.v * RAD); y[i] += Math.cos(q.v * RAD); }
+    return x.map((v, i) => (Math.hypot(v, y[i]) < 1e-6 ? null : ((Math.atan2(v, y[i]) / RAD) + 360) % 360));
+  }
+  /* How long the wind blew from each of 16 directions, 0 to 1, weak winds first. Still air does not count. */
+  function roseOf(dirs, speeds) {
+    const out = Array.from({ length: 16 }, () => [0, 0, 0, 0]); let n = 0;
+    dirs.forEach((d, i) => { const v = speeds[i]; if (d === null || (known(v) && v < 0.5)) return; out[point(d, 16)][known(v) ? CLASSES.filter((c) => v >= c).length : 0]++; n++; });
+    return n ? out.map((l) => l.map((v) => v / n)) : null;
+  }
+  const sum = (l) => l.reduce((a, b) => a + b, 0);
+  /* Is it picking up or easing? The last half hour against the two hours before. */
+  function trendOf(list, now) {
+    const a = range(list, now - 30 * MIN, now), b = range(list, now - 150 * MIN, now - 30 * MIN);
+    if (!a || !b || Math.max(a.mean, b.mean) < 2) return 0;
+    const k = (a.mean - b.mean) / Math.max(2, b.mean);
+    return k > 0.22 ? 1 : k < -0.22 ? -1 : 0;
+  }
+  /* What a change of the pressure over 3 hours, in hPa, usually brings. A rule of thumb, not a forecast. */
+  const comingOf = (d) => (d === null || Math.abs(d) < 1.6 ? "same" : d <= -5 ? "storm" : d < 0 ? "more" : "less");
+
+  /* ---- Air that flows across the card, seen from above, in the true direction. It goes around the rose. ---- */
+  class Air {
+    constructor() { this.list = []; this.n = 0; this.t = 0; this.k = null; }
+    /* Gusts come in soft waves between the wind and its strongest gust */
+    beat(dt, wind, gust) {
+      const to = push(wind), top = Math.max(to, push(gust)), swing = ease((Math.sin(this.t * 0.55) + Math.sin(this.t * 0.93 + 1.3) + Math.sin(this.t * 1.71 + 0.4)) / 2.4);
+      this.t += dt;
+      this.k = this.k === null ? to : lerp(this.k, lerp(to * 0.94, top, swing), clamp(dt * 1.6));
+      return this.k;
+    }
+    draw(g, dt, { w, h, k, from, color, words, disc, still }) {
+      const a = (from + 180) * RAD, speed = lerp(18, 330, k), many = Math.round(clamp(((w * h) / 1000) * lerp(0.6, 2.3, k), 40, 460)), reach = lerp(34, 190, k), PIECES = 15, PARTS = 5, edge = disc ? (disc.r + 5) ** 2 : 0;
+      const field = (x, y) => {
+        const b = a + 0.2 * Math.sin(x * 0.011 + y * 0.016 + this.t * 0.13) + 0.1 * Math.sin(x * 0.027 - y * 0.021 + 2 + this.t * 0.07); let u = Math.sin(b), v = -Math.cos(b);
+        if (disc) { const dx = x - disc.x, dy = y - disc.y, q = Math.max(1, dx * dx + dy * dy), s = edge / Math.max(edge, q), into = (2 * s * (u * dx + v * dy)) / q; u = u * (1 + s) - into * dx; v = v * (1 + s) - into * dy; }
+        return [u, v];
+      };
+      const born = (q, first) => { const i = ++this.n; q.x = lerp(-0.1, 1.1, hash(i * 1.7)) * w; q.y = lerp(-0.08, 1.08, hash(i * 2.3)) * h; q.age = first ? (still ? 0.3 + 0.4 * hash(i * 3.3) : hash(i * 3.3)) : 0; q.life = lerp(1.5, 3.2, hash(i * 4.1)); q.size = hash(i * 5.9) ** 1.8; return q; };
+      while (this.list.length < many) this.list.push(born({}, true));
+      this.list.length = many;
+      /* Lines of the same strength are drawn together. Each one fades towards its tail. */
+      const groups = Array.from({ length: 8 }, () => []);
+      for (const q of this.list) {
+        const [u, v] = field(q.x, q.y), fast = speed * lerp(0.7, 1.25, q.size); q.x += u * fast * dt; q.y += v * fast * dt; q.age += dt / q.life;
+        if (q.age >= 1) born(q);
+        if (disc && (q.x - disc.x) ** 2 + (q.y - disc.y) ** 2 < edge) continue;
+        const show = Math.sin(clamp(q.age) * Math.PI) * lerp(0.36, 1, q.size) * lerp(0.26, 1, ease((q.y - words + 30) / 44)); if (show < 0.06) continue;
+        const line = [[q.x, q.y]], step = (reach * lerp(0.7, 1.2, q.size)) / PIECES;
+        for (let i = 0, x = q.x, y = q.y; i < PIECES; i++) { const [p, r] = field(x, y); x -= p * step; y -= r * step; line.push([x, y]); }
+        groups[(q.size > 0.45 ? 4 : 0) + Math.min(3, Math.floor(show * 4))].push(line);
+      }
+      g.lineJoin = "round"; g.lineCap = "butt"; g.setLineDash([]); g.strokeStyle = color;
+      groups.forEach((lines, i) => {
+        if (!lines.length) return;
+        g.lineWidth = i > 3 ? lerp(1.6, 2.2, k) : 1.1;
+        for (let part = 0; part < PARTS; part++) {
+          g.globalAlpha = (((i % 4) + 0.75) / 4) * 0.92 * (1 - (part + 0.35) / PARTS); g.beginPath();
+          for (const l of lines) { g.moveTo(...l[part * 3]); for (let j = 1; j <= 3; j++) g.lineTo(...l[part * 3 + j]); }
+          g.stroke();
+        }
+      });
+      g.globalAlpha = 1;
+    }
+  }
+
+  /* ---- The wind rose ---- */
+  const spot = ({ x, y }, deg, d) => [x + d * Math.sin(deg * RAD), y - d * Math.cos(deg * RAD)];
+  function face(g, o, { color, back }) {
+    if (back) { g.fillStyle = back; g.beginPath(); g.arc(o.x, o.y, o.r, 0, TAU); g.fill(); }
+    g.setLineDash([]); g.lineCap = "round"; g.lineWidth = 1;
+    for (const k of [0.4, 0.7]) { g.strokeStyle = rgba(color, 0.14); g.beginPath(); g.arc(o.x, o.y, lerp(o.in, o.out, k), 0, TAU); g.stroke(); }
+    g.strokeStyle = rgba(color, 0.5); g.lineWidth = 1.5; g.beginPath(); g.arc(o.x, o.y, o.r, 0, TAU); g.stroke();
+    for (let i = 0; i < 16; i++) { const [a, b] = spot(o, i * 22.5, o.r), [c, d] = spot(o, i * 22.5, o.r - (i % 4 ? (i % 2 ? 3 : 4.5) : 7)); g.strokeStyle = rgba(color, i % 4 ? 0.4 : 0.9); g.lineWidth = i % 4 ? 1.1 : 1.8; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
+  }
+  /* A petal for each direction: its area is the time the wind came from there, its colors how strong it was */
+  function petals(g, o, rose, tones) {
+    const top = Math.max(...rose.map(sum)), far = (v) => Math.sqrt(o.in ** 2 + (v / top) * (o.out ** 2 - o.in ** 2)), half = 9.2 * RAD;
+    rose.forEach((parts, i) => {
+      if (sum(parts) < 0.004) return;
+      const a = (i * 22.5 - 90) * RAD; let done = 0;
+      parts.forEach((v, j) => {
+        if (v <= 0) return;
+        const from = far(done), to = far(done + v); done += v;
+        g.fillStyle = tones[j]; g.beginPath(); g.arc(o.x, o.y, to, a - half, a + half); g.arc(o.x, o.y, from, a + half, a - half, true); g.closePath(); g.fill();
+      });
+    });
+  }
+  /* How the direction turned: one arc for every step of time, the oldest in the middle, now at the rim */
+  function trail(g, o, path, color) {
+    const n = path.length, thick = (o.out + 3 - o.in - 2) / n;
+    g.setLineDash([]); g.lineCap = "butt"; g.lineWidth = Math.max(1, thick - 1.4);
+    path.forEach((q, i) => {
+      if (!q) return;
+      const k = (i + 0.5) / n, half = lerp(20, 13, k) * RAD, a = (q.d - 90) * RAD;
+      g.strokeStyle = rgba(color(q.v), lerp(0.42, 1, k)); g.beginPath(); g.arc(o.x, o.y, o.in + 2 + thick * (i + 0.5), a - half, a + half); g.stroke();
+    });
+  }
+  /* Where it comes from right now: a pointer at the rim that shivers with the gusts */
+  function pointer(g, o, deg, color, edge) {
+    const [ax, ay] = spot(o, deg, o.r - 5), side = 11.5, out = o.r + 18, a = deg * RAD, at = (d, s) => [o.x + d * Math.sin(a) + s * Math.cos(a), o.y - d * Math.cos(a) + s * Math.sin(a)];
+    g.setLineDash([]); g.lineJoin = "round"; g.beginPath(); g.moveTo(ax, ay); g.lineTo(...at(out, side)); g.lineTo(...at(out - 6, 0)); g.lineTo(...at(out, -side)); g.closePath();
+    g.strokeStyle = edge; g.lineWidth = 4; g.stroke(); g.fillStyle = color; g.fill();
+  }
+
+  class MaiHaWindCard extends WeatherCard {
+    constructor() {
+      super(); this._air = new Air();
+      const line = document.createElement("div"); line.className = "fields"; line.id = "press"; this._$.scene.append(line); this._$.press = line;
+    }
+    setConfig(config) { this._air = new Air(); super.setConfig(config); }
+    _unit() { const u = this._config.units; if (u !== "auto") return u; const s = this._unitOf(this._config.wind_entity); return SPEED[s] ? s : /^kt/i.test(s) ? "kn" : "km/h"; }
+    _speed(v, bare) {
+      if (!known(v)) return "-";
+      const u = this._unit();
+      if (u === "bft") return `${beaufort(v)}${bare ? "" : "\u00a0Bft"}`;
+      const k = v * SPEED[u];
+      return `${this._number(k, u === "m/s" && k < 10 ? 1 : 0)}${bare ? "" : `\u00a0${u}`}`;
+    }
+    /* In the unit of the sensor, as people know it */
+    _press(v, bare) { const s = this._unitOf(this._config.pressure_entity), u = PRESSURE[s] ? s : "hPa", fine = /inHg|kPa|psi/.test(u); return known(v) ? `${this._number(v * PRESSURE[u], fine ? 2 : bare ? 1 : 0, false, true)}\u00a0${u}` : "-"; }
+    want(now) {
+      const c = this._config, from = now - c.window * HOUR;
+      return [{ id: c.wind_entity, from }, { id: c.gust_entity, from }, { id: c.direction_entity, from, raw: true }, { id: c.pressure_entity, from: Math.max(from, now - 27 * HOUR) }];
+    }
+
+    model(now, tz) {
+      const c = this._config, speed = this._get("wind_entity");
+      if (!c.wind_entity) return null;
+      const long = c.window > 48, from = now - c.window * HOUR, winds = this._list("wind_entity").filter((q) => q.t >= from), gusts = this._list("gust_entity").filter((q) => q.t >= from), dirs = this._list("direction_entity").filter((q) => q.t >= from);
+      const gust = this._get("gust_entity"), dir = this._get("direction_entity"), v = speed || 0, calm = v < 0.3, n = Math.round(c.window * (long ? 2 : 6)), fine = c.window * (long ? 4 : 12);
+      const ws = slots(winds, from, now, n), ds = directions(dirs, from, now, n), rose = roseOf(directions(dirs, from, now, fine), slots(winds, from, now, fine)), all16 = rose && rose.map(sum), main = rose ? all16.indexOf(Math.max(...all16)) * 22.5 : null, today = dayStart(now, tz);
+      /* The trail has 12 to 16 rings, whatever the period */
+      const steps = { 48: 16, 168: 14 }[c.window] || 12, td = directions(dirs, from, now, steps), tw = slots(winds, from, now, steps), path = td.map((d, i) => { return d === null || (known(tw[i]) && tw[i] < 0.3) ? null : { d, v: known(tw[i]) ? tw[i] : 0 }; });
+      if (dir !== null && !calm) path[steps - 1] = { d: dir, v };
+      const top = this._get("max_entity"), seen = range(gusts.length ? gusts : winds, today, now), max = Math.max(top ?? -1, seen ? seen.max.v : -1, gust ?? -1, v), all = range(winds, from, now);
+      const time = new Intl.NumberFormat(this._lang(), { style: "unit", unit: long ? "day" : "hour", unitDisplay: "narrow" }).format(long ? c.window / 24 : c.window);
+      const points = (d) => (d === null ? "" : this._raw(POINTS[point(d)])), vars = { gust: this._speed(gust), wind: this._speed(speed), from: points(dir), name: dir === null ? "" : NAMES[point(dir)], main: points(main), time };
+      const way = trendOf(winds, now), detail = calm && main !== null ? "detail_calm" : dir === null ? (c.direction_entity ? "detail_none" : "") : way > 0 ? "detail_up" : way < 0 ? "detail_down" : "detail";
+      const letters = this._raw("letters").split(" "), side = (d) => ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"][point(d, 16)].replace(/[NESW]/g, (x) => letters["NESW".indexOf(x)] || x);
+      const value = { speed: this._speed(speed), gust: this._speed(gust), max: this._speed(max < 0 ? null : max), average: this._speed(all && all.mean), direction: dir === null ? "-" : `${side(dir)} ${Math.round(dir)}°`, main: main === null ? "-" : side(main), force: `${beaufort(v)}`, name: dir === null ? "-" : NAMES[point(dir)] };
+      const id = { speed: c.wind_entity, gust: c.gust_entity, max: c.max_entity || c.gust_entity, average: c.wind_entity, direction: c.direction_entity, main: c.direction_entity, force: c.wind_entity, name: c.direction_entity };
+      /* The pressure: where it was 3 hours ago says more than its value */
+      const p = this._get("pressure_entity"), plist = p === null ? [] : this._list("pressure_entity"), old = around(plist, now - 3 * HOUR), change = known(old) && known(p) ? p - old : null, line = slots(plist, now - DAY, now, 48); if (known(p)) line[47] = p;
+      vars.change = this._press(change === null ? null : Math.abs(change), true);
+      const kmh = (gust || 0) * 3.6, strong = c.alert && gust !== null && kmh >= (+c.alert_from || 0) - 0.05, storm = kmh >= 89, drop = c.alert && change !== null && -change >= +c.drop_from, bar = (level, key) => ({ level, title: this._tr(`alert_title${key}`, vars), text: this._tr(`alert_msg${key}`, vars) });
+      return {
+        now, tz, from, long, speed: v, gust: gust === null ? v * 1.35 : gust, dir, calm, rose, path, ds, ws, gs: slots(gusts, from, now, n, "hi"), letters, here: dir === null ? null : [side(dir), `${Math.round(dir)}°`],
+        press: p === null ? null : { line, change, tone: change !== null && change <= -1.6 ? "#ffb37a" : "#cfe6f5", cells: [{ label: this._raw("pressure"), value: this._press(p) }, null, { label: this._raw("soon"), value: this._raw(`soon_${comingOf(change)}`) }] },
+        head: { title: this._raw(`force_${beaufort(v)}`), detail: detail && this._tr(detail, vars), num: this._speed(speed), of: gust === null ? "" : this._tr("gusts", { ...vars, gust: this._speed(gust, true) }), id: c.wind_entity, numId: c.gust_entity || c.wind_entity },
+        cells: (c.fields || []).map((k) => ({ label: this._tr(`field_${k}`, vars), value: value[k], id: id[k] })),
+        alert: strong ? bar(kmh >= 118 ? "purple" : storm ? "red" : kmh >= 75 ? "orange" : "yellow", storm ? "_storm" : "") : drop ? bar(-change >= 10 ? "orange" : "yellow", "_drop") : null,
+      };
+    }
+
+    plan(m, { w, top, foot, plain }) {
+      const c = this._config, round = c.layout !== "chart" && !!c.direction_entity, chart = c.layout !== "rose" || !round, labels = [];
+      const r = Math.round(clamp(w * 0.25, 68, 122)), disc = round ? { x: w / 2, y: top + 22 + r, r, in: Math.round(r * 0.36), out: r - 9 } : null;
+      const y0 = disc ? disc.y + r + (chart ? 36 : 30) : top + 34, high = chart ? 84 : 0, base = y0 + high, X = (t) => ((t - m.from) / (m.now - m.from)) * w;
+      if (disc) {
+        /* The pointer takes the place of a letter when the wind comes from there */
+        m.letters.slice(0, 4).forEach((l, i) => { const off = m.dir === null || m.calm ? 180 : Math.abs(((m.dir - i * 90 + 540) % 360) - 180); if (off < 17) return; const [x, y] = spot(disc, i * 90, r + 13); labels.push({ x, y, text: l, on: `mid up${i ? "" : " on"}` }); });
+        if (m.here) labels.push({ x: disc.x, y: disc.y - 7, text: m.here[0], on: `mid up here${m.here[0].length > 2 ? " long" : ""}` }, { x: disc.x, y: disc.y + 12, text: m.here[1], on: "mid up" });
+      }
+      /* Round numbers for the scale, in the unit of the card */
+      const u = this._unit() === "bft" ? "km/h" : this._unit(), k = SPEED[u], tops = [...m.gs, ...m.ws].filter(known), peak = Math.max(...tops, m.gust, 5) * 1.12, step = [2, 5, 10, 20, 25, 50, 100].find((s) => (peak * k) / s <= 3.4) || 100, Y = (v) => base - (v / peak) * high, lines = [];
+      let best = null;
+      if (chart) {
+        for (let v = step; Y(v / k) > y0 + 7; v += step) lines.push(Y(v / k));
+        lines.forEach((y, i) => { labels.push({ x: 16, y, text: `${this._number(step * (i + 1))}${i ? "" : `\u00a0${u}`}`, on: "up pill" }); });
+        const day = c.window > 48 ? 24 : c.window > 24 ? 12 : c.window < 24 ? 3 : 6;
+        labels.push(...this._hours(m.from, m.now, X, base + 31, m.tz, day, m.now).map((q) => (m.long && !/ on/.test(q.on) ? { ...q, text: this._day(m.from + (q.x / w) * (m.now - m.from), m.tz, { weekday: "short" }) } : q)));
+        /* The strongest gust gets its number */
+        const i = m.gs.reduce((b, v, j) => (known(v) && (b < 0 || v > m.gs[b]) ? j : b), -1);
+        if (i >= 0 && m.gs[i] * 3.6 >= 8) { const x = X(m.from + ((i + 0.5) / m.gs.length) * (m.now - m.from)); if (x > 74) { best = { x: Math.min(x, w - 5), y: Y(m.gs[i]) }; labels.push({ x: clamp(x, 90, w - 22), y: best.y - 14, text: this._speed(m.gs[i], true), on: "mid up on" }); } }
+      }
+      const below = m.press ? 58 : 0, body = base + (chart ? 57 : 14) + (foot || (chart ? 2 : -14)), sun = this._sun.height;
+      return { h: body + below, below, body, y0, base, high, peak, X, Y, lines, labels, disc, chart, best, sky: skyAt(sun), dark: ease((-sun - 2) / 8), plain, top };
+    }
+
+    _update() {
+      super._update();
+      const v = this._view, $ = this._$.press, p = v && v.m.press;
+      $.hidden = !p;
+      if (!p) return;
+      $.classList.toggle("small", this._width < 345);
+      put($, p.cells.map((q) => (q ? `<div data-e="${esc(this._config.pressure_entity)}" role="button" tabindex="0"><span>${esc(q.label)}</span>${esc(q.value)}</div>` : "<div></div>")).join(""));
+      /* The line of the pressure takes the room between its two values */
+      const wide = $.children[1].offsetWidth, x = $.offsetLeft + $.children[1].offsetLeft, half = Math.min(56, wide / 2 - 10), mid = clamp(this._width / 2, x + 10 + half, x + wide - 10 - half);
+      this._line = half > 12 ? [mid - half, mid + half] : null;
+      this._paint(0);
+    }
+
+    draw(g, v, dt) {
+      const { w, h, m, base, X, Y, plain, disc } = v, A = this._air, still = this._stillNow(), ink = plain ? this._ink : "#ffffff", ground = plain ? this._paper : groundOf(v.sky[0]), k = A.beat(dt, m.speed, m.gust);
+      const n = m.ws.length, at = (i) => X(m.from + ((i + 0.5) / n) * (m.now - m.from)), edge = (list) => list.map((p) => p.map(([x, y], i) => (i === 0 && x < 12 ? [-2, y] : i === p.length - 1 && x > w - 12 ? [w + 2, y] : [x, y])));
+      const speeds = edge(pieces(m.ws, at, Y)), gusts = edge(pieces(m.gs, at, Y));
+
+      if (!plain) { paintSky(g, w, base, [mix(v.sky[0], "#0a2238", 0.16), mix(v.sky[0], v.sky[1], 0.5)]); stars(g, w, v.top + 40, v.dark * 0.8, this._clock); }
+      if (!m.calm) A.draw(g, dt, { w, h: base, k, from: m.dir === null ? 270 : m.dir, color: plain ? mix(this._paper, "#2f9fc4", 0.75) : "#ffffff", words: v.top - 12, disc, still });
+
+      if (disc) {
+        const deep = plain ? this._paper : mix(v.sky[0], "#04101f", 0.5), tones = plain ? ["#9fd6e6", "#36a6bd", "#e0a21b", "#d8583c"] : TONES;
+        face(g, disc, { color: ink, back: plain ? this._paper : rgba(deep, 0.62) });
+        if (this._config.rose === "trail") trail(g, disc, m.path, (s) => (plain ? tones[CLASSES.filter((q) => s >= q).length] : blow(s))); else if (m.rose) petals(g, disc, m.rose, tones);
+        if (!m.here) dot(g, disc.x, disc.y, 3, rgba(ink, 0.7));
+        if (m.dir !== null && !m.calm) pointer(g, disc, m.dir + (still ? 0 : 6 * k * Math.sin(A.t * (1.1 + 2.4 * k)) + 3 * Math.sin(A.t * 0.7)), ink, plain ? this._paper : rgba(deep, 0.55));
+      }
+
+      if (v.chart) {
+        /* The wind in the color of its strength, the gusts as a veil above it */
+        const fill = g.createLinearGradient(0, base - v.high, 0, base); for (let i = 0; i <= 8; i++) fill.addColorStop(i / 8, plain ? rgba(mix("#2f9fc4", "#d8583c", clamp((v.peak * (1 - i / 8) - 8) / 12)), 0.42) : rgba(blow(v.peak * (1 - i / 8)), 0.94));
+        if (plain) { g.fillStyle = this._paper; fillUnder(g, gusts, base + 1); }
+        g.fillStyle = plain ? rgba(ink, 0.08) : rgba("#ffffff", 0.24); fillUnder(g, gusts, base + 1);
+        g.strokeStyle = rgba(ink, plain ? 0.18 : 0.26); g.lineWidth = 1; g.setLineDash([2, 4]); for (const y of v.lines) { g.beginPath(); g.moveTo(16, y); g.lineTo(w - 16, y); g.stroke(); } g.setLineDash([]);
+        g.fillStyle = fill; fillUnder(g, speeds, base + 1);
+        stroke(g, gusts, rgba(ink, plain ? 0.45 : 0.72), 1.2); stroke(g, speeds, plain ? "#2f9fc4" : "#ffffff", 2.2);
+        if (v.best) dot(g, v.best.x, v.best.y, 2.8, ink);
+      }
+      g.fillStyle = ground; g.fillRect(0, base, w, h - base + 2);
+      g.fillStyle = rgba(ink, plain ? 0.25 : 0.42); g.fillRect(0, base - 0.5, w, 1);
+
+      /* Arrows along the hours: which way it was blowing, and how hard */
+      if (v.chart) {
+        const every = Math.max(1, Math.round(n / Math.max(5, Math.floor(w / 30)))), y = base + 16;
+        for (let i = Math.floor(every / 2); i < n; i += every) {
+          const d = m.ds[i], x = at(i);
+          if (d === null || x < 14 || x > w - 14) continue;
+          const s = m.ws[i] || 0, size = lerp(5.5, 11, push(s)), a = (d + 180) * RAD, q = (b, l) => [x + l * Math.sin(a + b), y - l * Math.cos(a + b)];
+          g.fillStyle = s < 0.5 ? rgba(ink, 0.3) : plain ? ink : blow(s); g.beginPath(); g.moveTo(...q(0, size)); g.lineTo(...q(2.45, size)); g.lineTo(...q(Math.PI, size * 0.3)); g.lineTo(...q(-2.45, size)); g.closePath(); g.fill();
+        }
+      }
+
+      /* The last 24 hours of the pressure, no more than a hint */
+      if (m.press) {
+        const y0 = v.body + 11, high = 24, [a, b] = this._line || [0, 0], all = m.press.line.filter(known), lo = Math.min(...all), size = Math.max(4, Math.max(...all) - lo), mid = lo + (Math.max(...all) - lo) / 2, P = pieces(m.press.line, (i) => lerp(a, b, i / 47), (q) => y0 + high / 2 - ((q - mid) / size) * high);
+        g.fillStyle = rgba(ink, 0.16); g.fillRect(16, v.body, w - 32, 1);
+        if (b) stroke(g, P, plain ? rgba(ink, 0.55) : rgba(m.press.tone, 0.9), 1.8);
+        if (b && P.length) { const e = P[P.length - 1], [x, y] = e[e.length - 1]; dot(g, x, y, 3, plain ? ink : m.press.tone); }
+      }
+    }
+  }
+
+  MaiHaWindCard.spec = {
+    tag: "mai-ha-wind-card", name: "mAI HA Wind Card", version: "0.1.0", badge: "#bfe6f5", description: "The wind as it blows, a wind rose with where it came from, and a warning before things fly away.",
+    texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
+    form: (p, c, ready) => [
+      p.group("_sensors", "mdi:weather-windy", ["wind_entity", "gust_entity", "direction_entity", "max_entity", "pressure_entity"].map(p.sensor), !ready),
+      p.group("_look", "mdi:palette-outline", [p.choice("rose"), p.grid(p.choice("window"), p.choice("layout"), p.choice("look"), p.choice("motion"), p.choice("units"), p.choice("language"))], ready),
+      p.group("_show", "mdi:format-list-bulleted", [p.many("fields")]),
+      p.group("_alert", "mdi:alert-outline", [p.toggle("alert"), p.grid(p.number("alert_from", 10, 200, 1, "km/h"), p.number("drop_from", 1, 20, 0.5, "hPa")), p.choice("alert_color", true)]),
+    ],
+  };
+  register(MaiHaWindCard, { beaufort, point, push, roseOf, meanDirection, directions, trendOf, comingOf, Air, NAMES });
+}
+}
