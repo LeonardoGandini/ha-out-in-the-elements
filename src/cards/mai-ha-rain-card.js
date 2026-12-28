@@ -1,5 +1,5 @@
 /*
- * mAI HA Rain Card
+ * Elements - Rain
  * Rain now, the last hours and every total of your weather station, for Home Assistant.
  * No dependencies, no build step: this file is the source.
  *
@@ -13,7 +13,7 @@
   /* ------------------------------------------------------------------ */
   /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const { TEXTS, EDITOR } = wordsOf("rain");
+  const { TEXTS, EDITOR, CARD } = wordsOf("rain");
 
   const TEXT_GROUPS = {
     rain: ["rain_drizzle", "rain_light", "rain_moderate", "rain_heavy", "rain_very_heavy", "rain_burst", "rain_stopped", "dry_for", "dry_unknown",
@@ -960,18 +960,16 @@
     return { config: { type: `custom:${TAG}`, ...found } };
   }
 
-  MaiHaRainCard.lib = { VERSION, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ROWS, WINDOWS, ENTITY, ENTITIES, DEFAULTS, ROW_DEFAULTS, toMm, levelOf, force, rainAlert, bins, amount, spell, asSteps, read, pickWindow, findSensors, dayStart, dayNumber, parts, inkOn, editorSchema, tidy, suggestion, Water, Rain };
+  MaiHaRainCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ROWS, WINDOWS, ENTITY, ENTITIES, DEFAULTS, ROW_DEFAULTS, toMm, levelOf, force, rainAlert, bins, amount, spell, asSteps, read, pickWindow, findSensors, dayStart, dayNumber, parts, inkOn, editorSchema, tidy, suggestion, Water, Rain };
 
   if (!customElements.get(TAG)) {
     customElements.define(TAG, MaiHaRainCard);
     customElements.define(`${TAG}-editor`, MaiHaRainCardEditor);
-    window.customCards = window.customCards || [];
-    window.customCards.push({
-      type: TAG, name: "mAI HA Rain Card", preview: true,
-      description: "Your rain as moving water: every drop makes a wave, every total adds a layer.",
+    addToPicker(CARD, {
+      type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/rain/README.md",
       getEntitySuggestion: suggestion,
     });
-    console.info(`%c mAI HA Rain Card %c ${VERSION} `, "background:#6fdcf0;color:#0a2a36", "background:#0a2a36;color:#fff");
+    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#6fdcf0;color:#0a2a36", "background:#0a2a36;color:#fff");
   }
 }

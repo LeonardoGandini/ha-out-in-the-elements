@@ -1,6 +1,6 @@
-<img src="icon.png" width="96" alt="Wind card icon">
+<img src="icon.png" width="96" alt="Icon of Elements - Wind">
 
-# Wind card
+# Elements - Wind
 
 **See the wind, not just the speed.** A Home Assistant card where the air flows as fast, and in the same direction, as it does outside.
 

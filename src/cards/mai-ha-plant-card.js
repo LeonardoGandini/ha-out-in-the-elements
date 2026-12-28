@@ -1,5 +1,5 @@
 /*
- * mAI HA Plant Card
+ * Elements - Plants
  * Soil moisture of up to five plants on one shared ground, for Home Assistant.
  * No dependencies, no build step: this file is the source.
  *
@@ -14,7 +14,7 @@
   /* ------------------------------------------------------------------ */
   /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const { TEXTS, EDITOR } = wordsOf("plant");
+  const { TEXTS, EDITOR, CARD } = wordsOf("plant");
   const TEXT_GROUPS = {
     alert: ["alert_names", "alert_count", "alert_dry", "alert_urgent", "wet_names", "wet_count", "wet_message"],
     title: ["all_happy", "all_fine", "thirsty_one", "thirsty_many", "thirsty_all", "soaked_one", "soaked_many", "detail_many", "detail_wet", "detail_one", "detail_none"],
@@ -1116,18 +1116,16 @@
     return s && isSoil(s) ? { config: { type: `custom:${TAG}`, plants: [{ entity: id }] } } : null;
   }
 
-  MaiHaPlantCard.lib = { VERSION, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, suggestion };
+  MaiHaPlantCard.lib = { VERSION, CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, suggestion };
 
   if (!customElements.get(TAG)) {
     customElements.define(TAG, MaiHaPlantCard);
     customElements.define(`${TAG}-editor`, MaiHaPlantCardEditor);
-    window.customCards = window.customCards || [];
-    window.customCards.push({
-      type: TAG, name: "mAI HA Plant Card", preview: true,
-      description: "See who is thirsty: soil moisture as plants that stand up, or don't.",
+    addToPicker(CARD, {
+      type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/plant/README.md",
       getEntitySuggestion: suggestion,
     });
-    console.info(`%c mAI HA Plant Card %c ${VERSION} `, "background:#9fd36a;color:#12352b", "background:#12352b;color:#fff");
+    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#9fd36a;color:#12352b", "background:#12352b;color:#fff");
   }
 }

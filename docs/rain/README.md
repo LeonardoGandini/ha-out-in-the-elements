@@ -1,6 +1,6 @@
-<img src="icon.png" width="96" alt="Rain card icon">
+<img src="icon.png" width="96" alt="Icon of Elements - Rain">
 
-# Rain card
+# Elements - Rain
 
 **See the rain, not just the millimeters.** A Home Assistant card that turns your rain gauge into moving water.
 

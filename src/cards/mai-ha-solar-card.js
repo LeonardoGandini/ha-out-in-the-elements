@@ -1,5 +1,5 @@
 /*
- * mAI HA Solar Card
+ * Elements - Sun
  * Sun horizon, solar radiation, lux and UV index for Home Assistant, with a
  * clear-sky comparison calculated from the Home Assistant location.
  * No dependencies, no build step: this file is the source.
@@ -13,7 +13,7 @@
   /* ------------------------------------------------------------------ */
   /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const { TEXTS, EDITOR } = wordsOf("solar");
+  const { TEXTS, EDITOR, CARD } = wordsOf("solar");
 
   const TEXT_GROUPS = {
     sky: ["sky_clear", "sky_light_cloud", "sky_cloudy", "sky_overcast", "sky_low_sun", "sky_twilight", "sky_night",
@@ -917,17 +917,15 @@
     }
   }
 
-  MaiHaSolarCard.lib = { VERSION, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
+  MaiHaSolarCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
 
   if (!customElements.get(TAG)) {
     customElements.define(TAG, MaiHaSolarCard);
     customElements.define(`${TAG}-editor`, MaiHaSolarCardEditor);
-    window.customCards = window.customCards || [];
-    window.customCards.push({
-      type: TAG, name: "mAI HA Solar Card", preview: true,
-      description: "The sun on its path, how today's light compares with a clear sky, and when you need sunscreen.",
+    addToPicker(CARD, {
+      type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/solar/README.md",
     });
-    console.info(`%c mAI HA Solar Card %c ${VERSION} `, "background:#ef9f27;color:#1d1a12", "background:#1d1a12;color:#fff");
+    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#ef9f27;color:#1d1a12", "background:#1d1a12;color:#fff");
   }
 }

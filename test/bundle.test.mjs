@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
-import { CARDS, WEATHER, build, bundle, hacs, readme, single } from '../build.mjs';
+import { CARDS, LANGUAGES, WEATHER, build, bundle, hacs, readme, single, words } from '../build.mjs';
 import { open, read, rest, same, station } from './browser.mjs';
 
 const ALL = [...CARDS, ...WEATHER], TAGS = ALL.map((name) => `mai-ha-${name}-card`), HOME = `LeonardoGandini/${bundle.repository}`, RAW = `https://raw.githubusercontent.com/${HOME}/main/`;
@@ -64,12 +64,16 @@ test('the docs of the weather cards know every option, value and text', () => {
   }
 });
 
-test('one line per card, the same in the README, the card picker and the playground', () => {
-  const lines = Object.fromEntries([...read('../README.md').matchAll(/\]\(docs\/([a-z-]+)\/README\.md\) \| ([^|]+) \|/g)].map((m) => [m[1], m[2].trim()])), help = `https://github.com/${HOME}/blob/main/docs`;
-  const { window } = open(build()), page = read('../dev/playground.js');
-  assert.deepEqual(Object.keys(lines).sort(), [...ALL].sort());
-  for (const name of ALL) { const c = window.customCards.find((q) => q.type === `mai-ha-${name}-card`); assert.equal(c.description, lines[name], name); assert.equal(c.documentationURL, `${help}/${name}/README.md`); }
-  for (const [name, line] of Object.entries(lines)) assert.ok(page.includes(JSON.stringify(line)), `playground: ${name}`);
+test('every card has one name and one line, the same in the README, its page and the card picker', () => {
+  const table = Object.fromEntries([...read('../README.md').matchAll(/\[\*\*([^*]+)\*\*\]\(docs\/([a-z-]+)\/README\.md\) \| ([^|]+) \|/g)].map((m) => [m[2], { name: m[1], line: m[3].trim() }])), help = `https://github.com/${HOME}/blob/main/docs`;
+  const { window, context, registry } = open(build()), entry = (name) => window.customCards.find((q) => q.type === `mai-ha-${name}-card`); assert.deepEqual(Object.keys(table).sort(), [...ALL].sort());
+  for (const name of ALL) {
+    const { title, ...own } = registry.get(`mai-ha-${name}-card`).lib.CARD.en, c = entry(name); same(own, table[name], name); assert.equal(title, `Elements - ${own.name}`);
+    assert.equal(c.name, title); assert.equal(c.description, own.line); assert.equal(c.documentationURL, `${help}/${name}/README.md`); assert.ok(read(`../docs/${name}/README.md`).includes(`\n# ${title}\n`), `docs/${name}`);
+  }
+  /* The card picker follows the language of Home Assistant, also when it changes later */
+  for (const lang of LANGUAGES) { context.document.querySelector = (q) => (q === 'home-assistant' ? { hass: { language: lang } } : null); for (const name of ALL) assert.equal(entry(name).name, `Elements - ${(words(lang).cards || {})[name]?.name || table[name].name}`, `${lang}: ${name}`); }
+  context.document.querySelector = () => null; context.document.documentElement = { lang: 'it' }; assert.equal(entry('solar').name, 'Elements - Sole');
 });
 
 test('the texts for GitHub fit its limits and carry the signature', () => {

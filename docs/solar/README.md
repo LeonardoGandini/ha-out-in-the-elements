@@ -1,6 +1,6 @@
-<img src="icon.png" width="96" alt="Solar card icon">
+<img src="icon.png" width="96" alt="Icon of Elements - Sun">
 
-# Solar card
+# Elements - Sun
 
 **See the sun, not just the numbers.** A Home Assistant card that turns your weather station into a living sky.
 

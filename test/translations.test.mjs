@@ -18,10 +18,10 @@ test('every file in translations/ fits', () => {
 });
 
 test('a file with a few words is fine, and the table says how far it is', () => {
-  const few = { language: 'Deutsch', texts: { solar: { sky_clear: 'Klarer Himmel', sky_night: '' } } }, { notes, table } = check({ 'en.json': files['en.json'], 'de.json': json(few) });
-  assert.deepEqual(notes, []); assert.equal(table[1].texts, 0); assert.equal(table[1].editor, 0); assert.ok(table[1].missing.some(([k]) => k === 'texts.solar.sky_night') && !table[1].missing.some(([k]) => k === 'texts.solar.sky_clear'));
+  const few = { language: 'Deutsch', cards: { solar: { name: 'Sonne' } }, texts: { solar: { sky_clear: 'Klarer Himmel', sky_night: '' } } }, { notes, table } = check({ 'en.json': files['en.json'], 'de.json': json(few) });
+  assert.deepEqual(notes, []); assert.equal(table[1].texts, 0); assert.equal(table[1].editor, 0); assert.equal(table[1].cards, 7); assert.ok(table[1].missing.some(([k]) => k === 'texts.solar.sky_night') && !table[1].missing.some(([k]) => k === 'texts.solar.sky_clear'));
   const copy = check(german((o) => { o.texts.solar.sky_clear = 'Klarer Himmel'; })).table[1], all = Object.values(words('en')).flatMap((p) => (typeof p === 'object' ? Object.values(p).flatMap(Object.keys) : [])).length;
-  assert.deepEqual([copy.texts, copy.editor, copy.same], [100, 100, all - 1]);
+  assert.deepEqual([copy.cards, copy.texts, copy.editor, copy.same], [100, 100, 100, all - 1]);
   /* Windows adds its own line ends and marks */
   assert.deepEqual(check(german(undefined, (t) => `\uFEFF${t.replace(/\n/g, '\r\n')}\r\n`)).notes, []);
 });
@@ -35,7 +35,7 @@ test('mistakes are found, with their line', () => {
   one(german((o) => { o.texts.solar.detail_night = 'Sonnenaufgang'; }), /\{sunrise\} is missing/, 'Sonnenaufgang', false);
   one(german((o) => { o.texts.solar.sky_clear = '<b>Klar</b>'; }), /< or >/, '<b>'); one(german((o) => { o.editor.all.name = 5; }), /between straight quotes/, '"name": 5');
   one(german((o) => { o.texts.solar.points = 'N,O,S,W'; }), /list of 8, with commas/, 'N,O,S,W'); one(german((o) => { o.texts.wind.letters = 'N,O,S,W'; }), /list of 4, with spaces/, 'N,O,S,W');
-  one(german((o) => { o.language = 'English'; }), /already the name of en\.json/, '"language"'); one(german((o) => { delete o.language; }), /starts with the name of your language/); one(german((o) => { o.language = '[Deutsch](https://example.com)'; }), /starts with the name/, '"language"'); one(german((o) => { o.texts.solar = 'Sonne'; }), /holds one text for each name/, '"solar"');
+  one(german((o) => { o.language = 'English'; }), /already the name of en\.json/, '"language"'); one(german((o) => { delete o.language; }), /starts with the name of your language/); one(german((o) => { o.language = '[Deutsch](https://example.com)'; }), /starts with the name/, '"language"'); one(german((o) => { o.texts.solar = 'Sonne'; }), /holds one text for each name/, '"solar": "Sonne"'); one(german((o) => { o.cards.sun = { name: 'Sonne' }; }), /en\.json has no "sun"/, '"sun"');
   one(german(undefined, (t) => t.replace('"sky_cloudy":', '"sky_clear": "Klar",\n      "sky_cloudy":')), /here twice/);
   one(german(undefined, (t) => t.replace('"Cloudy",', '"Cloudy"')), /comma at the end of this line is missing/, '"Cloudy"'); one(german(undefined, (t) => t.replace('"Cloudy"', '“Cloudy”')), /quotes or the colon/, '“Cloudy”');
   one(german(undefined, (t) => t.replace(/"\n(\s*\}\n\s*\}\n\})/, '",\n$1')), /has no comma at the end/); one(german(undefined, (t) => t.trimEnd().slice(0, -1)), /brackets do not match/);

@@ -7,24 +7,24 @@
   };
   const PLACES = { edinburgh: "Edinburgh", milano: "Milano" }, plain = ["Theme colors", "Colori del tema"];
 
-  /* ---- The cards. looks: name in both languages, and the options of that look ---- */
+  /* ---- The cards. Their names come from the cards themselves. looks: name in both languages, and the options of that look ---- */
   const CARDS = [
-    { id: "solar", n: ["Solar", "Sole"], d: ["The sun on its path, how today's light compares with a clear sky, and when you need sunscreen.", "Il sole sul suo percorso, quanta luce c'è rispetto a un cielo sereno, e quando serve la crema solare."], tall: 445, ctl: ["cloud"],
+    { id: "solar", tall: 445, ctl: ["cloud"],
       looks: [[["Horizon", "Orizzonte"], {}], [["Clear sky", "Cielo sereno"], { chart: "clarity", light_style: "sky", uv_style: "scale" }], [["Arc", "Arco"], { chart: "arc", light_style: "rays" }], [plain, { horizon_style: "plain", light_style: "segments" }]] },
-    { id: "lunar", n: ["Lunar", "Luna"], d: ["The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons.", "La luna di stanotte sopra casa tua, con un avviso prima di eclissi, meteore e superlune."], tall: 512, ctl: ["event", "date", "cloud", "kp", "iss"],
+    { id: "lunar", tall: 512, ctl: ["event", "date", "cloud", "kp", "iss"],
       looks: [[["Month", "Mese"], {}], [["Week", "Settimana"], { month_style: "week" }], [["Phases", "Fasi"], { month_style: "phases", field_icons: true }], [["Horizon only", "Solo orizzonte"], { month: false }]] },
-    { id: "temperature", fresh: true, n: ["Temperature", "Temperatura"], d: ["Is it warmer than yesterday? And what does it really feel like out there? Best with a black globe.", "Fa più caldo di ieri? E quanti gradi senti davvero, là fuori? Dà il meglio con un globo nero."], tall: 525, ctl: ["temp", "humid", "yesterday", "before", "wind", "cloud", "globe"],
+    { id: "temperature", fresh: true, tall: 525, ctl: ["temp", "humid", "yesterday", "before", "wind", "cloud", "globe"],
       looks: [[["Ridges", "Crinali"], {}], [["Lines", "Linee"], { look: "lines" }], [["Stripes", "Strisce"], { look: "stripes" }], [["Step by step", "Passo per passo"], { steps: true }], [["Last 24 hours", "Ultime 24 ore"], { window: "rolling" }], [["Short", "Corta"], { layout: "none", days: false }], [["Humidity", "Umidità"], { layout: "humidity" }], [plain, { look: "plain" }]] },
-    { id: "wind", fresh: true, n: ["Wind", "Vento"], d: ["The wind as it blows, a wind rose with where it came from, and a warning before things fly away.", "Il vento mentre soffia, una rosa dei venti con la sua storia, e un avviso prima che voli via tutto."], tall: 605, ctl: ["wind", "gust", "from", "pressure", "trend"],
+    { id: "wind", fresh: true, tall: 605, ctl: ["wind", "gust", "from", "pressure", "trend"],
       looks: [[["Wind rose", "Rosa dei venti"], {}], [["Trail", "Scia"], { rose: "trail" }], [["7 days", "7 giorni"], { window: 168 }], [["Chart only", "Solo grafico"], { layout: "chart" }], [["Rose only", "Solo rosa"], { layout: "rose", fields: [] }], [plain, { look: "plain" }]] },
-    { id: "rain", n: ["Rain", "Pioggia"], d: ["Your rain as moving water: every drop makes a wave, every total adds a layer.", "La tua pioggia come acqua che si muove: ogni goccia fa un'onda, ogni totale aggiunge uno strato."], tall: 330, ctl: ["kind", "rate", "minutes"],
+    { id: "rain", tall: 330, ctl: ["kind", "rate", "minutes"],
       looks: [[["Layers", "Strati"], {}], [["Horizon", "Orizzonte"], { layout: "horizon" }], [["Both", "Entrambi"], { layout: "both" }], [["Dots", "Punti"], { rain_style: "dots" }]] },
-    { id: "lightning", n: ["Lightning", "Fulmini"], d: ["The storm around your home, strike by strike, and whether it's coming or leaving.", "Il temporale intorno a casa, fulmine per fulmine, e se sta arrivando o se ne va."], tall: 506, ctl: ["storm", "minute", "pass", "more"],
+    { id: "lightning", tall: 506, ctl: ["storm", "minute", "pass", "more"],
       looks: [[["Soft", "Morbido"], {}], [["Flat", "Piatto"], { look: "flat" }], [["Line", "Linea"], { look: "line" }], [["Stripes", "Strisce"], { look: "stripes" }]] },
-    { id: "plant", n: ["Plants", "Piante"], d: ["See who is thirsty: soil moisture as plants that stand up, or don't.", "Guarda chi ha sete: l'umidità del terreno come piante che stanno su, oppure no."], tall: 350, ctl: ["day", "flood"],
+    { id: "plant", tall: 350, ctl: ["day", "flood"],
       looks: PlantDemo.CARDS.map((c, i) => [[["Garden", "Orto"], ["Balcony", "Balcone"], ["Shelf", "Mensola"], ["Flower bed", "Aiuola"], ["One alone", "Una sola"], plain][i], (lang) => ({ ...c.c, plants: PlantDemo.config(c.plants, lang) })]) },
   ];
-  const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c])), tagOf = (id) => `mai-ha-${id}-card`, classOf = (id) => customElements.get(tagOf(id));
+  const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c])), tagOf = (id) => `mai-ha-${id}-card`, classOf = (id) => customElements.get(tagOf(id)), named = (id) => classOf(id).lib.CARD[S.lang];
 
   /* ---- The weather ---- */
   const SCENES = {
@@ -144,9 +144,9 @@
     document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t()[n.dataset.t]; });
     $("lang").innerHTML = L("wind").OPTIONS.language.slice(1).map((v) => `<option value="${v}"${v === S.lang ? " selected" : ""}>${esc(L("wind").languageName(v))}</option>`).join(""); seg("place", "place", Object.entries(PLACES), S.place); seg("units", "units", [["c", "°C"], ["f", "°F"]], S.us ? "f" : "c");
     $("cards").setAttribute("aria-label", t().all); $("scenes").setAttribute("aria-label", t().scenes); $("note").textContent = t().note; $("font").placeholder = t().font; $("font").setAttribute("aria-label", "Font"); $("fonts").innerHTML = FONTS.map((f) => `<option value="${f}">`).join("");
-    $("cards").innerHTML = [{ id: "all", n: [T.en.all, T.it.all] }, ...CARDS].map((c) => `<a href="#${c.id}"><img src="${ICONS}/${c.id === "all" ? "" : `${c.id}/`}icon.svg" alt="" width="62" height="62">${esc(say(c.n))}${c.fresh ? `<em>${t().fresh}</em>` : ""}</a>`).join("");
+    $("cards").innerHTML = [{ id: "all", n: [T.en.all, T.it.all] }, ...CARDS].map((c) => `<a href="#${c.id}"><img src="${ICONS}/${c.id === "all" ? "" : `${c.id}/`}icon.svg" alt="" width="62" height="62">${esc(c.id === "all" ? say(c.n) : named(c.id).name)}${c.fresh ? `<em>${t().fresh}</em>` : ""}</a>`).join("");
     $("scenes").innerHTML = Object.entries(SCENES).map(([k, s]) => `<button data-k="${k}">${esc(say(s.n))}</button>`).join("");
-    for (const q of wall) if (q.box) { q.box.querySelector("h3").textContent = say(CARD[q.id].n); const a = q.box.querySelector("a"); a.textContent = t().open; a.setAttribute("aria-label", `${t().open}: ${say(CARD[q.id].n)}`); }
+    for (const q of wall) if (q.box) { q.box.querySelector("h3").textContent = named(q.id).title; const a = q.box.querySelector("a"); a.textContent = t().open; a.setAttribute("aria-label", `${t().open}: ${named(q.id).title}`); }
   }
   let events = null;
   function controls(id) {
@@ -186,7 +186,7 @@
     const c = CARD[view], key = [view, S.lang, S.place, S.us].join();
     if (main.id !== view) { main.id = view; main.el = null; main.key = ""; main.demo = null; main.host = $("host"); }
     main.host.style.maxWidth = `${S.width}px`; dress(main);
-    if (shown !== key) { shown = key; $("name").textContent = say(c.n); $("what").textContent = say(c.d); controls(view); $("presets").innerHTML = c.looks.map(([n], i) => `<button data-i="${i}">${esc(say(n))}</button>`).join(""); edit(view); }
+    if (shown !== key) { shown = key; $("name").textContent = named(view).title; $("what").textContent = named(view).line; controls(view); $("presets").innerHTML = c.looks.map(([n], i) => `<button data-i="${i}">${esc(say(n))}</button>`).join(""); edit(view); }
     else if (editor) editor.hass = main.demo.hass;
     values();
     $("presets").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", !S.cfg[view] && i === (S.look[view] || 0)));

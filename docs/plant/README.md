@@ -1,6 +1,6 @@
-<img src="icon.png" width="96" alt="Plant card icon">
+<img src="icon.png" width="96" alt="Icon of Elements - Plants">
 
-# Plant card
+# Elements - Plants
 
 **See who is thirsty.** A Home Assistant card that turns your soil moisture sensors into plants that stand up, or don't.
 

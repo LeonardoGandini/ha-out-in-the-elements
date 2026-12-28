@@ -1,6 +1,6 @@
-<img src="icon.png" width="96" alt="Temperature card icon">
+<img src="icon.png" width="96" alt="Icon of Elements - Temperature">
 
-# Temperature card
+# Elements - Temperature
 
 **Know if it's warmer than yesterday, and what it really feels like.** A Home Assistant card with the air on top and what your body feels below.
 

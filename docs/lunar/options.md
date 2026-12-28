@@ -78,7 +78,7 @@ type: custom:mai-ha-lunar-card
 preview_event: iss
 ```
 
-Only after sunset, so it can take the place of the solar card. Give the solar card the same condition with `above_horizon`:
+Only after sunset, so it can take the place of the sun card. Give the sun card the same condition with `above_horizon`:
 
 ```yaml
 type: custom:mai-ha-lunar-card

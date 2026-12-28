@@ -1,10 +1,10 @@
 /*
- * mAI HA Temperature Card
+ * Elements - Temperature
  * Two values, kept apart: the air, compared with yesterday and the day before, and what it feels like,
  * from sun (black globe), wind and humidity.
  */
 {
-  const { TEXTS, EDITOR } = wordsOf("temperature");
+  const { TEXTS, EDITOR, CARD } = wordsOf("temperature");
   /* Up to which perceived temperature each word goes. Close to the classes of thermal stress used in Europe (UTCI). */
   const FEELS = [[-27, "deadly_cold"], [-13, "very_cold"], [0, "cold"], [9, "chilly"], [16, "cool"], [26, "good"], [30, "warm"], [35, "hot"], [41, "very_hot"], [Infinity, "deadly_hot"]];
   const FIELDS = ["min", "max", "average", "dew", "humidity", "yesterday", "before", "shade", "sun", "feels_max", "feels_min", "globe", "wbgt", "radiant", "station", "wind"];
@@ -271,7 +271,7 @@
   }
 
   MaiHaTemperatureCard.spec = {
-    tag: "mai-ha-temperature-card", name: "mAI HA Temperature Card", version: "0.1.0", badge: "#ffd95e", description: "Is it warmer than yesterday? And what does it really feel like out there? Best with a black globe.",
+    tag: "mai-ha-temperature-card", card: CARD, version: "0.1.0", badge: "#ffd95e",
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
     form: (p, c, ready) => [
       p.group("_sensors", "mdi:thermometer", ["temp_entity", "humidity_entity", "wind_entity", "globe_entity", "feels_entity", "wbgt_entity"].map(p.sensor), !ready),

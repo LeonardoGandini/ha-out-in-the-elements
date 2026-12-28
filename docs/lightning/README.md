@@ -1,6 +1,6 @@
-<img src="icon.png" width="96" alt="Lightning card icon">
+<img src="icon.png" width="96" alt="Icon of Elements - Lightning">
 
-# Lightning card
+# Elements - Lightning
 
 **See the storm come, pass and leave.** A Home Assistant card that turns two numbers, strikes and distance, into a landscape.
 

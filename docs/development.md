@@ -30,17 +30,17 @@ node build.mjs --site        # the playground as a website, in site/
 | `build.mjs`                           | Puts everything into one file |
 | `src/cards/`                          | Solar, lunar, rain, lightning and plant: each one complete on its own |
 | `src/weather/`                        | Temperature and wind. They share `shared.js` |
-| `src/words.js`                        | Picks the language, and gives each card its texts |
+| `src/words.js`                        | Picks the language, and gives each card its name and texts |
 | `translations/`                       | Every text, one file per language |
 | `dev/`                                | The playground, with one demo file per card |
 
 ### Names and texts
 
-Each card has one line that says what it does. It's the same in the README, in the card picker of Home Assistant and in the playground. The name, the subtitle and the address of the repository also come back in more than one place. `npm test` tells you when two of them don't match.
+Each card has a name (Elements - Sun, Elements - Wind and so on) and one line that says what it does. Both are in `translations/`, under `cards`, and show up in the card picker of Home Assistant and in the playground. The README and the page of the card repeat them. The name of the bundle, the subtitle and the address of the repository also come back in more than one place. `npm test` tells you when two of them don't match.
 
 A new text goes into `translations/en.json`: under `texts` when it shows on a card, under `editor` when it belongs to the settings. Settings that several cards share are in `all`. Other languages show the English text until somebody translates it. How to add a language is in [Contributing](../CONTRIBUTING.md).
 
-The cards keep their own names (`custom:mai-ha-solar-card` and so on), whatever happens to the bundle.
+In dashboards the cards keep their technical names, whatever people call them: `custom:mai-ha-solar-card` is Elements - Sun, `custom:mai-ha-lunar-card` is Elements - Moon, `custom:mai-ha-plant-card` is Elements - Plants.
 
 ## Pull requests
 

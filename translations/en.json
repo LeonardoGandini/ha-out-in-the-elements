@@ -1,5 +1,35 @@
 {
   "language": "English",
+  "cards": {
+    "solar": {
+      "name": "Sun",
+      "line": "The sun on its path, how today's light compares with a clear sky, and when you need sunscreen."
+    },
+    "lunar": {
+      "name": "Moon",
+      "line": "The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons."
+    },
+    "temperature": {
+      "name": "Temperature",
+      "line": "Is it warmer than yesterday? And what does it really feel like out there? Best with a black globe."
+    },
+    "wind": {
+      "name": "Wind",
+      "line": "The wind as it blows, a wind rose with where it came from, and a warning before things fly away."
+    },
+    "rain": {
+      "name": "Rain",
+      "line": "Your rain as moving water: every drop makes a wave, every total adds a layer."
+    },
+    "lightning": {
+      "name": "Lightning",
+      "line": "The storm around your home, strike by strike, and whether it's coming or leaving."
+    },
+    "plant": {
+      "name": "Plants",
+      "line": "See who is thirsty: soil moisture as plants that stand up, or don't."
+    }
+  },
   "texts": {
     "solar": {
       "sky_clear": "Clear sky",

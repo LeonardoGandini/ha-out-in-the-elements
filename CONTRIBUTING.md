@@ -15,7 +15,7 @@ All you need is a free GitHub account.
 "detail_night": "Sonnenaufgang um {sunrise}",
 ```
 
-**Short on time?** Start with `texts`, what you see on the cards. The second half, `editor`, is for the settings. Whatever is missing shows in English.
+**Short on time?** Start with `cards`, their names, and `texts`, what you see on them. The second half, `editor`, is for the settings. Whatever is missing shows in English.
 
 GitHub then checks your file. If something is off, it marks the line and says what to do. For your first pull request this waits for one click from the project.
 

@@ -50,7 +50,7 @@ export function check(files) {
     else names.set(own.language, file);
     for (const k of Object.keys(own)) if (!(k in en)) wrong(line[k], `en.json has no "${k}" here. Leave the names on the left as they are.`);
     const row = { language: own.language, file, missing, same: 0 };
-    for (const part of ['texts', 'editor']) {
+    for (const part of ['cards', 'texts', 'editor']) {
       const cards = isPart(own[part]) ? own[part] : {}; let all = 0, done = 0;
       if (own[part] !== undefined && !isPart(own[part])) wrong(line[part], `"${part}" holds one part for each card. Compare it with en.json.`);
       for (const card of Object.keys(cards)) if (!Object.hasOwn(en[part], card)) wrong(line[`${part}.${card}`], `en.json has no "${card}" here. Leave the names on the left as they are.`);
@@ -84,13 +84,13 @@ export const load = () => Object.fromEntries(readdirSync(FOLDER).filter((f) => !
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { notes, table } = check(load()), stop = notes.some((n) => n.stop), order = notes.sort((a, b) => b.stop - a.stop), word = (n) => `${n.stop ? '✗' : '!'} translations/${n.file}, line ${n.line}: ${n.say}`;
   const wide = Math.max(...table.map((r) => r.language.length));
-  for (const r of table) console.log(`${r.language.padEnd(wide)}  ${r.file.padEnd(12)} cards ${String(r.texts).padStart(3)}%  settings ${String(r.editor).padStart(3)}%${r.same ? `  ${r.same} texts the same as in English` : ''}`);
+  for (const r of table) console.log(`${r.language.padEnd(wide)}  ${r.file.padEnd(12)} names ${String(r.cards).padStart(3)}%  cards ${String(r.texts).padStart(3)}%  settings ${String(r.editor).padStart(3)}%${r.same ? `  ${r.same} texts the same as in English` : ''}`);
   for (const n of order) console.log(word(n));
   if (process.env.GITHUB_ACTIONS) for (const n of order) console.log(`::${n.stop ? 'error' : 'warning'} file=translations/${n.file},line=${n.line},title=Translation::${n.say.replace(/%/g, '%25')}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const plain = (s) => String(s).replace(/[&<>|`]/g, (c) => `&#${c.charCodeAt(0)};`);
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
-      '## Translations', '', '| Language | File | On the cards | In the settings | Same as in English |', '| --- | --- | --- | --- | --- |', ...table.map((r) => `| ${plain(r.language)} | ${r.file} | ${r.texts}% | ${r.editor}% | ${r.file === 'en.json' ? '' : r.same} |`), '',
+      '## Translations', '', '| Language | File | In the card picker | On the cards | In the settings | Same as in English |', '| --- | --- | --- | --- | --- | --- |', ...table.map((r) => `| ${plain(r.language)} | ${r.file} | ${r.cards}% | ${r.texts}% | ${r.editor}% | ${r.file === 'en.json' ? '' : r.same} |`), '',
       ...(order.length ? [stop ? '### Please fix' : '### Please have a look', '', ...order.map((n) => `- **${plain(n.file)}, line ${n.line}:** ${plain(n.say)}`), ''] : ['Everything fits.', '']),
       ...table.filter((r) => r.missing.length).flatMap((r) => [`<details><summary>${plain(r.language)}: ${r.missing.length} texts still show in English</summary>`, '', ...r.missing.map(([k, v]) => `- \`${k}\`: ${plain(v)}`), '', '</details>', '']),
     ].join('\n'));

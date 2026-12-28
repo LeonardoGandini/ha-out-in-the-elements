@@ -65,7 +65,7 @@ function sunAt(ms, lat, lon) {
   const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(e) * Math.sin(l)), h = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * RAD - ra, f = lat * RAD;
   return { height: Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(h)) / RAD, azimuth: (((Math.atan2(-Math.sin(h), Math.tan(dec) * Math.cos(f) - Math.sin(f) * Math.cos(h)) / RAD) % 360) + 360) % 360 };
 }
-/* Sky colors by the height of the sun, the same as on the solar card: height, top, horizon */
+/* Sky colors by the height of the sun, the same as on the sun card: height, top, horizon */
 const SKY = [[-18, "#070b1f", "#18214a"], [-10, "#121a42", "#3f4079"], [-4, "#2a3265", "#c0705a"], [0, "#374a80", "#f0a067"], [6, "#38639d", "#f4cd9c"], [15, "#2667a8", "#a6d2f1"], [90, "#1f5fa3", "#93ccf5"]];
 const skyAt = (height) => [1, 2].map((i) => scale(SKY.map((s) => [s[0], s[i]]), height));
 const groundOf = (top) => mix(top, "#060d1a", 0.52);
@@ -555,11 +555,10 @@ function register(Card, lib) {
     const s = hass.states[id], found = discover(hass, S.sensors, id), offer = Object.entries(S.sensors).filter(([, w]) => w.main || w.offer).map(([k]) => found[k]);
     return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...found } } : null;
   };
-  Card.lib = { VERSION: S.version, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
+  Card.lib = { VERSION: S.version, CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
   customElements.define(S.tag, Card);
   customElements.define(`${S.tag}-editor`, editorOf(Card));
-  window.customCards = window.customCards || [];
-  window.customCards.push({ type: S.tag, name: S.name, preview: true, description: S.description, documentationURL: `https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/${S.tag.slice(7, -5)}/README.md`, getEntitySuggestion: suggestion });
-  console.info(`%c ${S.name} %c ${S.version} `, `background:${S.badge};color:#0a1626`, "background:#0a1626;color:#fff");
+  addToPicker(S.card, { type: S.tag, documentationURL: `https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/${S.tag.slice(7, -5)}/README.md`, getEntitySuggestion: suggestion });
+  console.info(`%c ${S.card.en.title} %c ${S.version} `, `background:${S.badge};color:#0a1626`, "background:#0a1626;color:#fff");
 }

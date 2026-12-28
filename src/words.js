@@ -18,13 +18,23 @@ const languageOf = (() => {
 /* How dates and hours are written: English (GB) keeps its own way, unless the card speaks another language */
 const localeOf = (hass, lang) => { const l = (hass.locale || {}).language || hass.language || ""; return l.split("-")[0] === lang.split("-")[0] && languageOf(l) === lang ? l : lang; };
 
-/* The texts of a card and the words of its settings, in every language. All settings share the words under `all`. */
+/* The texts of a card, the words of its settings (all settings share the words under `all`), and its name with one line about it, in every language */
+const FAMILY = "Elements";
 function wordsOf(card) {
-  const { texts, editor } = WORDS.en, TEXTS = {}, EDITOR = {}, fill = (en, own = {}) => Object.fromEntries(Object.entries(en).map(([k, v]) => [k, own[k] || v]));
+  const { texts, editor, cards = {} } = WORDS.en, TEXTS = {}, EDITOR = {}, CARD = {}, fill = (en, own = {}) => Object.fromEntries(Object.entries(en).map(([k, v]) => [k, own[k] || v]));
   for (const code of LANGUAGES.slice(1)) {
-    const own = { texts: {}, editor: {}, ...WORDS[code] };
+    const own = { texts: {}, editor: {}, cards: {}, ...WORDS[code] };
     TEXTS[code] = fill(texts[card], own.texts[card]);
     EDITOR[code] = { ...fill(editor.all, own.editor.all), ...fill(editor[card], own.editor[card]) };
+    CARD[code] = fill(cards[card] || {}, own.cards[card]);
+    CARD[code].title = `${FAMILY} - ${CARD[code].name}`;
   }
-  return { TEXTS, EDITOR };
+  return { TEXTS, EDITOR, CARD };
+}
+
+/* A card in the card picker. Home Assistant tells its language only when the page is ready, so the name waits until somebody asks for it. */
+function addToPicker(CARD, entry) {
+  const own = () => { const ha = document.querySelector && document.querySelector("home-assistant"), { locale, language } = (ha && ha.hass) || {}; return CARD[languageOf((locale && locale.language) || language || (document.documentElement || {}).lang)]; };
+  window.customCards = window.customCards || [];
+  window.customCards.push({ ...entry, preview: true, get name() { return own().title; }, get description() { return own().line; } });
 }

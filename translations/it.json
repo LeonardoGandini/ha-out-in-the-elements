@@ -1,5 +1,35 @@
 {
   "language": "Italiano",
+  "cards": {
+    "solar": {
+      "name": "Sole",
+      "line": "Il sole sul suo percorso, quanta luce c'è rispetto a un cielo sereno, e quando serve la crema solare."
+    },
+    "lunar": {
+      "name": "Luna",
+      "line": "La luna di stanotte sopra casa tua, con un avviso prima di eclissi, meteore e superlune."
+    },
+    "temperature": {
+      "name": "Temperatura",
+      "line": "Fa più caldo di ieri? E quanti gradi senti davvero, là fuori? Dà il meglio con un globo nero."
+    },
+    "wind": {
+      "name": "Vento",
+      "line": "Il vento mentre soffia, una rosa dei venti con la sua storia, e un avviso prima che voli via tutto."
+    },
+    "rain": {
+      "name": "Pioggia",
+      "line": "La tua pioggia come acqua che si muove: ogni goccia fa un'onda, ogni totale aggiunge uno strato."
+    },
+    "lightning": {
+      "name": "Fulmini",
+      "line": "Il temporale intorno a casa, fulmine per fulmine, e se sta arrivando o se ne va."
+    },
+    "plant": {
+      "name": "Piante",
+      "line": "Guarda chi ha sete: l'umidità del terreno come piante che stanno su, oppure no."
+    }
+  },
   "texts": {
     "solar": {
       "sky_clear": "Cielo sereno",

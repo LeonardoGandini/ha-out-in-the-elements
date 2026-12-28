@@ -21,8 +21,8 @@
 
 | | Card | What you see |
 | --- | --- | --- |
-| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/solar/icon.png" width="48" alt=""> | [**Solar**](docs/solar/README.md) | The sun on its path, how today's light compares with a clear sky, and when you need sunscreen. |
-| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/lunar/icon.png" width="48" alt=""> | [**Lunar**](docs/lunar/README.md) | The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/solar/icon.png" width="48" alt=""> | [**Sun**](docs/solar/README.md) | The sun on its path, how today's light compares with a clear sky, and when you need sunscreen. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/lunar/icon.png" width="48" alt=""> | [**Moon**](docs/lunar/README.md) | The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons. |
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/temperature/icon.png" width="48" alt=""> | [**Temperature**](docs/temperature/README.md) | Is it warmer than yesterday? And what does it really feel like out there? Best with a black globe. |
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/wind/icon.png" width="48" alt=""> | [**Wind**](docs/wind/README.md) | The wind as it blows, a wind rose with where it came from, and a warning before things fly away. |
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/rain/icon.png" width="48" alt=""> | [**Rain**](docs/rain/README.md) | Your rain as moving water: every drop makes a wave, every total adds a layer. |
@@ -37,7 +37,7 @@ Each card has its own page with more pictures. Choose looks, values, colors and 
 
 1. Click the button and install the cards. Home Assistant may ask you to connect your GitHub account first.
 2. Reload your browser.
-3. Add any of the cards to a dashboard. They try to find your sensors for you.
+3. Add a card to a dashboard and search for **Elements**: there is Elements - Sun, Elements - Wind and so on. They try to find your sensors for you.
 
 If the button doesn't work, go to **Settings > Marketplace > Add from link** and paste this page's address. Before Home Assistant 2026.11 the Marketplace was called HACS: there, open the three-dot menu, choose **Custom repositories** and add the address as type **Dashboard**.
 

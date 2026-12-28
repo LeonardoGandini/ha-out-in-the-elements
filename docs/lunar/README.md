@@ -1,6 +1,6 @@
-<img src="icon.png" width="96" alt="Lunar card icon">
+<img src="icon.png" width="96" alt="Icon of Elements - Moon">
 
-# Lunar card
+# Elements - Moon
 
 **See the moon, not just its phase.** A Home Assistant card that shows tonight's sky and tells you when something rare is on its way.
 

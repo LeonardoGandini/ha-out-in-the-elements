@@ -1,5 +1,5 @@
 /*
- * mAI HA Lightning Card
+ * Elements - Lightning
  * The storm around your home, drawn from two numbers: strikes and distance. For Home Assistant.
  * No dependencies, no build step: this file is the source.
  *
@@ -13,7 +13,7 @@
   /* ------------------------------------------------------------------ */
   /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const { TEXTS, EDITOR } = wordsOf("lightning");
+  const { TEXTS, EDITOR, CARD } = wordsOf("lightning");
 
   const TEXT_GROUPS = {
     storm: ["storm_close", "storm_coming", "storm_leaving", "storm_area", "storm_over", "quiet", "offline", "detail_count", "detail_thunder", "detail_far", "detail_last_today", "detail_last", "detail_none",
@@ -1037,18 +1037,16 @@
     return { config: { type: `custom:${TAG}`, ...found } };
   }
 
-  MaiHaLightningCard.lib = { VERSION, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ENTITIES, DEFAULTS, LOOKS, toKm, rise, toStrikes, drift, read, titleOf, thunder, stormBar, closestOf, findSensors, marksOf, slotsOf, sunHeight, lightOf, dayStart, dayNumber, parts, flicker, softly, afterglow, editorSchema, tidy, suggestion };
+  MaiHaLightningCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ENTITIES, DEFAULTS, LOOKS, toKm, rise, toStrikes, drift, read, titleOf, thunder, stormBar, closestOf, findSensors, marksOf, slotsOf, sunHeight, lightOf, dayStart, dayNumber, parts, flicker, softly, afterglow, editorSchema, tidy, suggestion };
 
   if (!customElements.get(TAG)) {
     customElements.define(TAG, MaiHaLightningCard);
     customElements.define(`${TAG}-editor`, MaiHaLightningCardEditor);
-    window.customCards = window.customCards || [];
-    window.customCards.push({
-      type: TAG, name: "mAI HA Lightning Card", preview: true,
-      description: "The storm around your home, strike by strike, and whether it's coming or leaving.",
+    addToPicker(CARD, {
+      type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/lightning/README.md",
       getEntitySuggestion: suggestion,
     });
-    console.info(`%c mAI HA Lightning Card %c ${VERSION} `, "background:#ffc24d;color:#1c1230", "background:#1c1230;color:#fff");
+    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#ffc24d;color:#1c1230", "background:#1c1230;color:#fff");
   }
 }

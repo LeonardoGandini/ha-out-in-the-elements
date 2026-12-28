@@ -1,10 +1,10 @@
 /*
- * mAI HA Wind Card
+ * Elements - Wind
  * The wind as it blows now, a wind rose with where it came from, the speed hour by hour,
  * and one small line about the pressure: when it drops, more wind is on its way.
  */
 {
-  const { TEXTS, EDITOR } = wordsOf("wind");
+  const { TEXTS, EDITOR, CARD } = wordsOf("wind");
   const FORCES = [...Array(13).keys()].map((i) => `force_${i}`), POINTS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"], FIELDS = ["speed", "gust", "max", "average", "direction", "main", "force", "name"];
   /* The names of the Mediterranean wind rose, the same in every language */
   const NAMES = ["Tramontana", "Grecale", "Levante", "Scirocco", "Ostro", "Libeccio", "Ponente", "Maestrale"];
@@ -285,7 +285,7 @@
   }
 
   MaiHaWindCard.spec = {
-    tag: "mai-ha-wind-card", name: "mAI HA Wind Card", version: "0.1.0", badge: "#bfe6f5", description: "The wind as it blows, a wind rose with where it came from, and a warning before things fly away.",
+    tag: "mai-ha-wind-card", card: CARD, version: "0.1.0", badge: "#bfe6f5",
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
     form: (p, c, ready) => [
       p.group("_sensors", "mdi:weather-windy", ["wind_entity", "gust_entity", "direction_entity", "max_entity", "pressure_entity"].map(p.sensor), !ready),

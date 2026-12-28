@@ -1,5 +1,5 @@
 /*
- * mAI HA Lunar Card
+ * Elements - Moon
  * Moon horizon, month of moons and rare sky events for Home Assistant,
  * calculated from the Home Assistant location.
  * No dependencies, no build step: this file is the source.
@@ -13,7 +13,7 @@
   /* ------------------------------------------------------------------ */
   /* Texts, from translations/. Every one can be overridden in the config */
   /* ------------------------------------------------------------------ */
-  const { TEXTS, EDITOR } = wordsOf("lunar");
+  const { TEXTS, EDITOR, CARD } = wordsOf("lunar");
 
   const keys = (test) => Object.keys(TEXTS.en).filter((k) => test.test(k));
   const TEXT_GROUPS = {
@@ -2024,20 +2024,18 @@
   }
 
   MaiHaLunarCard.lib = {
-    suggestion, VERSION, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, MODES, FIELDS, DEFAULTS, EVENTS, COLORS, ICONS, WIKI, wikiPage, SCENES, moonGeo, sunGeo, planetGeo, centuries, moon, moonEl, sunEl, moonPhase, phases, night, darkSky, moonTimes,
+    suggestion, VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, MODES, FIELDS, DEFAULTS, EVENTS, COLORS, ICONS, WIKI, wikiPage, SCENES, moonGeo, sunGeo, planetGeo, centuries, moon, moonEl, sunEl, moonPhase, phases, night, darkSky, moonTimes,
     lunarEclipse, solarEclipse, bite, cover, findEvents, phaseOf, pickEvent, nextPass, kpNeeded, clearSky, wallTime, dayNumber, parts, inkOn, editorSchema, tidy,
   };
 
   if (!customElements.get(TAG)) {
     customElements.define(TAG, MaiHaLunarCard);
     customElements.define(`${TAG}-editor`, MaiHaLunarCardEditor);
-    window.customCards = window.customCards || [];
-    window.customCards.push({
-      type: TAG, name: "mAI HA Lunar Card", preview: true,
-      description: "The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons.",
+    addToPicker(CARD, {
+      type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/lunar/README.md",
       getEntitySuggestion: suggestion,
     });
-    console.info(`%c mAI HA Lunar Card %c ${VERSION} `, "background:#f3e4ba;color:#14162b", "background:#14162b;color:#fff");
+    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#f3e4ba;color:#14162b", "background:#14162b;color:#fff");
   }
 }
