@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.3.0, December 29, 2026
 
 - **New, Forecast:** the next days from the weather service in your Home Assistant, such as Open-Meteo or Pirate Weather. Tap a day to see its hours. The card can also be about one thing only: wind, rain, sun, clear nights, storms, or frost for your plants.
 - **Every card looks ahead:** a new last line tells you what comes next, such as "Rain on Sunday". Tap it, and the card turns around to the next days.

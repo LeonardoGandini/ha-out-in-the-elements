@@ -1,11 +1,11 @@
-/*! Out in the Elements 0.2.0. Weather, sky and garden cards for Home Assistant. Testing project, human recipe cooked with AI. Built with Claudio :) MIT license. */
+/*! Out in the Elements 0.3.0. Weather, sky and garden cards for Home Assistant. Testing project, human recipe cooked with AI. Built with Claudio :) MIT license. */
 
 (() => {
 "use strict";
 
 const WORDS = {
-"en": {"language":"English","cards":{"solar":{"name":"Sun","line":"The sun on its path, how today's light compares with a clear sky, and when you need sunscreen."},"lunar":{"name":"Moon","line":"The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons."},"temperature":{"name":"Temperature","line":"Is it warmer than yesterday? And what does it really feel like out there? Best with a black globe."},"wind":{"name":"Wind","line":"The wind as it blows, a wind rose with where it came from, and a warning before things fly away."},"rain":{"name":"Rain","line":"Your rain as moving water: every drop makes a wave, every total adds a layer."},"lightning":{"name":"Lightning","line":"The storm around your home, strike by strike, and whether it's coming or leaving."},"plant":{"name":"Plants","line":"See who is thirsty: soil moisture as plants that stand up, or don't."}},"texts":{"solar":{"sky_clear":"Clear sky","sky_light_cloud":"Light cloud","sky_cloudy":"Cloudy","sky_overcast":"Heavy overcast","sky_low_sun":"Low sun","sky_twilight":"Twilight","sky_night":"Sun is down","sky_unknown":"Daylight","detail_day":"{clarity}% of the sun you could have now","detail_low_sun":"Only {elevation}° above the horizon","detail_night":"Sunrise at {sunrise}","detail_unknown":"Sunset at {sunset}","chart_max":"Clear-sky max","chart_measured":"{radiation} W/m² measured","chart_possible":"{possible} possible","horizon_now":"{radiation} W/m²","horizon_max":"of {possible} possible","field_sunrise":"Sunrise","field_sunset":"Sunset","field_dawn":"Dawn","field_noon":"Solar noon","field_dusk":"Dusk","field_daylight":"Daylight","field_azimuth":"Sun direction","field_elevation":"Sun height","field_moonrise":"Moonrise","field_moonset":"Moonset","field_moon_phase":"Moon","points":"N,NE,E,SE,S,SW,W,NW","moon_new":"New moon","moon_waxing_crescent":"Waxing crescent","moon_first_quarter":"First quarter","moon_waxing_gibbous":"Waxing gibbous","moon_full":"Full moon","moon_waning_gibbous":"Waning gibbous","moon_last_quarter":"Last quarter","moon_waning_crescent":"Waning crescent","light_label":"Light","light_value":"{lux} lx, {light_state}","light_dark":"dark","light_twilight":"twilight","light_dull":"dull daylight","light_bright":"bright daylight","light_direct":"direct sun","mark_dusk":"Dusk","mark_office":"Office","mark_overcast":"Overcast","mark_sun":"Full sun","uv_label":"UV","uv_low":"Low","uv_moderate":"Moderate","uv_high":"High","uv_very_high":"Very high","uv_extreme":"Extreme","uv_low_msg":"No protection needed","uv_moderate_msg":"Protection needed: hat and SPF 30","uv_high_msg":"Protection needed: find shade around midday","uv_very_high_msg":"Extra protection: avoid the midday sun","uv_extreme_msg":"Extra protection: stay out of the sun","uv_alert_title":"UV {uv}, {uv_level}","uv_low_alert":"No protection needed","uv_moderate_alert":"Hat and SPF 30","uv_high_alert":"Find shade at midday","uv_very_high_alert":"Avoid the midday sun","uv_extreme_alert":"Stay out of the sun","no_sensor":"Choose at least one sensor in the card settings"},"lunar":{"moon_new":"New moon","moon_waxing_crescent":"Waxing crescent","moon_first_quarter":"First quarter","moon_waxing_gibbous":"Waxing gibbous","moon_full":"Full moon","moon_waning_gibbous":"Waning gibbous","moon_last_quarter":"Last quarter","moon_waning_crescent":"Waning crescent","detail_up":"Up until {moonset}","detail_down":"Rises at {moonrise}","detail_always_up":"Up all day","detail_always_down":"Below the horizon all day","lit":"lit","field_moonrise":"Moonrise","field_moonset":"Moonset","field_dark":"Dark sky","field_highest":"Highest","field_elevation":"Moon height","field_azimuth":"Moon direction","field_distance":"Distance","field_age":"Moon age","field_new":"New moon","field_full":"Full moon","field_sunset":"Sunset","field_sunrise":"Sunrise","field_clouds":"Clouds","dark_none":"None","age_days":"{days} days","month_tonight":"Tonight","month_new":"New moon {date}","month_full":"Full moon {date}","month_back":"Back","month_forward":"Forward","bar_days":"{in}, {date}","bar_today":"Today at {start}","bar_evening":"Tonight at {start}","bar_tonight":"Tonight at {start}","bar_all_day":"Today, {time}","bar_soon":"In {minutes} min","bar_now":"Now, until {end}","bar_preview":"Preview","wiki_link":"Wikipedia: {page}","cloud_note":"Clouds {clouds}%, may be hidden","ev_lunar_total":"Total lunar eclipse","ev_lunar_partial":"Partial lunar eclipse","ev_solar":"Solar eclipse","ev_super":"Supermoon","ev_blue":"Blue moon","ev_black":"Black moon","ev_harvest":"Harvest moon","ev_shine":"Earthshine","ev_meteor":"{shower}","ev_pair":"{planet1} and {planet2}","ev_occ":"Moon covers {planet}","ev_aurora":"Northern lights","ev_aurora_south":"Southern lights","ev_iss":"Space station","ev_season_spring":"Spring equinox","ev_season_summer":"Summer solstice","ev_season_autumn":"Autumn equinox","ev_season_winter":"Winter solstice","lunar_blood":"Blood moon","lunar_before":"Starts at {start}","lunar_in":"Shadow moving in","lunar_total":"Total until {total_end}","lunar_out":"Shadow leaving","lunar_after":"Over at {end}","solar_before":"Starts at {start}","solar_during":"{covered}% of the sun covered","solar_after":"Over at {end}","super_a":"{percent}% wider than the smallest","super_b":"Rises at {moonrise}","blue_a":"Second full moon of the month","blue_b":"Rises at {moonrise}","black_a1":"The moon on its way around","black_a2":"The lit side faces away from us","black_b":"Dark from {start} to {end}","harvest_a":"{day}: rises at {rise}","harvest_b":"Rises at {moonrise}","shine_a":"Light from Earth on the dark side","shine_evening":"Look {direction} after sunset","shine_morning":"Look {direction} before sunrise","meteor_a":"Best from {start} to {end}","meteor_b":"Up to {rate} an hour, moon {moon_lit}% lit","pair_a":"{separation}° apart","pair_evening":"Look {direction} from {start}","pair_morning":"Look {direction} until {end}","occ_before":"Disappears at {start}","occ_hidden":"Hidden for {minutes} minutes","occ_after":"Back at {end}","aurora_a":"Activity {level}, needed here {needed}","aurora_b":"Look {direction}, away from city lights","iss_a":"{minutes} minutes, up to {height}° high","iss_ground":"Moving from {from} to {to}","iss_orbit":"About 420 km up, at 27,600 km/h","season_a":"Path of the sun over {name}","season_equal":"Day and night are almost equal","season_longest":"The longest day of the year","season_shortest":"The shortest day of the year","label_sun":"Sun","label_earth":"Earth","label_moon":"Moon","label_sunset":"Sunset","label_needed":"Needed here","label_dashed":"Dashed circle:","label_moon_size":"full moon size","label_highest":"{height}° at its highest","label_rises":"Rises","label_top":"Highest","label_fades":"Fades","planet_venus":"Venus","planet_mars":"Mars","planet_jupiter":"Jupiter","planet_saturn":"Saturn","shower_quadrantids":"Quadrantids","shower_lyrids":"Lyrids","shower_eta_aquariids":"Eta Aquariids","shower_perseids":"Perseids","shower_orionids":"Orionids","shower_leonids":"Leonids","shower_geminids":"Geminids","dir_n":"north","dir_ne":"northeast","dir_e":"east","dir_se":"southeast","dir_s":"south","dir_sw":"southwest","dir_w":"west","dir_nw":"northwest","points":"N,NE,E,SE,S,SW,W,NW"},"temperature":{"much_warmer":"Much warmer today","warmer":"Warmer today","same":"Like yesterday","colder":"Colder today","much_colder":"Much colder today","damper":"More humid today","drier":"Drier today","level_freezing":"Freezing","level_cold":"Cold","level_chilly":"Chilly","level_mild":"Mild","level_warm":"Warm","level_hot":"Hot","detail_more":"{diff} more than yesterday at this time","detail_less":"{diff} less than yesterday at this time","detail_same":"The same as yesterday at this time","detail_none":"No values from yesterday yet","note_air":"air","note_humidity":"humidity {humidity}","note_max":"max {max}","feels_like":"Feels like","feels_deadly_cold":"Dangerous cold","feels_very_cold":"Very cold","feels_cold":"Cold","feels_chilly":"Chilly","feels_cool":"Cool","feels_good":"Comfortable","feels_warm":"Warm","feels_hot":"Hot","feels_very_hot":"Very hot","feels_deadly_hot":"Dangerous heat","sun_adds":"the sun adds {n}","sky_takes":"the clear sky takes {n}","wind_takes":"the wind takes {n}","damp_adds":"humidity adds {n}","dry_takes":"dry air takes {n}","why_none":"About the same as the air","why_colder":"{n} colder than the air","why_warmer":"{n} warmer than the air","why_station":"As your station works it out","step_air":"Air","step_sun":"Sun","step_sky":"Night sky","step_humidity":"Humidity","step_wind":"Wind","day_0":"Today","day_1":"Yesterday","day_2":"{weekday}","last_0":"Last 24 h","last_1":"24 h before","last_2":"48 h before","humidity":"Humidity {humidity}","dew":"dew point {dew}","field_min":"Lowest today","field_max":"Highest today","field_average":"Average today","field_dew":"Dew point","field_humidity":"Humidity","field_yesterday":"Yesterday now","field_before":"{weekday} now","field_shade":"Feels, in the shade","field_sun":"Feels, in the sun","field_feels_max":"Felt at most","field_feels_min":"Felt at least","field_globe":"Black globe","field_wbgt":"WBGT","field_radiant":"Radiant heat","field_station":"Station says","field_wind":"Wind","now":"Now","alert_title":"Heat stress","alert_msg":"Drink, slow down. {shade} in the shade.","alert_title_cold":"Bitter cold","alert_msg_cold":"Cover your hands and face.","alert_title_frost":"Frost risk","alert_msg_frost":"{temperature} now. Cover the plants.","no_sensor":"Choose a temperature sensor in the card settings."},"wind":{"force_0":"Calm","force_1":"Light air","force_2":"Light breeze","force_3":"Gentle breeze","force_4":"Moderate breeze","force_5":"Fresh breeze","force_6":"Strong breeze","force_7":"Near gale","force_8":"Gale","force_9":"Strong gale","force_10":"Storm","force_11":"Violent storm","force_12":"Hurricane","detail":"From the {from}","detail_up":"From the {from}, picking up","detail_down":"From the {from}, easing","detail_calm":"Lately mostly from the {main}","detail_none":"No direction right now","gusts":"gusts {gust}","n":"north","ne":"northeast","e":"east","se":"southeast","s":"south","sw":"southwest","w":"west","nw":"northwest","field_speed":"Wind","field_gust":"Gusts","field_max":"Max today","field_average":"Average, {time}","field_direction":"Direction","field_main":"Mostly from","field_force":"Beaufort","field_name":"Wind name","letters":"N E S W","now":"Now","pressure":"Pressure","soon":"Usually means","soon_storm":"A storm","soon_more":"More wind","soon_less":"Calmer weather","soon_same":"No change","alert_title":"Strong gusts","alert_msg":"{gust} now. Secure what can fly away.","alert_title_storm":"Storm gusts","alert_msg_storm":"{gust} now. Stay away from trees.","alert_title_drop":"Wind on its way","alert_msg_drop":"Pressure fell {change} in 3 hours.","no_sensor":"Choose a wind speed sensor in the card settings."},"rain":{"rain_drizzle":"Drizzle","rain_light":"Light rain","rain_moderate":"Moderate rain","rain_heavy":"Heavy rain","rain_very_heavy":"Very heavy rain","rain_burst":"Cloudburst","rain_stopped":"Rain stopped","dry_for":"Dry for {time}","dry_unknown":"No rain","detail_since":"Raining since {start}","detail_today":"{today} so far today","detail_hour":"{hour} over the last hour","detail_stopped":"At {end}, after {event}","detail_last":"Last rain on {date}, {end}","detail_last_today":"Last rain at {end}","detail_last_day":"Last rain on {date}","detail_none":"Nothing measured lately","now_peak":"peak {peak} at {peak_time}","now_today":"today","field_rate":"Intensity","field_hour":"Last hour","field_today":"Today","field_h24":"24 hours","field_event":"This event","field_last_event":"Last event","field_week":"This week","field_month":"{month}","field_year":"{year}","field_total":"Total","field_peak":"Peak","short_days":"{days} d {hours} h","short_hours":"{hours} h","days_title":"Last 30 days","days_wet":"rain on {days} days","axis_now":"Now","axis_today":"Today","alert_title":"{rate}, {level}","alert_heavy":"intense","alert_heavy_msg":"Roads may be slippery","alert_very_heavy":"very intense","alert_very_heavy_msg":"Water on the roads","alert_burst":"extreme","alert_burst_msg":"Risk of flooding","no_sensor":"Choose the rain rate or the daily rain sensor in the card settings"},"lightning":{"storm_close":"Storm very close","storm_coming":"Storm coming closer","storm_leaving":"Storm moving away","storm_area":"Storm in the area","storm_over":"Storm over","quiet":"No lightning","offline":"No data","detail_count":"{last30} in 30 minutes","detail_thunder":"Thunder {thunder} later","detail_far":"Thunder too far to hear","detail_last_today":"Last strike at {last}","detail_last":"Last storm {date}","detail_none":"Nothing measured so far","detail_offline":"The sensor is not answering","now_ago":"{min} min ago","now_just":"just now","now_storm":"in this storm","now_today":"today","now_quiet":"without storms","strikes_one":"{n} strike","strikes_many":"{n} strikes","chart_90":"Last hour and a half","chart_hours":"Last {hours} hours","chart_days":"Storm days: {days}","drift_in":"Toward you, {speed}","drift_out":"Moving away, {speed}","period_30":"Last 30 days","period_90":"Last 3 months","period_365":"Last 12 months","axis_60":"1 hour ago","axis_30":"30 min","axis_now":"Now","axis_today":"Today","field_last30":"Last 30 min","field_today":"Strikes today","field_closest":"Closest today","field_thunder":"Thunder","field_speed":"Speed","field_arrival":"Here around","field_last":"Last strike","field_year":"{period}","field_days":"Storm days","field_peak_day":"Stormiest day","field_year_closest":"Closest","thunder_far":"Too far","alert_far":"Keep an eye on it","alert_near":"Get ready to go inside","alert_close":"Stay inside","alert_clear":"All clear","alert_arrival":"Here around {arrival}","alert_wait":"Clear in {wait} min","alert_clear_msg":"30 min without a close strike","line_quiet":"{days} since the last storm","no_sensor":"Choose the strikes sensor and the distance sensor in the card settings"},"plant":{"alert_names":"Needs water: {plants}","alert_count":"{count} plants need water","alert_dry":"Time to water","alert_urgent":"Water now","wet_names":"Too wet: {plants}","wet_count":"{count} plants are too wet","wet_message":"Let it dry","all_happy":"All happy","all_fine":"Doing fine","thirsty_one":"1 plant is thirsty","thirsty_many":"{count} plants are thirsty","thirsty_all":"All thirsty","soaked_one":"1 plant is too wet","soaked_many":"{count} plants are too wet","detail_many":"Driest: {driest}, {value}","detail_wet":"Wettest: {wettest}, {value}","detail_one":"Soil moisture {value}","detail_none":"No values from the sensors","state_withered":"Almost gone","state_wilting":"Thirsty","state_okay":"Doing fine","state_good":"Happy","state_thriving":"Thriving","state_soaked":"Too wet","state_unknown":"No answer","watered_on":"Watered {when}","watered_now":"Just now","watered_unknown":"No date yet","no_plants":"Add your first plant in the card settings"}},"editor":{"all":{"name":"Title (empty = no title)","show_header":"Show title and time","language":"Language","units":"Units","auto":"Same as Home Assistant","look":"Look","layout":"Layout","fields":"Values","motion":"Motion","full":"Full","calm":"Calm, for wall tablets","still":"None","plain":"Theme colors","alert":"Show a warning bar on top","alert_color":"Bar color","level":"Follow the level","red":"Always red","_sensors":"Sensors","_look":"Look","_show":"What to show","_alert":"Warning bar","_default":"Default","latitude":"Latitude","longitude":"Longitude","time_zone":"Time zone","_loc":"Location (empty = Home Assistant location)","horizon":"Horizon","wind_entity":"Wind speed","lines":"Lines","stripes":"Stripes","_t_values":"Names of the values","_t_alert":"Warning texts"},"solar":{"radiation_entity":"Solar radiation sensor (W/m²)","lux_entity":"Lux sensor","uv_entity":"UV index sensor","chart":"Main chart","light_style":"Light style","uv_style":"UV style","light_hide_below":"Hide light below (lx)","uv_hide_below":"Hide UV below","accent_color":"Accent color","_sky":"Sky and chart texts","_light":"Light texts","_uv":"UV texts and messages","clarity":"Measured vs. clear sky","arc":"Sun arc","none":"Hidden","segment_colors":"Segment colors","zones":"One color per zone","accent":"Shades of the accent color","bar":"Bar","segments":"Segments","sky":"Sky strip","rays":"Sun rays","uv_alert":"Show a warning bar on top","uv_alert_from":"Show it from UV index","uv_alert_color":"Bar color","uv_alert_pulse":"Pulse the warning icon","uv_alert_hide_row":"Hide the UV row while the bar is on","level":"Follow the UV level","_al":"UV alert","_alert":"UV alert texts","text":"Text only","pill":"Number and message","scale":"Color scale","horizon_style":"Horizon look","horizon_fields":"Values under the horizon","moon":"Show the moon","scene":"Sky colors","plain":"Plain, theme colors","_hor":"Horizon","_horizon":"Horizon and moon texts"},"lunar":{"_moon":"Moon and month","horizon":"Show the moon horizon","month":"Show the moon phases","month_style":"Moon phases style","strip":"Style 1: whole month","week":"Style 2: big moons, a week at a time","phases":"Style 3: main phases only","fields":"Values under the horizon","_ev":"Sky events","event_bar":"Countdown bar on top","wiki":"Wikipedia link at the bottom","event_days":"Announce events this many days before","diagram_days":"Open the diagram this many days before","event_view":"Where the event scene goes","replace":"In place of the horizon","stack":"Above the horizon","event_color":"Bar color","event":"Each event has its own","calm":"Calm: full for 20 seconds, then slow","still":"Still","preview_event":"Preview an event (turn off when done)","none":"Off","_pick":"What to show for each event","both":"Both: diagram, then effect","diagram":"Diagram only","effect":"Effect only","off":"Never","lunar":"Lunar eclipse","solar":"Solar eclipse","super":"Supermoon","blue":"Blue moon","black":"Black moon","harvest":"Harvest moon","shine":"Earthshine","meteor":"Meteor showers","pair":"Planets close together","occ":"Moon covers a planet","aurora":"Northern lights","iss":"Space station","season":"Equinox and solstice","field_icons":"Icons next to the values","_icons":"Icons","_live":"Live data (optional)","weather_entity":"Weather, for the clouds","clouds":"Draw clouds from the forecast","iss_entity":"Space station passes sensor","aurora_entity":"Northern lights sensor","aurora_from":"Northern lights from (0 = automatic)","_t_moon":"Moon and month texts","_t_events":"Event names and bar texts","_t_scenes":"Event scene texts","_t_words":"Labels, planets and directions"},"temperature":{"temp_entity":"Temperature","humidity_entity":"Humidity","globe_entity":"Black globe temperature (BGT)","feels_entity":"Feels like of your station (optional)","wbgt_entity":"WBGT (optional)","globe_size":"Size of the globe (mm)","feels":"Feels like","feels_sun":"In the sun, with the black globe","feels_shade":"In the shade","feels_station":"As my station says","feels_none":"Hidden","steps":"Show how it adds up: sun, humidity, wind","ridges":"Ridges","layout":"Chart","both":"Temperature and humidity","temperature":"Temperature only","humidity":"Humidity only","none":"No chart","window":"Compare","window_day":"Midnight to midnight","window_rolling":"The last 24 hours","units_C":"Celsius","units_F":"Fahrenheit","days":"The three days, with lowest and highest","field_before":"Two days ago now","heat_from":"Heat from (°C, perceived)","cold_from":"Cold from (°C, perceived)","frost":"Warn about frost, too","frost_from":"Frost from (°C, air)","_feels":"Feels like","_t_words":"Title texts","_t_feels":"Texts for feels like"},"wind":{"gust_entity":"Gusts","max_entity":"Strongest gust today (optional)","direction_entity":"Direction","pressure_entity":"Pressure (optional)","sky":"Sky","both":"Rose and chart","chart":"Chart only","layout_rose":"Rose only","rose":"Wind rose","petals":"Petals: how often it came from each side","trail":"Trail: how it turned, hour by hour","window":"Period","window_12":"12 hours","window_24":"24 hours","window_48":"2 days","window_168":"7 days","units_bft":"Beaufort","units_km/h":"km/h","units_m/s":"m/s","units_mph":"mph","units_kn":"Knots","field_average":"Average","alert_from":"Show it from gusts of (km/h)","drop_from":"Or when the pressure drops by (hPa in 3 hours)","_t_wind":"Wind texts"},"rain":{"mm":"Millimeters","in":"Inches","rate_entity":"Rain rate (intensity)","state_entity":"Raining now (on/off)","hourly_entity":"Last hour","daily_entity":"Today","h24_entity":"Last 24 hours","event_entity":"Rain event","weekly_entity":"Week","monthly_entity":"Month","yearly_entity":"Year","total_entity":"Total","layers":"Layers","both":"Horizon on layers","rain_style":"How the rain looks","drip":"Drips","drops":"Drops","dots":"Dots","reflection":"Wet ground that reflects","window":"Hours in the chart","rows":"Layers, from top to bottom","days":"Last 30 days","totals":"Week, month and year","alert_from":"Show it from (mm/h)","level":"Follow the intensity","_t_rain":"Rain texts","w_auto":"Follow the rain","w_3":"3 hours","w_12":"12 hours","w_24":"24 hours","w_72":"3 days","w_192":"8 days"},"lightning":{"km":"Kilometers","mi":"Miles","strikes_entity":"Number of strikes","distance_entity":"Distance of the last strike","time_entity":"Time of the last strike (optional)","soft":"Soft","flat":"Flat","line":"Line","both":"Horizon and hanging bolts","horizon":"Horizon only","bolts":"Hanging bolts only","light":"Light","sun":"Follow the sun","day":"Always day","sunset":"Always sunset","night":"Always night","quiet":"When there is no storm","card":"Whole card, with the last months","row":"One line","hidden":"Hide the card","fields":"Values during a storm","quiet_fields":"Values on quiet days","alert":"Show a bar on top","alert_from":"Show it","any":"With every storm","near":"From 20 km","close":"From 10 km","_alert":"Bar on top","_t_storm":"Storm texts","_t_alert":"Bar texts","f_year":"Strikes, last 12 months","f_year_closest":"Closest, last 12 months"},"plant":{"show_header":"Show the title and the summary","_plants":"Plants","_add":"Add a plant: choose its moisture sensor","_full":"Five plants is the maximum for one card. For more, add another card.","_up":"Move up","_down":"Move down","_remove":"Remove","entity":"Moisture sensor","plant_name":"Name","plant":"Plant or flower","place":"Where it stands","mount":"How it stands or hangs","color":"Flower or fruit color","pot_color":"Pot color","message":"Message when it is dry (empty = the message of the card)","dry_below":"Dry below (%)","thriving_above":"Thriving above (%)","too_wet_above":"Too wet above (%)","_limits":"Moisture limits","_own":"Own moisture limits","_alert":"Banner","_t_alert":"Banner texts","_t_title":"Summary texts","_t_state":"One plant alone","_t_watered":"Last watering texts","_watered":"Last watering","_auto_kind":"From the name","look":"Background","scene":"Sky, day and night","plain":"None, theme colors","ground":"Ground","g_auto":"Soil outdoors, shelf when all are in pots","g_soil":"Soil","g_shelf":"Shelf","percent":"Percentage","below":"Under the plant","above":"Over the plant","none":"Hidden","states":"How plants change","s_5":"5 states","s_3":"3 states","s_smooth":"Smoothly, with every percent","full":"Gentle breeze","alert":"Show a banner when a plant is dry","alert_message":"Your message (empty = default)","alert_color":"Banner color","level":"By urgency: yellow, then red","alert_wet":"Show a banner when a plant is too wet","alert_wet_message":"Your message when it is too wet (empty = default)","alert_wet_color":"Banner color when it is too wet","watered":"Style","watering_rise":"It counts as watering when the moisture goes up by (points)","w_both":"Days and date","w_ago":"Days","w_date":"Date","w_weekday":"Weekday and date","w_date_time":"Date and time","w_calendar":"Calendar page","w_none":"Hidden","k_leafy":"Leafy plant","k_monstera":"Monstera","k_fern":"Fern","k_snake":"Snake plant","k_herb":"Basil and herbs","k_tomato":"Tomato","k_cactus":"Cactus","k_bonsai":"Bonsai","k_tulip":"Tulip","k_daisy":"Daisy","k_sunflower":"Sunflower","k_lavender":"Lavender","k_rose":"Rose","k_orchid":"Orchid","k_pothos":"Pothos","k_ivy":"Ivy","k_pearls":"String of pearls","k_hearts":"String of hearts","k_spider":"Spider plant","k_tradescantia":"Tradescantia","k_petunia":"Petunia","k_fuchsia":"Fuchsia","k_ponytail":"Ponytail palm","k_dracaena":"Dracaena","k_weeping":"Weeping fig","k_bleeding":"Bleeding heart","p_ground":"In the ground","p_pot":"Terracotta pot","p_ceramic":"Ceramic vase","p_glass":"Glass jar","p_box":"Wooden box","p_tall":"Tall vase","m_none":"Standing","m_cords":"Hanging on cords","m_shelf":"On a wall shelf","m_stand":"On a plant stand","c_red":"Red","c_orange":"Orange","c_yellow":"Yellow","c_pink":"Pink","c_purple":"Purple","c_blue":"Blue","c_white":"White","c_terracotta":"Terracotta","c_cream":"Cream","c_indigo":"Indigo","c_sage":"Sage","c_black":"Black","c_custom":"Another color","_pick":"Pick the color"}}},
-"it": {"language":"Italiano","cards":{"solar":{"name":"Sole","line":"Il sole sul suo percorso, quanta luce c'è rispetto a un cielo sereno, e quando serve la crema solare."},"lunar":{"name":"Luna","line":"La luna di stanotte sopra casa tua, con un avviso prima di eclissi, meteore e superlune."},"temperature":{"name":"Temperatura","line":"Fa più caldo di ieri? E quanti gradi senti davvero, là fuori? Dà il meglio con un globo nero."},"wind":{"name":"Vento","line":"Il vento mentre soffia, una rosa dei venti con la sua storia, e un avviso prima che voli via tutto."},"rain":{"name":"Pioggia","line":"La tua pioggia come acqua che si muove: ogni goccia fa un'onda, ogni totale aggiunge uno strato."},"lightning":{"name":"Fulmini","line":"Il temporale intorno a casa, fulmine per fulmine, e se sta arrivando o se ne va."},"plant":{"name":"Piante","line":"Guarda chi ha sete: l'umidità del terreno come piante che stanno su, oppure no."}},"texts":{"solar":{"sky_clear":"Cielo sereno","sky_light_cloud":"Poco nuvoloso","sky_cloudy":"Nuvoloso","sky_overcast":"Molto coperto","sky_low_sun":"Sole basso","sky_twilight":"Crepuscolo","sky_night":"Sole tramontato","sky_unknown":"Giorno","detail_day":"{clarity}% del sole possibile ora","detail_low_sun":"Solo {elevation}° sopra l'orizzonte","detail_night":"Alba alle {sunrise}","detail_unknown":"Tramonto alle {sunset}","chart_max":"Max a cielo sereno","chart_measured":"{radiation} W/m² misurati","chart_possible":"{possible} possibili","horizon_now":"{radiation} W/m²","horizon_max":"su {possible} possibili","field_sunrise":"Alba","field_sunset":"Tramonto","field_dawn":"Aurora","field_noon":"Mezzodì solare","field_dusk":"Crepuscolo","field_daylight":"Ore di luce","field_azimuth":"Direzione sole","field_elevation":"Altezza sole","field_moonrise":"Sorge la luna","field_moonset":"Tramonta la luna","field_moon_phase":"Luna","points":"N,NE,E,SE,S,SO,O,NO","moon_new":"Luna nuova","moon_waxing_crescent":"Falce crescente","moon_first_quarter":"Primo quarto","moon_waxing_gibbous":"Gibbosa crescente","moon_full":"Luna piena","moon_waning_gibbous":"Gibbosa calante","moon_last_quarter":"Ultimo quarto","moon_waning_crescent":"Falce calante","light_label":"Luce","light_value":"{lux} lx, {light_state}","light_dark":"buio","light_twilight":"crepuscolo","light_dull":"luce debole","light_bright":"luce intensa","light_direct":"sole diretto","mark_dusk":"Crepuscolo","mark_office":"Ufficio","mark_overcast":"Coperto","mark_sun":"Pieno sole","uv_label":"UV","uv_low":"Basso","uv_moderate":"Moderato","uv_high":"Alto","uv_very_high":"Molto alto","uv_extreme":"Estremo","uv_low_msg":"Nessuna protezione necessaria","uv_moderate_msg":"Protezione necessaria: cappello e SPF 30","uv_high_msg":"Protezione necessaria: ombra nelle ore centrali","uv_very_high_msg":"Protezione extra: evita il sole nelle ore centrali","uv_extreme_msg":"Protezione extra: evita di esporti al sole","uv_alert_title":"UV {uv}, {uv_level}","uv_low_alert":"Nessuna protezione","uv_moderate_alert":"Cappello e SPF 30","uv_high_alert":"Ombra nelle ore centrali","uv_very_high_alert":"Evita le ore centrali","uv_extreme_alert":"Non esporti al sole","no_sensor":"Scegli almeno un sensore nelle impostazioni della card"},"lunar":{"moon_new":"Luna nuova","moon_waxing_crescent":"Falce crescente","moon_first_quarter":"Primo quarto","moon_waxing_gibbous":"Gibbosa crescente","moon_full":"Luna piena","moon_waning_gibbous":"Gibbosa calante","moon_last_quarter":"Ultimo quarto","moon_waning_crescent":"Falce calante","detail_up":"Visibile fino alle {moonset}","detail_down":"Sorge alle {moonrise}","detail_always_up":"Sopra l'orizzonte tutto il giorno","detail_always_down":"Sotto l'orizzonte tutto il giorno","lit":"illuminata","field_moonrise":"Sorge","field_moonset":"Tramonta","field_dark":"Cielo buio","field_highest":"Più alta","field_elevation":"Altezza luna","field_azimuth":"Direzione luna","field_distance":"Distanza","field_age":"Età della luna","field_new":"Luna nuova","field_full":"Luna piena","field_sunset":"Tramonto","field_sunrise":"Alba","field_clouds":"Nuvole","dark_none":"Assente","age_days":"{days} giorni","month_tonight":"Stasera","month_new":"Luna nuova {date}","month_full":"Luna piena {date}","month_back":"Indietro","month_forward":"Avanti","bar_days":"{in}, {date}","bar_today":"Oggi alle {start}","bar_evening":"Stasera alle {start}","bar_tonight":"Stanotte alle {start}","bar_all_day":"Oggi, {time}","bar_soon":"Tra {minutes} min","bar_now":"Adesso, fino alle {end}","bar_preview":"Anteprima","wiki_link":"Wikipedia: {page}","cloud_note":"Nuvole {clouds}%, forse non si vede","ev_lunar_total":"Eclissi totale di luna","ev_lunar_partial":"Eclissi parziale di luna","ev_solar":"Eclissi di sole","ev_super":"Superluna","ev_blue":"Luna blu","ev_black":"Luna nera","ev_harvest":"Luna del raccolto","ev_shine":"Luce cinerea","ev_meteor":"{shower}","ev_pair":"{planet1} e {planet2}","ev_occ":"La luna copre {planet}","ev_aurora":"Aurora boreale","ev_aurora_south":"Aurora australe","ev_iss":"Stazione spaziale","ev_season_spring":"Equinozio di primavera","ev_season_summer":"Solstizio d'estate","ev_season_autumn":"Equinozio d'autunno","ev_season_winter":"Solstizio d'inverno","lunar_blood":"Luna di sangue","lunar_before":"Inizia alle {start}","lunar_in":"L'ombra avanza","lunar_total":"Totale fino alle {total_end}","lunar_out":"L'ombra si ritira","lunar_after":"Finisce alle {end}","solar_before":"Inizia alle {start}","solar_during":"Sole coperto al {covered}%","solar_after":"Finisce alle {end}","super_a":"{percent}% più larga della più piccola","super_b":"Sorge alle {moonrise}","blue_a":"Seconda luna piena del mese","blue_b":"Sorge alle {moonrise}","black_a1":"La luna nel suo giro","black_a2":"Il lato illuminato è dall'altra parte","black_b":"Buio dalle {start} alle {end}","harvest_a":"{day}: sorge alle {rise}","harvest_b":"Sorge alle {moonrise}","shine_a":"La luce della Terra sul lato buio","shine_evening":"Guarda a {direction} dopo il tramonto","shine_morning":"Guarda a {direction} prima dell'alba","meteor_a":"Meglio dalle {start} alle {end}","meteor_b":"Fino a {rate} all'ora, luna al {moon_lit}%","pair_a":"A {separation}° di distanza","pair_evening":"Guarda a {direction} dalle {start}","pair_morning":"Guarda a {direction} fino alle {end}","occ_before":"Sparisce alle {start}","occ_hidden":"Nascosto per {minutes} minuti","occ_after":"Torna alle {end}","aurora_a":"Attività {level}, qui serve {needed}","aurora_b":"Guarda a {direction}, lontano dalle luci","iss_a":"{minutes} minuti, fino a {height}° di altezza","iss_ground":"Passa da {from} a {to}","iss_orbit":"A circa 420 km, a 27.600 km/h","season_a":"Percorso del sole su {name}","season_equal":"Giorno e notte quasi uguali","season_longest":"Il giorno più lungo dell'anno","season_shortest":"Il giorno più corto dell'anno","label_sun":"Sole","label_earth":"Terra","label_moon":"Luna","label_sunset":"Tramonto","label_needed":"Serve qui","label_dashed":"Cerchio tratteggiato:","label_moon_size":"luna piena","label_highest":"{height}° al massimo","label_rises":"Sorge","label_top":"Più alta","label_fades":"Svanisce","planet_venus":"Venere","planet_mars":"Marte","planet_jupiter":"Giove","planet_saturn":"Saturno","shower_quadrantids":"Quadrantidi","shower_lyrids":"Liridi","shower_eta_aquariids":"Eta Aquaridi","shower_perseids":"Perseidi","shower_orionids":"Orionidi","shower_leonids":"Leonidi","shower_geminids":"Geminidi","dir_n":"nord","dir_ne":"nord-est","dir_e":"est","dir_se":"sud-est","dir_s":"sud","dir_sw":"sud-ovest","dir_w":"ovest","dir_nw":"nord-ovest","points":"N,NE,E,SE,S,SO,O,NO"},"temperature":{"much_warmer":"Oggi molto più caldo","warmer":"Oggi più caldo","same":"Come ieri","colder":"Oggi più freddo","much_colder":"Oggi molto più freddo","damper":"Oggi più umido","drier":"Oggi più secco","level_freezing":"Sotto zero","level_cold":"Freddo","level_chilly":"Fresco","level_mild":"Mite","level_warm":"Caldo","level_hot":"Molto caldo","detail_more":"{diff} in più di ieri a quest'ora","detail_less":"{diff} in meno di ieri a quest'ora","detail_same":"Uguale a ieri a quest'ora","detail_none":"Ancora nessun valore di ieri","note_air":"aria","note_humidity":"umidità {humidity}","note_max":"massima {max}","feels_like":"Percepita","feels_deadly_cold":"Freddo pericoloso","feels_very_cold":"Molto freddo","feels_cold":"Freddo","feels_chilly":"Freddino","feels_cool":"Fresco","feels_good":"Piacevole","feels_warm":"Tiepido","feels_hot":"Caldo","feels_very_hot":"Molto caldo","feels_deadly_hot":"Caldo pericoloso","sun_adds":"il sole aggiunge {n}","sky_takes":"il cielo sereno toglie {n}","wind_takes":"il vento toglie {n}","damp_adds":"l'umidità aggiunge {n}","dry_takes":"l'aria secca toglie {n}","why_none":"Più o meno come l'aria","why_colder":"{n} più freddo dell'aria","why_warmer":"{n} più caldo dell'aria","why_station":"Calcolata dalla tua stazione","step_air":"Aria","step_sun":"Sole","step_sky":"Cielo notturno","step_humidity":"Umidità","step_wind":"Vento","day_0":"Oggi","day_1":"Ieri","day_2":"{weekday}","last_0":"Ultime 24 h","last_1":"24 h prima","last_2":"48 h prima","humidity":"Umidità {humidity}","dew":"punto di rugiada {dew}","field_min":"Minima oggi","field_max":"Massima oggi","field_average":"Media oggi","field_dew":"Punto di rugiada","field_humidity":"Umidità","field_yesterday":"Ieri a quest'ora","field_before":"{weekday} a quest'ora","field_shade":"Percepita all'ombra","field_sun":"Percepita al sole","field_feels_max":"Percepita massima","field_feels_min":"Percepita minima","field_globe":"Globo nero","field_wbgt":"WBGT","field_radiant":"Calore radiante","field_station":"Per la stazione","field_wind":"Vento","now":"Ora","alert_title":"Stress da caldo","alert_msg":"Bevi, rallenta. {shade} all'ombra.","alert_title_cold":"Freddo pungente","alert_msg_cold":"Copri mani e viso.","alert_title_frost":"Rischio gelo","alert_msg_frost":"{temperature} adesso. Copri le piante.","no_sensor":"Scegli un sensore di temperatura nelle impostazioni della card."},"wind":{"force_0":"Calma","force_1":"Bava di vento","force_2":"Brezza leggera","force_3":"Brezza tesa","force_4":"Vento moderato","force_5":"Vento teso","force_6":"Vento fresco","force_7":"Vento forte","force_8":"Burrasca","force_9":"Burrasca forte","force_10":"Tempesta","force_11":"Tempesta violenta","force_12":"Uragano","detail":"{name} da {from}","detail_up":"{name} da {from}, in aumento","detail_down":"{name} da {from}, in calo","detail_calm":"Ultimamente soprattutto da {main}","detail_none":"Nessuna direzione al momento","gusts":"raffiche {gust}","n":"nord","ne":"nord-est","e":"est","se":"sud-est","s":"sud","sw":"sud-ovest","w":"ovest","nw":"nord-ovest","field_speed":"Vento","field_gust":"Raffiche","field_max":"Massima oggi","field_average":"Media, {time}","field_direction":"Direzione","field_main":"Soprattutto da","field_force":"Beaufort","field_name":"Nome del vento","letters":"N E S O","now":"Ora","pressure":"Pressione","soon":"Di solito annuncia","soon_storm":"Una tempesta","soon_more":"Più vento","soon_less":"Tempo più calmo","soon_same":"Nessun cambio","alert_title":"Raffiche forti","alert_msg":"{gust} adesso. Fissa ciò che può volare.","alert_title_storm":"Raffiche di burrasca","alert_msg_storm":"{gust} adesso. Stai lontano dagli alberi.","alert_title_drop":"Vento in arrivo","alert_msg_drop":"Pressione scesa di {change} in 3 ore.","no_sensor":"Scegli un sensore di velocità del vento nelle impostazioni della card."},"rain":{"rain_drizzle":"Pioviggine","rain_light":"Pioggia debole","rain_moderate":"Pioggia moderata","rain_heavy":"Pioggia forte","rain_very_heavy":"Pioggia molto forte","rain_burst":"Nubifragio","rain_stopped":"Pioggia finita","dry_for":"Asciutto da {time}","dry_unknown":"Niente pioggia","detail_since":"Piove dalle {start}","detail_today":"{today} finora oggi","detail_hour":"{hour} nell'ultima ora","detail_stopped":"Alle {end}, dopo {event}","detail_last":"Ultima pioggia il {date}, {end}","detail_last_today":"Ultima pioggia alle {end}","detail_last_day":"Ultima pioggia il {date}","detail_none":"Nessuna misura recente","now_peak":"picco {peak} alle {peak_time}","now_today":"oggi","field_rate":"Intensità","field_hour":"Ultima ora","field_today":"Oggi","field_h24":"24 ore","field_event":"Questo evento","field_last_event":"Ultimo evento","field_week":"Settimana","field_month":"{month}","field_year":"{year}","field_total":"Totale","field_peak":"Picco","short_days":"{days} g {hours} h","short_hours":"{hours} h","days_title":"Ultimi 30 giorni","days_wet":"pioggia in {days} giorni","axis_now":"Ora","axis_today":"Oggi","alert_title":"{rate}, {level}","alert_heavy":"intensa","alert_heavy_msg":"Strade scivolose","alert_very_heavy":"molto intensa","alert_very_heavy_msg":"Acqua sulle strade","alert_burst":"estrema","alert_burst_msg":"Rischio allagamenti","no_sensor":"Scegli il sensore dell'intensità o della pioggia di oggi nelle impostazioni della card"},"lightning":{"storm_close":"Temporale vicinissimo","storm_coming":"Temporale in arrivo","storm_leaving":"Il temporale si allontana","storm_area":"Temporale in zona","storm_over":"Temporale finito","quiet":"Nessun fulmine","offline":"Nessun dato","detail_count":"{last30} in 30 minuti","detail_thunder":"Tuono dopo {thunder}","detail_far":"Tuono troppo lontano","detail_last_today":"Ultimo fulmine alle {last}","detail_last":"Ultimo temporale il {date}","detail_none":"Nessuna misura finora","detail_offline":"Il sensore non risponde","now_ago":"{min} min fa","now_just":"adesso","now_storm":"in questo temporale","now_today":"oggi","now_quiet":"senza temporali","strikes_one":"{n} fulmine","strikes_many":"{n} fulmini","chart_90":"Ultima ora e mezza","chart_hours":"Ultime {hours} ore","chart_days":"Giorni di temporale: {days}","drift_in":"Verso di te, {speed}","drift_out":"Si allontana, {speed}","period_30":"Ultimi 30 giorni","period_90":"Ultimi 3 mesi","period_365":"Ultimi 12 mesi","axis_60":"1 ora fa","axis_30":"30 min","axis_now":"Ora","axis_today":"Oggi","field_last30":"Ultimi 30 min","field_today":"Fulmini oggi","field_closest":"Più vicino oggi","field_thunder":"Tuono","field_speed":"Velocità","field_arrival":"Qui verso le","field_last":"Ultimo fulmine","field_year":"{period}","field_days":"Giorni di temporale","field_peak_day":"Giorno peggiore","field_year_closest":"Più vicino","thunder_far":"Troppo lontano","alert_far":"Tienilo d'occhio","alert_near":"Preparati a rientrare","alert_close":"Resta al chiuso","alert_clear":"Via libera","alert_arrival":"Qui verso le {arrival}","alert_wait":"Via libera tra {wait} min","alert_clear_msg":"30 min senza fulmini vicini","line_quiet":"{days} dall'ultimo temporale","no_sensor":"Scegli il sensore dei fulmini e quello della distanza nelle impostazioni della card"},"plant":{"alert_names":"Serve acqua: {plants}","alert_count":"{count} piante hanno bisogno d'acqua","alert_dry":"È ora di annaffiare","alert_urgent":"Annaffia subito","wet_names":"Troppa acqua: {plants}","wet_count":"{count} piante hanno troppa acqua","wet_message":"Lascia asciugare","all_happy":"Tutte felici","all_fine":"Tutto bene","thirsty_one":"1 pianta ha sete","thirsty_many":"{count} piante hanno sete","thirsty_all":"Hanno tutte sete","soaked_one":"1 pianta ha troppa acqua","soaked_many":"{count} piante hanno troppa acqua","detail_many":"La più asciutta: {driest}, {value}","detail_wet":"La più bagnata: {wettest}, {value}","detail_one":"Umidità del terreno {value}","detail_none":"Nessun valore dai sensori","state_withered":"Quasi secca","state_wilting":"Ha sete","state_okay":"Se la cava","state_good":"Sta bene","state_thriving":"In gran forma","state_soaked":"Troppa acqua","state_unknown":"Non risponde","watered_on":"Annaffiata {when}","watered_now":"Adesso","watered_unknown":"Nessuna data","no_plants":"Aggiungi la prima pianta nelle impostazioni della card"}},"editor":{"all":{"name":"Titolo (vuoto = nessun titolo)","show_header":"Mostra titolo e ora","language":"Lingua","units":"Unità","auto":"Come Home Assistant","look":"Aspetto","layout":"Disposizione","fields":"Valori","motion":"Movimento","full":"Completo","calm":"Calmo, per tablet a muro","still":"Nessuno","plain":"Colori del tema","alert":"Mostra una barra di avviso in alto","alert_color":"Colore della barra","level":"Segui il livello","red":"Sempre rosso","_sensors":"Sensori","_look":"Aspetto","_show":"Cosa mostrare","_alert":"Barra di avviso","_default":"Predefinito","latitude":"Latitudine","longitude":"Longitudine","time_zone":"Fuso orario","_loc":"Posizione (vuoto = posizione di Home Assistant)","horizon":"Orizzonte","wind_entity":"Velocità del vento","lines":"Linee","stripes":"Strisce","_t_values":"Nomi dei valori","_t_alert":"Testi avviso"},"solar":{"radiation_entity":"Sensore radiazione solare (W/m²)","lux_entity":"Sensore lux","uv_entity":"Sensore indice UV","chart":"Grafico principale","light_style":"Stile luce","uv_style":"Stile UV","light_hide_below":"Nascondi luce sotto (lx)","uv_hide_below":"Nascondi UV sotto","accent_color":"Colore principale","_sky":"Testi cielo e grafico","_light":"Testi luce","_uv":"Testi e messaggi UV","clarity":"Misurato e cielo sereno","arc":"Arco del sole","none":"Nascosto","segment_colors":"Colori segmenti","zones":"Un colore per zona","accent":"Sfumature del colore principale","bar":"Barra","segments":"Segmenti","sky":"Striscia cielo","rays":"Raggi di sole","uv_alert":"Mostra una barra di avviso in alto","uv_alert_from":"Mostra da indice UV","uv_alert_color":"Colore della barra","uv_alert_pulse":"Icona di avviso pulsante","uv_alert_hide_row":"Nascondi la riga UV quando c'è la barra","level":"Segui il livello UV","_al":"Avviso UV","_alert":"Testi avviso UV","text":"Solo testo","pill":"Numero e messaggio","scale":"Scala a colori","horizon_style":"Aspetto orizzonte","horizon_fields":"Valori sotto l'orizzonte","moon":"Mostra la luna","scene":"Colori del cielo","plain":"Semplice, colori del tema","_hor":"Orizzonte","_horizon":"Testi orizzonte e luna"},"lunar":{"_moon":"Luna e mese","horizon":"Mostra l'orizzonte lunare","month":"Mostra le fasi lunari","month_style":"Stile delle fasi lunari","strip":"Stile 1: tutto il mese","week":"Stile 2: lune grandi, una settimana alla volta","phases":"Stile 3: solo le fasi principali","fields":"Valori sotto l'orizzonte","_ev":"Eventi del cielo","event_bar":"Barra con il conto alla rovescia","wiki":"Link a Wikipedia in basso","event_days":"Annuncia gli eventi quanti giorni prima","diagram_days":"Apri il diagramma quanti giorni prima","event_view":"Dove va la scena dell'evento","replace":"Al posto dell'orizzonte","stack":"Sopra l'orizzonte","event_color":"Colore della barra","event":"Ogni evento ha il suo","calm":"Calmo: completo per 20 secondi, poi lento","still":"Fermo","preview_event":"Anteprima di un evento (da spegnere dopo)","none":"Spenta","_pick":"Cosa mostrare per ogni evento","both":"Entrambi: diagramma, poi effetto","diagram":"Solo diagramma","effect":"Solo effetto","off":"Mai","lunar":"Eclissi di luna","solar":"Eclissi di sole","super":"Superluna","blue":"Luna blu","black":"Luna nera","harvest":"Luna del raccolto","shine":"Luce cinerea","meteor":"Stelle cadenti","pair":"Pianeti vicini","occ":"La luna copre un pianeta","aurora":"Aurora boreale","iss":"Stazione spaziale","season":"Equinozi e solstizi","field_icons":"Icone accanto ai valori","_icons":"Icone","_live":"Dati in tempo reale (facoltativi)","weather_entity":"Meteo, per le nuvole","clouds":"Disegna le nuvole previste","iss_entity":"Sensore passaggi stazione spaziale","aurora_entity":"Sensore aurora boreale","aurora_from":"Aurora boreale da (0 = automatico)","_t_moon":"Testi luna e mese","_t_events":"Nomi degli eventi e testi della barra","_t_scenes":"Testi delle scene","_t_words":"Etichette, pianeti e direzioni"},"temperature":{"temp_entity":"Temperatura","humidity_entity":"Umidità","globe_entity":"Temperatura del globo nero (BGT)","feels_entity":"Percepita della stazione (facoltativa)","wbgt_entity":"WBGT (facoltativo)","globe_size":"Diametro del globo (mm)","feels":"Percepita","feels_sun":"Al sole, con il globo nero","feels_shade":"All'ombra","feels_station":"Come dice la stazione","feels_none":"Nascosta","steps":"Mostra come si arriva al valore: sole, umidità, vento","ridges":"Crinali","layout":"Grafico","both":"Temperatura e umidità","temperature":"Solo temperatura","humidity":"Solo umidità","none":"Nessun grafico","window":"Confronta","window_day":"Da mezzanotte a mezzanotte","window_rolling":"Le ultime 24 ore","units_C":"Celsius","units_F":"Fahrenheit","days":"I tre giorni, con minima e massima","field_before":"Due giorni fa a quest'ora","heat_from":"Caldo da (°C, percepiti)","cold_from":"Freddo da (°C, percepiti)","frost":"Avvisa anche per il gelo","frost_from":"Gelo da (°C, aria)","_feels":"Percepita","_t_words":"Testi del titolo","_t_feels":"Testi della percepita"},"wind":{"gust_entity":"Raffiche","max_entity":"Raffica più forte di oggi (facoltativa)","direction_entity":"Direzione","pressure_entity":"Pressione (facoltativa)","sky":"Cielo","both":"Rosa e grafico","chart":"Solo grafico","layout_rose":"Solo rosa","rose":"Rosa dei venti","petals":"Petali: quante volte è arrivato da ogni lato","trail":"Scia: come è girato, ora per ora","window":"Periodo","window_12":"12 ore","window_24":"24 ore","window_48":"2 giorni","window_168":"7 giorni","units_bft":"Beaufort","units_km/h":"km/h","units_m/s":"m/s","units_mph":"mph","units_kn":"Nodi","field_average":"Media","alert_from":"Mostra da raffiche di (km/h)","drop_from":"O quando la pressione scende di (hPa in 3 ore)","_t_wind":"Testi vento"},"rain":{"mm":"Millimetri","in":"Pollici","rate_entity":"Intensità della pioggia","state_entity":"Sta piovendo (on/off)","hourly_entity":"Ultima ora","daily_entity":"Oggi","h24_entity":"Ultime 24 ore","event_entity":"Evento di pioggia","weekly_entity":"Settimana","monthly_entity":"Mese","yearly_entity":"Anno","total_entity":"Totale","layers":"Strati","both":"Orizzonte sugli strati","rain_style":"Aspetto della pioggia","drip":"Colature","drops":"Gocce","dots":"Puntini","reflection":"Terreno bagnato che riflette","window":"Ore nel grafico","rows":"Strati, dall'alto in basso","days":"Ultimi 30 giorni","totals":"Settimana, mese e anno","alert_from":"Mostra da (mm/h)","level":"Segui l'intensità","_t_rain":"Testi pioggia","w_auto":"Segui la pioggia","w_3":"3 ore","w_12":"12 ore","w_24":"24 ore","w_72":"3 giorni","w_192":"8 giorni"},"lightning":{"km":"Chilometri","mi":"Miglia","strikes_entity":"Numero di fulmini","distance_entity":"Distanza dell'ultimo fulmine","time_entity":"Ora dell'ultimo fulmine (facoltativa)","soft":"Morbido","flat":"Piatto","line":"Linea","both":"Orizzonte e fulmini appesi","horizon":"Solo orizzonte","bolts":"Solo fulmini appesi","light":"Luce","sun":"Segui il sole","day":"Sempre giorno","sunset":"Sempre tramonto","night":"Sempre notte","quiet":"Quando non c'è temporale","card":"Card intera, con gli ultimi mesi","row":"Una riga","hidden":"Nascondi la card","fields":"Valori durante il temporale","quiet_fields":"Valori nei giorni tranquilli","alert":"Mostra una barra in alto","alert_from":"Mostrala","any":"A ogni temporale","near":"Da 20 km","close":"Da 10 km","_alert":"Barra in alto","_t_storm":"Testi temporale","_t_alert":"Testi barra","f_year":"Fulmini, ultimi 12 mesi","f_year_closest":"Più vicino, ultimi 12 mesi"},"plant":{"show_header":"Mostra il titolo e il riassunto","_plants":"Piante","_add":"Aggiungi una pianta: scegli il suo sensore di umidità","_full":"Cinque piante sono il massimo per una card. Per averne altre, aggiungi un'altra card.","_up":"Sposta su","_down":"Sposta giù","_remove":"Rimuovi","entity":"Sensore di umidità","plant_name":"Nome","plant":"Pianta o fiore","place":"Dove si trova","mount":"Come sta","color":"Colore di fiori o frutti","pot_color":"Colore del vaso","message":"Messaggio quando è asciutta (vuoto = messaggio della card)","dry_below":"Asciutta sotto (%)","thriving_above":"In gran forma sopra (%)","too_wet_above":"Troppa acqua sopra (%)","_limits":"Limiti di umidità","_own":"Limiti di umidità propri","_alert":"Banner","_t_alert":"Testi del banner","_t_title":"Testi del riassunto","_t_state":"Una pianta da sola","_t_watered":"Testi dell'ultima annaffiatura","_watered":"Ultima annaffiatura","_auto_kind":"Dal nome","look":"Sfondo","scene":"Cielo, giorno e notte","plain":"Nessuno, colori del tema","ground":"Terreno","g_auto":"Terra all'aperto, mensola se sono tutte in vaso","g_soil":"Terra","g_shelf":"Mensola","percent":"Percentuale","below":"Sotto la pianta","above":"Sopra la pianta","none":"Nascosta","states":"Come cambiano le piante","s_5":"5 stati","s_3":"3 stati","s_smooth":"Gradualmente, a ogni punto","full":"Brezza leggera","alert":"Mostra un banner quando una pianta è asciutta","alert_message":"Il tuo messaggio (vuoto = predefinito)","alert_color":"Colore del banner","level":"Per urgenza: giallo, poi rosso","alert_wet":"Mostra un banner quando una pianta ha troppa acqua","alert_wet_message":"Il tuo messaggio quando ha troppa acqua (vuoto = predefinito)","alert_wet_color":"Colore del banner quando ha troppa acqua","watered":"Stile","watering_rise":"Vale come annaffiatura quando l'umidità sale di (punti)","w_both":"Giorni e data","w_ago":"Giorni","w_date":"Data","w_weekday":"Giorno della settimana e data","w_date_time":"Data e ora","w_calendar":"Foglio di calendario","w_none":"Nascosta","k_leafy":"Pianta verde","k_monstera":"Monstera","k_fern":"Felce","k_snake":"Sansevieria","k_herb":"Basilico ed erbe","k_tomato":"Pomodoro","k_cactus":"Cactus","k_bonsai":"Bonsai","k_tulip":"Tulipano","k_daisy":"Margherita","k_sunflower":"Girasole","k_lavender":"Lavanda","k_rose":"Rosa","k_orchid":"Orchidea","k_pothos":"Pothos","k_ivy":"Edera","k_pearls":"Collana di perle","k_hearts":"Collana di cuori","k_spider":"Falangio","k_tradescantia":"Tradescantia","k_petunia":"Petunia","k_fuchsia":"Fucsia","k_ponytail":"Mangiafumo","k_dracaena":"Dracena","k_weeping":"Ficus piangente","k_bleeding":"Cuor di Maria","p_ground":"In terra","p_pot":"Vaso di terracotta","p_ceramic":"Vaso di ceramica","p_glass":"Vaso di vetro","p_box":"Cassetta di legno","p_tall":"Vaso alto","m_none":"In piedi","m_cords":"Appesa con le corde","m_shelf":"Su una mensola a muro","m_stand":"Su uno sgabello","c_red":"Rosso","c_orange":"Arancione","c_yellow":"Giallo","c_pink":"Rosa","c_purple":"Viola","c_blue":"Blu","c_white":"Bianco","c_terracotta":"Terracotta","c_cream":"Crema","c_indigo":"Indaco","c_sage":"Salvia","c_black":"Nero","c_custom":"Un altro colore","_pick":"Scegli il colore"}}},
+"en": {"language":"English","cards":{"solar":{"name":"Sun","line":"The sun on its path, how today's light compares with a clear sky, and when you need sunscreen."},"lunar":{"name":"Moon","line":"The moon over your home tonight, with a heads-up before eclipses, meteors and supermoons."},"temperature":{"name":"Temperature","line":"Is it warmer than yesterday? And what does it really feel like out there? Best with a black globe."},"wind":{"name":"Wind","line":"The wind as it blows, a wind rose with where it came from, and a warning before things fly away."},"rain":{"name":"Rain","line":"Your rain as moving water: every drop makes a wave, every total adds a layer."},"lightning":{"name":"Lightning","line":"The storm around your home, strike by strike, and whether it's coming or leaving."},"plant":{"name":"Plants","line":"See who is thirsty: soil moisture as plants that stand up, or don't."},"forecast":{"name":"Forecast","line":"The next days from your own weather service: warmth, rain, wind and sun. Tap a day to see its hours."}},"texts":{"solar":{"sky_clear":"Clear sky","sky_light_cloud":"Light cloud","sky_cloudy":"Cloudy","sky_overcast":"Heavy overcast","sky_low_sun":"Low sun","sky_twilight":"Twilight","sky_night":"Sun is down","sky_unknown":"Daylight","detail_day":"{clarity}% of the sun you could have now","detail_low_sun":"Only {elevation}° above the horizon","detail_night":"Sunrise at {sunrise}","detail_unknown":"Sunset at {sunset}","chart_max":"Clear-sky max","chart_measured":"{radiation} W/m² measured","chart_possible":"{possible} possible","horizon_now":"{radiation} W/m²","horizon_max":"of {possible} possible","field_sunrise":"Sunrise","field_sunset":"Sunset","field_dawn":"Dawn","field_noon":"Solar noon","field_dusk":"Dusk","field_daylight":"Daylight","field_azimuth":"Sun direction","field_elevation":"Sun height","field_moonrise":"Moonrise","field_moonset":"Moonset","field_moon_phase":"Moon","points":"N,NE,E,SE,S,SW,W,NW","moon_new":"New moon","moon_waxing_crescent":"Waxing crescent","moon_first_quarter":"First quarter","moon_waxing_gibbous":"Waxing gibbous","moon_full":"Full moon","moon_waning_gibbous":"Waning gibbous","moon_last_quarter":"Last quarter","moon_waning_crescent":"Waning crescent","light_label":"Light","light_value":"{lux} lx, {light_state}","light_dark":"dark","light_twilight":"twilight","light_dull":"dull daylight","light_bright":"bright daylight","light_direct":"direct sun","mark_dusk":"Dusk","mark_office":"Office","mark_overcast":"Overcast","mark_sun":"Full sun","uv_label":"UV","uv_low":"Low","uv_moderate":"Moderate","uv_high":"High","uv_very_high":"Very high","uv_extreme":"Extreme","uv_low_msg":"No protection needed","uv_moderate_msg":"Protection needed: hat and SPF 30","uv_high_msg":"Protection needed: find shade around midday","uv_very_high_msg":"Extra protection: avoid the midday sun","uv_extreme_msg":"Extra protection: stay out of the sun","uv_alert_title":"UV {uv}, {uv_level}","uv_low_alert":"No protection needed","uv_moderate_alert":"Hat and SPF 30","uv_high_alert":"Find shade at midday","uv_very_high_alert":"Avoid the midday sun","uv_extreme_alert":"Stay out of the sun","no_sensor":"Choose at least one sensor in the card settings"},"lunar":{"moon_new":"New moon","moon_waxing_crescent":"Waxing crescent","moon_first_quarter":"First quarter","moon_waxing_gibbous":"Waxing gibbous","moon_full":"Full moon","moon_waning_gibbous":"Waning gibbous","moon_last_quarter":"Last quarter","moon_waning_crescent":"Waning crescent","detail_up":"Up until {moonset}","detail_down":"Rises at {moonrise}","detail_always_up":"Up all day","detail_always_down":"Below the horizon all day","lit":"lit","field_moonrise":"Moonrise","field_moonset":"Moonset","field_dark":"Dark sky","field_highest":"Highest","field_elevation":"Moon height","field_azimuth":"Moon direction","field_distance":"Distance","field_age":"Moon age","field_new":"New moon","field_full":"Full moon","field_sunset":"Sunset","field_sunrise":"Sunrise","field_clouds":"Clouds","dark_none":"None","age_days":"{days} days","month_tonight":"Tonight","month_new":"New moon {date}","month_full":"Full moon {date}","month_back":"Back","month_forward":"Forward","bar_days":"{in}, {date}","bar_today":"Today at {start}","bar_evening":"Tonight at {start}","bar_tonight":"Tonight at {start}","bar_all_day":"Today, {time}","bar_soon":"In {minutes} min","bar_now":"Now, until {end}","bar_preview":"Preview","wiki_link":"Wikipedia: {page}","cloud_note":"Clouds {clouds}%, may be hidden","ev_lunar_total":"Total lunar eclipse","ev_lunar_partial":"Partial lunar eclipse","ev_solar":"Solar eclipse","ev_super":"Supermoon","ev_blue":"Blue moon","ev_black":"Black moon","ev_harvest":"Harvest moon","ev_shine":"Earthshine","ev_meteor":"{shower}","ev_pair":"{planet1} and {planet2}","ev_occ":"Moon covers {planet}","ev_aurora":"Northern lights","ev_aurora_south":"Southern lights","ev_iss":"Space station","ev_season_spring":"Spring equinox","ev_season_summer":"Summer solstice","ev_season_autumn":"Autumn equinox","ev_season_winter":"Winter solstice","lunar_blood":"Blood moon","lunar_before":"Starts at {start}","lunar_in":"Shadow moving in","lunar_total":"Total until {total_end}","lunar_out":"Shadow leaving","lunar_after":"Over at {end}","solar_before":"Starts at {start}","solar_during":"{covered}% of the sun covered","solar_after":"Over at {end}","super_a":"{percent}% wider than the smallest","super_b":"Rises at {moonrise}","blue_a":"Second full moon of the month","blue_b":"Rises at {moonrise}","black_a1":"The moon on its way around","black_a2":"The lit side faces away from us","black_b":"Dark from {start} to {end}","harvest_a":"{day}: rises at {rise}","harvest_b":"Rises at {moonrise}","shine_a":"Light from Earth on the dark side","shine_evening":"Look {direction} after sunset","shine_morning":"Look {direction} before sunrise","meteor_a":"Best from {start} to {end}","meteor_b":"Up to {rate} an hour, moon {moon_lit}% lit","pair_a":"{separation}° apart","pair_evening":"Look {direction} from {start}","pair_morning":"Look {direction} until {end}","occ_before":"Disappears at {start}","occ_hidden":"Hidden for {minutes} minutes","occ_after":"Back at {end}","aurora_a":"Activity {level}, needed here {needed}","aurora_b":"Look {direction}, away from city lights","iss_a":"{minutes} minutes, up to {height}° high","iss_ground":"Moving from {from} to {to}","iss_orbit":"About 420 km up, at 27,600 km/h","season_a":"Path of the sun over {name}","season_equal":"Day and night are almost equal","season_longest":"The longest day of the year","season_shortest":"The shortest day of the year","label_sun":"Sun","label_earth":"Earth","label_moon":"Moon","label_sunset":"Sunset","label_needed":"Needed here","label_dashed":"Dashed circle:","label_moon_size":"full moon size","label_highest":"{height}° at its highest","label_rises":"Rises","label_top":"Highest","label_fades":"Fades","planet_venus":"Venus","planet_mars":"Mars","planet_jupiter":"Jupiter","planet_saturn":"Saturn","shower_quadrantids":"Quadrantids","shower_lyrids":"Lyrids","shower_eta_aquariids":"Eta Aquariids","shower_perseids":"Perseids","shower_orionids":"Orionids","shower_leonids":"Leonids","shower_geminids":"Geminids","dir_n":"north","dir_ne":"northeast","dir_e":"east","dir_se":"southeast","dir_s":"south","dir_sw":"southwest","dir_w":"west","dir_nw":"northwest","points":"N,NE,E,SE,S,SW,W,NW"},"temperature":{"much_warmer":"Much warmer today","warmer":"Warmer today","same":"Like yesterday","colder":"Colder today","much_colder":"Much colder today","damper":"More humid today","drier":"Drier today","level_freezing":"Freezing","level_cold":"Cold","level_chilly":"Chilly","level_mild":"Mild","level_warm":"Warm","level_hot":"Hot","detail_more":"{diff} more than yesterday at this time","detail_less":"{diff} less than yesterday at this time","detail_same":"The same as yesterday at this time","detail_none":"No values from yesterday yet","note_air":"air","note_humidity":"humidity {humidity}","note_max":"max {max}","feels_like":"Feels like","feels_deadly_cold":"Dangerous cold","feels_very_cold":"Very cold","feels_cold":"Cold","feels_chilly":"Chilly","feels_cool":"Cool","feels_good":"Comfortable","feels_warm":"Warm","feels_hot":"Hot","feels_very_hot":"Very hot","feels_deadly_hot":"Dangerous heat","sun_adds":"the sun adds {n}","sky_takes":"the clear sky takes {n}","wind_takes":"the wind takes {n}","damp_adds":"humidity adds {n}","dry_takes":"dry air takes {n}","why_none":"About the same as the air","why_colder":"{n} colder than the air","why_warmer":"{n} warmer than the air","why_station":"As your station works it out","step_air":"Air","step_sun":"Sun","step_sky":"Night sky","step_humidity":"Humidity","step_wind":"Wind","day_0":"Today","day_1":"Yesterday","day_2":"{weekday}","last_0":"Last 24 h","last_1":"24 h before","last_2":"48 h before","humidity":"Humidity {humidity}","dew":"dew point {dew}","field_min":"Lowest today","field_max":"Highest today","field_average":"Average today","field_dew":"Dew point","field_humidity":"Humidity","field_yesterday":"Yesterday now","field_before":"{weekday} now","field_shade":"Feels, in the shade","field_sun":"Feels, in the sun","field_feels_max":"Felt at most","field_feels_min":"Felt at least","field_globe":"Black globe","field_wbgt":"WBGT","field_radiant":"Radiant heat","field_station":"Station says","field_wind":"Wind","now":"Now","alert_title":"Heat stress","alert_msg":"Drink, slow down. {shade} in the shade.","alert_title_cold":"Bitter cold","alert_msg_cold":"Cover your hands and face.","alert_title_frost":"Frost risk","alert_msg_frost":"{temperature} now. Cover the plants.","no_sensor":"Choose a temperature sensor in the card settings."},"wind":{"force_0":"Calm","force_1":"Light air","force_2":"Light breeze","force_3":"Gentle breeze","force_4":"Moderate breeze","force_5":"Fresh breeze","force_6":"Strong breeze","force_7":"Near gale","force_8":"Gale","force_9":"Strong gale","force_10":"Storm","force_11":"Violent storm","force_12":"Hurricane","detail":"From the {from}","detail_up":"From the {from}, picking up","detail_down":"From the {from}, easing","detail_calm":"Lately mostly from the {main}","detail_none":"No direction right now","gusts":"gusts {gust}","n":"north","ne":"northeast","e":"east","se":"southeast","s":"south","sw":"southwest","w":"west","nw":"northwest","field_speed":"Wind","field_gust":"Gusts","field_max":"Max today","field_average":"Average, {time}","field_direction":"Direction","field_main":"Mostly from","field_force":"Beaufort","field_name":"Wind name","letters":"N E S W","now":"Now","pressure":"Pressure","soon":"Usually means","soon_storm":"A storm","soon_more":"More wind","soon_less":"Calmer weather","soon_same":"No change","alert_title":"Strong gusts","alert_msg":"{gust} now. Secure what can fly away.","alert_title_storm":"Storm gusts","alert_msg_storm":"{gust} now. Stay away from trees.","alert_title_drop":"Wind on its way","alert_msg_drop":"Pressure fell {change} in 3 hours.","no_sensor":"Choose a wind speed sensor in the card settings."},"rain":{"rain_drizzle":"Drizzle","rain_light":"Light rain","rain_moderate":"Moderate rain","rain_heavy":"Heavy rain","rain_very_heavy":"Very heavy rain","rain_burst":"Cloudburst","rain_stopped":"Rain stopped","dry_for":"Dry for {time}","dry_unknown":"No rain","detail_since":"Raining since {start}","detail_today":"{today} so far today","detail_hour":"{hour} over the last hour","detail_stopped":"At {end}, after {event}","detail_last":"Last rain on {date}, {end}","detail_last_today":"Last rain at {end}","detail_last_day":"Last rain on {date}","detail_none":"Nothing measured lately","now_peak":"peak {peak} at {peak_time}","now_today":"today","field_rate":"Intensity","field_hour":"Last hour","field_today":"Today","field_h24":"24 hours","field_event":"This event","field_last_event":"Last event","field_week":"This week","field_month":"{month}","field_year":"{year}","field_total":"Total","field_peak":"Peak","short_days":"{days} d {hours} h","short_hours":"{hours} h","days_title":"Last 30 days","days_wet":"rain on {days} days","axis_now":"Now","axis_today":"Today","alert_title":"{rate}, {level}","alert_heavy":"intense","alert_heavy_msg":"Roads may be slippery","alert_very_heavy":"very intense","alert_very_heavy_msg":"Water on the roads","alert_burst":"extreme","alert_burst_msg":"Risk of flooding","no_sensor":"Choose the rain rate or the daily rain sensor in the card settings"},"lightning":{"storm_close":"Storm very close","storm_coming":"Storm coming closer","storm_leaving":"Storm moving away","storm_area":"Storm in the area","storm_over":"Storm over","quiet":"No lightning","offline":"No data","detail_count":"{last30} in 30 minutes","detail_thunder":"Thunder {thunder} later","detail_far":"Thunder too far to hear","detail_last_today":"Last strike at {last}","detail_last":"Last storm {date}","detail_none":"Nothing measured so far","detail_offline":"The sensor is not answering","now_ago":"{min} min ago","now_just":"just now","now_storm":"in this storm","now_today":"today","now_quiet":"without storms","strikes_one":"{n} strike","strikes_many":"{n} strikes","chart_90":"Last hour and a half","chart_hours":"Last {hours} hours","chart_days":"Storm days: {days}","drift_in":"Toward you, {speed}","drift_out":"Moving away, {speed}","period_30":"Last 30 days","period_90":"Last 3 months","period_365":"Last 12 months","axis_60":"1 hour ago","axis_30":"30 min","axis_now":"Now","axis_today":"Today","field_last30":"Last 30 min","field_today":"Strikes today","field_closest":"Closest today","field_thunder":"Thunder","field_speed":"Speed","field_arrival":"Here around","field_last":"Last strike","field_year":"{period}","field_days":"Storm days","field_peak_day":"Stormiest day","field_year_closest":"Closest","thunder_far":"Too far","alert_far":"Keep an eye on it","alert_near":"Get ready to go inside","alert_close":"Stay inside","alert_clear":"All clear","alert_arrival":"Here around {arrival}","alert_wait":"Clear in {wait} min","alert_clear_msg":"30 min without a close strike","line_quiet":"{days} since the last storm","no_sensor":"Choose the strikes sensor and the distance sensor in the card settings"},"plant":{"alert_names":"Needs water: {plants}","alert_count":"{count} plants need water","alert_dry":"Time to water","alert_urgent":"Water now","wet_names":"Too wet: {plants}","wet_count":"{count} plants are too wet","wet_message":"Let it dry","all_happy":"All happy","all_fine":"Doing fine","thirsty_one":"1 plant is thirsty","thirsty_many":"{count} plants are thirsty","thirsty_all":"All thirsty","soaked_one":"1 plant is too wet","soaked_many":"{count} plants are too wet","detail_many":"Driest: {driest}, {value}","detail_wet":"Wettest: {wettest}, {value}","detail_one":"Soil moisture {value}","detail_none":"No values from the sensors","state_withered":"Almost gone","state_wilting":"Thirsty","state_okay":"Doing fine","state_good":"Happy","state_thriving":"Thriving","state_soaked":"Too wet","state_unknown":"No answer","watered_on":"Watered {when}","watered_now":"Just now","watered_unknown":"No date yet","no_plants":"Add your first plant in the card settings"},"forecast":{"next":"Next days","back":"Back to now","wait":"Waiting for the forecast","none":"No forecast from this service","no_sensor":"Choose your weather service in the settings of this card.","today":"today","tomorrow":"tomorrow","tonight":"tonight","on":"on {day}","sun_hours":"{n} h","up_to":"Tomorrow up to {v}","rain_from":"Rain from {time}","rain_until":"Rain until {time}","rain_day":"Rain {when}","snow_from":"Snow from {time}","snow_until":"Snow until {time}","snow_day":"Snow {when}","dry":"No rain {when}","dry_days":"No rain for {n} days","dry_until":"At least until {day}","rain_total":"{v} over {n} days","rain_most":"most {when}","rain_chance":"{v} chance","much_warmer":"Much warmer tomorrow","warmer":"Warmer tomorrow","same":"About the same tomorrow","colder":"Colder tomorrow","much_colder":"Much colder tomorrow","diff_more":"{diff} more than today","diff_less":"{diff} less than today","diff_same":"Same high as today","warmest":"warmest {when}","coldest":"coldest {when}","line_temperature":"Tomorrow {high} / {low}","all_more":"Tomorrow {diff} warmer","all_less":"Tomorrow {diff} colder","all_same":"Tomorrow much like today","wind_storm":"Stormy {when}","wind_strong":"Strong wind {when}","wind_most":"Windiest {when}","wind_calm":"Calm days ahead","gusts":"Gusts up to {v}","winds":"Wind up to {v}","sun_day":"Sunny {when}","sun_some":"Some sun {when}","sun_none":"Cloudy for {n} days","sun_most":"Most sun {when}","sun_no":"No sun {when}","line_sun":"Tomorrow {v} of sun","uv_up":"UV up to {v}","night_clear":"Clear sky tonight","night_some":"Some clouds tonight","night_cloudy":"Cloudy tonight","night_best":"Best night: {day}","night_first":"Clearest of {n} nights","nights":"The next {n} nights","storm_day":"Storms possible {when}","storm_time":"Between {from} and {to}","storm_none":"No storms in sight","storm_days":"For the next {n} days","frost_day":"Frost {when}","frost_maybe":"Frost possible {when}","frost_low":"Down to {v}","water_none":"No need to water","water_rain":"{v} of rain {when}","line_water":"{v} {when}, don't water","field_high":"High","field_low":"Low","field_rain":"Rain","field_chance":"Rain chance","field_wind":"Wind","field_gust":"Gusts","field_dir":"Wind from","field_sun":"Sun","field_uv":"UV","field_cloud":"Clouds","field_sunrise":"Sunrise","field_sunset":"Sunset","field_long":"Daylight","field_moonrise":"Moonrise","field_moonset":"Moonset","field_lit":"Moon lit","field_clear":"Clear sky","field_dark":"Dark from","field_light":"Dark until"}},"editor":{"all":{"name":"Title (empty = no title)","show_header":"Show title and time","language":"Language","units":"Units","auto":"Same as Home Assistant","look":"Look","layout":"Layout","fields":"Values","motion":"Motion","full":"Full","calm":"Calm, for wall tablets","still":"None","plain":"Theme colors","alert":"Show a warning bar on top","alert_color":"Bar color","level":"Follow the level","red":"Always red","_sensors":"Sensors","_look":"Look","_show":"What to show","_alert":"Warning bar","_default":"Default","latitude":"Latitude","longitude":"Longitude","time_zone":"Time zone","_loc":"Location (empty = Home Assistant location)","horizon":"Horizon","wind_entity":"Wind speed","lines":"Lines","stripes":"Stripes","_t_values":"Names of the values","_t_alert":"Warning texts","_forecast":"Forecast","weather_entity":"Weather service","forecast":"Last line about tomorrow. A tap turns the card.","forecast_days":"Days to show"},"solar":{"radiation_entity":"Solar radiation sensor (W/m²)","lux_entity":"Lux sensor","uv_entity":"UV index sensor","chart":"Main chart","light_style":"Light style","uv_style":"UV style","light_hide_below":"Hide light below (lx)","uv_hide_below":"Hide UV below","accent_color":"Accent color","_sky":"Sky and chart texts","_light":"Light texts","_uv":"UV texts and messages","clarity":"Measured vs. clear sky","arc":"Sun arc","none":"Hidden","segment_colors":"Segment colors","zones":"One color per zone","accent":"Shades of the accent color","bar":"Bar","segments":"Segments","sky":"Sky strip","rays":"Sun rays","uv_alert":"Show a warning bar on top","uv_alert_from":"Show it from UV index","uv_alert_color":"Bar color","uv_alert_pulse":"Pulse the warning icon","uv_alert_hide_row":"Hide the UV row while the bar is on","level":"Follow the UV level","_al":"UV alert","_alert":"UV alert texts","text":"Text only","pill":"Number and message","scale":"Color scale","horizon_style":"Horizon look","horizon_fields":"Values under the horizon","moon":"Show the moon","scene":"Sky colors","plain":"Plain, theme colors","_hor":"Horizon","_horizon":"Horizon and moon texts"},"lunar":{"_moon":"Moon and month","horizon":"Show the moon horizon","month":"Show the moon phases","month_style":"Moon phases style","strip":"Style 1: whole month","week":"Style 2: big moons, a week at a time","phases":"Style 3: main phases only","fields":"Values under the horizon","_ev":"Sky events","event_bar":"Countdown bar on top","wiki":"Wikipedia link at the bottom","event_days":"Announce events this many days before","diagram_days":"Open the diagram this many days before","event_view":"Where the event scene goes","replace":"In place of the horizon","stack":"Above the horizon","event_color":"Bar color","event":"Each event has its own","calm":"Calm: full for 20 seconds, then slow","still":"Still","preview_event":"Preview an event (turn off when done)","none":"Off","_pick":"What to show for each event","both":"Both: diagram, then effect","diagram":"Diagram only","effect":"Effect only","off":"Never","lunar":"Lunar eclipse","solar":"Solar eclipse","super":"Supermoon","blue":"Blue moon","black":"Black moon","harvest":"Harvest moon","shine":"Earthshine","meteor":"Meteor showers","pair":"Planets close together","occ":"Moon covers a planet","aurora":"Northern lights","iss":"Space station","season":"Equinox and solstice","field_icons":"Icons next to the values","_icons":"Icons","_live":"Live data (optional)","clouds":"Draw clouds from the forecast","iss_entity":"Space station passes sensor","aurora_entity":"Northern lights sensor","aurora_from":"Northern lights from (0 = automatic)","_t_moon":"Moon and month texts","_t_events":"Event names and bar texts","_t_scenes":"Event scene texts","_t_words":"Labels, planets and directions"},"temperature":{"temp_entity":"Temperature","humidity_entity":"Humidity","globe_entity":"Black globe temperature (BGT)","feels_entity":"Feels like of your station (optional)","wbgt_entity":"WBGT (optional)","globe_size":"Size of the globe (mm)","feels":"Feels like","feels_sun":"In the sun, with the black globe","feels_shade":"In the shade","feels_station":"As my station says","feels_none":"Hidden","steps":"Show how it adds up: sun, humidity, wind","ridges":"Ridges","layout":"Chart","both":"Temperature and humidity","temperature":"Temperature only","humidity":"Humidity only","none":"No chart","window":"Compare","window_day":"Midnight to midnight","window_rolling":"The last 24 hours","units_C":"Celsius","units_F":"Fahrenheit","days":"The three days, with lowest and highest","field_before":"Two days ago now","heat_from":"Heat from (°C, perceived)","cold_from":"Cold from (°C, perceived)","frost":"Warn about frost, too","frost_from":"Frost from (°C, air)","_feels":"Feels like","_t_words":"Title texts","_t_feels":"Texts for feels like"},"wind":{"gust_entity":"Gusts","max_entity":"Strongest gust today (optional)","direction_entity":"Direction","pressure_entity":"Pressure (optional)","sky":"Sky","both":"Rose and chart","chart":"Chart only","layout_rose":"Rose only","rose":"Wind rose","petals":"Petals: how often it came from each side","trail":"Trail: how it turned, hour by hour","window":"Period","window_12":"12 hours","window_24":"24 hours","window_48":"2 days","window_168":"7 days","units_bft":"Beaufort","units_km/h":"km/h","units_m/s":"m/s","units_mph":"mph","units_kn":"Knots","field_average":"Average","alert_from":"Show it from gusts of (km/h)","drop_from":"Or when the pressure drops by (hPa in 3 hours)","_t_wind":"Wind texts"},"rain":{"mm":"Millimeters","in":"Inches","rate_entity":"Rain rate (intensity)","state_entity":"Raining now (on/off)","hourly_entity":"Last hour","daily_entity":"Today","h24_entity":"Last 24 hours","event_entity":"Rain event","weekly_entity":"Week","monthly_entity":"Month","yearly_entity":"Year","total_entity":"Total","layers":"Layers","both":"Horizon on layers","rain_style":"How the rain looks","drip":"Drips","drops":"Drops","dots":"Dots","reflection":"Wet ground that reflects","window":"Hours in the chart","rows":"Layers, from top to bottom","days":"Last 30 days","totals":"Week, month and year","alert_from":"Show it from (mm/h)","level":"Follow the intensity","_t_rain":"Rain texts","w_auto":"Follow the rain","w_3":"3 hours","w_12":"12 hours","w_24":"24 hours","w_72":"3 days","w_192":"8 days"},"lightning":{"km":"Kilometers","mi":"Miles","strikes_entity":"Number of strikes","distance_entity":"Distance of the last strike","time_entity":"Time of the last strike (optional)","soft":"Soft","flat":"Flat","line":"Line","both":"Horizon and hanging bolts","horizon":"Horizon only","bolts":"Hanging bolts only","light":"Light","sun":"Follow the sun","day":"Always day","sunset":"Always sunset","night":"Always night","quiet":"When there is no storm","card":"Whole card, with the last months","row":"One line","hidden":"Hide the card","fields":"Values during a storm","quiet_fields":"Values on quiet days","alert":"Show a bar on top","alert_from":"Show it","any":"With every storm","near":"From 20 km","close":"From 10 km","_alert":"Bar on top","_t_storm":"Storm texts","_t_alert":"Bar texts","f_year":"Strikes, last 12 months","f_year_closest":"Closest, last 12 months"},"plant":{"show_header":"Show the title and the summary","_plants":"Plants","_add":"Add a plant: choose its moisture sensor","_full":"Five plants is the maximum for one card. For more, add another card.","_up":"Move up","_down":"Move down","_remove":"Remove","entity":"Moisture sensor","plant_name":"Name","plant":"Plant or flower","place":"Where it stands","mount":"How it stands or hangs","color":"Flower or fruit color","pot_color":"Pot color","message":"Message when it is dry (empty = the message of the card)","dry_below":"Dry below (%)","thriving_above":"Thriving above (%)","too_wet_above":"Too wet above (%)","_limits":"Moisture limits","_own":"Own moisture limits","_alert":"Banner","_t_alert":"Banner texts","_t_title":"Summary texts","_t_state":"One plant alone","_t_watered":"Last watering texts","_watered":"Last watering","_auto_kind":"From the name","look":"Background","scene":"Sky, day and night","plain":"None, theme colors","ground":"Ground","g_auto":"Soil outdoors, shelf when all are in pots","g_soil":"Soil","g_shelf":"Shelf","percent":"Percentage","below":"Under the plant","above":"Over the plant","none":"Hidden","states":"How plants change","s_5":"5 states","s_3":"3 states","s_smooth":"Smoothly, with every percent","full":"Gentle breeze","alert":"Show a banner when a plant is dry","alert_message":"Your message (empty = default)","alert_color":"Banner color","level":"By urgency: yellow, then red","alert_wet":"Show a banner when a plant is too wet","alert_wet_message":"Your message when it is too wet (empty = default)","alert_wet_color":"Banner color when it is too wet","watered":"Style","watering_rise":"It counts as watering when the moisture goes up by (points)","w_both":"Days and date","w_ago":"Days","w_date":"Date","w_weekday":"Weekday and date","w_date_time":"Date and time","w_calendar":"Calendar page","w_none":"Hidden","k_leafy":"Leafy plant","k_monstera":"Monstera","k_fern":"Fern","k_snake":"Snake plant","k_herb":"Basil and herbs","k_tomato":"Tomato","k_cactus":"Cactus","k_bonsai":"Bonsai","k_tulip":"Tulip","k_daisy":"Daisy","k_sunflower":"Sunflower","k_lavender":"Lavender","k_rose":"Rose","k_orchid":"Orchid","k_pothos":"Pothos","k_ivy":"Ivy","k_pearls":"String of pearls","k_hearts":"String of hearts","k_spider":"Spider plant","k_tradescantia":"Tradescantia","k_petunia":"Petunia","k_fuchsia":"Fuchsia","k_ponytail":"Ponytail palm","k_dracaena":"Dracaena","k_weeping":"Weeping fig","k_bleeding":"Bleeding heart","p_ground":"In the ground","p_pot":"Terracotta pot","p_ceramic":"Ceramic vase","p_glass":"Glass jar","p_box":"Wooden box","p_tall":"Tall vase","m_none":"Standing","m_cords":"Hanging on cords","m_shelf":"On a wall shelf","m_stand":"On a plant stand","c_red":"Red","c_orange":"Orange","c_yellow":"Yellow","c_pink":"Pink","c_purple":"Purple","c_blue":"Blue","c_white":"White","c_terracotta":"Terracotta","c_cream":"Cream","c_indigo":"Indigo","c_sage":"Sage","c_black":"Black","c_custom":"Another color","_pick":"Pick the color"},"forecast":{"landscape":"Landscape","rows":"Rows","focus":"What it is about","focus_all":"Everything","focus_temperature":"Temperature","focus_wind":"Wind","focus_rain":"Rain","focus_sun":"Sun","focus_moon":"Moon and clear nights","focus_lightning":"Storms","focus_plants":"Plants: rain and frost","days":"Days to show","hours":"Show the hours of the chosen day","_units":"Units","units":"Temperature","units_C":"Celsius","units_F":"Fahrenheit","wind_units":"Wind","bft":"Beaufort","kn":"Knots","rain_units":"Rain","mm":"Millimeters","in":"Inches","_t_words":"Short words","_t_rain":"Texts for rain and snow","_t_temperature":"Texts for the temperature","_t_wind":"Texts for the wind","_t_sun":"Texts for the sun","_t_moon":"Texts for the nights","_t_lightning":"Texts for storms","_t_plants":"Texts for the plants"}}},
+"it": {"language":"Italiano","cards":{"solar":{"name":"Sole","line":"Il sole sul suo percorso, quanta luce c'è rispetto a un cielo sereno, e quando serve la crema solare."},"lunar":{"name":"Luna","line":"La luna di stanotte sopra casa tua, con un avviso prima di eclissi, meteore e superlune."},"temperature":{"name":"Temperatura","line":"Fa più caldo di ieri? E quanti gradi senti davvero, là fuori? Dà il meglio con un globo nero."},"wind":{"name":"Vento","line":"Il vento mentre soffia, una rosa dei venti con la sua storia, e un avviso prima che voli via tutto."},"rain":{"name":"Pioggia","line":"La tua pioggia come acqua che si muove: ogni goccia fa un'onda, ogni totale aggiunge uno strato."},"lightning":{"name":"Fulmini","line":"Il temporale intorno a casa, fulmine per fulmine, e se sta arrivando o se ne va."},"plant":{"name":"Piante","line":"Guarda chi ha sete: l'umidità del terreno come piante che stanno su, oppure no."},"forecast":{"name":"Previsioni","line":"I prossimi giorni dal tuo servizio meteo: temperature, pioggia, vento e sole. Tocca un giorno per vedere le sue ore."}},"texts":{"solar":{"sky_clear":"Cielo sereno","sky_light_cloud":"Poco nuvoloso","sky_cloudy":"Nuvoloso","sky_overcast":"Molto coperto","sky_low_sun":"Sole basso","sky_twilight":"Crepuscolo","sky_night":"Sole tramontato","sky_unknown":"Giorno","detail_day":"{clarity}% del sole possibile ora","detail_low_sun":"Solo {elevation}° sopra l'orizzonte","detail_night":"Alba alle {sunrise}","detail_unknown":"Tramonto alle {sunset}","chart_max":"Max a cielo sereno","chart_measured":"{radiation} W/m² misurati","chart_possible":"{possible} possibili","horizon_now":"{radiation} W/m²","horizon_max":"su {possible} possibili","field_sunrise":"Alba","field_sunset":"Tramonto","field_dawn":"Aurora","field_noon":"Mezzodì solare","field_dusk":"Crepuscolo","field_daylight":"Ore di luce","field_azimuth":"Direzione sole","field_elevation":"Altezza sole","field_moonrise":"Sorge la luna","field_moonset":"Tramonta la luna","field_moon_phase":"Luna","points":"N,NE,E,SE,S,SO,O,NO","moon_new":"Luna nuova","moon_waxing_crescent":"Falce crescente","moon_first_quarter":"Primo quarto","moon_waxing_gibbous":"Gibbosa crescente","moon_full":"Luna piena","moon_waning_gibbous":"Gibbosa calante","moon_last_quarter":"Ultimo quarto","moon_waning_crescent":"Falce calante","light_label":"Luce","light_value":"{lux} lx, {light_state}","light_dark":"buio","light_twilight":"crepuscolo","light_dull":"luce debole","light_bright":"luce intensa","light_direct":"sole diretto","mark_dusk":"Crepuscolo","mark_office":"Ufficio","mark_overcast":"Coperto","mark_sun":"Pieno sole","uv_label":"UV","uv_low":"Basso","uv_moderate":"Moderato","uv_high":"Alto","uv_very_high":"Molto alto","uv_extreme":"Estremo","uv_low_msg":"Nessuna protezione necessaria","uv_moderate_msg":"Protezione necessaria: cappello e SPF 30","uv_high_msg":"Protezione necessaria: ombra nelle ore centrali","uv_very_high_msg":"Protezione extra: evita il sole nelle ore centrali","uv_extreme_msg":"Protezione extra: evita di esporti al sole","uv_alert_title":"UV {uv}, {uv_level}","uv_low_alert":"Nessuna protezione","uv_moderate_alert":"Cappello e SPF 30","uv_high_alert":"Ombra nelle ore centrali","uv_very_high_alert":"Evita le ore centrali","uv_extreme_alert":"Non esporti al sole","no_sensor":"Scegli almeno un sensore nelle impostazioni della card"},"lunar":{"moon_new":"Luna nuova","moon_waxing_crescent":"Falce crescente","moon_first_quarter":"Primo quarto","moon_waxing_gibbous":"Gibbosa crescente","moon_full":"Luna piena","moon_waning_gibbous":"Gibbosa calante","moon_last_quarter":"Ultimo quarto","moon_waning_crescent":"Falce calante","detail_up":"Visibile fino alle {moonset}","detail_down":"Sorge alle {moonrise}","detail_always_up":"Sopra l'orizzonte tutto il giorno","detail_always_down":"Sotto l'orizzonte tutto il giorno","lit":"illuminata","field_moonrise":"Sorge","field_moonset":"Tramonta","field_dark":"Cielo buio","field_highest":"Più alta","field_elevation":"Altezza luna","field_azimuth":"Direzione luna","field_distance":"Distanza","field_age":"Età della luna","field_new":"Luna nuova","field_full":"Luna piena","field_sunset":"Tramonto","field_sunrise":"Alba","field_clouds":"Nuvole","dark_none":"Assente","age_days":"{days} giorni","month_tonight":"Stasera","month_new":"Luna nuova {date}","month_full":"Luna piena {date}","month_back":"Indietro","month_forward":"Avanti","bar_days":"{in}, {date}","bar_today":"Oggi alle {start}","bar_evening":"Stasera alle {start}","bar_tonight":"Stanotte alle {start}","bar_all_day":"Oggi, {time}","bar_soon":"Tra {minutes} min","bar_now":"Adesso, fino alle {end}","bar_preview":"Anteprima","wiki_link":"Wikipedia: {page}","cloud_note":"Nuvole {clouds}%, forse non si vede","ev_lunar_total":"Eclissi totale di luna","ev_lunar_partial":"Eclissi parziale di luna","ev_solar":"Eclissi di sole","ev_super":"Superluna","ev_blue":"Luna blu","ev_black":"Luna nera","ev_harvest":"Luna del raccolto","ev_shine":"Luce cinerea","ev_meteor":"{shower}","ev_pair":"{planet1} e {planet2}","ev_occ":"La luna copre {planet}","ev_aurora":"Aurora boreale","ev_aurora_south":"Aurora australe","ev_iss":"Stazione spaziale","ev_season_spring":"Equinozio di primavera","ev_season_summer":"Solstizio d'estate","ev_season_autumn":"Equinozio d'autunno","ev_season_winter":"Solstizio d'inverno","lunar_blood":"Luna di sangue","lunar_before":"Inizia alle {start}","lunar_in":"L'ombra avanza","lunar_total":"Totale fino alle {total_end}","lunar_out":"L'ombra si ritira","lunar_after":"Finisce alle {end}","solar_before":"Inizia alle {start}","solar_during":"Sole coperto al {covered}%","solar_after":"Finisce alle {end}","super_a":"{percent}% più larga della più piccola","super_b":"Sorge alle {moonrise}","blue_a":"Seconda luna piena del mese","blue_b":"Sorge alle {moonrise}","black_a1":"La luna nel suo giro","black_a2":"Il lato illuminato è dall'altra parte","black_b":"Buio dalle {start} alle {end}","harvest_a":"{day}: sorge alle {rise}","harvest_b":"Sorge alle {moonrise}","shine_a":"La luce della Terra sul lato buio","shine_evening":"Guarda a {direction} dopo il tramonto","shine_morning":"Guarda a {direction} prima dell'alba","meteor_a":"Meglio dalle {start} alle {end}","meteor_b":"Fino a {rate} all'ora, luna al {moon_lit}%","pair_a":"A {separation}° di distanza","pair_evening":"Guarda a {direction} dalle {start}","pair_morning":"Guarda a {direction} fino alle {end}","occ_before":"Sparisce alle {start}","occ_hidden":"Nascosto per {minutes} minuti","occ_after":"Torna alle {end}","aurora_a":"Attività {level}, qui serve {needed}","aurora_b":"Guarda a {direction}, lontano dalle luci","iss_a":"{minutes} minuti, fino a {height}° di altezza","iss_ground":"Passa da {from} a {to}","iss_orbit":"A circa 420 km, a 27.600 km/h","season_a":"Percorso del sole su {name}","season_equal":"Giorno e notte quasi uguali","season_longest":"Il giorno più lungo dell'anno","season_shortest":"Il giorno più corto dell'anno","label_sun":"Sole","label_earth":"Terra","label_moon":"Luna","label_sunset":"Tramonto","label_needed":"Serve qui","label_dashed":"Cerchio tratteggiato:","label_moon_size":"luna piena","label_highest":"{height}° al massimo","label_rises":"Sorge","label_top":"Più alta","label_fades":"Svanisce","planet_venus":"Venere","planet_mars":"Marte","planet_jupiter":"Giove","planet_saturn":"Saturno","shower_quadrantids":"Quadrantidi","shower_lyrids":"Liridi","shower_eta_aquariids":"Eta Aquaridi","shower_perseids":"Perseidi","shower_orionids":"Orionidi","shower_leonids":"Leonidi","shower_geminids":"Geminidi","dir_n":"nord","dir_ne":"nord-est","dir_e":"est","dir_se":"sud-est","dir_s":"sud","dir_sw":"sud-ovest","dir_w":"ovest","dir_nw":"nord-ovest","points":"N,NE,E,SE,S,SO,O,NO"},"temperature":{"much_warmer":"Oggi molto più caldo","warmer":"Oggi più caldo","same":"Come ieri","colder":"Oggi più freddo","much_colder":"Oggi molto più freddo","damper":"Oggi più umido","drier":"Oggi più secco","level_freezing":"Sotto zero","level_cold":"Freddo","level_chilly":"Fresco","level_mild":"Mite","level_warm":"Caldo","level_hot":"Molto caldo","detail_more":"{diff} in più di ieri a quest'ora","detail_less":"{diff} in meno di ieri a quest'ora","detail_same":"Uguale a ieri a quest'ora","detail_none":"Ancora nessun valore di ieri","note_air":"aria","note_humidity":"umidità {humidity}","note_max":"massima {max}","feels_like":"Percepita","feels_deadly_cold":"Freddo pericoloso","feels_very_cold":"Molto freddo","feels_cold":"Freddo","feels_chilly":"Freddino","feels_cool":"Fresco","feels_good":"Piacevole","feels_warm":"Tiepido","feels_hot":"Caldo","feels_very_hot":"Molto caldo","feels_deadly_hot":"Caldo pericoloso","sun_adds":"il sole aggiunge {n}","sky_takes":"il cielo sereno toglie {n}","wind_takes":"il vento toglie {n}","damp_adds":"l'umidità aggiunge {n}","dry_takes":"l'aria secca toglie {n}","why_none":"Più o meno come l'aria","why_colder":"{n} più freddo dell'aria","why_warmer":"{n} più caldo dell'aria","why_station":"Calcolata dalla tua stazione","step_air":"Aria","step_sun":"Sole","step_sky":"Cielo notturno","step_humidity":"Umidità","step_wind":"Vento","day_0":"Oggi","day_1":"Ieri","day_2":"{weekday}","last_0":"Ultime 24 h","last_1":"24 h prima","last_2":"48 h prima","humidity":"Umidità {humidity}","dew":"punto di rugiada {dew}","field_min":"Minima oggi","field_max":"Massima oggi","field_average":"Media oggi","field_dew":"Punto di rugiada","field_humidity":"Umidità","field_yesterday":"Ieri a quest'ora","field_before":"{weekday} a quest'ora","field_shade":"Percepita all'ombra","field_sun":"Percepita al sole","field_feels_max":"Percepita massima","field_feels_min":"Percepita minima","field_globe":"Globo nero","field_wbgt":"WBGT","field_radiant":"Calore radiante","field_station":"Per la stazione","field_wind":"Vento","now":"Ora","alert_title":"Stress da caldo","alert_msg":"Bevi, rallenta. {shade} all'ombra.","alert_title_cold":"Freddo pungente","alert_msg_cold":"Copri mani e viso.","alert_title_frost":"Rischio gelo","alert_msg_frost":"{temperature} adesso. Copri le piante.","no_sensor":"Scegli un sensore di temperatura nelle impostazioni della card."},"wind":{"force_0":"Calma","force_1":"Bava di vento","force_2":"Brezza leggera","force_3":"Brezza tesa","force_4":"Vento moderato","force_5":"Vento teso","force_6":"Vento fresco","force_7":"Vento forte","force_8":"Burrasca","force_9":"Burrasca forte","force_10":"Tempesta","force_11":"Tempesta violenta","force_12":"Uragano","detail":"{name} da {from}","detail_up":"{name} da {from}, in aumento","detail_down":"{name} da {from}, in calo","detail_calm":"Ultimamente soprattutto da {main}","detail_none":"Nessuna direzione al momento","gusts":"raffiche {gust}","n":"nord","ne":"nord-est","e":"est","se":"sud-est","s":"sud","sw":"sud-ovest","w":"ovest","nw":"nord-ovest","field_speed":"Vento","field_gust":"Raffiche","field_max":"Massima oggi","field_average":"Media, {time}","field_direction":"Direzione","field_main":"Soprattutto da","field_force":"Beaufort","field_name":"Nome del vento","letters":"N E S O","now":"Ora","pressure":"Pressione","soon":"Di solito annuncia","soon_storm":"Una tempesta","soon_more":"Più vento","soon_less":"Tempo più calmo","soon_same":"Nessun cambio","alert_title":"Raffiche forti","alert_msg":"{gust} adesso. Fissa ciò che può volare.","alert_title_storm":"Raffiche di burrasca","alert_msg_storm":"{gust} adesso. Stai lontano dagli alberi.","alert_title_drop":"Vento in arrivo","alert_msg_drop":"Pressione scesa di {change} in 3 ore.","no_sensor":"Scegli un sensore di velocità del vento nelle impostazioni della card."},"rain":{"rain_drizzle":"Pioviggine","rain_light":"Pioggia debole","rain_moderate":"Pioggia moderata","rain_heavy":"Pioggia forte","rain_very_heavy":"Pioggia molto forte","rain_burst":"Nubifragio","rain_stopped":"Pioggia finita","dry_for":"Asciutto da {time}","dry_unknown":"Niente pioggia","detail_since":"Piove dalle {start}","detail_today":"{today} finora oggi","detail_hour":"{hour} nell'ultima ora","detail_stopped":"Alle {end}, dopo {event}","detail_last":"Ultima pioggia il {date}, {end}","detail_last_today":"Ultima pioggia alle {end}","detail_last_day":"Ultima pioggia il {date}","detail_none":"Nessuna misura recente","now_peak":"picco {peak} alle {peak_time}","now_today":"oggi","field_rate":"Intensità","field_hour":"Ultima ora","field_today":"Oggi","field_h24":"24 ore","field_event":"Questo evento","field_last_event":"Ultimo evento","field_week":"Settimana","field_month":"{month}","field_year":"{year}","field_total":"Totale","field_peak":"Picco","short_days":"{days} g {hours} h","short_hours":"{hours} h","days_title":"Ultimi 30 giorni","days_wet":"pioggia in {days} giorni","axis_now":"Ora","axis_today":"Oggi","alert_title":"{rate}, {level}","alert_heavy":"intensa","alert_heavy_msg":"Strade scivolose","alert_very_heavy":"molto intensa","alert_very_heavy_msg":"Acqua sulle strade","alert_burst":"estrema","alert_burst_msg":"Rischio allagamenti","no_sensor":"Scegli il sensore dell'intensità o della pioggia di oggi nelle impostazioni della card"},"lightning":{"storm_close":"Temporale vicinissimo","storm_coming":"Temporale in arrivo","storm_leaving":"Il temporale si allontana","storm_area":"Temporale in zona","storm_over":"Temporale finito","quiet":"Nessun fulmine","offline":"Nessun dato","detail_count":"{last30} in 30 minuti","detail_thunder":"Tuono dopo {thunder}","detail_far":"Tuono troppo lontano","detail_last_today":"Ultimo fulmine alle {last}","detail_last":"Ultimo temporale il {date}","detail_none":"Nessuna misura finora","detail_offline":"Il sensore non risponde","now_ago":"{min} min fa","now_just":"adesso","now_storm":"in questo temporale","now_today":"oggi","now_quiet":"senza temporali","strikes_one":"{n} fulmine","strikes_many":"{n} fulmini","chart_90":"Ultima ora e mezza","chart_hours":"Ultime {hours} ore","chart_days":"Giorni di temporale: {days}","drift_in":"Verso di te, {speed}","drift_out":"Si allontana, {speed}","period_30":"Ultimi 30 giorni","period_90":"Ultimi 3 mesi","period_365":"Ultimi 12 mesi","axis_60":"1 ora fa","axis_30":"30 min","axis_now":"Ora","axis_today":"Oggi","field_last30":"Ultimi 30 min","field_today":"Fulmini oggi","field_closest":"Più vicino oggi","field_thunder":"Tuono","field_speed":"Velocità","field_arrival":"Qui verso le","field_last":"Ultimo fulmine","field_year":"{period}","field_days":"Giorni di temporale","field_peak_day":"Giorno peggiore","field_year_closest":"Più vicino","thunder_far":"Troppo lontano","alert_far":"Tienilo d'occhio","alert_near":"Preparati a rientrare","alert_close":"Resta al chiuso","alert_clear":"Via libera","alert_arrival":"Qui verso le {arrival}","alert_wait":"Via libera tra {wait} min","alert_clear_msg":"30 min senza fulmini vicini","line_quiet":"{days} dall'ultimo temporale","no_sensor":"Scegli il sensore dei fulmini e quello della distanza nelle impostazioni della card"},"plant":{"alert_names":"Serve acqua: {plants}","alert_count":"{count} piante hanno bisogno d'acqua","alert_dry":"È ora di annaffiare","alert_urgent":"Annaffia subito","wet_names":"Troppa acqua: {plants}","wet_count":"{count} piante hanno troppa acqua","wet_message":"Lascia asciugare","all_happy":"Tutte felici","all_fine":"Tutto bene","thirsty_one":"1 pianta ha sete","thirsty_many":"{count} piante hanno sete","thirsty_all":"Hanno tutte sete","soaked_one":"1 pianta ha troppa acqua","soaked_many":"{count} piante hanno troppa acqua","detail_many":"La più asciutta: {driest}, {value}","detail_wet":"La più bagnata: {wettest}, {value}","detail_one":"Umidità del terreno {value}","detail_none":"Nessun valore dai sensori","state_withered":"Quasi secca","state_wilting":"Ha sete","state_okay":"Se la cava","state_good":"Sta bene","state_thriving":"In gran forma","state_soaked":"Troppa acqua","state_unknown":"Non risponde","watered_on":"Annaffiata {when}","watered_now":"Adesso","watered_unknown":"Nessuna data","no_plants":"Aggiungi la prima pianta nelle impostazioni della card"},"forecast":{"next":"Prossimi giorni","back":"Torna ad adesso","wait":"In attesa delle previsioni","none":"Nessuna previsione da questo servizio","no_sensor":"Scegli il tuo servizio meteo nelle impostazioni di questa card.","today":"oggi","tomorrow":"domani","tonight":"stanotte","on":"{day}","sun_hours":"{n} h","up_to":"Domani fino a {v}","rain_from":"Pioggia dalle {time}","rain_until":"Pioggia fino alle {time}","rain_day":"Pioggia {when}","snow_from":"Neve dalle {time}","snow_until":"Neve fino alle {time}","snow_day":"Neve {when}","dry":"Niente pioggia {when}","dry_days":"Niente pioggia per {n} giorni","dry_until":"Almeno fino a {day}","rain_total":"{v} in {n} giorni","rain_most":"soprattutto {when}","rain_chance":"Probabilità {v}","much_warmer":"Domani molto più caldo","warmer":"Domani più caldo","same":"Domani più o meno uguale","colder":"Domani più freddo","much_colder":"Domani molto più freddo","diff_more":"{diff} in più di oggi","diff_less":"{diff} in meno di oggi","diff_same":"Stessa massima di oggi","warmest":"più caldo {when}","coldest":"più freddo {when}","line_temperature":"Domani {high} / {low}","all_more":"Domani {diff} in più","all_less":"Domani {diff} in meno","all_same":"Domani più o meno come oggi","wind_storm":"Burrasca {when}","wind_strong":"Vento forte {when}","wind_most":"Più vento {when}","wind_calm":"Giorni tranquilli","gusts":"Raffiche fino a {v}","winds":"Vento fino a {v}","sun_day":"Sole {when}","sun_some":"Un po' di sole {when}","sun_none":"Nuvoloso per {n} giorni","sun_most":"Più sole {when}","sun_no":"Niente sole {when}","line_sun":"Domani {v} di sole","uv_up":"UV fino a {v}","night_clear":"Stanotte cielo sereno","night_some":"Stanotte qualche nuvola","night_cloudy":"Stanotte nuvoloso","night_best":"Notte migliore: {day}","night_first":"La più serena di {n} notti","nights":"Le prossime {n} notti","storm_day":"Possibili temporali {when}","storm_time":"Tra le {from} e le {to}","storm_none":"Nessun temporale in vista","storm_days":"Per i prossimi {n} giorni","frost_day":"Gelo {when}","frost_maybe":"Possibile gelo {when}","frost_low":"Fino a {v}","water_none":"Non serve annaffiare","water_rain":"{v} di pioggia {when}","line_water":"{v} {when}, non annaffiare","field_high":"Massima","field_low":"Minima","field_rain":"Pioggia","field_chance":"Probabilità","field_wind":"Vento","field_gust":"Raffiche","field_dir":"Vento da","field_sun":"Sole","field_uv":"UV","field_cloud":"Nuvole","field_sunrise":"Alba","field_sunset":"Tramonto","field_long":"Ore di luce","field_moonrise":"La luna sorge","field_moonset":"La luna tramonta","field_lit":"Luna illuminata","field_clear":"Cielo sereno","field_dark":"Buio dalle","field_light":"Buio fino alle"}},"editor":{"all":{"name":"Titolo (vuoto = nessun titolo)","show_header":"Mostra titolo e ora","language":"Lingua","units":"Unità","auto":"Come Home Assistant","look":"Aspetto","layout":"Disposizione","fields":"Valori","motion":"Movimento","full":"Completo","calm":"Calmo, per tablet a muro","still":"Nessuno","plain":"Colori del tema","alert":"Mostra una barra di avviso in alto","alert_color":"Colore della barra","level":"Segui il livello","red":"Sempre rosso","_sensors":"Sensori","_look":"Aspetto","_show":"Cosa mostrare","_alert":"Barra di avviso","_default":"Predefinito","latitude":"Latitudine","longitude":"Longitudine","time_zone":"Fuso orario","_loc":"Posizione (vuoto = posizione di Home Assistant)","horizon":"Orizzonte","wind_entity":"Velocità del vento","lines":"Linee","stripes":"Strisce","_t_values":"Nomi dei valori","_t_alert":"Testi avviso","_forecast":"Previsioni","weather_entity":"Servizio meteo","forecast":"Ultima riga su domani. Un tocco gira la card.","forecast_days":"Giorni da mostrare"},"solar":{"radiation_entity":"Sensore radiazione solare (W/m²)","lux_entity":"Sensore lux","uv_entity":"Sensore indice UV","chart":"Grafico principale","light_style":"Stile luce","uv_style":"Stile UV","light_hide_below":"Nascondi luce sotto (lx)","uv_hide_below":"Nascondi UV sotto","accent_color":"Colore principale","_sky":"Testi cielo e grafico","_light":"Testi luce","_uv":"Testi e messaggi UV","clarity":"Misurato e cielo sereno","arc":"Arco del sole","none":"Nascosto","segment_colors":"Colori segmenti","zones":"Un colore per zona","accent":"Sfumature del colore principale","bar":"Barra","segments":"Segmenti","sky":"Striscia cielo","rays":"Raggi di sole","uv_alert":"Mostra una barra di avviso in alto","uv_alert_from":"Mostra da indice UV","uv_alert_color":"Colore della barra","uv_alert_pulse":"Icona di avviso pulsante","uv_alert_hide_row":"Nascondi la riga UV quando c'è la barra","level":"Segui il livello UV","_al":"Avviso UV","_alert":"Testi avviso UV","text":"Solo testo","pill":"Numero e messaggio","scale":"Scala a colori","horizon_style":"Aspetto orizzonte","horizon_fields":"Valori sotto l'orizzonte","moon":"Mostra la luna","scene":"Colori del cielo","plain":"Semplice, colori del tema","_hor":"Orizzonte","_horizon":"Testi orizzonte e luna"},"lunar":{"_moon":"Luna e mese","horizon":"Mostra l'orizzonte lunare","month":"Mostra le fasi lunari","month_style":"Stile delle fasi lunari","strip":"Stile 1: tutto il mese","week":"Stile 2: lune grandi, una settimana alla volta","phases":"Stile 3: solo le fasi principali","fields":"Valori sotto l'orizzonte","_ev":"Eventi del cielo","event_bar":"Barra con il conto alla rovescia","wiki":"Link a Wikipedia in basso","event_days":"Annuncia gli eventi quanti giorni prima","diagram_days":"Apri il diagramma quanti giorni prima","event_view":"Dove va la scena dell'evento","replace":"Al posto dell'orizzonte","stack":"Sopra l'orizzonte","event_color":"Colore della barra","event":"Ogni evento ha il suo","calm":"Calmo: completo per 20 secondi, poi lento","still":"Fermo","preview_event":"Anteprima di un evento (da spegnere dopo)","none":"Spenta","_pick":"Cosa mostrare per ogni evento","both":"Entrambi: diagramma, poi effetto","diagram":"Solo diagramma","effect":"Solo effetto","off":"Mai","lunar":"Eclissi di luna","solar":"Eclissi di sole","super":"Superluna","blue":"Luna blu","black":"Luna nera","harvest":"Luna del raccolto","shine":"Luce cinerea","meteor":"Stelle cadenti","pair":"Pianeti vicini","occ":"La luna copre un pianeta","aurora":"Aurora boreale","iss":"Stazione spaziale","season":"Equinozi e solstizi","field_icons":"Icone accanto ai valori","_icons":"Icone","_live":"Dati in tempo reale (facoltativi)","clouds":"Disegna le nuvole previste","iss_entity":"Sensore passaggi stazione spaziale","aurora_entity":"Sensore aurora boreale","aurora_from":"Aurora boreale da (0 = automatico)","_t_moon":"Testi luna e mese","_t_events":"Nomi degli eventi e testi della barra","_t_scenes":"Testi delle scene","_t_words":"Etichette, pianeti e direzioni"},"temperature":{"temp_entity":"Temperatura","humidity_entity":"Umidità","globe_entity":"Temperatura del globo nero (BGT)","feels_entity":"Percepita della stazione (facoltativa)","wbgt_entity":"WBGT (facoltativo)","globe_size":"Diametro del globo (mm)","feels":"Percepita","feels_sun":"Al sole, con il globo nero","feels_shade":"All'ombra","feels_station":"Come dice la stazione","feels_none":"Nascosta","steps":"Mostra come si arriva al valore: sole, umidità, vento","ridges":"Crinali","layout":"Grafico","both":"Temperatura e umidità","temperature":"Solo temperatura","humidity":"Solo umidità","none":"Nessun grafico","window":"Confronta","window_day":"Da mezzanotte a mezzanotte","window_rolling":"Le ultime 24 ore","units_C":"Celsius","units_F":"Fahrenheit","days":"I tre giorni, con minima e massima","field_before":"Due giorni fa a quest'ora","heat_from":"Caldo da (°C, percepiti)","cold_from":"Freddo da (°C, percepiti)","frost":"Avvisa anche per il gelo","frost_from":"Gelo da (°C, aria)","_feels":"Percepita","_t_words":"Testi del titolo","_t_feels":"Testi della percepita"},"wind":{"gust_entity":"Raffiche","max_entity":"Raffica più forte di oggi (facoltativa)","direction_entity":"Direzione","pressure_entity":"Pressione (facoltativa)","sky":"Cielo","both":"Rosa e grafico","chart":"Solo grafico","layout_rose":"Solo rosa","rose":"Rosa dei venti","petals":"Petali: quante volte è arrivato da ogni lato","trail":"Scia: come è girato, ora per ora","window":"Periodo","window_12":"12 ore","window_24":"24 ore","window_48":"2 giorni","window_168":"7 giorni","units_bft":"Beaufort","units_km/h":"km/h","units_m/s":"m/s","units_mph":"mph","units_kn":"Nodi","field_average":"Media","alert_from":"Mostra da raffiche di (km/h)","drop_from":"O quando la pressione scende di (hPa in 3 ore)","_t_wind":"Testi vento"},"rain":{"mm":"Millimetri","in":"Pollici","rate_entity":"Intensità della pioggia","state_entity":"Sta piovendo (on/off)","hourly_entity":"Ultima ora","daily_entity":"Oggi","h24_entity":"Ultime 24 ore","event_entity":"Evento di pioggia","weekly_entity":"Settimana","monthly_entity":"Mese","yearly_entity":"Anno","total_entity":"Totale","layers":"Strati","both":"Orizzonte sugli strati","rain_style":"Aspetto della pioggia","drip":"Colature","drops":"Gocce","dots":"Puntini","reflection":"Terreno bagnato che riflette","window":"Ore nel grafico","rows":"Strati, dall'alto in basso","days":"Ultimi 30 giorni","totals":"Settimana, mese e anno","alert_from":"Mostra da (mm/h)","level":"Segui l'intensità","_t_rain":"Testi pioggia","w_auto":"Segui la pioggia","w_3":"3 ore","w_12":"12 ore","w_24":"24 ore","w_72":"3 giorni","w_192":"8 giorni"},"lightning":{"km":"Chilometri","mi":"Miglia","strikes_entity":"Numero di fulmini","distance_entity":"Distanza dell'ultimo fulmine","time_entity":"Ora dell'ultimo fulmine (facoltativa)","soft":"Morbido","flat":"Piatto","line":"Linea","both":"Orizzonte e fulmini appesi","horizon":"Solo orizzonte","bolts":"Solo fulmini appesi","light":"Luce","sun":"Segui il sole","day":"Sempre giorno","sunset":"Sempre tramonto","night":"Sempre notte","quiet":"Quando non c'è temporale","card":"Card intera, con gli ultimi mesi","row":"Una riga","hidden":"Nascondi la card","fields":"Valori durante il temporale","quiet_fields":"Valori nei giorni tranquilli","alert":"Mostra una barra in alto","alert_from":"Mostrala","any":"A ogni temporale","near":"Da 20 km","close":"Da 10 km","_alert":"Barra in alto","_t_storm":"Testi temporale","_t_alert":"Testi barra","f_year":"Fulmini, ultimi 12 mesi","f_year_closest":"Più vicino, ultimi 12 mesi"},"plant":{"show_header":"Mostra il titolo e il riassunto","_plants":"Piante","_add":"Aggiungi una pianta: scegli il suo sensore di umidità","_full":"Cinque piante sono il massimo per una card. Per averne altre, aggiungi un'altra card.","_up":"Sposta su","_down":"Sposta giù","_remove":"Rimuovi","entity":"Sensore di umidità","plant_name":"Nome","plant":"Pianta o fiore","place":"Dove si trova","mount":"Come sta","color":"Colore di fiori o frutti","pot_color":"Colore del vaso","message":"Messaggio quando è asciutta (vuoto = messaggio della card)","dry_below":"Asciutta sotto (%)","thriving_above":"In gran forma sopra (%)","too_wet_above":"Troppa acqua sopra (%)","_limits":"Limiti di umidità","_own":"Limiti di umidità propri","_alert":"Banner","_t_alert":"Testi del banner","_t_title":"Testi del riassunto","_t_state":"Una pianta da sola","_t_watered":"Testi dell'ultima annaffiatura","_watered":"Ultima annaffiatura","_auto_kind":"Dal nome","look":"Sfondo","scene":"Cielo, giorno e notte","plain":"Nessuno, colori del tema","ground":"Terreno","g_auto":"Terra all'aperto, mensola se sono tutte in vaso","g_soil":"Terra","g_shelf":"Mensola","percent":"Percentuale","below":"Sotto la pianta","above":"Sopra la pianta","none":"Nascosta","states":"Come cambiano le piante","s_5":"5 stati","s_3":"3 stati","s_smooth":"Gradualmente, a ogni punto","full":"Brezza leggera","alert":"Mostra un banner quando una pianta è asciutta","alert_message":"Il tuo messaggio (vuoto = predefinito)","alert_color":"Colore del banner","level":"Per urgenza: giallo, poi rosso","alert_wet":"Mostra un banner quando una pianta ha troppa acqua","alert_wet_message":"Il tuo messaggio quando ha troppa acqua (vuoto = predefinito)","alert_wet_color":"Colore del banner quando ha troppa acqua","watered":"Stile","watering_rise":"Vale come annaffiatura quando l'umidità sale di (punti)","w_both":"Giorni e data","w_ago":"Giorni","w_date":"Data","w_weekday":"Giorno della settimana e data","w_date_time":"Data e ora","w_calendar":"Foglio di calendario","w_none":"Nascosta","k_leafy":"Pianta verde","k_monstera":"Monstera","k_fern":"Felce","k_snake":"Sansevieria","k_herb":"Basilico ed erbe","k_tomato":"Pomodoro","k_cactus":"Cactus","k_bonsai":"Bonsai","k_tulip":"Tulipano","k_daisy":"Margherita","k_sunflower":"Girasole","k_lavender":"Lavanda","k_rose":"Rosa","k_orchid":"Orchidea","k_pothos":"Pothos","k_ivy":"Edera","k_pearls":"Collana di perle","k_hearts":"Collana di cuori","k_spider":"Falangio","k_tradescantia":"Tradescantia","k_petunia":"Petunia","k_fuchsia":"Fucsia","k_ponytail":"Mangiafumo","k_dracaena":"Dracena","k_weeping":"Ficus piangente","k_bleeding":"Cuor di Maria","p_ground":"In terra","p_pot":"Vaso di terracotta","p_ceramic":"Vaso di ceramica","p_glass":"Vaso di vetro","p_box":"Cassetta di legno","p_tall":"Vaso alto","m_none":"In piedi","m_cords":"Appesa con le corde","m_shelf":"Su una mensola a muro","m_stand":"Su uno sgabello","c_red":"Rosso","c_orange":"Arancione","c_yellow":"Giallo","c_pink":"Rosa","c_purple":"Viola","c_blue":"Blu","c_white":"Bianco","c_terracotta":"Terracotta","c_cream":"Crema","c_indigo":"Indaco","c_sage":"Salvia","c_black":"Nero","c_custom":"Un altro colore","_pick":"Scegli il colore"},"forecast":{"landscape":"Paesaggio","rows":"Righe","focus":"Di cosa parla","focus_all":"Tutto","focus_temperature":"Temperatura","focus_wind":"Vento","focus_rain":"Pioggia","focus_sun":"Sole","focus_moon":"Luna e notti serene","focus_lightning":"Temporali","focus_plants":"Piante: pioggia e gelo","days":"Giorni da mostrare","hours":"Mostra le ore del giorno scelto","_units":"Unità","units":"Temperatura","units_C":"Celsius","units_F":"Fahrenheit","wind_units":"Vento","bft":"Beaufort","kn":"Nodi","rain_units":"Pioggia","mm":"Millimetri","in":"Pollici","_t_words":"Parole brevi","_t_rain":"Testi per pioggia e neve","_t_temperature":"Testi per la temperatura","_t_wind":"Testi per il vento","_t_sun":"Testi per il sole","_t_moon":"Testi per le notti","_t_lightning":"Testi per i temporali","_t_plants":"Testi per le piante"}}},
 };
 
 /* The words of all cards. WORDS comes from translations/, one file per language, English first: the build writes it in front of this.
@@ -48,6 +48,482 @@ function addToPicker(CARD, entry) {
   window.customCards = window.customCards || [];
   window.customCards.push({ ...entry, preview: true, get name() { return own().title; }, get description() { return own().line; } });
 }
+
+/*
+ * The forecast of Home Assistant, for every card: reading it, putting it into words, and turning a card to see the next days.
+ * build.mjs puts this file in front of all cards. Only the names in the next lines leave it.
+ */
+const { Forecast, Say, Heaven, foretell, lastLine, turning, forecastForm, withWeather, weatherSign } = (() => {
+  const MIN = 6e4, HOUR = 36e5, DAY = 864e5, RAD = Math.PI / 180;
+  const known = (v) => v !== null && v !== undefined && !Number.isNaN(v), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+  const num = (v) => (v === null || v === undefined || v === "" || Number.isNaN(+v) ? null : +v), first = (...v) => { const k = v.find(known); return k === undefined ? null : k; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])), put = (node, html) => { if (node._html !== html) { node._html = html; node.innerHTML = html; } };
+  const sum = (list) => { const k = list.filter(known); return k.length ? k.reduce((a, b) => a + b, 0) : null; }, top = (list) => { const k = list.filter(known); return k.length ? Math.max(...k) : null; };
+
+  /* ---- Time in the Home Assistant time zone ---- */
+  const FORMATS = {};
+  function parts(ms, tz) {
+    const f = FORMATS[tz] || (FORMATS[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }));
+    return Object.fromEntries(f.formatToParts(ms).filter((p) => p.type !== "literal").map((p) => [p.type, +p.value]));
+  }
+  function dayStart(ms, tz, add = 0) {
+    const n = parts(ms, tz), guess = Date.UTC(n.year, n.month - 1, n.day + add), off = (t) => { const p = parts(t, tz); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t; }, once = guess - off(guess);
+    return guess - off(once);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Reading. Inside the cards everything is °C, m/s, mm and percent.    */
+  /* ------------------------------------------------------------------ */
+  const SPEED = { "m/s": 1, "km/h": 3.6, mph: 2.236936, kn: 1.943844, "ft/s": 3.28084 }, MM = { mm: 1, cm: 10, in: 25.4 };
+  const POINTS = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split(" ");
+  /* How much of the sky a word covers, for services that only send the word */
+  const CLOUDS = { "clear-night": 0, sunny: 0, windy: 20, partlycloudy: 45, "windy-variant": 60, exceptional: 60, cloudy: 90, lightning: 90, fog: 95, rainy: 95, "lightning-rainy": 95, snowy: 95, "snowy-rainy": 95, hail: 95, pouring: 100 };
+  const WET = /rain|pour|snow|hail/, SNOW = /snow/, STORM = /lightning/;
+
+  /* A list from Home Assistant, oldest first. What the service leaves out stays null. */
+  function read(list, a = {}, system = {}) {
+    const f = /F/.test(a.temperature_unit || system.temperature || ""), speed = SPEED[a.wind_speed_unit] || SPEED[system.wind_speed] || SPEED["km/h"], mm = MM[a.precipitation_unit] || MM[system.accumulated_precipitation] || 1;
+    const as = (v, make) => { const n = num(v); return n === null ? null : make(n); }, T = (v) => as(v, (n) => (f ? (n - 32) / 1.8 : n)), W = (v) => as(v, (n) => n / speed), side = (v) => first(num(v), POINTS.includes(String(v).toUpperCase()) ? POINTS.indexOf(String(v).toUpperCase()) * 22.5 : null);
+    return (list || []).map((q) => ({
+      iso: q.datetime, t: Date.parse(q.datetime), temp: T(q.temperature), low: T(q.templow), cond: q.condition || null, rain: as(q.precipitation, (n) => n * mm), chance: num(q.precipitation_probability),
+      wind: W(q.wind_speed), gust: W(q.wind_gust_speed), dir: side(q.wind_bearing), cloud: num(q.cloud_coverage), uv: num(q.uv_index), night: q.is_daytime === false,
+    })).filter((q) => q.t).sort((x, y) => x.t - y.t);
+  }
+  /* Some services date a day at midnight UTC, others at midnight at home. Both mean the same day. */
+  function dateOf(q, tz) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)(T00:00(:00)?(\.0+)?(Z|\+00:00)?)?$/.exec(q.iso), p = m ? { year: +m[1], month: +m[2], day: +m[3] } : parts(q.t, tz);
+    return `${p.year}-${p.month}-${p.day}`;
+  }
+
+  /* One subscription for all cards that look at the same service. Home Assistant sends the forecast again whenever the service has a new one. */
+  const LINKS = new WeakMap();
+  function listen(link, id, kind, ear) {
+    const all = LINKS.get(link) || new Map(), key = `${kind} ${id}`;
+    LINKS.set(link, all);
+    let f = all.get(key);
+    if (!f) {
+      f = { list: null, failed: 0, ears: new Set() };
+      all.set(key, f);
+      const tell = (list) => { f.list = list; [...f.ears].forEach((call) => call()); };
+      f.off = Promise.resolve().then(() => link.subscribeMessage((m) => tell((m && m.forecast) || []), { type: "weather/subscribe_forecast", forecast_type: kind, entity_id: id }));
+      /* While Home Assistant starts, the service may not be there yet: the cards ask again a little later */
+      f.off.catch(() => { f.failed = Date.now(); if (all.get(key) === f) all.delete(key); });
+    }
+    f.ears.add(ear);
+    return { get list() { return f.list; }, get failed() { return f.failed; }, stop() { f.ears.delete(ear); if (f.ears.size || all.get(key) !== f) return; all.delete(key); f.off.then((off) => off && off()).catch(() => {}); } };
+  }
+
+  /* The forecast of one weather entity.
+       days(now, tz, n)          [{ i, from, to, cond, hi, lo, rain, chance, wind, gust, dir, cloud, uv, hours }] from today on, [] while nothing is known. `i` counts the days from today.
+       hours                     [{ t, temp, cond, rain, chance, wind, gust, dir, cloud, uv }]
+       line(from, to, n, key)    n values at equal steps, both ends included, null where nothing is known */
+  class Forecast {
+    /* `tell` runs when something new has arrived */
+    constructor(tell) { this._tell = () => { this._memo = {}; tell(); }; this._feeds = {}; this._old = {}; this._memo = {}; this._key = ""; this.state = null; }
+
+    /* Cards call this with every new state and every new setting, so it looks first whether anything is different */
+    watch(hass, id) {
+      const s = (id && hass && hass.states[id]) || null, can = s ? +(s.attributes || {}).supported_features || 0 : 0, link = hass && hass.connection, bad = Object.values(this._feeds).some((f) => f.failed && Date.now() - f.failed > 3e4);
+      if (s !== this.state) { this.state = s; this._memo = {}; }
+      this._system = ((hass && hass.config) || {}).unit_system || {};
+      const kinds = link && link.subscribeMessage ? [can & 1 ? "daily" : can & 4 ? "twice_daily" : "", can & 2 ? "hourly" : ""].filter(Boolean) : [], key = `${id} ${kinds}`;
+      if (key === this._key && link === this._link && !bad) return;
+      if (id !== this._id) this._old = {};
+      this.stop();
+      this._key = key; this._link = link; this._id = id;
+      for (const kind of kinds) this._feeds[kind] = listen(link, id, kind, this._tell);
+      if (Object.values(this._feeds).some((f) => f.list)) this._tell();
+    }
+    /* What was known stays until the next answer, for example when a dashboard moves its cards around */
+    stop() {
+      for (const [kind, f] of Object.entries(this._feeds)) { if (f.list && f.list.length) this._old[kind] = f.list; f.stop(); }
+      this._feeds = {}; this._key = "";
+    }
+    /* Nothing has arrived yet, but something will */
+    get waiting() { const f = Object.values(this._feeds); return !!f.length && f.every((q) => q.list === null) && !Object.keys(this._old).length; }
+
+    _list(kind) { const f = this._feeds[kind]; return this._memo[kind] || (this._memo[kind] = read((f && f.list) || this._old[kind], (this.state || {}).attributes, this._system)); }
+    get hours() { return this._memo.hours || (this._memo.hours = this._list("hourly").map((q) => ({ ...q, cloud: first(q.cloud, CLOUDS[q.cond]) }))); }
+
+    /* What the daily forecast leaves out comes from its hours, also when a service has only hours */
+    days(now, tz, n = 7) {
+      const memo = `days ${Math.floor(now / MIN)} ${tz} ${n}`;
+      if (this._memo[memo]) return this._memo[memo];
+      const by = {}, out = [], hourly = this.hours, here = read([{ datetime: new Date(now).toISOString(), temperature: ((this.state || {}).attributes || {}).temperature }], (this.state || {}).attributes, this._system)[0].temp;
+      for (const q of this._list("daily")) by[dateOf(q, tz)] = q;
+      /* Day and night as two entries */
+      for (const q of this._list("twice_daily")) {
+        const k = dateOf(q, tz), d = by[k] || { hot: null, low: null, rain: null, chance: null, gust: null };
+        by[k] = { ...(q.night && d.iso ? d : { ...d, ...q }), hot: q.night ? d.hot : q.temp, low: q.night ? q.temp : d.low, rain: sum([d.rain, q.rain]), chance: top([d.chance, q.chance]), gust: top([d.gust, q.gust]) };
+      }
+      for (let i = 0; i < n; i++) {
+        const from = dayStart(now, tz, i), to = dayStart(now, tz, i + 1), p = parts(from, tz), d = by[`${p.year}-${p.month}-${p.day}`] || {}, hours = hourly.filter((q) => q.t >= from && q.t < to), last = hours[hours.length - 1];
+        /* A few hours don't say how a whole day will be. Today only has what is left of it. */
+        const whole = !!last && last.t >= to - 4 * HOUR && (i === 0 || hours[0].t <= from + 4 * HOUR), list = (k) => (whole ? hours.map((q) => q[k]) : []), temps = list("temp").filter(known);
+        const told = first("hot" in d ? d.hot : d.temp), hi = first(told, temps.length ? Math.max(...temps, ...(i ? [] : [here]).filter(known)) : null, i ? null : here, d.low);
+        if (hi === null) { if (i) break; continue; }
+        const lo = first(d.low, temps.length ? Math.min(...temps) : null, hi), noon = hours.find((q) => q.t >= from + 12 * HOUR) || last || {}, storm = whole && hours.find((q) => STORM.test(q.cond || "")), rain = first(d.rain, sum(list("rain"))), day = hours.filter((q) => q.t >= from + 7 * HOUR && q.t < from + 19 * HOUR).map((q) => q.cloud).filter(known);
+        out.push({
+          i, from, to, sure: i > 0 || told !== null, hi: Math.max(hi, lo), lo: Math.min(hi, lo), rain, chance: first(d.chance, top(list("chance"))), wind: first(d.wind, top(list("wind"))), gust: first(d.gust, top(list("gust"))), dir: first(d.dir, noon.dir), uv: first(d.uv, top(list("uv"))),
+          cond: d.cond || (storm ? storm.cond : rain >= 1 ? (hours.find((q) => WET.test(q.cond || "")) || {}).cond || "rainy" : noon.cond) || null, cloud: null, hours,
+        });
+        const o = out[out.length - 1]; o.cloud = first(d.cloud, day.length > 2 ? sum(day) / day.length : null, CLOUDS[o.cond]);
+      }
+      return (this._memo[memo] = out);
+    }
+
+    line(from, to, n, key = "temp") {
+      const H = this.hours.filter((q) => known(q[key])), out = [];
+      for (let k = 0, i = 0; k < n; k++) {
+        const t = from + ((to - from) * k) / Math.max(1, n - 1);
+        while (i < H.length && H[i].t < t) i++;
+        const a = H[i - 1], b = H[i];
+        out.push(a && b && b.t - a.t <= 6 * HOUR + MIN ? lerp(a[key], b[key], (t - a.t) / (b.t - a.t)) : b && b.t - t <= HOUR ? b[key] : a && t - a.t <= HOUR ? a[key] : null);
+      }
+      return out;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sun, moon and how much of them the clouds leave                     */
+  /* ------------------------------------------------------------------ */
+  const sin = (d) => Math.sin(d * RAD), cos = (d) => Math.cos(d * RAD), DARK = -6, EDGE = -0.833;
+  /* The way of the sun and the moon on one date never changes, so it is worked out once for all cards */
+  const DATES = new Map(), once = (key, make) => { if (!DATES.has(key)) { if (DATES.size > 200) DATES.clear(); DATES.set(key, make()); } return DATES.get(key); };
+  const century = (ms) => (ms / DAY - 10957.5) / 36525;
+  /* Height above the horizon in degrees, from the place in the sky */
+  function height(ms, lat, lon, lam, bet = 0) {
+    const T = century(ms), ob = 23.4393 - 0.013 * T, ra = Math.atan2(sin(lam) * cos(ob) - Math.tan(bet * RAD) * sin(ob), cos(lam)) / RAD, dec = Math.asin(sin(bet) * cos(ob) + cos(bet) * sin(ob) * sin(lam)) / RAD;
+    return Math.asin(clamp(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(280.46061837 + 360.98564736629 * (T * 36525) + lon - ra), -1, 1)) / RAD;
+  }
+  const sunLam = (T) => { const M = 357.529 + 35999.05 * T; return 280.459 + 36000.77 * T + 1.915 * sin(M) + 0.02 * sin(2 * M); };
+  const Heaven = {
+    sun: (ms, lat, lon) => height(ms, lat, lon, sunLam(century(ms))),
+    /* Low precision series of the Astronomical Almanac, as on the sun card */
+    moon(ms, lat, lon) {
+      const T = century(ms), lam = 218.32 + 481267.881 * T + 6.29 * sin(135 + 477198.87 * T) - 1.27 * sin(259.3 - 413335.36 * T) + 0.66 * sin(235.7 + 890534.22 * T) + 0.21 * sin(269.9 + 954397.74 * T) - 0.19 * sin(357.5 + 35999.05 * T) - 0.11 * sin(186.5 + 966404.03 * T);
+      const bet = 5.13 * sin(93.3 + 483202.02 * T) + 0.28 * sin(228.2 + 960400.89 * T) - 0.28 * sin(318.3 + 6003.15 * T) - 0.17 * sin(217.6 - 407332.21 * T), age = (((lam - sunLam(T)) % 360) + 360) % 360, el = height(ms, lat, lon, lam, bet);
+      return { height: el - 0.95 * cos(el), age, lit: (1 - cos(bet) * cos(age)) / 2 };
+    },
+    /* Radiation on flat ground under a cloudless sky in W/m² (Haurwitz), and what clouds leave of it (Kasten and Czeplak) */
+    clear: (el) => { const s = sin(el); return s > 0 ? 1098 * s * Math.exp(-0.059 / s) : 0; },
+    through: (cloud) => 1 - 0.75 * clamp((cloud || 0) / 100) ** 3.4,
+    /* First moment between a and b when f passes `level`, going up (1) or down (-1) */
+    cross(f, a, b, level, way) {
+      const step = 10 * MIN;
+      for (let t = a, was = f(a); t < b; t += step) {
+        const is = f(t + step);
+        if ((was - level) * way < 0 && (is - level) * way >= 0) return t + (step * (level - was)) / (is - was);
+        was = is;
+      }
+      return null;
+    },
+    /* Clouds at a moment, from the hours around it or from the day */
+    cloud(d, t) {
+      let a = null, b = null;
+      for (const q of d.hours) if (known(q.cloud)) { if (q.t <= t) a = q; else { b = q; break; } }
+      if (a && b && b.t - a.t <= 6 * HOUR) return lerp(a.cloud, b.cloud, (t - a.t) / (b.t - a.t));
+      const q = [a, b].find((k) => k && Math.abs(k.t - t) <= 3 * HOUR);
+      return q ? q.cloud : d.cloud;
+    },
+    /* Sunrise, sunset and noon of a day, how long the sun could shine and how long it probably does, in hours */
+    day(d, lat, lon) {
+      if (d.sky || !known(lat)) return d.sky || null;
+      const way = once(`day ${d.from} ${lat} ${lon}`, () => {
+        const f = (t) => Heaven.sun(t, lat, lon), up = [];
+        let noon = d.from, best = -99;
+        for (let t = d.from; t < d.to; t += 15 * MIN) { const el = f(t); if (el > best) { best = el; noon = t; } if (el > EDGE) up.push(t); }
+        return { rise: Heaven.cross(f, d.from, d.to, EDGE, 1), set: Heaven.cross(f, d.from, d.to, EDGE, -1), noon, best, long: up.length / 4, up };
+      });
+      const left = way.up.map((t) => Heaven.cloud(d, t));
+      return (d.sky = { ...way, sun: !left.length || left.includes(null) ? null : left.reduce((a, c) => a + (1 - c / 100) / 4, 0) });
+    },
+    /* The night after a day: when it is dark, how clear it is (0 to 1), and the moon in it */
+    night(d, next, lat, lon) {
+      if (d.dark || !known(lat)) return d.dark || null;
+      const n = once(`night ${d.from} ${lat} ${lon}`, () => {
+        const f = (t) => Heaven.sun(t, lat, lon), g = (t) => Heaven.moon(t, lat, lon).height, noon = d.from + 12 * HOUR, mid = noon + DAY / 2, find = (level) => [Heaven.cross(f, noon, mid + 3 * HOUR, level, -1), Heaven.cross(f, mid - 3 * HOUR, noon + DAY, level, 1)], [a, b] = find(DARK), [set, rise] = find(EDGE);
+        return { from: a ?? set ?? mid - 4 * HOUR, to: b ?? rise ?? mid + 4 * HOUR, set: set ?? mid - 5 * HOUR, rise: rise ?? mid + 5 * HOUR, mid, moonrise: Heaven.cross(g, noon, noon + DAY, EDGE, 1), moonset: Heaven.cross(g, noon, noon + DAY, EDGE, -1), ...Heaven.moon(mid, lat, lon) };
+      }), seen = [];
+      for (let t = n.from; t <= n.to; t += 30 * MIN) seen.push(Heaven.cloud(t < d.to || !next ? d : next, t));
+      const c = seen.filter(known), wet = [...d.hours, ...(next ? next.hours : [])].find((q) => q.t >= n.from && q.t <= n.to && WET.test(q.cond || "")), clear = c.length ? 1 - sum(c) / c.length / 100 : null;
+      return (d.dark = { ...n, clear, cond: clear === null ? null : wet ? wet.cond : clear >= 0.7 ? "clear-night" : clear >= 0.35 ? "partlycloudy-night" : "cloudy" });
+    },
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Words and numbers, in the language and the units of a card          */
+  /* ------------------------------------------------------------------ */
+  const { TEXTS } = wordsOf("forecast"), TWELVE = new Map();
+  /* Does this language write 10 PM or 22? Asked once per language. */
+  const twelve = (lang) => { if (!TWELVE.has(lang)) TWELVE.set(lang, new Date(2023, 0, 1, 22).toLocaleString(lang).includes("10")); return TWELVE.get(lang); };
+  const BFT = [0.3, 1.6, 3.4, 5.5, 8, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
+  class Say {
+    /* `o` holds language, units, wind_units, rain_units and texts, `state` is the weather entity */
+    constructor(hass, o = {}, state = null, tz = "UTC") {
+      const a = (state && state.attributes) || {}, u = (hass.config || {}).unit_system || {}, wish = (v) => (v && v !== "auto" ? v : ""), wind = wish(o.wind_units) || a.wind_speed_unit || u.wind_speed;
+      this.hass = hass; this.state = state; this.tz = tz; this.lang = languageOf(wish(o.language) || hass.language); this.locale = localeOf(hass, this.lang); this.own = o.texts || {};
+      this.F = /F/.test(wish(o.units) || a.temperature_unit || u.temperature || ""); this.wind = wind === "bft" || SPEED[wind] ? wind : "km/h"; this.inch = (wish(o.rain_units) || a.precipitation_unit || u.accumulated_precipitation) === "in";
+    }
+    raw(k) { return this.own[k] || TEXTS[this.lang][k] || ""; }
+    text(k, vars = {}) { return this.raw(k).replace(/\{(\w+)\}/g, (all, v) => (v in vars ? vars[v] : all)); }
+    /* The same for the page, with the numbers in `bold` standing out */
+    html(k, vars = {}, bold = {}) { return esc(this.raw(k)).replace(/\{(\w+)\}/g, (all, v) => (v in bold ? `<b>${esc(bold[v])}</b>` : v in vars ? esc(vars[v]) : all)); }
+    number(v, digits = 0) {
+      const f = (this.hass.locale || {}).number_format, loc = { comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH" }[f] || this.locale;
+      return new Intl.NumberFormat(loc, { maximumFractionDigits: digits, useGrouping: f === "none" ? false : "always", signDisplay: "negative" }).format(v).replace(/^-/, "\u2212");
+    }
+    temp(v) { return known(v) ? `${this.number(this.F ? v * 1.8 + 32 : v)}°` : "-"; }
+    diff(v) { return `${this.number(Math.abs(this.F ? v * 1.8 : v))}°`; }
+    speed(v, bare) { if (!known(v)) return "-"; if (this.wind === "bft") return `${BFT.filter((s) => v >= s).length}${bare ? "" : "\u00a0Bft"}`; return `${this.number(v * SPEED[this.wind], this.wind === "m/s" && v < 9.95 ? 1 : 0)}${bare ? "" : `\u00a0${this.wind}`}`; }
+    water(v, bare) { return known(v) ? `${this.number(this.inch ? v / 25.4 : v, this.inch ? 2 : v < 9.95 ? 1 : 0)}${bare ? "" : `\u00a0${this.inch ? "in" : "mm"}`}` : "-"; }
+    percent(v) { return known(v) ? `${this.number(v)}%` : "-"; }
+    hours(v) { return known(v) ? this.text("sun_hours", { n: this.number(v) }).replace(" ", "\u00a0") : "-"; }
+    /* 12 or 24 hours, chosen like Home Assistant does. On automatic, a card in a language that writes 22 keeps 24. */
+    time(ms, axis) {
+      if (!known(ms)) return "-";
+      const h = this.hass.locale || {}, f = h.time_format, ap = f === "12" || f === "24" ? f === "12" : twelve(f === "system" ? undefined : h.language || this.hass.language || "en") && twelve(this.locale);
+      return new Intl.DateTimeFormat(this.locale, { hour: ap ? "numeric" : "2-digit", ...(ap && axis ? {} : { minute: "2-digit" }), hourCycle: ap ? "h12" : "h23", timeZone: this.tz }).format(ms);
+    }
+    /* What Home Assistant calls a kind of weather: "Partly cloudy" */
+    sky(cond) { const h = this.hass; try { return (cond && this.state && h.formatEntityState && h.formatEntityState(this.state, cond.replace("y-night", "y"))) || ""; } catch { return ""; } }
+    name(ms, o) { return new Intl.DateTimeFormat(this.locale, { ...o, timeZone: this.tz }).format(ms); }
+    /* "tomorrow", "Friday", and with its date when a week isn't enough */
+    day(d) { return d.i < 2 ? this.raw(d.i ? "tomorrow" : "today") : this.name(d.from + 12 * HOUR, d.i > 6 ? { weekday: "short", day: "numeric", month: "short" } : { weekday: "long" }); }
+    when(d) { return d.i < 2 ? this.day(d) : this.text("on", { day: this.day(d) }); }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* What to say about the next days                                     */
+  /* ------------------------------------------------------------------ */
+  /* A day counts as wet from one millimeter on, unless that is unlikely */
+  const isWet = (d) => (known(d.rain) ? d.rain >= 1 && (!known(d.chance) || d.chance >= 30) : known(d.chance) ? d.chance >= 50 : WET.test(d.cond || ""));
+  const falls = (q) => (known(q.rain) ? q.rain >= 0.2 : known(q.chance) ? q.chance >= 60 : WET.test(q.cond || ""));
+  /* The next rain or snow: when it stops or starts today, otherwise the first wet day */
+  function nextRain(D, now) {
+    const today = D.find((d) => !d.i), H = today ? today.hours.filter((q) => q.t + HOUR > now) : [], left = sum(H.map((q) => q.rain));
+    if (H.length && falls(H[0])) { const i = H.findIndex((q, k) => !falls(q) && (!H[k + 1] || !falls(H[k + 1]))); if (i > 0) return { key: "until", d: today, t: H[i].t, rain: null, cond: H[0].cond || today.cond }; }
+    else { const q = H.find(falls); if (q && (left === null || left >= 0.5)) return { key: "from", d: today, t: q.t, rain: left, cond: q.cond || today.cond }; }
+    const d = D.find((q) => q.i && isWet(q));
+    return d ? { key: "day", d, rain: d.rain, cond: d.cond } : null;
+  }
+  /* The storm of a day: from the first hour to the end of the last one, when the hours know it */
+  function stormOf(d) {
+    const H = d.hours.filter((q) => STORM.test(q.cond || ""));
+    return H.length || STORM.test(d.cond || "") ? { d, from: H.length ? H[0].t : null, to: H.length ? H[H.length - 1].t + HOUR : null } : null;
+  }
+
+  /* Title and detail for the head of the forecast, `day` for the day they are about, `line` for the last line of a card (as HTML), and the weather of the sign next to it */
+  function foretell(subject, { days: D, say, now, lat, lon, narrow }) {
+    const next = D.filter((d) => d.i), one = next[0], today = D.find((d) => !d.i) || one, n = next.length, most = (f, list = next) => list.reduce((a, b) => ((f(b) ?? -99) > (f(a) ?? -99) ? b : a));
+    const t = (k, d, vars) => say.text(k, { n, ...(d ? { when: say.when(d), day: say.day(d) } : {}), ...vars }), and = (html, v) => (v ? `${html}, <b>${esc(v)}</b>` : html), join = (...list) => list.filter(Boolean).join(", "), cap = (s) => s[0].toUpperCase() + s.slice(1);
+    /* Tomorrow against today, unless today is only known from this moment on */
+    const diff = one.hi - today.hi, same = Math.abs(diff) < 0.75, blind = !today.sure || today === one;
+
+    /* Rain: the same words on the forecast, the rain and the plants card */
+    const R = nextRain(D, now), wet = R ? { title: t(`${SNOW.test(R.cond || "") ? "snow" : "rain"}_${R.key}`, R.d, { time: R.t ? say.time(R.t) : "" }), cond: R.cond || "rainy", day: R.d } : { title: n > 1 ? t("dry_days") : t("dry", one), cond: one.cond, day: one };
+    wet.line = and(esc(wet.title), R && R.rain >= 0.5 ? say.water(R.rain) : "");
+    const total = sum(next.map((d) => d.rain)), wettest = most((d) => d.rain);
+    wet.detail = total >= 0.5 && n > 1 ? join(say.text("rain_total", { v: say.water(total), n }), R && wettest !== R.d && wettest.i > 1 && !narrow && t("rain_most", wettest)) : R ? (known(R.d.chance) ? say.text("rain_chance", { v: say.percent(R.d.chance) }) : "") : t("dry_until", next[n - 1]);
+
+    if (subject === "temperature") {
+      const cold = most((d) => -d.lo), warm = most((d) => d.hi), [k, d] = one.hi - cold.lo > warm.hi - one.hi ? ["coldest", cold] : ["warmest", warm], change = blind ? "" : same ? say.raw("diff_same") : say.text(diff > 0 ? "diff_more" : "diff_less", { diff: say.diff(diff) });
+      return { title: blind ? say.text("up_to", { v: say.temp(one.hi) }) : say.raw(same ? "same" : diff >= 5 ? "much_warmer" : diff > 0 ? "warmer" : diff > -5 ? "colder" : "much_colder"), detail: join(change, d.i > 1 && !(narrow && change) && t(k, d)), line: say.html("line_temperature", { low: say.temp(one.lo) }, { high: say.temp(one.hi) }), cond: one.cond, day: one };
+    }
+    if (subject === "wind") {
+      /* Gusts of 75, 50 and 35 km/h, or a steady wind of 62, 39 and 25 */
+      const key = next.some((d) => known(d.gust)) ? "gust" : "wind", d = most((q) => q[key]), v = d[key], force = (key === "gust" ? [9.7, 13.9, 20.8] : [7, 10.8, 17.2]).filter((q) => v >= q).length, title = t(["wind_calm", "wind_most", "wind_strong", "wind_storm"][force], d);
+      return { title, detail: known(v) ? say.text(key === "gust" ? "gusts" : "winds", { v: say.speed(v) }) : "", line: force > 1 ? and(esc(title), say.speed(v)) : known(one[key]) ? say.html("up_to", {}, { v: say.speed(one[key]) }) : esc(title), cond: force > 1 ? "windy" : one.cond, day: force ? d : one };
+    }
+    if (subject === "sun") {
+      const S = (d) => { const q = Heaven.day(d, lat, lon); return q && q.sun !== null ? q : null; }, share = (d) => { const q = S(d); return q ? q.sun / q.long : null; }, d = next.find((q) => share(q) >= 0.6), best = most(share), some = share(best) >= 0.3, uv = top(next.map((q) => q.uv)), a = S(one), longest = most((q) => (S(q) || {}).sun);
+      const title = d ? t("sun_day", d) : some ? t("sun_some", best) : n > 1 ? t("sun_none") : t("sun_no", one), line = a && (a.sun >= 0.5 ? ["line_sun", {}, { v: say.hours(a.sun) }] : ["sun_no", { when: say.when(one) }]);
+      return { title, detail: join(some && longest.i > 1 && longest !== d ? t("sun_most", longest) : a && !(d === one && a.sun < 0.5) ? say.text(line[0], { ...line[1], ...line[2] }) : "", uv >= 1 && !narrow && say.text("uv_up", { v: say.number(uv) })), line: line ? say.html(...line) : esc(title), cond: one.cond, day: d || (some ? best : one) };
+    }
+    if (subject === "moon") {
+      const N = (d) => Heaven.night(d, D.find((q) => q.i === d.i + 1), lat, lon), clear = (d) => (N(d) || {}).clear, v = clear(today) ?? null, best = most(clear, D), title = v === null ? (D.length > 1 ? say.text("nights", { n: D.length }) : cap(say.day(today))) : say.raw(v >= 0.7 ? "night_clear" : v >= 0.35 ? "night_some" : "night_cloudy");
+      return { title, detail: v === null ? "" : best !== today ? (clear(best) >= 0.35 ? t("night_best", best) : "") : v >= 0.35 && D.length > 1 ? say.text("night_first", { n: D.length }) : "", line: esc(title), cond: (N(today) || {}).cond || "clear-night", day: today };
+    }
+    if (subject === "lightning") {
+      const s = D.map(stormOf).find((q) => q && (q.d.i || q.to === null || q.to > now)), v = s && s.d.gust;
+      return s ? { title: t("storm_day", s.d), detail: s.from !== null ? say.text("storm_time", { from: say.time(Math.max(s.from, now)), to: say.time(s.to) }) : known(v) ? say.text("gusts", { v: say.speed(v) }) : "", line: esc(t("storm_day", s.d)), cond: s.d.cond || "lightning", day: s.d } : { title: say.raw("storm_none"), detail: n > 1 ? t("storm_days") : t("dry_until", one), line: esc(say.raw("storm_none")), cond: one.cond, day: one };
+    }
+    if (subject === "plants") {
+      const soon = next.slice(0, 3), sure = soon.find((d) => d.lo < 0.5), frost = sure || soon.find((d) => d.lo <= 2), icy = frost && t(sure ? "frost_day" : "frost_maybe", frost), soaked = [today, one].find((d) => d.rain >= 5 && isWet(d));
+      if (frost) return { title: icy, detail: say.text("frost_low", { v: say.temp(frost.lo) }), line: and(esc(icy), say.temp(frost.lo)), cond: "frost", day: frost };
+      if (soaked) return { title: say.raw("water_none"), detail: t("water_rain", soaked, { v: say.water(soaked.rain) }), line: say.html("line_water", { when: say.when(soaked) }, { v: say.water(soaked.rain) }), cond: soaked.cond, day: soaked };
+    }
+    return subject === "all" ? { ...wet, day: one, detail: blind ? say.text("up_to", { v: say.temp(one.hi) }) : same ? say.raw("all_same") : say.text(diff > 0 ? "all_more" : "all_less", { diff: say.diff(diff) }) } : wet;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Weather signs: flat, one or two shapes                              */
+  /* ------------------------------------------------------------------ */
+  const CLOUD = "M7.2 19h10.3a4.3 4.3 0 0 0 .5-8.57A6.2 6.2 0 0 0 6.2 11.6 3.75 3.75 0 0 0 7.2 19z", RISEN = "M7.2 15.5h10.3a4.3 4.3 0 0 0 .5-8.57A6.2 6.2 0 0 0 6.2 8.1 3.75 3.75 0 0 0 7.2 15.5z", SUN = "#ffd45a", MOON = "#e9ecff", BLUE = "#7fdcf3";
+  const cloud = `<path class="c" d="${RISEN}"/>`, drops = (n, long) => `<path d="${Array.from({ length: n }, (_, i) => `M${12.6 + (i - (n - 1) / 2) * 4} 18l${-long * 0.36} ${long}`).join("")}" stroke="${BLUE}" stroke-width="1.9" stroke-linecap="round" fill="none"/>`, flakes = (list) => list.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.35" class="c"/>`).join("");
+  const SIGNS = {
+    sunny: `<circle cx="12" cy="12" r="6.6" fill="${SUN}"/>`, "clear-night": `<path class="m" d="M19 14.6A7.6 7.6 0 1 1 10.2 4.9a6.2 6.2 0 0 0 8.8 9.7z" fill="${MOON}"/>`,
+    partlycloudy: `<circle cx="15.6" cy="8.6" r="5" fill="${SUN}"/><path class="c" d="${CLOUD}"/>`, "partlycloudy-night": `<path class="m" d="M20.6 9.8A5.6 5.6 0 1 1 14 2.9a4.6 4.6 0 0 0 6.6 6.9z" fill="${MOON}"/><path class="c" d="${CLOUD}"/>`, cloudy: `<path class="c" d="${CLOUD}" transform="translate(0 -2)"/>`,
+    fog: '<path class="l" d="M4.5 8.5h15M7 12.5h12.5M4.5 16.5h11"/>', windy: '<path class="l" d="M4 9.5h10.2a2.6 2.6 0 1 0-2.4-3.6M4 13h13.6a2.5 2.5 0 1 1-2.4 3.4M4 16.5h6.5"/>',
+    rainy: cloud + drops(2, 3.6), pouring: cloud + drops(4, 4.6), snowy: cloud + flakes([[8.4, 19], [12.4, 21.4], [16.4, 19]]), "snowy-rainy": cloud + drops(1, 3.6) + flakes([[8.2, 19.6], [16.6, 19.6]]), hail: cloud + flakes([[8.4, 19], [12.4, 21.4], [16.4, 19]]), lightning: `${cloud}<path d="M13.4 13.4l-3.6 5h3l-1.4 4.4 4.6-6h-3l1.6-3.4z" fill="${SUN}"/>`,
+  };
+  /* Not a kind of weather in Home Assistant: a warning for the plants */
+  SIGNS.frost = '<path d="M12 4v16M5.1 8l13.8 8M5.1 16l13.8-8" stroke="#8fcdf0" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+  Object.assign(SIGNS, { "lightning-rainy": SIGNS.lightning, "windy-variant": SIGNS.windy, exceptional: SIGNS.cloudy });
+  const weatherSign = (cond, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${SIGNS[cond] || SIGNS.cloudy}</svg>`;
+
+  /* ------------------------------------------------------------------ */
+  /* The last line of a card, and the turn                               */
+  /* ------------------------------------------------------------------ */
+  const LINE = 50, LOW = 330, STAY = 3 * MIN;
+  const CSS = `
+    .last{all:unset;position:relative;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;height:${LINE}px;padding:0 16px;font-size:14px;line-height:20px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    .last::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:currentColor;opacity:.16}
+    .last:focus-visible{outline:2px solid #8fe0f5;outline-offset:-3px}.last[hidden]{display:none}
+    .last b{font-weight:500}.last svg{flex:none;display:block;margin:0}.last .say{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.last .go{margin-left:auto;display:flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap}
+    .last .c{fill:var(--sign,#fff)}.last .l{fill:none;stroke:var(--sign,#fff);stroke-width:2;stroke-linecap:round}.last.light .m{fill:#8f9bd8}
+    .last.narrow .go span{display:none}
+    :host{position:relative}.other{position:absolute;inset:0;z-index:2}.other>*{height:100%}
+  `;
+  const TURN = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 7.5A6.3 6.3 0 0 1 14.6 6M15 10.5A6.3 6.3 0 0 1 3.4 12M14.9 2.6V6.2h-3.6M3.1 15.4v-3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const styled = (root) => { const s = document.createElement("style"); s.textContent = CSS; root.append(s); };
+
+  /* The line itself: a button. `paint(html, floor, width)` fills it. `floor` is the color the card ends with, as hex, "" for the color of the theme. */
+  function lastLine(root, go) {
+    const b = document.createElement("button"), run = (e) => { e.preventDefault(); e.stopPropagation(); go(); };
+    if (!root._last) { root._last = true; styled(root); }
+    b.type = "button"; b.addEventListener("click", run);
+    /* The cards listen for keys, too: this one stays here */
+    b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") run(e); });
+    b.paint = (say, words, floor, width) => {
+      b.setAttribute("aria-label", [say.replace(/<[^>]*>/g, ""), words].filter(Boolean).join(", ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"'));
+      const [r, g, q] = floor ? [1, 3, 5].map((i) => parseInt(floor.slice(i, i + 2), 16)) : [0, 0, 0], light = !floor || 0.3 * r + 0.59 * g + 0.11 * q > 150;
+      b.className = `last${light ? " light" : ""}${width < 330 ? " narrow" : ""}`;
+      b.style.background = floor || "none"; b.style.color = floor ? (light ? "#0d2230" : "#ffffff") : ""; b.style.setProperty("--sign", floor ? (light ? "#5f7f92" : "#ffffff") : "#a3b3c2");
+      put(b, `${say}<span class="go"><span>${esc(words)}</span>${TURN}</span>`);
+    };
+    return b;
+  }
+
+  class Turn {
+    constructor(card, subject, o) {
+      Object.assign(this, { card, subject, o, on: false });
+      /* Weather cards bring their own forecast. The others get one here. */
+      this.own = !(card._forecast instanceof Forecast);
+      this.reader = this.own ? new Forecast(() => (o.ahead ? card._draw() : this.draw())) : card._forecast;
+    }
+    get wanted() { const c = this.card._config; return !!(c && c.weather_entity && c.forecast !== false && this.card._hass); }
+    watch() { const c = this.card; if (this.own && c.isConnected && c._hass) this.reader.watch(c._hass, this.wanted ? c._config.weather_entity : null); }
+    stop() { if (this.own) this.reader.stop(); if (this.on) this.turn(false, true); }
+    get place() { const c = this.card, h = c._hass.config || {}, p = c._place ? c._place() : {}; return { lat: p.lat ?? h.latitude, lon: p.lon ?? h.longitude, tz: p.tz || h.time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone }; }
+    get now() { return this.card.previewNow || Date.now(); }
+    /* The clouds at a moment of the next days, for cards that draw them on their front. null: nobody knows. */
+    cloud(t) { const d = this.wanted && this.reader.days(this.now, this.place.tz, 3).find((q) => t >= q.from && t < q.to); return d ? Heaven.cloud(d, t) : null; }
+    get units() { return this.o.units ? this.o.units(this.card) : {}; }
+
+    /* The last line says what comes next */
+    draw() {
+      const { card, reader } = this, root = card.shadowRoot, box = root.querySelector("ha-card");
+      if (!this.wanted || !box) { if (this.line) this.line.remove(); if (this.on) this.turn(false, true); return; }
+      const c = card._config, { lat, lon, tz } = this.place, say = new Say(card._hass, { language: c.language, ...this.units }, reader.state, tz), days = reader.days(this.now, tz, clamp(Math.round(+c.forecast_days) || 7, 2, 16)), told = days.some((d) => d.i) ? foretell(this.subject, { days, say, now: this.now, lat, lon }) : null;
+      this.line = this.line || lastLine(root, () => this.turn(true));
+      this.line.paint(`${told ? weatherSign(told.cond) : ""}<span class="say">${told ? told.line : esc(say.raw(reader.waiting ? "wait" : "none"))}</span>`, say.raw("next"), this.o.floor ? this.o.floor(card) || "" : "", card._width || 400);
+      if (this.o.edge) { this.line.style.margin = `${this.o.edge}px ${-this.o.edge}px ${-this.o.edge}px`; this.line.style.width = `calc(100% + ${2 * this.o.edge}px)`; }
+      if (this.line.parentNode !== box) box.append(this.line);
+      if (this.on) this.show();
+    }
+
+    /* The other side: the forecast card, as high as this one */
+    show() {
+      const { card, back } = this, c = card._config, plain = this.o.plain ? this.o.plain(card) : c.look === "plain", title = card._place ? card._place().title : card._title();
+      const config = { type: "custom:mai-ha-forecast-card", weather_entity: c.weather_entity, focus: this.subject, look: plain ? "plain" : "landscape", days: c.forecast_days, language: c.language, motion: ["calm", "still"].includes(c.motion) ? c.motion : "full", name: title || "", show_header: !!title && c.show_header !== false, ...this.units }, key = JSON.stringify(config);
+      back.previewNow = card.previewNow; back.place = this.place;
+      if (key !== this.key) { this.key = key; back.setConfig(config); }
+      back.hass = card._hass;
+    }
+    turn(on, fast) {
+      const { card } = this, root = card.shadowRoot, front = root.getElementById("out") || root.querySelector("ha-card");
+      if (on === this.on || (on && !customElements.get("mai-ha-forecast-card"))) return;
+      this.on = on; clearTimeout(this.timer);
+      if (on) {
+        /* Turned again before the last turn has finished */
+        if (this.other) this.other.remove();
+        this.key = "";
+        this.other = document.createElement("div"); this.other.className = "other"; this.back = document.createElement("mai-ha-forecast-card"); this.back.asBack(() => this.turn(false));
+        /* It goes back by itself when nobody touches it anymore */
+        const wait = () => { clearTimeout(this.timer); this.timer = setTimeout(() => this.turn(false), STAY); };
+        for (const k of ["pointerdown", "keydown"]) this.other.addEventListener(k, (e) => { wait(); if (e.key === "Escape") { e.stopPropagation(); this.turn(false); } });
+        /* A very low card grows for as long as it is turned */
+        if (card.offsetHeight < LOW) card.style.minHeight = `${LOW}px`;
+        this.show(); this.other.append(this.back); root.append(this.other); wait();
+      }
+      const gone = this.other, done = () => { if (!on) { gone.remove(); card.style.minHeight = ""; if (card._run && card._view) card._run(); } }, focus = (node) => node && node.focus && node.focus({ preventScroll: true });
+      flip(this, on ? front : gone, on ? gone : front, on ? 1 : -1, fast || !card.isConnected || card._config.motion === "still" || matchMedia("(prefers-reduced-motion:reduce)").matches, () => { if (!fast) focus(on ? this.back.last : this.line); }, done);
+    }
+  }
+  /* One side turns away, then the other one turns up. At rest nothing stays behind: no transforms, no hidden buttons to reach. */
+  function flip(turn, from, to, way, still, half, done) {
+    const run = (turn.run = (turn.run || 0) + 1), see = (node, on) => { node.style.visibility = on ? "" : "hidden"; node.inert = !on; };
+    const spin = (node, a, b, ms, easing, then) => { const q = node.animate([a, b].map((deg) => ({ transform: `perspective(1400px) rotateY(${deg}deg)` })), { duration: ms, easing }); turn.spin = q; q.onfinish = () => { if (run === turn.run) then(); }; };
+    if (turn.spin) { turn.spin.cancel(); turn.spin = null; }
+    turn.card.style.zIndex = "";
+    see(from, false); see(to, true);
+    if (still || !from.animate) { half(); done(); return; }
+    from.style.visibility = ""; to.style.visibility = "hidden";
+    turn.card.style.zIndex = "1";
+    spin(from, 0, 90 * way, 230, "cubic-bezier(.5,0,.9,.6)", () => { see(from, false); see(to, true); half(); spin(to, -90 * way, 0, 330, "cubic-bezier(.1,.5,.3,1)", () => { turn.spin = null; turn.card.style.zIndex = ""; done(); }); });
+  }
+
+  /* Gives a card its last line and the forecast on its back. The card itself knows nothing about it. About a card it needs to know:
+       floor(card)    the color its picture ends with, as hex, "" for the color of the theme
+       plain(card)    whether it has the look of the theme, then its back has it, too
+       units(card)    the units it shows, for the numbers of the forecast
+       edge           how far it keeps its content away from its border, in pixels
+       ahead          true when its front shows something of the forecast, too: then it is drawn again with every new one */
+  function turning(Card, subject, o = {}) {
+    const draw = Card.prototype._draw ? "_draw" : "_update";
+    class Turning extends Card {
+      constructor() {
+        super();
+        this._turn = new Turn(this, subject, o);
+        /* What nobody sees doesn't move */
+        if (this._seen !== undefined) { let seen = this._seen; Object.defineProperty(this, "_seen", { get: () => seen && !this._turn.on, set: (v) => { seen = v; } }); }
+      }
+      static getStubConfig(hass) { return withWeather(hass, super.getStubConfig(hass)); }
+      setConfig(config) { super.setConfig(config); this._turn.watch(); }
+      get hass() { return this._hass; }
+      set hass(hass) { super.hass = hass; this._turn.watch(); if (this._turn.on) this._turn.back.hass = hass; }
+      connectedCallback() { super.connectedCallback(); this._turn.watch(); }
+      disconnectedCallback() { super.disconnectedCallback(); this._turn.stop(); }
+      getCardSize() { return super.getCardSize() + (this._turn.wanted ? 1 : 0); }
+      [draw]() {
+        const t = this._turn, held = t && t.line && this.shadowRoot.activeElement === t.line;
+        super[draw]();
+        if (!t || !this._config || !this._hass || !this.isConnected || !this._width) return;
+        t.draw();
+        if (held) t.line.focus({ preventScroll: true });
+      }
+    }
+    return Turning;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Settings                                                            */
+  /* ------------------------------------------------------------------ */
+  /* A new card starts with the first weather service that has a forecast, days and hours before days only */
+  function withWeather(hass, config = {}) {
+    const can = (s) => (+(s.attributes || {}).supported_features || 0) & 7, worth = (s) => (can(s) & 5 ? 1 : 0) + (can(s) & 2 ? 1 : 0);
+    const found = Object.values((hass && hass.states) || {}).filter((s) => s.entity_id.startsWith("weather.") && can(s)).sort((a, b) => worth(b) - worth(a))[0];
+    return found && !config.weather_entity ? { ...config, weather_entity: found.entity_id } : config;
+  }
+  /* The part of the visual editor that all cards share */
+  const forecastForm = (E, ...more) => ({ type: "expandable", title: E._forecast, icon: "mdi:weather-partly-rainy", schema: [
+    { name: "weather_entity", selector: { entity: { filter: [{ domain: "weather" }] } } }, { name: "forecast", selector: { boolean: {} } }, { name: "forecast_days", selector: { number: { min: 2, max: 16, step: 1, mode: "box" } } }, ...more,
+  ] });
+
+  Object.assign(Forecast, { read, isWet, nextRain, stormOf, SNOW, STORM, LINE });
+  return { Forecast, Say, Heaven, foretell, lastLine, turning, forecastForm, withWeather, weatherSign };
+})();
 
 /*
  * Elements - Sun
@@ -95,7 +571,7 @@ function addToPicker(CARD, entry) {
     language: "auto", chart: "horizon", horizon_style: "scene", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
     light_hide_below: 0, uv_hide_below: 0,
     uv_alert: true, uv_alert_from: 6, uv_alert_color: "level", uv_alert_pulse: false, uv_alert_hide_row: true,
-    show_header: true, history: true, accent_color: "#ef9f27",
+    show_header: true, history: true, accent_color: "#ef9f27", forecast: true, forecast_days: 7,
   };
 
   /* UV bands follow the WHO index, which uses whole numbers */
@@ -416,6 +892,7 @@ function addToPicker(CARD, entry) {
     .hp{fill:none;stroke:var(--rim);stroke-width:1.6}.hl{stroke:var(--rim);stroke-width:1.2}
     .hd2{fill:#fff;opacity:.2}.plain .hd2{fill:#8fbbe8;opacity:.45}.hn{opacity:.9}.plain .hn{fill:#454789;opacity:.85}
     .got{fill:var(--sun);opacity:.62}.gotline{fill:none;stroke:var(--sun);stroke-width:1.6;stroke-linejoin:round}
+    .later{fill:var(--sun);opacity:.2}.laterline{fill:none;stroke:var(--sun);stroke-width:2;stroke-dasharray:.1 5;stroke-linecap:round}
     .drop{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3;opacity:.8}.gotdot{fill:var(--sun);stroke:var(--ink);stroke-width:1.5}
     .sun0{fill:none;stroke:var(--sun);stroke-width:1.6;opacity:.75}.sun1{fill:var(--sun)}
     .moon0{fill:#2b3150}.moon1{fill:#f4edd6}.crater{fill:#8a8468;opacity:.28}.plain .moon0{fill:#8b8f9c}.plain .moon1{fill:#e9d9a0}
@@ -696,6 +1173,16 @@ function addToPicker(CARD, entry) {
       if (sky.rad !== null) share.push({ t: now, v: sky.rad, el });
       const got = share.filter((q) => q.el > 0).map((q) => [X(q.t), base - (base - Y(q.el)) * clamp(q.v / Math.max(clearSky(q.el), 15), 0, 1)]);
 
+      /* The rest of the day as the weather service expects it, starting from what is measured now */
+      const later = [], own = sky.up && sky.ratio !== null ? clamp(sky.ratio, 0, 1) : null;
+      if (this._turn) for (const q of [{ t: now, el }, ...win.pts.filter((k) => k.t > now)]) {
+        if (q.el <= 0) { if (later.length) break; continue; }
+        const cloud = this._turn.cloud(q.t);
+        if (cloud === null) break;
+        const share = Heaven.through(cloud), k = own === null ? 0 : Math.max(0, 1 - (q.t - now) / 54e5);
+        later.push([X(q.t), base - (base - Y(q.el)) * (share + (own - share) * k)]);
+      }
+
       let out = `<defs><clipPath id="${id}d"><rect width="${n1(x)}" height="${base}"/></clipPath><clipPath id="${id}n"><rect y="${base}" width="${n1(x)}" height="80"/></clipPath>`
         + `<clipPath id="${id}u"><rect y="-300" width="${W}" height="${300 + base}"/></clipPath>`
         + `<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-96" y2="${base}"><stop offset="0" stop-color="${col.top}"/><stop offset=".42" stop-color="${mix(col.top, col.low, 0.1)}"/><stop offset="1" stop-color="${col.low}"/></linearGradient>`
@@ -715,6 +1202,7 @@ function addToPicker(CARD, entry) {
       if (got.length > 1) {
         out += `<path d="${line(got)}L${n1(got[got.length - 1][0])} ${base}L${n1(got[0][0])} ${base}Z" class="got"/><path d="${line(got)}" class="gotline"/>`;
       }
+      if (later.length > 1) out += `<path d="${line(later)}L${n1(later[later.length - 1][0])} ${base}L${n1(later[0][0])} ${base}Z" class="later"/><path d="${line(later)}" class="laterline"/>`;
 
       if (scene && sky.up) out += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(24 + 34 * clear)}" fill="url(#${id}g)" opacity="${n1(0.25 + 0.75 * clear)}" clip-path="url(#${id}u)"/>`;
       out += `<path d="${path}" class="hp"/><path d="M0 ${base}H${W}" class="hl"/>`;
@@ -914,6 +1402,7 @@ function addToPicker(CARD, entry) {
         { name: "uv_alert_pulse", selector: { boolean: {} } },
         { name: "uv_alert_hide_row", selector: { boolean: {} } },
       ] },
+      forecastForm(L),
       { type: "grid", name: "", schema: [choice("chart"), choice("light_style"), choice("segment_colors"), choice("uv_style"), choice("language")] },
       { type: "grid", name: "", schema: [
         { name: "light_hide_below", selector: { number: { min: 0, max: 100000, step: 1, mode: "box", unit_of_measurement: "lx" } } },
@@ -971,7 +1460,8 @@ function addToPicker(CARD, entry) {
   MaiHaSolarCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaSolarCard);
+    /* The line about tomorrow, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaSolarCard, "sun", { edge: 16, ahead: true, plain: ({ _config: c }) => c.chart !== "horizon" || c.horizon_style === "plain" }));
     customElements.define(`${TAG}-editor`, MaiHaSolarCardEditor);
     addToPicker(CARD, {
       type: TAG,
@@ -1017,7 +1507,7 @@ function addToPicker(CARD, entry) {
   const DEFAULTS = {
     language: "auto", show_header: true, horizon: true, month: true, month_style: "strip", fields: ["moonrise", "moonset", "dark"], field_icons: false,
     event_bar: true, wiki: true, event_days: 10, diagram_days: 3, event_view: "replace", event_color: "event", motion: "calm", preview_event: "none",
-    clouds: true, aurora_from: 0,
+    clouds: true, aurora_from: 0, forecast: true, forecast_days: 7,
   };
 
   /* ------------------------------------------------------------------ */
@@ -2376,7 +2866,7 @@ function addToPicker(CARD, entry) {
 
     static getStubConfig(hass) {
       const all = hass ? Object.values(hass.states) : [], find = (test) => (all.find(test) || {}).entity_id, out = {};
-      const weather = find((s) => s.entity_id.startsWith("weather.")), aurora = find((s) => /^sensor\..*aurora/.test(s.entity_id)), iss = find((s) => s.entity_id.startsWith("sensor.") && Array.isArray((s.attributes || {}).passes));
+      const weather = withWeather(hass).weather_entity || find((s) => s.entity_id.startsWith("weather.")), aurora = find((s) => /^sensor\..*aurora/.test(s.entity_id)), iss = find((s) => s.entity_id.startsWith("sensor.") && Array.isArray((s.attributes || {}).passes));
       if (hass && hass.config && hass.config.location_name) out.name = hass.config.location_name;
       if (weather) out.weather_entity = weather;
       if (aurora) out.aurora_entity = aurora;
@@ -2946,7 +3436,8 @@ function addToPicker(CARD, entry) {
       ] },
       { type: "expandable", name: "events", title: E._pick, icon: "mdi:star-shooting", schema: [{ type: "grid", name: "", schema: EVENTS.map((id) => choice(id, MODES)) }] },
       { type: "expandable", name: "icons", title: E._icons, icon: "mdi:shape-outline", schema: [{ type: "grid", name: "", schema: [...EVENTS, ...FIELDS, "wiki"].map((name) => ({ name, label: name === "wiki" ? "Wikipedia" : name in EVENT_DEFAULTS ? E[name] : X[`field_${name}`], selector: { icon: { placeholder: ICONS[name] } } })) }] },
-      { type: "expandable", title: E._live, icon: "mdi:satellite-variant", schema: [entity("weather_entity", "weather"), toggle("clouds"), entity("iss_entity", "sensor"), entity("aurora_entity", "sensor"), days("aurora_from", 100)] },
+      { type: "expandable", title: E._live, icon: "mdi:satellite-variant", schema: [entity("iss_entity", "sensor"), entity("aurora_entity", "sensor"), days("aurora_from", 100)] },
+      forecastForm(E, toggle("clouds")),
       texts("moon", "mdi:moon-full"), texts("events", "mdi:calendar-star"), texts("scenes", "mdi:movie-open-star-outline"), texts("words", "mdi:format-letter-case"),
       { type: "expandable", title: E._loc, icon: "mdi:map-marker-outline", schema: [
         { type: "grid", name: "", schema: [
@@ -3012,7 +3503,8 @@ function addToPicker(CARD, entry) {
   };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaLunarCard);
+    /* The line about tonight, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaLunarCard, "moon", { floor: () => GROUND }));
     customElements.define(`${TAG}-editor`, MaiHaLunarCardEditor);
     addToPicker(CARD, {
       type: TAG,
@@ -3065,7 +3557,7 @@ function addToPicker(CARD, entry) {
   const DEFAULTS = {
     language: "auto", units: "auto", layout: "layers", rain_style: "drops", reflection: false, motion: "full", window: "auto", show_header: true,
     fields: ["hour", "today", "h24"], days: true, totals: true,
-    alert: true, alert_from: 30, alert_color: "level",
+    alert: true, alert_from: 30, alert_color: "level", forecast: true, forecast_days: 7,
   };
 
   /* ------------------------------------------------------------------ */
@@ -3924,6 +4416,7 @@ function addToPicker(CARD, entry) {
       { type: "expandable", title: E._look, icon: "mdi:water", expanded: ready, schema: [{ type: "grid", name: "", schema: [choice("layout", OPTIONS.layout), choice("rain_style", OPTIONS.rain_style), choice("motion", OPTIONS.motion), ...(layout === "layers" ? [] : [choice("window", WINDOWS)]), choice("language", OPTIONS.language), choice("units", OPTIONS.units)] }, ...(horizon ? [toggle("reflection")] : [])] },
       { type: "expandable", title: E._show, icon: "mdi:format-list-bulleted", schema: horizon ? [many("fields", FIELDS), toggle("days"), toggle("totals")] : [many("rows", ROWS)] },
       { type: "expandable", title: E._alert, icon: "mdi:alert-outline", schema: [toggle("alert"), { type: "grid", name: "", schema: [{ name: "alert_from", selector: { number: { min: 0, max: 100, step: 1, mode: "box" } } }, choice("alert_color", ["level", "red"], true)] }] },
+      forecastForm(E),
       texts("rain", "mdi:weather-rainy"), texts("values", "mdi:format-text"), texts("alert", "mdi:alert-outline"),
     ];
   }
@@ -3982,13 +4475,20 @@ function addToPicker(CARD, entry) {
   function suggestion(hass, id) {
     const s = hass.states[id], found = findSensors(hass, id);
     if (!s || !/^(sensor|binary_sensor)\./.test(id) || !Object.values(found).includes(id)) return null;
-    return { config: { type: `custom:${TAG}`, ...found } };
+    return { config: { type: `custom:${TAG}`, ...withWeather(hass, found) } };
+  }
+
+  /* The color at the lower end of the card: the ground, the deepest layer of water, or the card itself below the fields */
+  function floorOf({ _view: v, _$: $ }) {
+    if (!v || !$.days.hidden || !$.totals.hidden) return "";
+    return v.layout === "horizon" ? v.col[2] : v.edges && v.edges.length ? v.edges[v.edges.length - 1].color : v.col[0];
   }
 
   MaiHaRainCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ROWS, WINDOWS, ENTITY, ENTITIES, DEFAULTS, ROW_DEFAULTS, toMm, levelOf, force, rainAlert, bins, amount, spell, asSteps, read, pickWindow, findSensors, dayStart, dayNumber, parts, inkOn, editorSchema, tidy, suggestion, Water, Rain };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaRainCard);
+    /* The line about the next rain, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaRainCard, "rain", { floor: floorOf, units: (card) => ({ rain_units: card._inches() ? "in" : "mm" }) }));
     customElements.define(`${TAG}-editor`, MaiHaRainCardEditor);
     addToPicker(CARD, {
       type: TAG,
@@ -4042,7 +4542,7 @@ function addToPicker(CARD, entry) {
   const DEFAULTS = {
     language: "auto", units: "auto", look: "soft", layout: "both", light: "sun", motion: "full", quiet: "card", show_header: true,
     fields: ["last30", "today", "closest"], quiet_fields: ["year", "peak_day", "year_closest"],
-    alert: false, alert_from: "any",
+    alert: false, alert_from: "any", forecast: true, forecast_days: 7,
   };
 
   /* ------------------------------------------------------------------ */
@@ -4899,7 +5399,7 @@ function addToPicker(CARD, entry) {
       $.body.className = `body ${c.look}`;
       const look = LOOKS[c.look];
       const ground = look.ground(v);
-      $.body.style.background = ground; $.body.style.setProperty("--ground", ground || v.theme.bg); $.body.style.setProperty("--edge", look.edge); $.body.style.setProperty("--paper", v.theme.bg); $.body.style.setProperty("--hot", v.theme.dark ? "#ff8a73" : "#c4301b");
+      v.ground = ground; $.body.style.background = ground; $.body.style.setProperty("--ground", ground || v.theme.bg); $.body.style.setProperty("--edge", look.edge); $.body.style.setProperty("--paper", v.theme.bg); $.body.style.setProperty("--hot", v.theme.dark ? "#ff8a73" : "#c4301b");
       return v;
     }
 
@@ -4983,6 +5483,7 @@ function addToPicker(CARD, entry) {
       { type: "expandable", title: E._look, icon: "mdi:palette", expanded: ready, schema: [{ type: "grid", name: "", schema: ["look", "layout", "light", "motion", "language", "units"].map(choice) }] },
       { type: "expandable", title: E._show, icon: "mdi:format-list-bulleted", schema: [many("fields"), choice("quiet"), many("quiet_fields")] },
       { type: "expandable", title: E._alert, icon: "mdi:alert-outline", schema: [toggle("alert"), choice("alert_from")] },
+      forecastForm(E),
       texts("storm", "mdi:weather-lightning"), texts("values", "mdi:format-text"), texts("alert", "mdi:alert-outline"),
     ];
   }
@@ -5035,13 +5536,14 @@ function addToPicker(CARD, entry) {
   function suggestion(hass, id) {
     const found = findSensors(hass, id);
     if (!hass.states[id] || !Object.values(found).includes(id) || !found.strikes_entity || !found.distance_entity) return null;
-    return { config: { type: `custom:${TAG}`, ...found } };
+    return { config: { type: `custom:${TAG}`, ...withWeather(hass, found) } };
   }
 
   MaiHaLightningCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ENTITIES, DEFAULTS, LOOKS, toKm, rise, toStrikes, drift, read, titleOf, thunder, stormBar, closestOf, findSensors, marksOf, slotsOf, sunHeight, lightOf, dayStart, dayNumber, parts, flicker, softly, afterglow, editorSchema, tidy, suggestion };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaLightningCard);
+    /* The line about the next storm, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaLightningCard, "lightning", { floor: (card) => (card._view || {}).ground, plain: (card) => card._config.look === "line", units: (card) => ({ wind_units: card._miles() ? "mph" : "km/h" }) }));
     customElements.define(`${TAG}-editor`, MaiHaLightningCardEditor);
     addToPicker(CARD, {
       type: TAG,
@@ -5088,7 +5590,7 @@ function addToPicker(CARD, entry) {
   const DEFAULTS = {
     language: "auto", show_header: true, look: "scene", ground: "auto", percent: "below", states: "5", motion: "full",
     dry_below: 20, thriving_above: 60, too_wet_above: 90, watered: "both", watering_rise: 8,
-    alert: true, alert_color: "level", alert_wet: true, alert_wet_color: "blue",
+    alert: true, alert_color: "level", alert_wet: true, alert_wet_color: "blue", forecast: true, forecast_days: 7,
   };
   const FLOWER_COLORS = ["red", "orange", "yellow", "pink", "purple", "blue", "white"], POT_COLORS = ["terracotta", "cream", "white", "indigo", "sage", "yellow", "pink", "black"];
 
@@ -6309,6 +6811,7 @@ function addToPicker(CARD, entry) {
         select("states", labelsOf(E, "s_", OPTIONS.states)), select("percent", OPTIONS.percent.map((v) => ({ value: v, label: E[v] }))), select("look", OPTIONS.look.map((v) => ({ value: v, label: E[v] }))), select("ground", labelsOf(E, "g_", OPTIONS.ground)),
         select("motion", OPTIONS.motion.map((v) => ({ value: v, label: E[v === "still" ? "still" : "full"] }))), select("language", LANGUAGES.map((v) => ({ value: v, label: v === "auto" ? E.auto : languageName(v) }))),
       ] }] },
+      forecastForm(E),
       texts("alert", "mdi:message-alert-outline"), texts("title", "mdi:format-title"), texts("state", "mdi:sprout-outline"), texts("watered", "mdi:watering-can-outline"),
     ];
   }
@@ -6430,13 +6933,14 @@ function addToPicker(CARD, entry) {
   /* Home Assistant 2026.6 and later: offered in the card picker when you choose a moisture sensor */
   function suggestion(hass, id) {
     const s = hass.states[id];
-    return s && isSoil(s) ? { config: { type: `custom:${TAG}`, plants: [{ entity: id }] } } : null;
+    return s && isSoil(s) ? { config: { type: `custom:${TAG}`, ...withWeather(hass, { plants: [{ entity: id }] }) } } : null;
   }
 
   MaiHaPlantCard.lib = { VERSION, CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, MOUNTS, homeOf, plantFrom, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, suggestion };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaPlantCard);
+    /* The line about frost and rain, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaPlantCard, "plants", { floor: (card) => (card._L ? (card._L.garden ? "#3b2418" : "#123f42") : "") }));
     customElements.define(`${TAG}-editor`, MaiHaPlantCardEditor);
     addToPicker(CARD, {
       type: TAG,
@@ -6519,6 +7023,8 @@ function sunAt(ms, lat, lon) {
 const SKY = [[-18, "#070b1f", "#18214a"], [-10, "#121a42", "#3f4079"], [-4, "#2a3265", "#c0705a"], [0, "#374a80", "#f0a067"], [6, "#38639d", "#f4cd9c"], [15, "#2667a8", "#a6d2f1"], [90, "#1f5fa3", "#93ccf5"]];
 const skyAt = (height) => [1, 2].map((i) => scale(SKY.map((s) => [s[0], s[i]]), height));
 const groundOf = (top) => mix(top, "#060d1a", 0.52);
+/* The color a weather card ends with. In the plain look, or without its picture, that is the color of the theme. */
+const floorOf = ({ _config: c, _view: v }) => (v && c.look !== "plain" ? groundOf(v.sky[0]) : "");
 
 /* ------------------------------------------------------------------ */
 /* Units. Inside the cards everything is °C, m/s, hPa, percent.        */
@@ -6709,6 +7215,7 @@ class WeatherCard extends HTMLElement {
     this._$ = Object.fromEntries(["alert", "scene", "hd", "over", "fields", "msg"].map((k) => [k, root.getElementById(k)]));
     this._$.canvas = root.querySelector("canvas"); this._$.card = root.querySelector("ha-card");
     this._width = 0; this._seen = true; this._clock = 0; this.forget();
+    this._forecast = new Forecast(() => this._update());
     const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
     root.addEventListener("click", open);
     root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
@@ -6724,12 +7231,12 @@ class WeatherCard extends HTMLElement {
     /* No title setting means the location name, an empty one means no title */
     this._config = { ...defaults, ...clean, name: config.name === null ? "" : config.name, texts: config.texts || {} };
     if (!old || Object.keys(sensors).some((k) => old[k] !== this._config[k])) this.forget();
-    this._update();
+    this._watch(); this._update();
   }
 
   set hass(hass) {
-    const old = this._hass, c = this._config || {}, ids = Object.keys(this.constructor.spec.sensors).map((k) => c[k]).filter(Boolean);
-    this._hass = hass;
+    const old = this._hass, c = this._config || {}, ids = [...Object.keys(this.constructor.spec.sensors), "weather_entity"].map((k) => c[k]).filter(Boolean);
+    this._hass = hass; this._watch();
     /* Keep the chart going between two loads of the history */
     for (const [id, list] of Object.entries(this._live)) {
       const s = hass.states[id];
@@ -6747,22 +7254,27 @@ class WeatherCard extends HTMLElement {
 
   /* ---- Life cycle ---- */
   connectedCallback() {
-    this._ro = new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== this._width) { this._width = w; this._update(); } });
+    this._ro = new ResizeObserver(([e]) => this._sized(Math.round(e.contentRect.width), Math.round(e.contentRect.height)));
     this._ro.observe(this);
     this._io = new IntersectionObserver((l) => { this._seen = l[l.length - 1].isIntersecting; this._run(); });
     this._io.observe(this);
     this._quiet = matchMedia("(prefers-reduced-motion:reduce)");
     this._timer = setInterval(() => this._update(), MIN);
-    this._update();
+    this._watch(); this._update();
   }
   disconnectedCallback() {
+    this._forecast.stop();
     if (this._ro) this._ro.disconnect();
     if (this._io) this._io.disconnect();
     clearInterval(this._timer); cancelAnimationFrame(this._raf);
     this._raf = 0;
   }
 
+  _sized(w) { if (w && w !== this._width) { this._width = w; this._update(); } }
+
   /* ---- Data ---- */
+  /* The forecast, for cards with a weather service: this._forecast.days(now, tz, n), .hours and .line(). See src/forecast.js. */
+  _watch() { const c = this._config; if (c && this._hass && this.isConnected) this._forecast.watch(this._hass, c.forecast === false ? null : c.weather_entity); }
   /* previewNow lets a demo page fix the clock, forget() drops the history it has loaded. Home Assistant uses neither. */
   get _now() { return this.previewNow || Date.now(); }
   forget() { this._key = ""; this._past = {}; this._live = {}; }
@@ -6980,13 +7492,13 @@ function editorOf(Card) {
         });
         this.append(this._form);
       }
-      const data = { ...S.defaults, ...this._config }, key = `${lang} ${data.look} ${data.layout}`;
+      const data = { ...S.defaults, ...this._config }, key = [lang, data.look, data.layout, data.focus].join();
       if (key !== this._made) {
         const p = formParts(S, lang), { E, X } = p;
         this._made = key;
         /* Sensors are open at the start only when some are missing */
         this._ready = this._ready === undefined ? Object.entries(S.sensors).every(([k, w]) => !w.main || this._config[k]) : this._ready;
-        this._form.schema = [{ name: "name", selector: { text: {} } }, p.toggle("show_header"), ...S.form(p, data, this._ready), ...Object.entries(S.groups).map(([g]) => p.words(g, "mdi:format-text"))];
+        this._form.schema = [{ name: "name", selector: { text: {} } }, p.toggle("show_header"), ...S.form(p, data, this._ready), ...(S.focus ? [forecastForm(E)] : []), ...(S.says ? S.says(data) : Object.keys(S.groups)).map((g) => p.words(g, "mdi:format-text"))];
         this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
         this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
       }
@@ -6997,17 +7509,17 @@ function editorOf(Card) {
   };
 }
 
-/* Makes the card known to Home Assistant */
+/* Makes the card known to Home Assistant. With `focus` in its spec it also gets a last line about tomorrow, and the forecast on its back. */
 function register(Card, lib) {
   const S = Card.spec;
   /* Home Assistant 2026.6 and later: offered in the card picker when you choose one of its sensors */
-  const suggestion = (hass, id) => {
+  const suggestion = lib.suggestion || ((hass, id) => {
     const s = hass.states[id], found = discover(hass, S.sensors, id), offer = Object.entries(S.sensors).filter(([, w]) => w.main || w.offer).map(([k]) => found[k]);
-    return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...found } } : null;
-  };
-  Card.lib = { VERSION: S.version, CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
+    return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...(S.focus ? withWeather(hass, found) : found) } } : null;
+  });
+  Card.lib = { VERSION: S.version, CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => [...S.form(formParts(S, lang), { ...S.defaults, ...data }, true), ...(S.focus ? [forecastForm(S.editor[lang])] : [])], sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
-  customElements.define(S.tag, Card);
+  customElements.define(S.tag, S.focus ? turning(Card, S.focus.about, S.focus) : Card);
   customElements.define(`${S.tag}-editor`, editorOf(Card));
   addToPicker(S.card, { type: S.tag, documentationURL: `https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/${S.tag.slice(7, -5)}/README.md`, getEntitySuggestion: suggestion });
   console.info(`%c ${S.card.en.title} %c ${S.version} `, `background:${S.badge};color:#0a1626`, "background:#0a1626;color:#fff");
@@ -7033,7 +7545,7 @@ function register(Card, lib) {
     feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
     fields: FIELDS,
   };
-  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level" };
+  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", forecast: true, forecast_days: 7 };
   const OUT = /outdoor|outside|estern/;
   const SENSORS = {
     globe_entity: { offer: true, base: "temp", kind: [], must: true, yes: /black ?globe|globe ?temp|\bbgt\b|globo/, no: /wbgt|wet/ },
@@ -7107,6 +7619,13 @@ function register(Card, lib) {
       return [{ id: c.temp_entity, from }, { id: c.humidity_entity, from }, ...(felt ? ["wind_entity", "globe_entity"].map((k) => ({ id: c[k], from: today })) : [])];
     }
 
+    /* The rest of today, as the weather service expects it. It starts at the measured value and is all forecast four hours later. */
+    _ahead([a, b], now, t) {
+      const size = (b - a) / N, here = this._forecast.line(now, now, 1)[0];
+      if (!known(here) || !known(t)) return null;
+      return this._forecast.line(a + size / 2, b - size / 2, N).map((v, i) => { const at = a + (i + 0.5) * size; return v === null || at <= now ? null : v + (t - here) * Math.max(0, 1 - (at - now) / (4 * HOUR)); });
+    }
+
     /* What it feels like now: value, word, reasons */
     _felt(now, tz, t, rh) {
       const c = this._config, wind = this._get("wind_entity"), globe = this._get("globe_entity"), said = this._get("feels_entity"), size = clamp(+c.globe_size || 60, 20, 400) / 1000, P = known(t) && known(rh) ? perceive(t, rh, wind || 0, globe, size) : null;
@@ -7143,7 +7662,7 @@ function register(Card, lib) {
       const feels = felt && felt.value, hot = known(feels) && feels >= +c.heat_from, cold = known(feels) && feels <= +c.cold_from, frost = c.frost && known(t) && t <= +c.frost_from;
       const bar = (level, key) => ({ level, title: this._tr(`alert_title${key}`, vars), text: this._tr(`alert_msg${key}`, vars) });
       return {
-        now, tz, days, temps, wets, t, h, onlyWet, onlyTemp, bare, names, felt,
+        now, tz, days, temps, wets, t, h, onlyWet, onlyTemp, bare, names, felt, ahead: bare || onlyWet || c.window === "rolling" ? null : this._ahead(days[0], now, t),
         head: {
           title: word ? this._raw(word) : known(t) ? this._raw(`level_${LEVELS.find(([k]) => t <= k)[1]}`) : "-", detail: diff === null ? this._raw("detail_none") : this._tr(flat ? "detail_same" : diff > 0 ? "detail_more" : "detail_less", vars),
           num: onlyWet ? wet(h) : this._deg(t, 1, true), of: onlyWet ? (known(t) ? this._deg(t, 1, true) : "") : felt ? this._raw("note_air") : known(h) ? this._tr("note_humidity", vars) : this._tr("note_max", vars), id,
@@ -7170,16 +7689,16 @@ function register(Card, lib) {
       const [a, b] = m.days[0], nowX = ((m.now - a) / (b - a)) * end;
       if (m.bare) { /* Only the values */ }
       else if (stripes) {
-        const row = (list, high, color, kind) => list.forEach((values, i) => { strips.push({ y, high, values, color, kind, i }); y += high + (kind === "wet" ? 2 : 3); });
+        const row = (list, high, color, kind) => list.forEach((values, i) => { strips.push({ y, high, values, ahead: kind === "temp" && !i ? m.ahead : null, color, kind, i }); y += high + (kind === "wet" ? 2 : 3); });
         if (!m.onlyWet) row(m.temps, 34, heat, "temp");
         if (!m.onlyTemp) { if (!m.onlyWet) y += 5; row(m.wets, m.onlyWet ? 34 : 13, (v) => scale(WET, v), "wet"); }
         y -= 2;
       } else {
         const chart = (list, y0, high, least, pad, kind) => {
-          const s = this._scale(list, least, pad); if (kind === "wet") { s.hi = Math.min(s.hi, 104); s.lo = Math.max(0, s.lo); }
+          const ahead = kind === "temp" ? m.ahead : null, s = this._scale(ahead ? [...list, ahead] : list, least, pad); if (kind === "wet") { s.hi = Math.min(s.hi, 104); s.lo = Math.max(0, s.lo); }
           const Y = (v) => y0 + high - ((v - s.lo) / (s.hi - s.lo)) * high, f = kind === "temp" && this._isF(), out = f ? (v) => v * 1.8 + 32 : (v) => v, back = f ? (v) => (v - 32) / 1.8 : (v) => v, L = out(s.lo), T = out(s.hi), step = [1, 2, 5, 10, 20, 25, 50].find((q) => (T - L) / q <= high / 26) || 50, lines = [];
           for (let v = Math.ceil(L / step) * step; v <= T; v += step) { const at = Y(back(v)); if (at > y0 + 8 && at < y0 + high - 14 && (kind !== "wet" || v <= 100)) { lines.push(at); labels.push({ x: 16, y: at, text: kind === "wet" ? `${v}%` : `${this._number(v)}°`, on: "up pill" }); } }
-          return { list, y0, high, base: y0 + high, Y, lines, kind, s };
+          return { list, ahead, y0, high, base: y0 + high, Y, lines, kind, s };
         };
         const wet = m.onlyWet;
         main = chart(wet ? m.wets : m.temps, y, two ? 126 : 150, wet ? 24 : 6, wet ? 0.25 : 0.2, wet ? "wet" : "temp"); y = main.base;
@@ -7228,6 +7747,9 @@ function register(Card, lib) {
         for (let i = 0; i < n; i++) {
           const a = r.values[i * 2], b = r.values[i * 2 + 1], q = known(a) && known(b) ? (a + b) / 2 : known(a) ? a : b;
           g.fillStyle = known(q) ? r.color(q) : rgba("#ffffff", 0.06); g.fillRect(i * size - 0.3, r.y, size + 0.6, r.high);
+          /* What is still to come is paler */
+          const next = !known(q) && r.ahead ? r.ahead[i * 2 + 1] ?? r.ahead[i * 2] : null;
+          if (known(next)) { g.fillStyle = rgba(r.color(next), 0.42); g.fillRect(i * size, r.y, size, r.high); }
         }
         if (r.i === 0) { const x = clamp(v.nowX, 2, w - 2); g.fillStyle = "#ffffff"; g.fillRect(x - 1, r.y - 2, 2, r.high + 4); }
       }
@@ -7250,6 +7772,7 @@ function register(Card, lib) {
       stroke(g, older, rgba(ink, plain ? 0.42 : 0.5), thin, look === "ridges" ? null : [1, 4.5]);
       stroke(g, before, rgba(ink, plain ? 0.6 : 0.78), thin);
       stroke(g, today, look === "ridges" && !plain ? "#ffffff" : tint(1), small ? 2 : 2.6);
+      if (c.ahead && end) for (const p of pieces(c.ahead, X, c.Y).slice(0, 1)) stroke(g, [[end, ...p.filter((q) => q[0] > end[0] + 3), [w + 2, p[p.length - 1][1]]]], look === "ridges" && !plain ? "#ffffff" : tint(1), 2.4, [0.1, 5.2]);
       if (end) {
         g.strokeStyle = rgba(ink, 0.6); g.lineWidth = 1.4; g.setLineDash([1.5, 3.5]); g.beginPath(); g.moveTo(end[0], end[1]); g.lineTo(end[0], c.base); g.stroke(); g.setLineDash([]);
         const x = clamp(end[0], 8, w - 8), tone = main || heat(now);
@@ -7287,6 +7810,8 @@ function register(Card, lib) {
 
   MaiHaTemperatureCard.spec = {
     tag: "mai-ha-temperature-card", card: CARD, version: "0.1.0", badge: "#ffd95e",
+    /* The line about tomorrow, and the forecast on the back: src/forecast.js */
+    focus: { about: "temperature", floor: floorOf, units: (card) => ({ units: card._isF() ? "F" : "C" }) },
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
     form: (p, c, ready) => [
       p.group("_sensors", "mdi:thermometer", ["temp_entity", "humidity_entity", "wind_entity", "globe_entity", "feels_entity", "wbgt_entity"].map(p.sensor), !ready),
@@ -7315,7 +7840,7 @@ function register(Card, lib) {
     alert: ["alert_title", "alert_msg", "alert_title_storm", "alert_msg_storm", "alert_title_drop", "alert_msg_drop"],
   };
   const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS };
-  const DEFAULTS = { look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level" };
+  const DEFAULTS = { look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level", forecast: true, forecast_days: 7 };
   const SENSORS = {
     wind_entity: { main: true, base: "speed", kind: ["wind_speed"], yes: /wind ?speed|velocit\S* (del )?vento/, no: /gust|raffic|max|avg|average|media|10 ?m/ },
     direction_entity: { offer: true, kind: ["wind_direction"], yes: /wind (direction|bearing)|direzione/, no: /avg|average|media|10 ?m/ },
@@ -7587,6 +8112,8 @@ function register(Card, lib) {
 
   MaiHaWindCard.spec = {
     tag: "mai-ha-wind-card", card: CARD, version: "0.1.0", badge: "#bfe6f5",
+    /* The line about the next days, and the forecast on the back: src/forecast.js */
+    focus: { about: "wind", floor: floorOf, units: (card) => ({ wind_units: card._unit() }) },
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
     form: (p, c, ready) => [
       p.group("_sensors", "mdi:weather-windy", ["wind_entity", "gust_entity", "direction_entity", "max_entity", "pressure_entity"].map(p.sensor), !ready),
@@ -7596,6 +8123,405 @@ function register(Card, lib) {
     ],
   };
   register(MaiHaWindCard, { beaufort, point, push, roseOf, meanDirection, directions, trendOf, comingOf, Air, NAMES });
+}
+
+/*
+ * Elements - Forecast
+ * The next days from the weather service in your Home Assistant, and the chosen day hour by hour.
+ * With `focus` it is about one thing only. That is also what the other cards have on their back.
+ */
+{
+  const { TEXTS, EDITOR, CARD } = wordsOf("forecast"), WINDS = wordsOf("wind").TEXTS, { SNOW, STORM, LINE } = Forecast;
+  const OPTIONS = {
+    look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], motion: MOTIONS, language: LANGUAGES,
+    units: ["auto", "C", "F"], wind_units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], rain_units: ["auto", "mm", "in"],
+  };
+  const DEFAULTS = { look: "landscape", focus: "all", days: 7, hours: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true };
+
+  /* The texts that can be changed. `next`, `back`, line_temperature and line_water belong to the last line of the other cards. */
+  const GROUPS = {
+    rain: ["rain_from", "rain_until", "rain_day", "snow_from", "snow_until", "snow_day", "dry", "dry_days", "dry_until", "rain_total", "rain_most", "rain_chance"],
+    temperature: ["much_warmer", "warmer", "same", "colder", "much_colder", "up_to", "diff_more", "diff_less", "diff_same", "warmest", "coldest", "all_more", "all_less", "all_same"],
+    wind: ["wind_storm", "wind_strong", "wind_most", "wind_calm", "gusts", "winds"],
+    sun: ["sun_day", "sun_some", "sun_none", "sun_most", "sun_no", "line_sun", "uv_up"],
+    moon: ["night_clear", "night_some", "night_cloudy", "night_best", "night_first", "nights"],
+    lightning: ["storm_day", "storm_time", "storm_none", "storm_days"],
+    plants: ["frost_day", "frost_maybe", "frost_low", "water_none", "water_rain"],
+    values: Object.keys(TEXTS.en).filter((k) => k.startsWith("field_")),
+    words: ["today", "tomorrow", "tonight", "on", "sun_hours", "wait", "none"],
+  };
+  /* The ones a card can use depend on what it is about */
+  const SAYS = { all: ["rain", "temperature"], plants: ["plants", "rain"], lightning: ["lightning", "wind"] };
+
+  /* For each focus: the room under the horizon, what the hours can't do without, and the values of a day that has no hours */
+  const KINDS = {
+    all: { under: 78, needs: "temp", facts: ["rain", "chance", "gust", "sun", "uv", "dir"] },
+    temperature: { under: 12, needs: "temp", facts: ["high", "low", "sun", "rain", "gust", "cloud"] },
+    wind: { under: 52, needs: "wind", facts: ["wind", "gust", "dir", "high", "low", "rain"] },
+    rain: { under: 12, needs: "rain", facts: ["rain", "chance", "gust", "high", "low", "sun"] },
+    sun: { under: 12, needs: "cloud", facts: ["sunrise", "sunset", "long", "sun", "uv", "cloud"] },
+    moon: { under: 30, needs: "cloud", facts: ["moonrise", "moonset", "lit", "dark", "light", "clear"] },
+    lightning: { under: 52, needs: "wind", facts: ["rain", "chance", "gust", "high", "low", "wind"] },
+    plants: { under: 70, needs: "temp", facts: ["rain", "chance", "low", "high", "sun", "gust"] },
+  };
+  const WARM = ["all", "temperature", "plants"], BLOWS = ["wind", "lightning"], GROUND = { rain: "#0a2f45", plants: "#33201a", moon: "#0a1024" };
+  const NIGHT = ["#0a0f26", "#1c2550"], SUN = "#ffd45a", COLD = "#bfe6ff", SIGNS = 60, HOURS = 142;
+
+  const PART = `
+  .days{position:absolute;left:0;right:0;z-index:2;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:0 8px}
+  .days button,.list button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .days button{display:flex;flex-direction:column;align-items:center;padding-top:7px;border-radius:10px;font-size:13px;line-height:18px}
+  .days button[aria-pressed=true]{background:rgba(255,255,255,.15);font-weight:500}.plain .days button[aria-pressed=true]{background:color-mix(in srgb,currentColor 8%,transparent)}
+  .days button:focus-visible,.list button:focus-visible{outline:2px solid #8fe0f5;outline-offset:-2px}
+  .scene svg .c{fill:#fff}.scene svg .l{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}.plain svg .c{fill:#a9b7c4}.plain svg .l{stroke:#8d9dab}.plain svg .m{fill:#8f9bd8}
+  .list{position:absolute;left:0;right:0;z-index:2}
+  .list button{display:grid;grid-template-columns:60px 28px 66px 36px minmax(36px,1fr) 42px;align-items:center;width:100%;padding:0 16px;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+  .list.one button{grid-template-columns:60px 28px 62px minmax(36px,1fr) 76px}
+  .list button[aria-pressed=true]{background:rgba(255,255,255,.12)}.plain .list button[aria-pressed=true]{background:color-mix(in srgb,currentColor 8%,transparent)}
+  .list b{font-weight:500}.list .r{color:#8fe0f5;padding-left:9px;font-size:13px;white-space:nowrap}.list .r svg{width:7px;height:6px;margin-right:4px;fill:currentColor;vertical-align:1px}.list .n{text-align:right;font-weight:500;white-space:nowrap}.list .lo{opacity:.8;font-weight:400;padding-right:9px}
+  .list i{position:relative;height:7px;border-radius:4px;background:rgba(255,255,255,.16)}.list i s{position:absolute;top:0;bottom:0;border-radius:4px}
+  .over .sm{font-size:11px}
+  .back{height:100%;display:flex;flex-direction:column;box-sizing:border-box}.back .scene{flex:1 1 auto}.last{flex:none}.last .from{font-size:12px;opacity:.8}
+  `;
+
+  /* ---- Shapes ---- */
+  /* A line through every point that never overshoots (Fritsch-Carlson). Works in both directions. */
+  function smooth(g, p, on) {
+    const n = p.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]));
+    for (let i = 0; i < n; i++) m.push(i === 0 ? d[0] || 0 : i === n - 1 ? d[n - 2] || 0 : d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]));
+    if (on) g.lineTo(p[0][0], p[0][1]); else g.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < n; i++) { const h = (p[i][0] - p[i - 1][0]) / 3; g.bezierCurveTo(p[i - 1][0] + h, p[i - 1][1] + m[i - 1] * h, p[i][0] - h, p[i][1] - m[i] * h, p[i][0], p[i][1]); }
+  }
+  function area(g, p, base, color) { if (p.length < 2) return; g.fillStyle = color; g.beginPath(); smooth(g, p); g.lineTo(p[p.length - 1][0], base); g.lineTo(p[0][0], base); g.closePath(); g.fill(); }
+  function trace(g, p, color, width) { if (p.length < 2) return; g.strokeStyle = color; g.lineWidth = width; g.lineCap = g.lineJoin = "round"; g.beginPath(); smooth(g, p); g.stroke(); }
+  /* Points to where the wind goes, like on the wind card */
+  function arrow(g, x, y, from, r, color) {
+    g.save(); g.translate(x, y); g.rotate((from + 180) * RAD); g.fillStyle = color; g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.38); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.fill(); g.restore();
+  }
+  /* A flat bolt with its foot at x, y */
+  function bolt(g, x, y, h, color) {
+    const k = h / 100; g.fillStyle = color; g.beginPath();
+    [[14, -100], [-22, -44], [0, -44], [-12, 0], [26, -60], [4, -60], [30, -100]].forEach(([a, b], i) => (i ? g.lineTo(x + a * k, y + b * k) : g.moveTo(x + a * k, y + b * k)));
+    g.closePath(); g.fill();
+  }
+  /* The moon in its phase: age 0 is new, 180 is full. South of the equator it stands the other way around. */
+  function disc(g, x, y, r, age, south) {
+    const k = Math.cos(age * RAD);
+    g.fillStyle = "#3a4478"; g.beginPath(); g.arc(x, y, r + 0.8, 0, TAU); g.fill();
+    g.save(); g.translate(x, y); if ((age < 180) === south) g.scale(-1, 1);
+    g.fillStyle = "#f3f1e4"; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0); g.fill(); g.restore();
+  }
+
+  class MaiHaForecastCard extends WeatherCard {
+    constructor() {
+      super(); this._picked = null;
+      const style = document.createElement("style"); style.textContent = PART; this.shadowRoot.append(style);
+      for (const k of ["days", "list"]) {
+        const d = document.createElement("div"); d.className = k; this._$.scene.append(d); this._$[k] = d;
+        d.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) this._choose(+b.dataset.i); });
+        /* These are real buttons: the keys of the card around them would get in their way */
+        d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); });
+      }
+    }
+    static getStubConfig(hass) { return withWeather(hass, {}); }
+    disconnectedCallback() { super.disconnectedCallback(); clearTimeout(this._later); }
+
+    /* On the back of another card: as high as its front, with a line that leads back */
+    asBack(go) { this.last = lastLine(this.shadowRoot, go); this._$.card.classList.add("back"); this._$.card.append(this.last); }
+    _sized(w, h) { if (w && (w !== this._width || (this.last && h !== this._high))) { this._width = w; this._high = h; this._update(); } }
+    /* The front may be about another place than the home */
+    get _tz() { return (this.place && this.place.tz) || super._tz; }
+    get _spot() { const p = this.place || {}, h = this._hass.config || {}; return { lat: p.lat ?? h.latitude, lon: p.lon ?? h.longitude }; }
+    get _sun() { const { lat, lon } = this._spot; return known(lat) ? sunAt(this._now, lat, lon) : { height: 30, azimuth: 180 }; }
+    get _count() { return clamp(Math.round(+this._config.days) || 7, 2, 16); }
+    want() { return []; }
+
+    /* A chosen day stays for a few minutes, then it is the day of the headline again */
+    _choose(i) { this._picked = i; clearTimeout(this._later); this._later = setTimeout(() => { this._picked = null; this._update(); }, 5 * MIN); this._update(); }
+
+    model(now, tz) {
+      const c = this._config, F = this._forecast, f = c.focus, id = c.weather_entity, { lat, lon } = this._spot;
+      if (!id) return null;
+      const say = (this._say = new Say(this._hass, c, F.state, tz)), D = F.days(now, tz, this._count);
+      if (!D.some((d) => d.i)) return { days: [], waiting: F.waiting, head: { id, title: say.raw(F.waiting ? "wait" : "none") } };
+      const next = (d) => D.find((q) => q.i === d.i + 1), night = (d) => Heaven.night(d, next(d), lat, lon), sky = (d) => Heaven.day(d, lat, lon), told = foretell(f, { days: D, say, now, lat, lon, narrow: this._width < 350 }), sel = D.find((d) => d.i === this._picked) || told.day;
+      const num = { all: () => say.temp(sel.hi), wind: () => say.speed(sel.gust ?? sel.wind), rain: () => (known(sel.rain) ? say.water(sel.rain) : say.percent(sel.chance)), sun: () => { const s = sky(sel); return s ? say.hours(s.sun ?? s.long) : "-"; }, moon: () => { const q = night(sel); return q ? say.percent((q.clear ?? q.lit) * 100) : "-"; } };
+      num.temperature = num.all; num.plants = () => (sel.lo <= 2 ? say.temp(sel.lo) : num.rain()); num.lightning = num.wind;
+      const m = { now, tz, days: D, sel, at: D.indexOf(sel), night, sky, head: { ...told, id, num: num[f](), of: f === "moon" && !sel.i ? say.raw("tonight") : say.day(sel) } };
+      m.hours = c.hours ? this._hoursOf(m, f) : null;
+      if (c.hours && !m.hours) m.cells = this._facts(m, f);
+      return m;
+    }
+    /* The hours of the chosen day, when the service knows them. For the moon it is the night that follows. */
+    _hoursOf({ days, sel, night, sky }, f) {
+      if (f === "moon") { const n = night(sel), all = days.filter((d) => d.i === sel.i || d.i === sel.i + 1).flatMap((d) => d.hours).filter((q) => n && known(q.cloud) && q.t >= n.set - HOUR && q.t <= n.rise + HOUR); return n && all.length >= Math.min(8, (n.rise - n.set) / HOUR - 1) ? all : null; }
+      if (f === "sun") { const s = sky(sel), all = s && s.rise ? sel.hours.filter((q) => known(q.cloud) && q.t >= s.rise - HOUR && q.t <= s.set + HOUR) : []; return all.length >= (sel.i ? Math.min(8, s.long - 1) : 2) ? all : null; }
+      const need = KINDS[f].needs, all = sel.hours.filter((q) => known(q[need]) || (need === "wind" && known(q.gust)));
+      return all.length >= (sel.i ? 18 : 4) ? all : null;
+    }
+    /* Six values about the day for services without its hours */
+    _facts({ sel: d, night, sky }, f) {
+      const say = this._say, n = f === "moon" ? night(d) || {} : {}, s = sky(d) || {}, point = known(d.dir) ? WINDS[say.lang][["n", "ne", "e", "se", "s", "sw", "w", "nw"][Math.round((((d.dir % 360) + 360) % 360) / 45) % 8]] : null, of = (v, make) => (known(v) ? make(v) : null), time = (v) => say.time(v), percent = (v) => say.percent(v), temp = (v) => say.temp(v), speed = (v) => say.speed(v);
+      const all = {
+        high: temp(d.hi), low: temp(d.lo), rain: of(d.rain, (v) => say.water(v)), chance: of(d.chance, percent), wind: of(d.wind, speed), gust: of(d.gust, speed), dir: point, sun: of(s.sun, (v) => say.hours(v)), uv: of(d.uv, (v) => say.number(v)), cloud: of(d.cloud, percent),
+        sunrise: of(s.rise, time), sunset: of(s.set, time), long: of(s.long, (v) => say.hours(v)), moonrise: of(n.moonrise, time), moonset: of(n.moonset, time), lit: of(n.lit, (v) => percent(v * 100)), dark: of(n.from, time), light: of(n.to, time), clear: of(n.clear, (v) => percent(v * 100)),
+      };
+      const keys = [...new Set([...KINDS[f].facts, "high", "low", "rain", "wind", "cloud"])].filter((k) => all[k] !== null).slice(0, 6);
+      return keys.map((k) => ({ label: say.raw(`field_${k}`), value: all[k] }));
+    }
+
+    plan(m, { w, top, plain }) {
+      const c = this._config, say = this._say, f = c.focus, D = m.days, n = D.length, rows = c.look === "rows", fill = this.last ? (this._$.card.clientHeight || this._high || 400) - LINE : 0, labels = [], y0 = top + 6, row = 38;
+      const height = f === "moon" ? -20 : this._sun.height, [high, low] = f === "moon" ? NIGHT : skyAt(height), sky = [high, mix(low, high, 0.5)], ground = plain ? this._paper : GROUND[f] || groundOf(high), dark = ease((-height - 2) / 8);
+      const under = KINDS[f].under + ((f === "rain" && D.some((d) => known(d.chance))) || (f === "sun" && D.some((d) => d.uv >= 1)) ? 18 : 0), v = { f, rows, plain, sky, ground, dark, labels, top, y0, row, n, under, line: null };
+      let chart = f === "all" ? 122 : 116, zone = c.hours && (n || m.waiting) ? HOURS : 0;
+      const total = () => y0 + (rows ? row * (n || this._count) + 8 : SIGNS + chart + under) + (zone || 6);
+      if (!n && !m.waiting) return { ...v, h: fill || top + 24 };
+      if (fill) {
+        if (zone && total() > fill + 40) { zone = 0; m.hours = m.cells = null; this._$.fields.hidden = true; }
+        const free = fill - total();
+        if (zone) { const z = clamp(free * 0.42, -22, 120); zone += z; chart += free - z; } else chart = Math.max(48, chart + free);
+      }
+      const cw = (w - 16) / (n || 1), X = (i) => 8 + (i + 0.5) * cw, cy = y0 + SIGNS, base = cy + chart, small = cw < 40 ? "sm " : "", every = cw < 21 ? 2 : 1;
+      Object.assign(v, { cw, X, cy, base, chart, h: Math.round(fill || total()), below: zone ? Math.max(0, (zone - HOURS) / 2) : 0 });
+      if (!n) return v;
+      /* A label for every day, or for every second one when they would touch */
+      const each = (make) => D.forEach((d, i) => { if (i % every === 0) [].concat(make(d, i) || []).forEach((q) => labels.push({ x: X(i), ...q, on: `${small}mid up ${q.on || ""}` })); });
+      const wet = (d) => (d.rain || 0) >= 0.1, blow = (d) => d.gust ?? d.wind ?? 0;
+      /* On a steep slope a number moves a little further away from its line */
+      const lean = (get, i) => Math.min(13, (Math.abs(v.Y(get(D[i + 1] || D[i])) - v.Y(get(D[i - 1] || D[i]))) / cw) * 5);
+      if (!rows) {
+        if (WARM.includes(f)) {
+          const lo = Math.min(...D.map((d) => d.lo)), hi = Math.max(...D.map((d) => d.hi)), size = Math.max(8, hi - lo), room = chart - 50;
+          v.Y = (t) => cy + 23 + room / 2 - ((t - (hi + lo) / 2) / size) * room; v.lo = lo; v.hi = hi;
+          each((d, i) => [{ y: Math.max(cy + 6, v.Y(d.hi) - 12 - lean((q) => q.hi, i)), text: say.temp(d.hi), on: "on" }, { y: Math.min(base - 8, v.Y(d.lo) + 13 + lean((q) => q.lo, i)), text: say.temp(d.lo), ...(f === "plants" && d.lo <= 1 ? { on: "on", color: plain && inkOn(this._paper) !== "#ffffff" ? "#2b76a5" : COLD } : {}) }]);
+        }
+        if (BLOWS.includes(f)) {
+          const t = Math.max(9, ...D.map(blow)); v.Y = (q) => base - (q / t) * (chart - 30) * (f === "wind" ? 1 : 0.62); v.tall = chart - 36;
+          each((d, i) => {
+            const q = [], storm = f === "lightning" && Forecast.stormOf(d);
+            if (known(d.gust ?? d.wind)) q.push({ y: storm ? base - v.tall - 14 : Math.max(cy + 9, v.Y(blow(d)) - 11 - lean(blow, i)), text: say.speed(blow(d), true), on: storm ? "on" : f === "wind" ? "" : "dim" });
+            if (f === "wind" && known(d.wind)) q.push({ y: base + 36, text: say.speed(d.wind, true), on: "on" });
+            if (f === "lightning") q.push({ y: base + 36, text: wet(d) ? say.water(d.rain, true) : "\u2013", on: wet(d) ? "on" : "dim" });
+            return q;
+          });
+        }
+        if (f === "rain" || f === "all" || f === "plants") {
+          /* A service without amounts shows how likely it is */
+          const sums = D.some((d) => known(d.rain)), amount = (d) => (sums ? d.rain || 0 : (d.chance || 0) / 10), t = Math.max(sums ? 8 : 10, ...D.map(amount)), deep = { rain: chart - 28, all: 30, plants: 40 }[f];
+          v.amount = amount; v.deep = (q) => Math.sqrt(q / t) * deep;
+          each((d) => {
+            const r = amount(d) >= 0.1, text = !r ? "\u2013" : sums ? say.water(d.rain, true) : say.percent(d.chance);
+            return [{ y: f === "rain" ? base - v.deep(amount(d)) - 12 : base + deep + 13, text, on: r ? "on" : "dim" }, ...(f === "rain" && sums && known(d.chance) ? [{ y: base + 17, text: say.percent(d.chance), on: "dim" }] : [])];
+          });
+        }
+        if (f === "all") each((d) => known(d.wind) && { x: X(D.indexOf(d)) + (known(d.dir) ? 6 : 0), y: base + 65, text: say.speed(d.wind, true) });
+        if (f === "sun") {
+          const S = D.map(m.sky); v.long = Math.max(1, ...S.map((s) => (s ? s.long : 0))); v.peak = Math.max(1, ...S.map((s) => (s ? Heaven.clear(s.best) : 0)));
+          each((d, i) => [{ y: cy + 8, text: S[i] && known(S[i].sun) ? say.hours(S[i].sun) : "\u2013", on: "on" }, ...(known(d.uv) && under > 20 ? [{ y: base + 17, text: cw < 38 ? say.number(d.uv) : `UV ${say.number(d.uv)}`, on: "dim" }] : [])]);
+        }
+        if (f === "moon") {
+          v.R = Math.min(13, cw * 0.32); v.Y = (q) => base - v.R - 6 - (q ?? 0.5) * (chart - 2 * v.R - 30);
+          each((d) => { const q = m.night(d); return q ? [...(known(q.clear) ? [{ y: v.Y(q.clear) - v.R - 11, text: say.percent(q.clear * 100), on: "on" }] : []), ...(q.moonrise && cw > (say.time(q.moonrise).length > 5 ? 58 : 44) ? [{ x: X(D.indexOf(d)) + 5, y: base + 17, text: say.time(q.moonrise), on: "dim", rise: X(D.indexOf(d)) - (say.time(q.moonrise).length > 5 ? 23 : 16) }] : [])] : null; });
+        }
+      }
+      if (zone) this._zone(m, v, w, v.h - zone, zone);
+      return v;
+    }
+
+    /* The lower part: the hours of the chosen day, or its values */
+    _zone(m, v, w, y, zone) {
+      const say = this._say, f = v.f, d = m.sel, L = v.labels, H = m.hours, name = f === "moon" && !d.i ? say.raw("tonight") : say.name(d.from + 12 * HOUR, { weekday: "long", day: "numeric", month: "long" }), sky = say.sky(f === "moon" ? (m.night(d) || {}).cond : d.cond);
+      v.line = y;
+      L.push({ x: 16, y: y + 19, text: name[0].toUpperCase() + name.slice(1), on: "up on" });
+      if (sky && w > 340) L.push({ x: w - 16, y: y + 19, text: sky, on: "end up dim" });
+      if (!H) return;
+      const y1 = y + 34, base = y + zone - 30, high = base - y1, mid = (q) => q.t + HOUR / 2, best = (get, sign = 1) => H.reduce((a, b) => (get(b) * sign > get(a) * sign ? b : a)), at = (x, room = 24) => clamp(x, room, w - room), hour = (t) => { const text = say.time(t, f !== "sun" && f !== "moon"); L.push({ x: at(q.x(t), text.length > 5 ? 36 : 28), y: base + 7, text, on: "mid dim" }); };
+      const q = (v.hours = { y: y1, base, high, H, from: d.from, to: d.to, x: (t) => ((t - q.from) / (q.to - q.from)) * w, wet: Math.max(2, ...H.map((k) => k.rain || 0)) });
+      if (f === "sun" || f === "moon") {
+        const s = f === "sun" ? m.sky(d) : m.night(d), a = f === "sun" ? s.rise : s.set, b = f === "sun" ? s.set : s.rise, more = Math.max(HOUR, (b - a) * 0.09), { lat, lon } = this._spot;
+        q.from = a - more; q.to = b + more;
+        if (f === "sun") { q.y2 = (t, k = 1) => base - (Heaven.clear(Heaven.sun(t, lat, lon)) / Math.max(1, Heaven.clear(s.best))) * k * (high - 6); for (const t of [a, s.noon, b]) hour(t); }
+        else {
+          const up = (t) => Heaven.moon(t, lat, lon).height, step = (q.to - q.from) / 60, list = Array.from({ length: 61 }, (_, i) => up(q.from + i * step)), peak = Math.max(20, ...list);
+          q.way = list.map((k, i) => (k > -0.8 ? [(i / 60) * w, base - (Math.max(0, k) / peak) * (high - 20)] : null)); q.age = s.age;
+          const set = [s.moonrise, s.moonset].filter((t) => t && t > q.from && t < q.to), clear = set.every((t) => Math.abs(q.x(t) - q.x(s.mid)) > 50);
+          for (const t of set) hour(t);
+          if (clear) hour(s.mid);
+        }
+        return;
+      }
+      if (WARM.includes(f)) {
+        const lo = Math.min(...H.map((k) => k.temp)), hi = Math.max(...H.map((k) => k.temp)), size = Math.max(6, hi - lo); q.lo = lo; q.hi = hi; q.y2 = (t) => base - 14 - ((t - lo) / size) * (high - 34);
+        for (const k of new Set([best((k) => k.temp), best((k) => k.temp, -1)])) L.push({ x: at(q.x(mid(k))), y: q.y2(Math.max(...H.filter((o) => Math.abs(o.t - k.t) <= 2.5 * HOUR).map((o) => o.temp))) - 12, text: say.temp(k.temp), on: "mid up on" });
+      } else if (BLOWS.includes(f)) {
+        const g = (k) => k.gust ?? k.wind, k = best(g); q.y2 = (t) => base - (t / Math.max(9, g(k))) * (high - 20);
+        L.push({ x: at(q.x(mid(k))), y: q.y2(g(k)) - 11, text: say.speed(g(k)), on: "mid up on" });
+      } else {
+        const k = best((o) => o.rain || 0); q.y2 = (r) => base - Math.max(2, Math.sqrt(r / q.wet) * (high - 18));
+        L.push((k.rain || 0) >= 0.05 ? { x: at(q.x(mid(k))), y: q.y2(k.rain) - 11, text: say.water(k.rain), on: "mid up on" } : { x: w / 2, y: base - high / 2, text: say.text("dry", { when: say.when(d) }), on: "mid up dim" });
+      }
+      for (const h of [6, 12, 18]) hour(d.from + (h / 24) * (d.to - d.from));
+    }
+
+    _update() {
+      const root = this.shadowRoot, held = root.activeElement && root.activeElement.dataset && root.activeElement.dataset.i;
+      super._update();
+      const v = this._view, $ = this._$, ok = !!v && v.n > 0, say = this._say;
+      if (!v) { if (this.last && this._hass && this._config) this.last.paint("", this._raw("back"), "", this._width); return; }
+      $.days.hidden = !ok || v.rows; $.list.hidden = !ok || !v.rows; $.scene.style.background = v.plain ? "" : v.ground;
+      if (this.last) { const a = (this._forecast.state || {}).attributes || {}; this.last.paint(`<span class="say from">${esc(a.attribution || a.friendly_name || "")}</span>`, say.raw("back"), v.plain ? "" : v.ground, this._width); }
+      if (!ok) return;
+      const m = v.m, f = v.f, short = (d, narrow) => (d.i === 0 && !narrow ? say.raw(f === "moon" ? "tonight" : "today") : say.name(d.from + 12 * HOUR, { weekday: v.cw < 34 && !v.rows ? "narrow" : "short" })), up = (s) => s[0].toUpperCase() + s.slice(1), cond = (d) => (f === "moon" ? (m.night(d) || {}).cond || "clear-night" : d.cond);
+      const said = (d) => [say.name(d.from + 12 * HOUR, { weekday: "long" }), say.sky(cond(d)), `${say.temp(d.hi)} / ${say.temp(d.lo)}`, known(d.rain) && `${say.raw("field_rain")} ${say.water(d.rain)}`, known(d.wind) && `${say.raw("field_wind")} ${say.speed(d.wind)}`].filter(Boolean).join(", ");
+      const attrs = (d) => `type="button" data-i="${d.i}" aria-pressed="${d === m.sel}" aria-label="${esc(said(d))}"`, box = v.rows ? $.list : $.days;
+      if (v.rows) { $.list.style.top = `${v.y0}px`; $.list.className = `list${WARM.includes(f) ? "" : " one"}`; const R = this._rows(m, v); put($.list, m.days.map((d, i) => `<button ${attrs(d)} style="height:${v.row}px"><b>${esc(up(short(d)))}</b>${weatherSign(cond(d), 26)}${R[i]}</button>`).join("")); }
+      else { $.days.style.top = `${v.y0}px`; $.days.style.height = `${v.base + v.under - v.y0 - 3}px`; put($.days, m.days.map((d) => `<button ${attrs(d)}><span>${esc(up(short(d, v.cw < (f === "moon" ? 52 : 44))))}</span>${weatherSign(cond(d), Math.max(14, Math.min(30, v.cw - 6)))}</button>`).join("")); }
+      if (held !== undefined && held !== null && box.querySelector) { const b = box.querySelector(`[data-i="${held}"]`); if (b && b.focus && b !== root.activeElement) b.focus({ preventScroll: true }); }
+    }
+    /* Look `rows`: a small text, a bar and a value for each day */
+    _rows(m, v) {
+      const say = this._say, f = v.f, D = m.days, share = (q, all) => `${n1(clamp(q / (all || 1)) * 100)}%`, bar = (...parts) => `<i>${parts.map(([a, b, color]) => `<s style="left:${a};width:${b};background:${color}"></s>`).join("")}</i>`, one = (small, line, value) => `<span class="r">${esc(small)}</span>${line}<span class="n">${esc(value)}</span>`, rain = (d) => ((d.rain || 0) >= 0.1 ? say.water(d.rain) : !known(d.rain) && d.chance >= 20 ? say.percent(d.chance) : "");
+      if (WARM.includes(f)) { const lo = Math.min(...D.map((d) => d.lo)), size = Math.max(1, Math.max(...D.map((d) => d.hi)) - lo); return D.map((d) => `<span class="r">${esc(rain(d))}</span><span class="n lo">${say.temp(d.lo)}</span>${bar([share(d.lo - lo, size), `max(7px,${share(d.hi - d.lo, size)})`, `linear-gradient(90deg,${heat(d.lo)},${heat((d.lo + d.hi) / 2)},${heat(d.hi)})`])}<span class="n">${say.temp(d.hi)}</span>`); }
+      if (BLOWS.includes(f)) { const t = Math.max(9, ...D.map((d) => d.gust ?? d.wind ?? 0)); return D.map((d) => one(rain(d), bar(["0", share(d.gust ?? 0, t), rgba("#7fdcf3", 0.45)], ["0", share(d.wind ?? 0, t), "#7fdcf3"]), say.speed(d.gust ?? d.wind))); }
+      if (f === "rain") { const t = Math.max(8, ...D.map((d) => d.rain || 0)); return D.map((d) => one(known(d.chance) ? say.percent(d.chance) : "", bar(["0", known(d.rain) ? share(d.rain, t) : share(d.chance || 0, 100), "#5cc4e0"]), known(d.rain) ? say.water(d.rain) : say.percent(d.chance))); }
+      if (f === "sun") { const S = D.map(m.sky), t = Math.max(1, ...S.map((s) => (s ? s.long : 0))); return D.map((d, i) => one(known(d.uv) ? `UV ${say.number(d.uv)}` : "", bar(["0", share(S[i] ? S[i].long : 0, t), rgba(SUN, 0.3)], ["0", share((S[i] || {}).sun || 0, t), SUN]), say.hours((S[i] || {}).sun))); }
+      return D.map((d) => { const q = m.night(d) || {}; return one(q.moonrise ? say.time(q.moonrise) : "", bar(["0", share(q.clear || 0, 1), "#cfd6ff"]), known(q.clear) ? say.percent(q.clear * 100) : "-").replace('<span class="r">', `$&${q.moonrise ? '<svg viewBox="0 0 7 6" aria-hidden="true"><path d="M3.5 0L7 6H0z"/></svg>' : ""}`); });
+    }
+
+    /* Only waves and stars move. Everything else is painted once. */
+    _stillNow() { const v = this._view; return super._stillNow() || !v || v.plain || v.rows || !(v.f === "moon" || (v.f === "rain" && v.n && v.m.days.some((d) => v.amount(d) >= 0.1))); }
+
+    draw(g, v) {
+      const { w, h, m, plain, f, base } = v, t = this._clock, K = plain ? { ink: this._ink, water: "#2f9fc4", snow: "#a9c4d4", wind: "#2389b3", gust: rgba("#2389b3", 0.22), breeze: rgba("#2389b3", 0.6), line: "#2389b3", sun: "#f3bd3b", moon: "#7d8cd6", path: "#7d8cd6", shade: rgba(this._ink, 0.12) } : { ink: "#ffffff", water: "#5cc4e0", snow: "#f2f7ff", wind: "#7fdcf3", gust: rgba("#ffffff", 0.24), breeze: rgba("#a8e6f2", 0.78), line: "#ffffff", sun: SUN, moon: "#cfd6ff", path: "#f3f1e4", shade: rgba("#ffffff", 0.13) };
+      const edge = v.rows || !base ? h : base;
+      v.K = K;
+      g.fillStyle = v.ground; g.fillRect(0, 0, w, h);
+      if (!plain) { paintSky(g, w, edge, edge === h ? [v.sky[0], mix(v.sky[0], v.sky[1], 0.3)] : v.sky); if (f !== "moon" || v.rows) stars(g, w, v.top + 30, v.dark, t); }
+      if (!v.n) return;
+      if (!v.rows) {
+        if (WARM.includes(f)) this._warmth(g, v, K);
+        if (BLOWS.includes(f)) this._blow(g, v, K);
+        if (f === "sun") this._light(g, v, K);
+        if (f === "moon") this._nights(g, v, K, t);
+        if (v.deep) this._water(g, v, K, t);
+        if (f === "all") m.days.forEach((d, i) => known(d.dir) && arrow(g, v.X(i) - Math.min(10, v.cw * 0.25), base + 65, d.dir, 5.5, K.wind));
+        g.fillStyle = rgba(K.ink, plain ? 0.22 : 0.42); g.fillRect(0, base - 0.5, w, 1);
+        /* Frost lies on the ground */
+        if (f === "plants") m.days.forEach((d, i) => { if (d.lo > 1) return; g.strokeStyle = plain ? "#8cc7e6" : COLD; g.lineWidth = 3; g.lineCap = "round"; g.setLineDash([]); g.beginPath(); g.moveTo(v.X(i) - v.cw * 0.32, base); g.lineTo(v.X(i) + v.cw * 0.32, base); g.stroke(); });
+      }
+      if (v.line !== null) { g.fillStyle = rgba(K.ink, 0.18); g.fillRect(16, v.line + 0.5, w - 32, 1); }
+      if (v.hours) this._hourly(g, v, K);
+    }
+    /* From edge to edge: the first and the last day reach the border of the card */
+    _wide(v, get) { const p = v.m.days.map((d, i) => [v.X(i), get(d)]); return [[-4, p[0][1]], ...p, [v.w + 4, p[p.length - 1][1]]]; }
+    _warmth(g, v, K) {
+      const hi = this._wide(v, (d) => v.Y(d.hi)), lo = this._wide(v, (d) => v.Y(d.lo)), q = g.createLinearGradient(0, v.Y(v.hi), 0, v.Y(v.lo) + 0.1);
+      for (let i = 0; i <= 6; i++) q.addColorStop(i / 6, heat(lerp(v.hi, v.lo, i / 6)));
+      if (!v.plain) area(g, lo, v.base, rgba(v.sky[0], 0.34));
+      g.fillStyle = q; g.beginPath(); smooth(g, hi); smooth(g, lo.slice().reverse(), true); g.closePath(); g.globalAlpha = 0.92; g.fill(); g.globalAlpha = 1;
+      if (!v.plain) trace(g, hi, "#ffffff", 2.2);
+    }
+    _blow(g, v, K) {
+      const G = this._wide(v, (d) => v.Y(d.gust ?? d.wind ?? 0)), W = this._wide(v, (d) => v.Y(d.wind ?? 0)), storm = v.f === "lightning";
+      area(g, G, v.base, K.gust);
+      if (!storm) { area(g, W, v.base, K.breeze); trace(g, W, K.line, 2.2); }
+      trace(g, G, storm ? rgba(K.line, 0.7) : K.line, storm ? 1.6 : 1.2);
+      v.m.days.forEach((d, i) => {
+        if (storm && Forecast.stormOf(d)) bolt(g, v.X(i), v.base - 3, v.tall, K.sun);
+        if (known(d.dir)) arrow(g, v.X(i), v.base + 16, d.dir, 7, K.wind);
+      });
+    }
+    /* The rain stands on the horizon, or sinks into the ground under the temperatures */
+    _water(g, v, K, t) {
+      const down = v.f !== "rain", wide = Math.min(down ? (v.f === "plants" ? 32 : 26) : 34, v.cw - 6);
+      v.m.days.forEach((d, i) => {
+        const q = v.amount(d), e = Math.max(3, v.deep(q)), x = v.X(i) - wide / 2;
+        if (q < 0.1) return;
+        g.fillStyle = SNOW.test(d.cond || "") ? K.snow : K.water; g.beginPath();
+        if (down) g.roundRect(x, v.base, wide, e, [0, 0, 6, 6]);
+        else { g.moveTo(x, v.base); for (let k = 0; k <= 8; k++) g.lineTo(x + (k / 8) * wide, v.base - e + (e > 8 ? 1.4 * Math.sin(k * 0.95 + t * 1.8 + i) : 0)); g.lineTo(x + wide, v.base); g.closePath(); }
+        g.fill();
+      });
+    }
+    /* A hill for every day: the thin line is a day without clouds, the yellow is what probably gets through */
+    _light(g, v, K) {
+      const { lat, lon } = this._spot, high = v.chart - 26, px = (v.cw - 5) / v.long;
+      v.m.days.forEach((d, i) => {
+        const s = v.m.sky(d); if (!s || s.best < 0) return;
+        const a = s.rise ?? d.from, b = s.set ?? d.to, x = (t) => v.X(i) + ((t - (a + b) / 2) / HOUR) * px, clear = [], light = [];
+        for (let k = 0; k <= 24; k++) { const at = lerp(a, b, k / 24), c = Heaven.clear(Heaven.sun(at, lat, lon)) / v.peak, cloud = Heaven.cloud(d, at); clear.push([x(at), v.base - c * high]); light.push([x(at), v.base - c * high * (cloud === null ? 0 : Heaven.through(cloud))]); }
+        area(g, clear, v.base, K.shade); if (known(s.sun)) area(g, light, v.base, K.sun); trace(g, clear, rgba(K.ink, 0.55), 1.3);
+      });
+    }
+    /* Every night has its moon. The clearer the sky, the higher it stands, and the more stars there are. */
+    _nights(g, v, K, t) {
+      const { lat } = this._spot, D = v.m.days, N = D.map((d) => v.m.night(d));
+      if (!v.plain) for (let i = 0; i < 90; i++) {
+        const x = hash(i) * v.w, y = hash(i + 40) * (v.base - 14), n = N[clamp(Math.floor((x - 8) / v.cw), 0, D.length - 1)], c = y < v.cy - 20 ? 0.6 : n ? n.clear ?? 0.5 : 0, a = clamp((c - 0.15) * 1.2) * (0.25 + 0.6 * hash(i + 90)) * (0.8 + 0.2 * Math.sin(t * (0.4 + hash(i)) + i));
+        if (a > 0.03) { g.fillStyle = rgba("#ffffff", a); g.beginPath(); g.arc(x, y, 0.6 + hash(i + 70) * 0.8, 0, TAU); g.fill(); }
+      }
+      N.forEach((n, i) => {
+        if (!n) return;
+        const x = v.X(i), y = v.Y(n.clear), c = g.createLinearGradient(0, y, 0, v.base), wide = v.R * 1.7;
+        c.addColorStop(0, rgba(K.moon, 0.5)); c.addColorStop(1, rgba(K.moon, 0.06));
+        g.fillStyle = c; g.fillRect(x - wide / 2, y, wide, v.base - y);
+        disc(g, x, y, v.R, n.age, lat < 0);
+      });
+      /* The small arrow says that the moon comes up at that time */
+      for (const q of v.labels) if (q.rise) { g.fillStyle = rgba(K.ink, 0.72); g.beginPath(); g.moveTo(q.rise, v.base + 13.5); g.lineTo(q.rise + 3.4, v.base + 20); g.lineTo(q.rise - 3.4, v.base + 20); g.closePath(); g.fill(); }
+    }
+
+    /* The chosen day, hour by hour */
+    _hourly(g, v, K) {
+      const { m, w, plain, f } = v, q = v.hours, H = q.H, step = q.x(q.from + HOUR), mid = (k) => q.x(k.t + HOUR / 2), { lat, lon } = this._spot;
+      /* The curve goes on to the border when the hours do */
+      const edges = (get) => { const l = H.map((k) => [mid(k), get(k)]); if (l[0][0] < step) l.unshift([-4, l[0][1]]); if (l[l.length - 1][0] > w - step) l.push([w + 4, l[l.length - 1][1]]); return l; };
+      const bars = (high) => { for (const k of H) if ((k.rain || 0) >= 0.05) { const e = Math.max(2, Math.sqrt(k.rain / q.wet) * high); g.fillStyle = SNOW.test(k.cond || "") ? K.snow : K.water; g.beginPath(); g.roundRect(q.x(k.t) + 1.5, q.base - e, Math.max(1, step - 3), e, [3, 3, 0, 0]); g.fill(); } };
+      if (WARM.includes(f)) {
+        const p = edges((k) => q.y2(k.temp)), c = g.createLinearGradient(0, q.y + 10, 0, q.base), l = g.createLinearGradient(0, q.y + 10, 0, q.base - 10);
+        for (let i = 0; i <= 5; i++) { c.addColorStop(i / 5, rgba(heat(lerp(q.hi, q.lo - 1, i / 5)), lerp(0.62, 0.12, i / 5))); l.addColorStop(i / 5, heat(lerp(q.hi, q.lo, i / 5))); }
+        area(g, p, q.base, c); trace(g, p, l, 2.4);
+        if (f !== "temperature") bars(q.high * 0.42);
+      } else if (BLOWS.includes(f)) {
+        const G = edges((k) => q.y2(k.gust ?? k.wind)), W = H.every((k) => known(k.wind)) ? edges((k) => q.y2(k.wind)) : [];
+        area(g, G, q.base, plain ? K.gust : rgba("#ffffff", 0.16));
+        if (f === "wind") { area(g, W, q.base, plain ? rgba("#2389b3", 0.55) : rgba("#7fdcf3", 0.6)); trace(g, W, plain ? K.line : "#c9f2fa", 2); }
+        else { bars(q.high * 0.5); trace(g, G, rgba(K.line, 0.6), 1.6); for (const k of H) if (STORM.test(k.cond || "")) bolt(g, mid(k), q.base - 4, 26, K.sun); }
+      } else if (f === "rain") bars(q.high - 18);
+      else if (f === "sun") {
+        const clear = [], light = [], day = m.sel, s = m.sky(day);
+        for (let i = 0; i <= 48; i++) { const t = lerp(s.rise, s.set, i / 48), x = q.x(t); clear.push([x, q.y2(t)]); light.push([x, q.y2(t, Heaven.through(Heaven.cloud(day, t)))]); }
+        area(g, clear, q.base, K.shade); area(g, light, q.base, K.sun); trace(g, clear, rgba(K.ink, 0.55), 1.4);
+      } else {
+        /* The way of the moon through the night, and the clouds that hang into it */
+        const way = []; let now = null;
+        for (const p of q.way) { if (!p) { now = null; continue; } if (!now) way.push((now = [])); now.push(p); }
+        for (const p of way) { area(g, p, q.base, rgba(K.moon, 0.14)); trace(g, p, K.path, 2); }
+        const all = way.flat().filter((p) => p[0] > 14 && p[0] < w - 14), peak = all.length ? all.reduce((a, b) => (b[1] < a[1] ? b : a)) : null, c = H.map((k) => [mid(k), q.y - 2 + (k.cloud / 100) * (q.high - 8)]);
+        c.unshift([-4, c[0][1]]); c.push([w + 4, c[c.length - 1][1]]);
+        area(g, c, q.y - 2, plain ? rgba("#8d9dab", 0.36) : rgba("#8e9bc4", 0.36));
+        if (peak) disc(g, peak[0], peak[1], 9, q.age, lat < 0);
+      }
+      g.fillStyle = rgba(K.ink, 0.3); g.fillRect(0, q.base - 0.5, w, 1);
+      /* What is already behind you */
+      if (m.now < q.to && q.x(m.now) > 8) {
+        /* The line for now starts below a number that is in its way */
+        const x = q.x(m.now), way = v.labels.filter((l) => l.y > q.y && l.y < q.base && Math.abs(l.x - x) < l.text.length * 3.5 + 5), y = Math.max(q.y + 4, ...way.map((l) => l.y + 10));
+        g.fillStyle = rgba(v.rows && !plain ? v.sky[0] : v.ground, 0.62); g.fillRect(0, q.y - 2, x, q.high + 1); g.fillStyle = K.ink; g.fillRect(x - 1, y, 2, Math.max(0, q.base - y));
+      }
+    }
+  }
+
+  const weather = { name: "weather_entity", selector: { entity: { filter: [{ domain: "weather" }] } } };
+  MaiHaForecastCard.spec = {
+    tag: "mai-ha-forecast-card", card: CARD, version: "1.0.0", badge: "#5cc4e0", texts: TEXTS, groups: GROUPS, says: ({ focus }) => [...(SAYS[focus] || [focus]), "values", "words"], editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: {},
+    form: (p) => [weather, p.choice("focus"), p.group("_look", "mdi:palette-outline", [p.choice("look"), p.number("days", 2, 16, 1), p.toggle("hours"), p.choice("motion"), p.choice("language")]), p.group("_units", "mdi:ruler", [p.grid(p.choice("units"), p.choice("wind_units"), p.choice("rain_units"))])],
+  };
+  /* Home Assistant offers the card for every weather service that has a forecast */
+  const suggestion = (hass, id) => { const s = hass.states[id]; return s && id.startsWith("weather.") && ((s.attributes || {}).supported_features || 0) & 7 ? { config: { type: "custom:mai-ha-forecast-card", weather_entity: id } } : null; };
+  register(MaiHaForecastCard, { suggestion, Forecast, Say, Heaven, foretell, weatherSign, withWeather, KINDS });
 }
 }
 
