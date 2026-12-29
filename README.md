@@ -41,6 +41,8 @@
 
 Each card has its own page with more pictures. Choose looks, values, colors and texts in the visual editor. **No code needed.**
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Install
 
 [![Open in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LeonardoGandini&repository=ha-out-in-the-elements&category=plugin)
@@ -50,6 +52,8 @@ Each card has its own page with more pictures. Choose looks, values, colors and 
 3. Add a card to a dashboard and search for **Elements**: there is Elements - Sun, Elements - Wind and so on. They try to find your sensors for you.
 
 If the button doesn't work, go to **Settings > Marketplace > Add from link** and paste this page's address. Before Home Assistant 2026.11 the Marketplace was called HACS: there, open the three-dot menu, choose **Custom repositories** and add the address as type **Dashboard**.
+
+<!-- ha-marketplace:exclude-end -->
 
 **Do you have one of the single cards?** Install this, then remove the single ones. Your dashboards stay as they are.
 

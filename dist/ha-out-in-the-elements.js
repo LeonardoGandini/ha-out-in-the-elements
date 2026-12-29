@@ -714,6 +714,23 @@ const LIB = {};
     return s > 0 ? 1098 * s * Math.exp(-0.059 / s) : 0;
   }
 
+  /* Readings averaged into 5 minute steps. The history only has changes, so a quiet sensor keeps its last value, until the next one or until it is unavailable. */
+  function steady(list, now) {
+    const STEP = 3e5, slots = new Map(), out = [];
+    for (const { t, v } of list.filter((q) => q.t).sort((a, b) => a.t - b.t)) {
+      const at = Math.floor(t / STEP), a = slots.get(at) || { sum: 0, n: 0 };
+      if (!Number.isNaN(v)) { a.sum += v; a.n += 1; }
+      a.last = v; slots.set(at, a);
+    }
+    if (!slots.size) return out;
+    for (let at = slots.keys().next().value, last = NaN; (at + 0.5) * STEP < now; at++) {
+      const a = slots.get(at), v = a && a.n ? a.sum / a.n : last;
+      if (a) last = a.last;
+      if (!Number.isNaN(v)) out.push({ t: (at + 0.5) * STEP, v });
+    }
+    return out;
+  }
+
   /* Does this language write 10 PM or 22? Asked once per language. */
   const TWELVE = new Map();
   const twelve = (lang) => {
@@ -1050,14 +1067,8 @@ const LIB = {};
         });
         if (key !== this._histKey) return;
         const unit = ((h.states[id] && h.states[id].attributes) || {}).unit_of_measurement || "";
-        const k = unit.toLowerCase().startsWith("btu") ? 3.15459 : 1, slots = new Map();
-        for (const s of (res && res[id]) || []) {
-          const v = parseFloat(s.s), t = (s.lu || s.lc) * 1000;
-          if (Number.isNaN(v) || !t) continue;
-          const slot = Math.floor(t / 3e5) * 3e5 + 15e4, a = slots.get(slot) || [0, 0];
-          a[0] += v * k; a[1] += 1; slots.set(slot, a);
-        }
-        this._hist = [...slots].map(([t, [sum, n]]) => ({ t, v: sum / n })).sort((a, b) => a.t - b.t);
+        const k = unit.toLowerCase().startsWith("btu") ? 3.15459 : 1;
+        this._hist = steady(((res && res[id]) || []).map((s) => ({ t: (s.lu || s.lc) * 1000, v: parseFloat(s.s) * k })), now);
         this._draw();
       } catch (err) {
         console.warn(`${TAG}: no history available`, err);
@@ -1460,7 +1471,7 @@ const LIB = {};
     }
   }
 
-  MaiHaSolarCard.lib = LIB.solar = { VERSION, CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
+  MaiHaSolarCard.lib = LIB.solar = { VERSION, CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, steady, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
 
   if (!customElements.get(TAG)) {
     /* The line about tomorrow, and the forecast on the back: src/forecast.js */

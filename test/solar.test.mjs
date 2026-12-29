@@ -11,7 +11,7 @@ const context = {
 };
 vm.runInNewContext(single('solar'), context);
 const Card = registry.get('mai-ha-solar-card');
-const { TEXTS, TEXT_GROUPS, elevation, clearSky, sunDay, sunWindow, moon, moonPhase, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow, DEFAULTS } = Card.lib;
+const { TEXTS, TEXT_GROUPS, elevation, clearSky, steady, sunDay, sunWindow, moon, moonPhase, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow, DEFAULTS } = Card.lib;
 
 const EDINBURGH = [55.9533, -3.1883, 'Europe/London'];
 const MILAN = [45.4642, 9.19, 'Europe/Rome'];
@@ -37,6 +37,14 @@ test('days with a clock change are 23 and 25 hours long', () => {
   const hours = (ms) => { const d = sunDay(ms, ...MILAN); return (d.end - d.start) / 36e5; };
   assert.equal(hours(Date.UTC(2026, 2, 29, 12)), 23);
   assert.equal(hours(Date.UTC(2026, 9, 25, 12)), 25);
+});
+
+test('a quiet sensor keeps its last value, an unavailable one leaves a gap', () => {
+  const MIN = 6e4, at = (m, v) => ({ t: 3e12 + m * MIN, v }), line = (list, until) => [...steady(list, 3e12 + until * MIN)].map((q) => [(q.t - 3e12) / MIN, q.v]);
+  assert.deepEqual(line([at(1, 100), at(2, 200), at(21, 50)], 24), [[2.5, 150], [7.5, 200], [12.5, 200], [17.5, 200], [22.5, 50]]);
+  assert.deepEqual(line([at(1, 100), at(6, NaN), at(16, 40)], 19), [[2.5, 100], [7.5, 100], [17.5, 40]]);
+  assert.deepEqual(line([at(1, NaN)], 19), []);
+  assert.deepEqual(line([], 19), []);
 });
 
 test('polar night and polar day have no sunrise', () => {
