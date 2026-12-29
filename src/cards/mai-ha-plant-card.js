@@ -34,7 +34,7 @@
   const DEFAULTS = {
     language: "auto", show_header: true, look: "scene", ground: "auto", percent: "below", states: "5", motion: "full",
     dry_below: 20, thriving_above: 60, too_wet_above: 90, watered: "both", watering_rise: 8,
-    alert: true, alert_color: "level", alert_wet: true, alert_wet_color: "blue",
+    alert: true, alert_color: "level", alert_wet: true, alert_wet_color: "blue", forecast: true, forecast_days: 7,
   };
   const FLOWER_COLORS = ["red", "orange", "yellow", "pink", "purple", "blue", "white"], POT_COLORS = ["terracotta", "cream", "white", "indigo", "sage", "yellow", "pink", "black"];
 
@@ -1255,6 +1255,7 @@
         select("states", labelsOf(E, "s_", OPTIONS.states)), select("percent", OPTIONS.percent.map((v) => ({ value: v, label: E[v] }))), select("look", OPTIONS.look.map((v) => ({ value: v, label: E[v] }))), select("ground", labelsOf(E, "g_", OPTIONS.ground)),
         select("motion", OPTIONS.motion.map((v) => ({ value: v, label: E[v === "still" ? "still" : "full"] }))), select("language", LANGUAGES.map((v) => ({ value: v, label: v === "auto" ? E.auto : languageName(v) }))),
       ] }] },
+      forecastForm(E),
       texts("alert", "mdi:message-alert-outline"), texts("title", "mdi:format-title"), texts("state", "mdi:sprout-outline"), texts("watered", "mdi:watering-can-outline"),
     ];
   }
@@ -1376,13 +1377,14 @@
   /* Home Assistant 2026.6 and later: offered in the card picker when you choose a moisture sensor */
   function suggestion(hass, id) {
     const s = hass.states[id];
-    return s && isSoil(s) ? { config: { type: `custom:${TAG}`, plants: [{ entity: id }] } } : null;
+    return s && isSoil(s) ? { config: { type: `custom:${TAG}`, ...withWeather(hass, { plants: [{ entity: id }] }) } } : null;
   }
 
   MaiHaPlantCard.lib = { VERSION, CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, MOUNTS, homeOf, plantFrom, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, suggestion };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaPlantCard);
+    /* The line about frost and rain, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaPlantCard, "plants", { floor: (card) => (card._L ? (card._L.garden ? "#3b2418" : "#123f42") : "") }));
     customElements.define(`${TAG}-editor`, MaiHaPlantCardEditor);
     addToPicker(CARD, {
       type: TAG,

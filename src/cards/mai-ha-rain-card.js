@@ -40,7 +40,7 @@
   const DEFAULTS = {
     language: "auto", units: "auto", layout: "layers", rain_style: "drops", reflection: false, motion: "full", window: "auto", show_header: true,
     fields: ["hour", "today", "h24"], days: true, totals: true,
-    alert: true, alert_from: 30, alert_color: "level",
+    alert: true, alert_from: 30, alert_color: "level", forecast: true, forecast_days: 7,
   };
 
   /* ------------------------------------------------------------------ */
@@ -899,6 +899,7 @@
       { type: "expandable", title: E._look, icon: "mdi:water", expanded: ready, schema: [{ type: "grid", name: "", schema: [choice("layout", OPTIONS.layout), choice("rain_style", OPTIONS.rain_style), choice("motion", OPTIONS.motion), ...(layout === "layers" ? [] : [choice("window", WINDOWS)]), choice("language", OPTIONS.language), choice("units", OPTIONS.units)] }, ...(horizon ? [toggle("reflection")] : [])] },
       { type: "expandable", title: E._show, icon: "mdi:format-list-bulleted", schema: horizon ? [many("fields", FIELDS), toggle("days"), toggle("totals")] : [many("rows", ROWS)] },
       { type: "expandable", title: E._alert, icon: "mdi:alert-outline", schema: [toggle("alert"), { type: "grid", name: "", schema: [{ name: "alert_from", selector: { number: { min: 0, max: 100, step: 1, mode: "box" } } }, choice("alert_color", ["level", "red"], true)] }] },
+      forecastForm(E),
       texts("rain", "mdi:weather-rainy"), texts("values", "mdi:format-text"), texts("alert", "mdi:alert-outline"),
     ];
   }
@@ -957,13 +958,20 @@
   function suggestion(hass, id) {
     const s = hass.states[id], found = findSensors(hass, id);
     if (!s || !/^(sensor|binary_sensor)\./.test(id) || !Object.values(found).includes(id)) return null;
-    return { config: { type: `custom:${TAG}`, ...found } };
+    return { config: { type: `custom:${TAG}`, ...withWeather(hass, found) } };
+  }
+
+  /* The color at the lower end of the card: the ground, the deepest layer of water, or the card itself below the fields */
+  function floorOf({ _view: v, _$: $ }) {
+    if (!v || !$.days.hidden || !$.totals.hidden) return "";
+    return v.layout === "horizon" ? v.col[2] : v.edges && v.edges.length ? v.edges[v.edges.length - 1].color : v.col[0];
   }
 
   MaiHaRainCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ROWS, WINDOWS, ENTITY, ENTITIES, DEFAULTS, ROW_DEFAULTS, toMm, levelOf, force, rainAlert, bins, amount, spell, asSteps, read, pickWindow, findSensors, dayStart, dayNumber, parts, inkOn, editorSchema, tidy, suggestion, Water, Rain };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaRainCard);
+    /* The line about the next rain, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaRainCard, "rain", { floor: floorOf, units: (card) => ({ rain_units: card._inches() ? "in" : "mm" }) }));
     customElements.define(`${TAG}-editor`, MaiHaRainCardEditor);
     addToPicker(CARD, {
       type: TAG,

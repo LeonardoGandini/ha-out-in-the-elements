@@ -34,7 +34,7 @@
   const DEFAULTS = {
     language: "auto", show_header: true, horizon: true, month: true, month_style: "strip", fields: ["moonrise", "moonset", "dark"], field_icons: false,
     event_bar: true, wiki: true, event_days: 10, diagram_days: 3, event_view: "replace", event_color: "event", motion: "calm", preview_event: "none",
-    clouds: true, aurora_from: 0,
+    clouds: true, aurora_from: 0, forecast: true, forecast_days: 7,
   };
 
   /* ------------------------------------------------------------------ */
@@ -1393,7 +1393,7 @@
 
     static getStubConfig(hass) {
       const all = hass ? Object.values(hass.states) : [], find = (test) => (all.find(test) || {}).entity_id, out = {};
-      const weather = find((s) => s.entity_id.startsWith("weather.")), aurora = find((s) => /^sensor\..*aurora/.test(s.entity_id)), iss = find((s) => s.entity_id.startsWith("sensor.") && Array.isArray((s.attributes || {}).passes));
+      const weather = withWeather(hass).weather_entity || find((s) => s.entity_id.startsWith("weather.")), aurora = find((s) => /^sensor\..*aurora/.test(s.entity_id)), iss = find((s) => s.entity_id.startsWith("sensor.") && Array.isArray((s.attributes || {}).passes));
       if (hass && hass.config && hass.config.location_name) out.name = hass.config.location_name;
       if (weather) out.weather_entity = weather;
       if (aurora) out.aurora_entity = aurora;
@@ -1963,7 +1963,8 @@
       ] },
       { type: "expandable", name: "events", title: E._pick, icon: "mdi:star-shooting", schema: [{ type: "grid", name: "", schema: EVENTS.map((id) => choice(id, MODES)) }] },
       { type: "expandable", name: "icons", title: E._icons, icon: "mdi:shape-outline", schema: [{ type: "grid", name: "", schema: [...EVENTS, ...FIELDS, "wiki"].map((name) => ({ name, label: name === "wiki" ? "Wikipedia" : name in EVENT_DEFAULTS ? E[name] : X[`field_${name}`], selector: { icon: { placeholder: ICONS[name] } } })) }] },
-      { type: "expandable", title: E._live, icon: "mdi:satellite-variant", schema: [entity("weather_entity", "weather"), toggle("clouds"), entity("iss_entity", "sensor"), entity("aurora_entity", "sensor"), days("aurora_from", 100)] },
+      { type: "expandable", title: E._live, icon: "mdi:satellite-variant", schema: [entity("iss_entity", "sensor"), entity("aurora_entity", "sensor"), days("aurora_from", 100)] },
+      forecastForm(E, toggle("clouds")),
       texts("moon", "mdi:moon-full"), texts("events", "mdi:calendar-star"), texts("scenes", "mdi:movie-open-star-outline"), texts("words", "mdi:format-letter-case"),
       { type: "expandable", title: E._loc, icon: "mdi:map-marker-outline", schema: [
         { type: "grid", name: "", schema: [
@@ -2029,7 +2030,8 @@
   };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaLunarCard);
+    /* The line about tonight, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaLunarCard, "moon", { floor: () => GROUND }));
     customElements.define(`${TAG}-editor`, MaiHaLunarCardEditor);
     addToPicker(CARD, {
       type: TAG,

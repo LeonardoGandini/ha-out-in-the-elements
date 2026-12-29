@@ -41,7 +41,7 @@
   const DEFAULTS = {
     language: "auto", units: "auto", look: "soft", layout: "both", light: "sun", motion: "full", quiet: "card", show_header: true,
     fields: ["last30", "today", "closest"], quiet_fields: ["year", "peak_day", "year_closest"],
-    alert: false, alert_from: "any",
+    alert: false, alert_from: "any", forecast: true, forecast_days: 7,
   };
 
   /* ------------------------------------------------------------------ */
@@ -898,7 +898,7 @@
       $.body.className = `body ${c.look}`;
       const look = LOOKS[c.look];
       const ground = look.ground(v);
-      $.body.style.background = ground; $.body.style.setProperty("--ground", ground || v.theme.bg); $.body.style.setProperty("--edge", look.edge); $.body.style.setProperty("--paper", v.theme.bg); $.body.style.setProperty("--hot", v.theme.dark ? "#ff8a73" : "#c4301b");
+      v.ground = ground; $.body.style.background = ground; $.body.style.setProperty("--ground", ground || v.theme.bg); $.body.style.setProperty("--edge", look.edge); $.body.style.setProperty("--paper", v.theme.bg); $.body.style.setProperty("--hot", v.theme.dark ? "#ff8a73" : "#c4301b");
       return v;
     }
 
@@ -982,6 +982,7 @@
       { type: "expandable", title: E._look, icon: "mdi:palette", expanded: ready, schema: [{ type: "grid", name: "", schema: ["look", "layout", "light", "motion", "language", "units"].map(choice) }] },
       { type: "expandable", title: E._show, icon: "mdi:format-list-bulleted", schema: [many("fields"), choice("quiet"), many("quiet_fields")] },
       { type: "expandable", title: E._alert, icon: "mdi:alert-outline", schema: [toggle("alert"), choice("alert_from")] },
+      forecastForm(E),
       texts("storm", "mdi:weather-lightning"), texts("values", "mdi:format-text"), texts("alert", "mdi:alert-outline"),
     ];
   }
@@ -1034,13 +1035,14 @@
   function suggestion(hass, id) {
     const found = findSensors(hass, id);
     if (!hass.states[id] || !Object.values(found).includes(id) || !found.strikes_entity || !found.distance_entity) return null;
-    return { config: { type: `custom:${TAG}`, ...found } };
+    return { config: { type: `custom:${TAG}`, ...withWeather(hass, found) } };
   }
 
   MaiHaLightningCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ENTITIES, DEFAULTS, LOOKS, toKm, rise, toStrikes, drift, read, titleOf, thunder, stormBar, closestOf, findSensors, marksOf, slotsOf, sunHeight, lightOf, dayStart, dayNumber, parts, flicker, softly, afterglow, editorSchema, tidy, suggestion };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaLightningCard);
+    /* The line about the next storm, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaLightningCard, "lightning", { floor: (card) => (card._view || {}).ground, plain: (card) => card._config.look === "line", units: (card) => ({ wind_units: card._miles() ? "mph" : "km/h" }) }));
     customElements.define(`${TAG}-editor`, MaiHaLightningCardEditor);
     addToPicker(CARD, {
       type: TAG,

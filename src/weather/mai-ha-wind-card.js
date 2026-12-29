@@ -14,7 +14,7 @@
     alert: ["alert_title", "alert_msg", "alert_title_storm", "alert_msg_storm", "alert_title_drop", "alert_msg_drop"],
   };
   const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS };
-  const DEFAULTS = { look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level" };
+  const DEFAULTS = { look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level", forecast: true, forecast_days: 7 };
   const SENSORS = {
     wind_entity: { main: true, base: "speed", kind: ["wind_speed"], yes: /wind ?speed|velocit\S* (del )?vento/, no: /gust|raffic|max|avg|average|media|10 ?m/ },
     direction_entity: { offer: true, kind: ["wind_direction"], yes: /wind (direction|bearing)|direzione/, no: /avg|average|media|10 ?m/ },
@@ -286,6 +286,8 @@
 
   MaiHaWindCard.spec = {
     tag: "mai-ha-wind-card", card: CARD, version: "0.1.0", badge: "#bfe6f5",
+    /* The line about the next days, and the forecast on the back: src/forecast.js */
+    focus: { about: "wind", floor: floorOf, units: (card) => ({ wind_units: card._unit() }) },
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
     form: (p, c, ready) => [
       p.group("_sensors", "mdi:weather-windy", ["wind_entity", "gust_entity", "direction_entity", "max_entity", "pressure_entity"].map(p.sensor), !ready),

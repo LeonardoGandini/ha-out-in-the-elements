@@ -9,19 +9,21 @@
 
   /* ---- The cards. Their names come from the cards themselves. looks: name in both languages, and the options of that look ---- */
   const CARDS = [
-    { id: "solar", tall: 445, ctl: ["cloud"],
+    { id: "forecast", fresh: true, tall: 512, ctl: ["service"],
+      looks: [[["Everything", "Tutto"], {}], [["Rows", "Righe"], { look: "rows" }], [["Rain", "Pioggia"], { focus: "rain" }], [["Wind", "Vento"], { focus: "wind" }], [["Sun", "Sole"], { focus: "sun" }], [["Moon", "Luna"], { focus: "moon" }], [["Storms", "Temporali"], { focus: "lightning" }], [["Plants", "Piante"], { focus: "plants" }], [["Short", "Corta"], { hours: false, days: 5 }], [plain, { look: "plain" }]] },
+    { id: "solar", tall: 495, ctl: ["cloud"],
       looks: [[["Horizon", "Orizzonte"], {}], [["Clear sky", "Cielo sereno"], { chart: "clarity", light_style: "sky", uv_style: "scale" }], [["Arc", "Arco"], { chart: "arc", light_style: "rays" }], [plain, { horizon_style: "plain", light_style: "segments" }]] },
-    { id: "lunar", tall: 512, ctl: ["event", "date", "cloud", "kp", "iss"],
+    { id: "lunar", tall: 562, ctl: ["event", "date", "cloud", "kp", "iss"],
       looks: [[["Month", "Mese"], {}], [["Week", "Settimana"], { month_style: "week" }], [["Phases", "Fasi"], { month_style: "phases", field_icons: true }], [["Horizon only", "Solo orizzonte"], { month: false }]] },
-    { id: "temperature", fresh: true, tall: 525, ctl: ["temp", "humid", "yesterday", "before", "wind", "cloud", "globe"],
+    { id: "temperature", fresh: true, tall: 575, ctl: ["temp", "humid", "yesterday", "before", "wind", "cloud", "globe"],
       looks: [[["Ridges", "Crinali"], {}], [["Lines", "Linee"], { look: "lines" }], [["Stripes", "Strisce"], { look: "stripes" }], [["Step by step", "Passo per passo"], { steps: true }], [["Last 24 hours", "Ultime 24 ore"], { window: "rolling" }], [["Short", "Corta"], { layout: "none", days: false }], [["Humidity", "Umidità"], { layout: "humidity" }], [plain, { look: "plain" }]] },
-    { id: "wind", fresh: true, tall: 605, ctl: ["wind", "gust", "from", "pressure", "trend"],
+    { id: "wind", fresh: true, tall: 655, ctl: ["wind", "gust", "from", "pressure", "trend"],
       looks: [[["Wind rose", "Rosa dei venti"], {}], [["Trail", "Scia"], { rose: "trail" }], [["7 days", "7 giorni"], { window: 168 }], [["Chart only", "Solo grafico"], { layout: "chart" }], [["Rose only", "Solo rosa"], { layout: "rose", fields: [] }], [plain, { look: "plain" }]] },
-    { id: "rain", tall: 330, ctl: ["kind", "rate", "minutes"],
+    { id: "rain", tall: 380, ctl: ["kind", "rate", "minutes"],
       looks: [[["Layers", "Strati"], {}], [["Horizon", "Orizzonte"], { layout: "horizon" }], [["Both", "Entrambi"], { layout: "both" }], [["Dots", "Punti"], { rain_style: "dots" }]] },
-    { id: "lightning", tall: 506, ctl: ["storm", "minute", "pass", "more"],
+    { id: "lightning", tall: 556, ctl: ["storm", "minute", "pass", "more"],
       looks: [[["Soft", "Morbido"], {}], [["Flat", "Piatto"], { look: "flat" }], [["Line", "Linea"], { look: "line" }], [["Stripes", "Strisce"], { look: "stripes" }]] },
-    { id: "plant", tall: 350, ctl: ["day", "flood"],
+    { id: "plant", tall: 400, ctl: ["day", "flood"],
       looks: PlantDemo.CARDS.map((c, i) => [[["Garden", "Orto"], ["Balcony", "Balcone"], ["Shelf", "Mensola"], ["Flower bed", "Aiuola"], ["One alone", "Una sola"], plain, ["Hanging", "Appese"]][i], (lang) => ({ ...c.c, plants: PlantDemo.config(c.plants, lang) })]) },
   ];
   const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c])), tagOf = (id) => `mai-ha-${id}-card`, classOf = (id) => customElements.get(tagOf(id)), named = (id) => classOf(id).lib.CARD[S.lang];
@@ -34,7 +36,7 @@
     winter: { n: ["Rainy winter day", "Giorno di pioggia"], w: { date: "2026-12-27", hour: 14.25, season: "winter", cloud: 85, temp: 5, humid: 84, wind: 22, gust: 38, from: 235, pressure: 995, trend: -2, yesterday: 2.5, before: -1, kind: "rain", rate: 15, wet: "winter", storm: false, day: 4 } },
     frost: { n: ["Frosty night", "Notte di gelo"], w: { date: "2026-12-23", hour: 22, season: "frost", cloud: 5, temp: -3.5, humid: 88, wind: 4, gust: 7, from: 40, pressure: 1021, trend: 1.5, yesterday: 4, before: 5.5, kind: "dry", rate: 20, wet: "winter", storm: false, day: 5 } },
   };
-  const BASE = { minutes: 55, minute: 66, pass: 5, more: 2, flood: false, globe: true, kp: 0, iss: false }, weatherOf = (k) => ({ ...BASE, ...SCENES[k].w });
+  const BASE = { service: "all", minutes: 55, minute: 66, pass: 5, more: 2, flood: false, globe: true, kp: 0, iss: false }, weatherOf = (k) => ({ ...BASE, ...SCENES[k].w });
   /* The page itself speaks English and Italian, the cards every language they have */
   const t = () => T[S.lang] || T.en, say = (n) => n[S.lang === "it" ? 1 : 0], num = (v, d = 0, sign) => new Intl.NumberFormat(S.lang, { maximumFractionDigits: d, signDisplay: sign ? "exceptZero" : "auto" }).format(v).replace("-", "\u2212");
   const speed = (v) => (S.us ? `${num(v / 1.609344)} mph` : `${num(v)} km/h`), degrees = (v) => (S.us ? `${num(v * 1.8 + 32)}°F` : `${num(v, 1)}°C`), apart = (v) => `${num(S.us ? v * 1.8 : v, 1, true)}°`, rain = (v) => (v / 100) ** 2 * 80;
@@ -45,6 +47,7 @@
     kind: [["Rain", "Pioggia"], [["rain", ["Raining", "Piove"]], ["stopped", ["Just stopped", "Ha appena smesso"]], ["dry", ["Dry", "Asciutto"]]]], rate: [["Rain rate", "Intensità"], 5, 100, 1, (v) => (S.us ? `${num(rain(v) / 25.4, 2)} in/h` : `${num(rain(v), 1)} mm/h`)], minutes: [["Raining for", "Piove da"], 5, 240, 5, (v) => `${v} min`],
     storm: [["Thunderstorm", "Temporale"]], minute: [["Minute of the storm", "Minuto del temporale"], 6, 170, 1, (v) => `${v}`], pass: [["Closest strike", "Fulmine più vicino"], 1, 31, 1, (v) => (S.us ? `${num(v / 1.609344)} mi` : `${v} km`)], more: [["Strikes", "Fulmini"], 1, 8, 1, (v) => `×${v}`],
     day: [["Days without water", "Giorni senza acqua"], 0, 14, 1, (v) => `${v}`], flood: [["Too much water", "Troppa acqua"]], kp: [["Northern lights", "Aurora boreale"], 0, 9, 1, (v) => (v ? `Kp ${v}` : "\u2013")], iss: [["Space station in 10 minutes", "Stazione spaziale tra 10 minuti"]],
+    service: [["What the weather service sends", "Cosa manda il servizio meteo"], [["all", ["Everything, ten days", "Tutto, dieci giorni"]], ["short", ["Hours for two days only", "Ore solo per due giorni"]], ["simple", ["Only temperature, wind and rain", "Solo temperatura, vento e pioggia"]], ["days", ["Days without hours", "Giorni senza ore"]]]],
   };
 
   /* ---- What the page remembers ---- */
@@ -58,9 +61,15 @@
   const home = () => StationDemo.PLACES[S.place], memo = {}, once = (name, key, make) => { const k = JSON.stringify(key); if (!memo[name] || memo[name].k !== k) memo[name] = { k, v: make() }; return memo[name].v; };
   const L = (id) => classOf(id).lib, day = () => { const [y, m, d] = S.w.date.split("-").map(Number); return Date.UTC(y, m - 1, d); }, moment = () => Math.round((L("wind").dayStart(day() + 12 * HOUR, home().time_zone) + S.w.hour * HOUR) / 6e4) * 6e4;
   const locale = () => ({ language: S.lang !== "en" ? S.lang : S.us ? "en-US" : "en-GB", number_format: "language", time_format: S.us ? "12" : "24" });
+  /* Every home gets the same weather service, so each card knows about tomorrow */
   function sample(id) {
+    const d = sensors(id), w = S.w, at = moment();
+    return once(`with ${id}`, [S.lang, S.place, S.us, S.dark, at, w, S.look.plant], () => ({ now: d.now, hass: ForecastDemo.add(d.hass, { scene: { heatwave: "heat" }[w.season] || w.season, at, midnight: L("wind").dayStart(at, home().time_zone), service: w.service, cloud: w.cloud / 100, past: 14, imperial: S.us }) }));
+  }
+  function sensors(id) {
     const w = S.w, at = moment(), all = [S.lang, S.place, S.us, S.dark], own = { language: S.lang, locale: locale(), dark: S.dark, config: home() }, sun = () => L("wind").sunAt(at, home().latitude, home().longitude).height;
     const dressed = (d) => ({ now: d.now, hass: { ...d.hass, language: S.lang, locale: locale(), themes: { darkMode: S.dark } } });
+    if (id === "forecast") return { now: at, hass: { language: S.lang, locale: locale(), config: { ...home(), location_name: PLACES[S.place] }, states: {}, themes: { darkMode: S.dark } } };
     if (id === "solar") return once(id, [all, at, w.cloud], () => SolarDemo.make({ ...own, at, cloud: w.cloud / 100 }));
     if (id === "lunar") return once(id, [all, at, w.cloud, w.kp, w.iss], () => LunarDemo.make({ ...own, at, cloud: w.cloud / 100, kp: w.kp, pass: w.iss ? 10 : null }));
     if (id === "rain") return once(id, [all, at, w.kind, w.rate, w.minutes, w.wet], () => dressed(RainDemo.make({ season: w.wet, kind: w.kind, rate: Math.round(rain(w.rate) * 10) / 10, minutes: w.minutes, inches: S.us, night: sun() < -0.8, at, home: S.place })));

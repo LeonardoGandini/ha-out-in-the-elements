@@ -69,6 +69,8 @@ function sunAt(ms, lat, lon) {
 const SKY = [[-18, "#070b1f", "#18214a"], [-10, "#121a42", "#3f4079"], [-4, "#2a3265", "#c0705a"], [0, "#374a80", "#f0a067"], [6, "#38639d", "#f4cd9c"], [15, "#2667a8", "#a6d2f1"], [90, "#1f5fa3", "#93ccf5"]];
 const skyAt = (height) => [1, 2].map((i) => scale(SKY.map((s) => [s[0], s[i]]), height));
 const groundOf = (top) => mix(top, "#060d1a", 0.52);
+/* The color a weather card ends with. In the plain look, or without its picture, that is the color of the theme. */
+const floorOf = ({ _config: c, _view: v }) => (v && c.look !== "plain" ? groundOf(v.sky[0]) : "");
 
 /* ------------------------------------------------------------------ */
 /* Units. Inside the cards everything is °C, m/s, hPa, percent.        */
@@ -259,6 +261,7 @@ class WeatherCard extends HTMLElement {
     this._$ = Object.fromEntries(["alert", "scene", "hd", "over", "fields", "msg"].map((k) => [k, root.getElementById(k)]));
     this._$.canvas = root.querySelector("canvas"); this._$.card = root.querySelector("ha-card");
     this._width = 0; this._seen = true; this._clock = 0; this.forget();
+    this._forecast = new Forecast(() => this._update());
     const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
     root.addEventListener("click", open);
     root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
@@ -274,12 +277,12 @@ class WeatherCard extends HTMLElement {
     /* No title setting means the location name, an empty one means no title */
     this._config = { ...defaults, ...clean, name: config.name === null ? "" : config.name, texts: config.texts || {} };
     if (!old || Object.keys(sensors).some((k) => old[k] !== this._config[k])) this.forget();
-    this._update();
+    this._watch(); this._update();
   }
 
   set hass(hass) {
-    const old = this._hass, c = this._config || {}, ids = Object.keys(this.constructor.spec.sensors).map((k) => c[k]).filter(Boolean);
-    this._hass = hass;
+    const old = this._hass, c = this._config || {}, ids = [...Object.keys(this.constructor.spec.sensors), "weather_entity"].map((k) => c[k]).filter(Boolean);
+    this._hass = hass; this._watch();
     /* Keep the chart going between two loads of the history */
     for (const [id, list] of Object.entries(this._live)) {
       const s = hass.states[id];
@@ -297,22 +300,27 @@ class WeatherCard extends HTMLElement {
 
   /* ---- Life cycle ---- */
   connectedCallback() {
-    this._ro = new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== this._width) { this._width = w; this._update(); } });
+    this._ro = new ResizeObserver(([e]) => this._sized(Math.round(e.contentRect.width), Math.round(e.contentRect.height)));
     this._ro.observe(this);
     this._io = new IntersectionObserver((l) => { this._seen = l[l.length - 1].isIntersecting; this._run(); });
     this._io.observe(this);
     this._quiet = matchMedia("(prefers-reduced-motion:reduce)");
     this._timer = setInterval(() => this._update(), MIN);
-    this._update();
+    this._watch(); this._update();
   }
   disconnectedCallback() {
+    this._forecast.stop();
     if (this._ro) this._ro.disconnect();
     if (this._io) this._io.disconnect();
     clearInterval(this._timer); cancelAnimationFrame(this._raf);
     this._raf = 0;
   }
 
+  _sized(w) { if (w && w !== this._width) { this._width = w; this._update(); } }
+
   /* ---- Data ---- */
+  /* The forecast, for cards with a weather service: this._forecast.days(now, tz, n), .hours and .line(). See src/forecast.js. */
+  _watch() { const c = this._config; if (c && this._hass && this.isConnected) this._forecast.watch(this._hass, c.forecast === false ? null : c.weather_entity); }
   /* previewNow lets a demo page fix the clock, forget() drops the history it has loaded. Home Assistant uses neither. */
   get _now() { return this.previewNow || Date.now(); }
   forget() { this._key = ""; this._past = {}; this._live = {}; }
@@ -536,7 +544,7 @@ function editorOf(Card) {
         this._made = key;
         /* Sensors are open at the start only when some are missing */
         this._ready = this._ready === undefined ? Object.entries(S.sensors).every(([k, w]) => !w.main || this._config[k]) : this._ready;
-        this._form.schema = [{ name: "name", selector: { text: {} } }, p.toggle("show_header"), ...S.form(p, data, this._ready), ...Object.entries(S.groups).map(([g]) => p.words(g, "mdi:format-text"))];
+        this._form.schema = [{ name: "name", selector: { text: {} } }, p.toggle("show_header"), ...S.form(p, data, this._ready), ...(S.focus ? [forecastForm(E)] : []), ...Object.entries(S.groups).map(([g]) => p.words(g, "mdi:format-text"))];
         this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
         this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
       }
@@ -547,17 +555,17 @@ function editorOf(Card) {
   };
 }
 
-/* Makes the card known to Home Assistant */
+/* Makes the card known to Home Assistant. With `focus` in its spec it also gets a last line about tomorrow, and the forecast on its back. */
 function register(Card, lib) {
   const S = Card.spec;
   /* Home Assistant 2026.6 and later: offered in the card picker when you choose one of its sensors */
-  const suggestion = (hass, id) => {
+  const suggestion = lib.suggestion || ((hass, id) => {
     const s = hass.states[id], found = discover(hass, S.sensors, id), offer = Object.entries(S.sensors).filter(([, w]) => w.main || w.offer).map(([k]) => found[k]);
-    return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...found } } : null;
-  };
-  Card.lib = { VERSION: S.version, CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => S.form(formParts(S, lang), { ...S.defaults, ...data }, true), sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
+    return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...(S.focus ? withWeather(hass, found) : found) } } : null;
+  });
+  Card.lib = { VERSION: S.version, CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => [...S.form(formParts(S, lang), { ...S.defaults, ...data }, true), ...(S.focus ? [forecastForm(S.editor[lang])] : [])], sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
-  customElements.define(S.tag, Card);
+  customElements.define(S.tag, S.focus ? turning(Card, S.focus.about, S.focus) : Card);
   customElements.define(`${S.tag}-editor`, editorOf(Card));
   addToPicker(S.card, { type: S.tag, documentationURL: `https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/${S.tag.slice(7, -5)}/README.md`, getEntitySuggestion: suggestion });
   console.info(`%c ${S.card.en.title} %c ${S.version} `, `background:${S.badge};color:#0a1626`, "background:#0a1626;color:#fff");

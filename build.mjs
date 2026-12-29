@@ -10,18 +10,18 @@ export const bundle = JSON.parse(read('bundle.json'));
 /* Cards that are complete on their own, in the order of the card picker */
 export const CARDS = ['solar', 'lunar', 'rain', 'lightning', 'plant'];
 /* Cards that share src/weather/shared.js */
-export const WEATHER = ['temperature', 'wind'];
+export const WEATHER = ['temperature', 'wind', 'forecast'];
 
 /* Every language with a file in translations/, English first */
 export const LANGUAGES = readdirSync(here('translations/')).filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -5)).sort((a, b) => (b === 'en') - (a === 'en') || (a < b ? -1 : 1));
 export const words = (language) => JSON.parse(read(`translations/${language}.json`).replace(/^\uFEFF/, ''));
 const everyWord = () => Object.fromEntries(LANGUAGES.map((language) => [language, words(language)]));
 
-/* The words of all languages in front, everything in one block: nothing leaks into the page, and the same strict rules everywhere */
+/* The words of all languages and the forecast in front, everything in one block: nothing leaks into the page, and the same strict rules everywhere */
 const block = (all, ...parts) => [
   '(() => {\n"use strict";',
   `const WORDS = {\n${Object.entries(all).map(([language, own]) => `${JSON.stringify(language)}: ${JSON.stringify(own)},`).join('\n')}\n};`,
-  read('src/words.js').trim(), ...parts, '})();',
+  read('src/words.js').trim(), read('src/forecast.js').trim(), ...parts, '})();',
 ].join('\n\n') + '\n';
 const source = (name) => read(`src/cards/mai-ha-${name}-card.js`).trim();
 
