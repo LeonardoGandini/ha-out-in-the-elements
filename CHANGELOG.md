@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.4.0, December 29, 2026
 
 - **New, Landscape:** your whole weather station as one view out of the window. The hills are the temperature of today, the lake is your rain, the plants stand on its shore, and sun and moon are up when they really are. Choose between three moons, four winds and four ways to show what it feels like.
 - **New, Dial:** the same on a clock made of light, with 24 hours of sun, moon, heat, wind, rain and lightning. Look at it from the front, or tilted in 3D.
