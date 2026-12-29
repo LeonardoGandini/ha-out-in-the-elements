@@ -9,6 +9,7 @@
 - **Three days, one look.** Today in front, yesterday and the day before behind it, hour by hour. Humidity comes along.
 - **What you feel has its own place.** The number in the black globe counts sun, wind and humidity too, and tells you why: "The sun adds 6°, humidity adds 3°".
 - **It warns you.** A colored bar shows up when the heat or the cold gets hard on your body.
+- **It looks ahead.** The last line knows how warm it gets tomorrow. Tap it, and the card turns to [the next days](../forecast/README.md).
 
 ## Pick your style
 

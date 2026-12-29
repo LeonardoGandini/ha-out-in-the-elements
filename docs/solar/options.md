@@ -91,6 +91,9 @@ texts:
 | `uv_alert_color` | `level`, `red`, or any CSS color                                    | `level`        | `level` follows the UV level: yellow, orange, red, violet |
 | `uv_alert_pulse` | boolean                                                             | `false`        | Slow pulse on the warning icon. Stays still with reduced motion |
 | `uv_alert_hide_row` | boolean                                                          | `true`         | Hide the UV row at the bottom while the bar is on      |
+| `weather_entity` | a weather service                                                    |                | Your weather service, for the [forecast on the back](../forecast/how-it-works.md#on-the-back-of-the-other-cards) of the card |
+| `forecast`      | boolean                                                              | `true`         | The last line about what comes next. A tap turns the card to the next days |
+| `forecast_days` | 2 to 16                                                              | `7`            | Days on the back, with today. Your service may know fewer |
 | `language`      | `auto`, or a [language](../../translations) such as `it`             | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `accent_color`  | any CSS color, or `[r, g, b]`                                        | `#ef9f27`      | Main color                                             |
 | `show_header`   | boolean                                                              | `true`         | `false` hides the top line even if there is a title    |

@@ -10,6 +10,7 @@
 - **Every plant tells its state.** From almost gone to thriving, and too wet when somebody loves it too much.
 - **It knows the last watering.** With the date, in six styles.
 - **It warns you.** A colored banner shows up when a plant is too dry or too wet, with your own message.
+- **It looks ahead.** The last line knows if frost is coming, or enough rain to skip the watering. Tap it, and the card turns to [the next days](../forecast/README.md).
 
 ## From almost gone to too wet
 

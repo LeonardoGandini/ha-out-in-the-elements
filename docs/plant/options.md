@@ -117,6 +117,9 @@ Colors: `red`, `orange`, `yellow`, `pink`, `purple`, `blue`, `white`, `terracott
 | `look`           | `scene`, `plain`                   | `scene`          | Sky with day and night, or the colors of your theme |
 | `ground`         | `auto`, `soil`, `shelf`            | `auto`           | `auto` is a shelf when all plants are in pots |
 | `motion`         | `full`, `still`                    | `full`           | A light breeze, or a picture |
+| `weather_entity` | a weather service                  |                  | Your weather service, for the [forecast on the back](../forecast/how-it-works.md#on-the-back-of-the-other-cards) of the card |
+| `forecast`       | boolean                            | `true`           | The last line about what comes next. A tap turns the card to the next days |
+| `forecast_days`  | 2 to 16                            | `7`              | Days on the back, with today. Your service may know fewer |
 | `language`       | `auto`, or a [language](../../translations) such as `it` | `auto`           | `auto` follows Home Assistant |
 | `texts`          | object                             |                  | See below |
 

@@ -9,6 +9,7 @@
 - **Every strike lands in the landscape.** Far ones on the horizon, close ones at your feet. Left to right is the last hour.
 - **It tells you what the storm is doing.** Coming closer or moving away, how fast, and how long the thunder takes to reach you.
 - **Quiet days are worth a look too.** The sky clears, and the last 12 months take the place of the storm. Or let the card shrink to one line, or hide.
+- **It looks ahead.** The last line knows if a storm is possible in the next days. Tap it, and the card turns to [the next days](../forecast/README.md).
 
 ## From the first flash to a clear sky
 

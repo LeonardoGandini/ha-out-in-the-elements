@@ -7,6 +7,7 @@
 - **The answer in the title:** now against yesterday at the same time. Up to 0.8° is "Like yesterday", from 5° on it's "Much warmer" or "Much colder". For the humidity the limit is 4%.
 - **Colors:** each color is always the same temperature, from purple in the frost to red in a heat wave. A cold day and a hot day never look alike.
 - **Three days:** today, yesterday and the day before, from midnight to midnight. With the last 24 hours, each line starts at the same time of day as now.
+- **The rest of today:** with a weather service the line of today goes on as dots, from its [forecast](../forecast/how-it-works.md). In the stripes the hours to come are paler.
 - **Stripes:** one stripe for each day and each half hour. The thin ones are the humidity.
 - **Humidity and dew point:** the humidity says how full the air is for its temperature. The dew point says how much water it really holds: from about 16° on, it feels sticky.
 - **Frost warning:** it starts a few degrees above zero because the ground gets colder than the air at the height of your sensor.

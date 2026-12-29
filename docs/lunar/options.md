@@ -10,7 +10,7 @@ All three are optional. When you add the card it tries to find them for you.
 
 | Option           | Sensor |
 | ---------------- | ------ |
-| `weather_entity` | Any weather entity, for the clouds. The hourly forecast is used when there is one |
+| `weather_entity` | Your weather service, for the clouds and for the [next nights on the back](../forecast/how-it-works.md#on-the-back-of-the-other-cards) of the card |
 | `aurora_entity`  | Northern lights: a sensor in percent, or the activity index Kp (0 to 9), see [below](#northern-lights-sensor) |
 | `iss_entity`     | Space station passes, see [below](#space-station-sensor) |
 
@@ -111,6 +111,8 @@ visibility:
 | `motion`        | `calm`, `full`, `still`       | `calm`         | `calm` runs at full speed for 20 seconds, then slowly and with fewer frames, for wall tablets |
 | `clouds`        | boolean                       | `true`         | Draw the clouds |
 | `aurora_from`   | number                        | `0`            | Level that counts as visible. `0` is automatic: 20%, or the Kp needed at your latitude |
+| `forecast`      | boolean                       | `true`         | The last line about what comes next. A tap turns the card to the next days |
+| `forecast_days` | 2 to 16                       | `7`            | Days on the back, with today. Your service may know fewer |
 | `language`      | `auto`, or a [language](../../translations) such as `it` | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `latitude`, `longitude` | number                | Home Assistant | Set both to show another place |
 | `time_zone`     | for example `Europe/Rome`     | Home Assistant | Time zone for that place |

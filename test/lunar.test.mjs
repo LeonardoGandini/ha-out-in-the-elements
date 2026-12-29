@@ -12,6 +12,7 @@ const paint = () => new Proxy({}, {
 class Node {
   constructor() { this.style = { setProperty(k, v) { assert.ok(!/NaN|undefined/.test(v), `${k} ${v}`); } }; this.kids = {}; this.attributes = {}; this.innerHTML = ''; this.ctx = paint(); }
   addEventListener() {}
+  append(n) { n.parentNode = this; }
   setAttribute(k, v) { this.attributes[k] = v; }
   getAttribute(k) { return this.attributes[k]; }
   getContext() { return this.ctx; }

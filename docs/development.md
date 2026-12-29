@@ -31,7 +31,8 @@ node build.mjs --site        # the playground as a website, in site/
 | `release.mjs`                         | Gives every push to `main` its number, on GitHub |
 | `CHANGELOG.md`                        | What's new in each version |
 | `src/cards/`                          | Solar, lunar, rain, lightning and plant: each one complete on its own |
-| `src/weather/`                        | Temperature and wind. They share `shared.js` |
+| `src/weather/`                        | Temperature, wind and forecast. They share `shared.js` |
+| `src/forecast.js`                     | Reads the forecast from Home Assistant for every card, and turns a card around |
 | `src/words.js`                        | Picks the language, and gives each card its name and texts |
 | `translations/`                       | Every text, one file per language |
 | `dev/`                                | The playground, with one demo file per card |

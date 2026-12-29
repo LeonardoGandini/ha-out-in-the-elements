@@ -44,7 +44,7 @@
     language: "auto", chart: "horizon", horizon_style: "scene", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
     light_hide_below: 0, uv_hide_below: 0,
     uv_alert: true, uv_alert_from: 6, uv_alert_color: "level", uv_alert_pulse: false, uv_alert_hide_row: true,
-    show_header: true, history: true, accent_color: "#ef9f27",
+    show_header: true, history: true, accent_color: "#ef9f27", forecast: true, forecast_days: 7,
   };
 
   /* UV bands follow the WHO index, which uses whole numbers */
@@ -365,6 +365,7 @@
     .hp{fill:none;stroke:var(--rim);stroke-width:1.6}.hl{stroke:var(--rim);stroke-width:1.2}
     .hd2{fill:#fff;opacity:.2}.plain .hd2{fill:#8fbbe8;opacity:.45}.hn{opacity:.9}.plain .hn{fill:#454789;opacity:.85}
     .got{fill:var(--sun);opacity:.62}.gotline{fill:none;stroke:var(--sun);stroke-width:1.6;stroke-linejoin:round}
+    .later{fill:var(--sun);opacity:.2}.laterline{fill:none;stroke:var(--sun);stroke-width:2;stroke-dasharray:.1 5;stroke-linecap:round}
     .drop{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3;opacity:.8}.gotdot{fill:var(--sun);stroke:var(--ink);stroke-width:1.5}
     .sun0{fill:none;stroke:var(--sun);stroke-width:1.6;opacity:.75}.sun1{fill:var(--sun)}
     .moon0{fill:#2b3150}.moon1{fill:#f4edd6}.crater{fill:#8a8468;opacity:.28}.plain .moon0{fill:#8b8f9c}.plain .moon1{fill:#e9d9a0}
@@ -645,6 +646,16 @@
       if (sky.rad !== null) share.push({ t: now, v: sky.rad, el });
       const got = share.filter((q) => q.el > 0).map((q) => [X(q.t), base - (base - Y(q.el)) * clamp(q.v / Math.max(clearSky(q.el), 15), 0, 1)]);
 
+      /* The rest of the day as the weather service expects it, starting from what is measured now */
+      const later = [], own = sky.up && sky.ratio !== null ? clamp(sky.ratio, 0, 1) : null;
+      if (this._turn) for (const q of [{ t: now, el }, ...win.pts.filter((k) => k.t > now)]) {
+        if (q.el <= 0) { if (later.length) break; continue; }
+        const cloud = this._turn.cloud(q.t);
+        if (cloud === null) break;
+        const share = Heaven.through(cloud), k = own === null ? 0 : Math.max(0, 1 - (q.t - now) / 54e5);
+        later.push([X(q.t), base - (base - Y(q.el)) * (share + (own - share) * k)]);
+      }
+
       let out = `<defs><clipPath id="${id}d"><rect width="${n1(x)}" height="${base}"/></clipPath><clipPath id="${id}n"><rect y="${base}" width="${n1(x)}" height="80"/></clipPath>`
         + `<clipPath id="${id}u"><rect y="-300" width="${W}" height="${300 + base}"/></clipPath>`
         + `<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-96" y2="${base}"><stop offset="0" stop-color="${col.top}"/><stop offset=".42" stop-color="${mix(col.top, col.low, 0.1)}"/><stop offset="1" stop-color="${col.low}"/></linearGradient>`
@@ -664,6 +675,7 @@
       if (got.length > 1) {
         out += `<path d="${line(got)}L${n1(got[got.length - 1][0])} ${base}L${n1(got[0][0])} ${base}Z" class="got"/><path d="${line(got)}" class="gotline"/>`;
       }
+      if (later.length > 1) out += `<path d="${line(later)}L${n1(later[later.length - 1][0])} ${base}L${n1(later[0][0])} ${base}Z" class="later"/><path d="${line(later)}" class="laterline"/>`;
 
       if (scene && sky.up) out += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(24 + 34 * clear)}" fill="url(#${id}g)" opacity="${n1(0.25 + 0.75 * clear)}" clip-path="url(#${id}u)"/>`;
       out += `<path d="${path}" class="hp"/><path d="M0 ${base}H${W}" class="hl"/>`;
@@ -863,6 +875,7 @@
         { name: "uv_alert_pulse", selector: { boolean: {} } },
         { name: "uv_alert_hide_row", selector: { boolean: {} } },
       ] },
+      forecastForm(L),
       { type: "grid", name: "", schema: [choice("chart"), choice("light_style"), choice("segment_colors"), choice("uv_style"), choice("language")] },
       { type: "grid", name: "", schema: [
         { name: "light_hide_below", selector: { number: { min: 0, max: 100000, step: 1, mode: "box", unit_of_measurement: "lx" } } },
@@ -920,7 +933,8 @@
   MaiHaSolarCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
 
   if (!customElements.get(TAG)) {
-    customElements.define(TAG, MaiHaSolarCard);
+    /* The line about tomorrow, and the forecast on the back: src/forecast.js */
+    customElements.define(TAG, turning(MaiHaSolarCard, "sun", { edge: 16, ahead: true, plain: ({ _config: c }) => c.chart !== "horizon" || c.horizon_style === "plain" }));
     customElements.define(`${TAG}-editor`, MaiHaSolarCardEditor);
     addToPicker(CARD, {
       type: TAG,

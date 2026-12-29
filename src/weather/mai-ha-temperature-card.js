@@ -18,7 +18,7 @@
     feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
     fields: FIELDS,
   };
-  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level" };
+  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", forecast: true, forecast_days: 7 };
   const OUT = /outdoor|outside|estern/;
   const SENSORS = {
     globe_entity: { offer: true, base: "temp", kind: [], must: true, yes: /black ?globe|globe ?temp|\bbgt\b|globo/, no: /wbgt|wet/ },
@@ -92,6 +92,13 @@
       return [{ id: c.temp_entity, from }, { id: c.humidity_entity, from }, ...(felt ? ["wind_entity", "globe_entity"].map((k) => ({ id: c[k], from: today })) : [])];
     }
 
+    /* The rest of today, as the weather service expects it. It starts at the measured value and is all forecast four hours later. */
+    _ahead([a, b], now, t) {
+      const size = (b - a) / N, here = this._forecast.line(now, now, 1)[0];
+      if (!known(here) || !known(t)) return null;
+      return this._forecast.line(a + size / 2, b - size / 2, N).map((v, i) => { const at = a + (i + 0.5) * size; return v === null || at <= now ? null : v + (t - here) * Math.max(0, 1 - (at - now) / (4 * HOUR)); });
+    }
+
     /* What it feels like now: value, word, reasons */
     _felt(now, tz, t, rh) {
       const c = this._config, wind = this._get("wind_entity"), globe = this._get("globe_entity"), said = this._get("feels_entity"), size = clamp(+c.globe_size || 60, 20, 400) / 1000, P = known(t) && known(rh) ? perceive(t, rh, wind || 0, globe, size) : null;
@@ -128,7 +135,7 @@
       const feels = felt && felt.value, hot = known(feels) && feels >= +c.heat_from, cold = known(feels) && feels <= +c.cold_from, frost = c.frost && known(t) && t <= +c.frost_from;
       const bar = (level, key) => ({ level, title: this._tr(`alert_title${key}`, vars), text: this._tr(`alert_msg${key}`, vars) });
       return {
-        now, tz, days, temps, wets, t, h, onlyWet, onlyTemp, bare, names, felt,
+        now, tz, days, temps, wets, t, h, onlyWet, onlyTemp, bare, names, felt, ahead: bare || onlyWet || c.window === "rolling" ? null : this._ahead(days[0], now, t),
         head: {
           title: word ? this._raw(word) : known(t) ? this._raw(`level_${LEVELS.find(([k]) => t <= k)[1]}`) : "-", detail: diff === null ? this._raw("detail_none") : this._tr(flat ? "detail_same" : diff > 0 ? "detail_more" : "detail_less", vars),
           num: onlyWet ? wet(h) : this._deg(t, 1, true), of: onlyWet ? (known(t) ? this._deg(t, 1, true) : "") : felt ? this._raw("note_air") : known(h) ? this._tr("note_humidity", vars) : this._tr("note_max", vars), id,
@@ -155,16 +162,16 @@
       const [a, b] = m.days[0], nowX = ((m.now - a) / (b - a)) * end;
       if (m.bare) { /* Only the values */ }
       else if (stripes) {
-        const row = (list, high, color, kind) => list.forEach((values, i) => { strips.push({ y, high, values, color, kind, i }); y += high + (kind === "wet" ? 2 : 3); });
+        const row = (list, high, color, kind) => list.forEach((values, i) => { strips.push({ y, high, values, ahead: kind === "temp" && !i ? m.ahead : null, color, kind, i }); y += high + (kind === "wet" ? 2 : 3); });
         if (!m.onlyWet) row(m.temps, 34, heat, "temp");
         if (!m.onlyTemp) { if (!m.onlyWet) y += 5; row(m.wets, m.onlyWet ? 34 : 13, (v) => scale(WET, v), "wet"); }
         y -= 2;
       } else {
         const chart = (list, y0, high, least, pad, kind) => {
-          const s = this._scale(list, least, pad); if (kind === "wet") { s.hi = Math.min(s.hi, 104); s.lo = Math.max(0, s.lo); }
+          const ahead = kind === "temp" ? m.ahead : null, s = this._scale(ahead ? [...list, ahead] : list, least, pad); if (kind === "wet") { s.hi = Math.min(s.hi, 104); s.lo = Math.max(0, s.lo); }
           const Y = (v) => y0 + high - ((v - s.lo) / (s.hi - s.lo)) * high, f = kind === "temp" && this._isF(), out = f ? (v) => v * 1.8 + 32 : (v) => v, back = f ? (v) => (v - 32) / 1.8 : (v) => v, L = out(s.lo), T = out(s.hi), step = [1, 2, 5, 10, 20, 25, 50].find((q) => (T - L) / q <= high / 26) || 50, lines = [];
           for (let v = Math.ceil(L / step) * step; v <= T; v += step) { const at = Y(back(v)); if (at > y0 + 8 && at < y0 + high - 14 && (kind !== "wet" || v <= 100)) { lines.push(at); labels.push({ x: 16, y: at, text: kind === "wet" ? `${v}%` : `${this._number(v)}°`, on: "up pill" }); } }
-          return { list, y0, high, base: y0 + high, Y, lines, kind, s };
+          return { list, ahead, y0, high, base: y0 + high, Y, lines, kind, s };
         };
         const wet = m.onlyWet;
         main = chart(wet ? m.wets : m.temps, y, two ? 126 : 150, wet ? 24 : 6, wet ? 0.25 : 0.2, wet ? "wet" : "temp"); y = main.base;
@@ -213,6 +220,9 @@
         for (let i = 0; i < n; i++) {
           const a = r.values[i * 2], b = r.values[i * 2 + 1], q = known(a) && known(b) ? (a + b) / 2 : known(a) ? a : b;
           g.fillStyle = known(q) ? r.color(q) : rgba("#ffffff", 0.06); g.fillRect(i * size - 0.3, r.y, size + 0.6, r.high);
+          /* What is still to come is paler */
+          const next = !known(q) && r.ahead ? r.ahead[i * 2 + 1] ?? r.ahead[i * 2] : null;
+          if (known(next)) { g.fillStyle = rgba(r.color(next), 0.42); g.fillRect(i * size, r.y, size, r.high); }
         }
         if (r.i === 0) { const x = clamp(v.nowX, 2, w - 2); g.fillStyle = "#ffffff"; g.fillRect(x - 1, r.y - 2, 2, r.high + 4); }
       }
@@ -235,6 +245,7 @@
       stroke(g, older, rgba(ink, plain ? 0.42 : 0.5), thin, look === "ridges" ? null : [1, 4.5]);
       stroke(g, before, rgba(ink, plain ? 0.6 : 0.78), thin);
       stroke(g, today, look === "ridges" && !plain ? "#ffffff" : tint(1), small ? 2 : 2.6);
+      if (c.ahead && end) for (const p of pieces(c.ahead, X, c.Y).slice(0, 1)) stroke(g, [[end, ...p.filter((q) => q[0] > end[0] + 3), [w + 2, p[p.length - 1][1]]]], look === "ridges" && !plain ? "#ffffff" : tint(1), 2.4, [0.1, 5.2]);
       if (end) {
         g.strokeStyle = rgba(ink, 0.6); g.lineWidth = 1.4; g.setLineDash([1.5, 3.5]); g.beginPath(); g.moveTo(end[0], end[1]); g.lineTo(end[0], c.base); g.stroke(); g.setLineDash([]);
         const x = clamp(end[0], 8, w - 8), tone = main || heat(now);
@@ -272,6 +283,8 @@
 
   MaiHaTemperatureCard.spec = {
     tag: "mai-ha-temperature-card", card: CARD, version: "0.1.0", badge: "#ffd95e",
+    /* The line about tomorrow, and the forecast on the back: src/forecast.js */
+    focus: { about: "temperature", floor: floorOf, units: (card) => ({ units: card._isF() ? "F" : "C" }) },
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
     form: (p, c, ready) => [
       p.group("_sensors", "mdi:thermometer", ["temp_entity", "humidity_entity", "wind_entity", "globe_entity", "feels_entity", "wbgt_entity"].map(p.sensor), !ready),

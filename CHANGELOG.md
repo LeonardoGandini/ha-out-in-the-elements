@@ -4,6 +4,13 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **New, Forecast:** the next days from the weather service in your Home Assistant, such as Open-Meteo or Pirate Weather. Tap a day to see its hours. The card can also be about one thing only: wind, rain, sun, clear nights, storms, or frost for your plants.
+- **Every card looks ahead:** a new last line tells you what comes next, such as "Rain on Sunday". Tap it, and the card turns around to the next days.
+- **How to get it on the cards you already have:** open the settings of a card and choose your weather service under Forecast. A moon card that draws your clouds has it already. You can turn the line off in the same place.
+- **Temperature and Sun:** the rest of today is on the front, too. Dots continue the temperature, a paler area shows the light you can expect.
+
 ## 0.2.0, December 29, 2026
 
 - **Plants:** twelve new ones. Eight hang over the edge of their pot: pothos, ivy, string of pearls, string of hearts, spider plant, tradescantia, petunia and fuchsia. Four stand and let their leaves hang: ponytail palm, dracaena, weeping fig and bleeding heart.

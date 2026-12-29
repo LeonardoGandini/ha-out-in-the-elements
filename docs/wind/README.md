@@ -9,6 +9,7 @@
 - **A wind rose with a memory.** The arrow is now. The petals show where the wind came from, how often and how strong.
 - **It has a name for every wind.** From "Calm" to "Hurricane", as sailors say it. In Italian you get names like Libeccio or Maestrale, too.
 - **It warns you.** A colored bar shows up when gusts can move things, or when the pressure drops fast and wind is on its way.
+- **It looks ahead.** The last line knows when it gets windy. Tap it, and the card turns to [the next days](../forecast/README.md).
 
 ## Pick your style
 

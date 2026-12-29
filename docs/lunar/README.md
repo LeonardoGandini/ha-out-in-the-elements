@@ -9,6 +9,7 @@
 - **It follows your night.** The moon moves on its real path for your location, the sky goes from dusk to dawn, and the stars fade when the moon is bright.
 - **It tells you when to look up.** A countdown announces eclipses, supermoons, meteor showers, planets close together and more, at the right time for your home.
 - **It shows you why.** Each event has a small animated diagram in the days before, and an effect on the night itself.
+- **It looks ahead.** The last line knows if tonight will be clear. Tap it, and the card turns to [the next days](../forecast/README.md).
 
 ## From dusk to dawn
 

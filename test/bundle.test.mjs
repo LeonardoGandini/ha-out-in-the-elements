@@ -57,7 +57,7 @@ test('the docs of the weather cards know every option, value and text', () => {
   const { registry } = open(build());
   for (const name of WEATHER) {
     const { OPTIONS, DEFAULTS, SENSORS, TEXTS } = registry.get(`mai-ha-${name}-card`).lib, page = read(`../docs/${name}/options.md`), row = (k) => page.split('\n').find((l) => l.startsWith(`| \`${k}\``));
-    for (const k of [...Object.keys(DEFAULTS), ...Object.keys(SENSORS), ...OPTIONS.fields]) assert.ok(row(k), `${name}: ${k}`);
+    for (const k of [...Object.keys(DEFAULTS), ...Object.keys(SENSORS), ...(OPTIONS.fields || [])]) assert.ok(row(k), `${name}: ${k}`);
     for (const [k, v] of Object.entries(DEFAULTS)) { const cell = row(k).split('|')[3].trim(); assert.equal(cell, Array.isArray(v) ? `\`[${v.join(', ')}]\`` : `\`${v}\``, `${name}: default of ${k}`); }
     for (const [k, list] of Object.entries(OPTIONS)) if (k !== 'fields') for (const v of k === 'language' ? ['auto'] : list) assert.ok(row(k).split('|')[2].includes(`\`${v}\``), `${name}: ${k} ${v}`);
     for (const k of Object.keys(TEXTS.en)) if (!/^(field_|force_|no_sensor)/.test(k)) assert.ok(page.includes(`\`${k}\``), `${name}: text ${k}`);

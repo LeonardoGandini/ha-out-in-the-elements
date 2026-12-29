@@ -9,6 +9,7 @@
 - **It tells you what the numbers mean.** "63 W/m²" becomes "Heavy overcast, 23% of the sun you could have now".
 - **It follows your sky.** The sun moves on its real path for your location, clouds appear when your sensor sees less light, and the moon has its real phase.
 - **It warns you.** A colored bar shows up when the UV index gets high.
+- **It looks ahead.** The last line knows how much sun tomorrow brings. Tap it, and the card turns to [the next days](../forecast/README.md).
 
 ## From noon to night
 

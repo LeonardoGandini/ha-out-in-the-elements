@@ -9,11 +9,12 @@
 >
 > **Human Recipe cooked with AI.** Built with Claudio :)
 
-**See what's going on out there.** Seven Home Assistant cards that turn your sensors into small living landscapes. The sun climbs, the wind draws its rose, the rain fills up layer by layer and thirsty tomatoes droop.
+**See what's going on out there.** Eight Home Assistant cards that turn your sensors into small living landscapes. The sun climbs, the wind draws its rose, the rain fills up layer by layer and thirsty tomatoes droop.
 
-![All seven cards: a heat wave with a black globe, a breeze with its wind rose, a supermoon, a storm very close, a clear summer sky, moderate rain and four plants in the garden](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/preview.png)
+![All eight cards: a heat wave with a black globe, a breeze with its wind rose, a supermoon, a storm very close, the forecast for the week, a clear summer sky, moderate rain and four plants in the garden](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/preview.png)
 
 - **They tell you what the numbers mean.** "721 W/m²" becomes "Clear sky", "41.5°" becomes "The sun adds 6°, humidity adds 3°".
+- **They look ahead.** Tap the last line and a card turns around: the next days, from the weather service you already have in Home Assistant.
 - **They belong together.** One sky, one layout, one font, one way to set them up.
 - **They warn you.** A colored bar shows up when it matters: heat, strong gusts, heavy rain, a thirsty plant.
 
@@ -28,6 +29,7 @@
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/rain/icon.png" width="48" alt=""> | [**Rain**](docs/rain/README.md) | Your rain as moving water: every drop makes a wave, every total adds a layer. |
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/lightning/icon.png" width="48" alt=""> | [**Lightning**](docs/lightning/README.md) | The storm around your home, strike by strike, and whether it's coming or leaving. |
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/plant/icon.png" width="48" alt=""> | [**Plants**](docs/plant/README.md) | See who is thirsty: soil moisture as plants that stand up, or don't. |
+| <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/forecast/icon.png" width="48" alt=""> | [**Forecast**](docs/forecast/README.md) | The next days from your own weather service: warmth, rain, wind and sun. Tap a day to see its hours. |
 
 Each card has its own page with more pictures. Choose looks, values, colors and texts in the visual editor. **No code needed.**
 

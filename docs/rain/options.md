@@ -100,6 +100,9 @@ Any other mix works too.
 | `alert_from`  | 0 to 100                           | `30`                  | Show the bar from this intensity, in mm/h |
 | `alert_color` | `level`, `red`, or any CSS color   | `level`               | `level` follows the intensity: yellow, orange, red |
 | `units`       | `auto`, `mm`, `in`                 | `auto`                | `auto` uses the unit of your sensors |
+| `weather_entity` | a weather service                  |                       | Your weather service, for the [forecast on the back](../forecast/how-it-works.md#on-the-back-of-the-other-cards) of the card |
+| `forecast`    | boolean                            | `true`                | The last line about what comes next. A tap turns the card to the next days |
+| `forecast_days` | 2 to 16                            | `7`                   | Days on the back, with today. Your service may know fewer |
 | `language`    | `auto`, or a [language](../../translations) such as `it` | `auto`                | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `show_header` | boolean                            | `true`                | `false` hides title and time, same as an empty title |
 | `texts`       | object                             |                       | See below |

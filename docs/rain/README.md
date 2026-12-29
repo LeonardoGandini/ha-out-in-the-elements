@@ -9,6 +9,7 @@
 - **Every drop makes a wave.** The harder it rains outside, the more drops fall and the rougher the water gets.
 - **Every total is a layer.** Last hour, today, this week, this month and this year, one under the other. More rain, thicker layer.
 - **It warns you.** A colored bar shows up when the rain gets intense.
+- **It looks ahead.** The last line knows when it rains next. Tap it, and the card turns to [the next days](../forecast/README.md).
 
 ## From drizzle to downpour
 
