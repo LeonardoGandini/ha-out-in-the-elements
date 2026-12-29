@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.4.3, December 29, 2026
 
 - **Landscape and Dial, take plants out again:** in the settings every plant now has a line of its own, as on the Plants card. Open it to change it, move it with the arrows, or take it out with the bin. A new card still starts with the soil moisture sensors that it finds.
 - **Landscape and Dial, fewer settings per plant:** what these two never show, such as shelves, cords and the message of the banner, is no longer offered there.
