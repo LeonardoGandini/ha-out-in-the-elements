@@ -1,4 +1,4 @@
-/*! Out in the Elements 0.4.0. Weather, sky and garden cards for Home Assistant. Testing project, human recipe cooked with AI. Built with Claudio :) MIT license. */
+/*! Out in the Elements 0.4.1. Weather, sky and garden cards for Home Assistant. Testing project, human recipe cooked with AI. Built with Claudio :) MIT license. */
 
 (() => {
 "use strict";
