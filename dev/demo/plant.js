@@ -20,7 +20,7 @@ const PlantDemo = (() => {
     };
     return { language, locale: locale || { language }, config: config || { location_name: place }, states, callWS };
   }
-  /* Six cards to look at. `m` is the moisture after watering, `d` how fast it dries, `n` the name in English and Italian. */
+  /* Seven cards to look at. `m` is the moisture after watering, `d` how fast it dries, `n` the name in English and Italian. */
   const CARDS = [
     { id: "garden", c: {}, plants: [{ n: ["Basil", "Basilico"], plant: "herb", m: 78, d: 0.24 }, { n: ["Tomatoes", "Pomodori"], plant: "tomato", m: 84, d: 0.15 }, { n: ["Lavender", "Lavanda"], plant: "lavender", m: 66, d: 0.05 }, { n: ["Tulips", "Tulipani"], plant: "tulip", m: 80, d: 0.12 }] },
     { id: "balcony", c: { ground: "shelf" }, plants: [{ n: ["Rose", "Rosa"], plant: "rose", place: "pot", m: 86, d: 0.13 }, { n: ["Daisies", "Margherite"], plant: "daisy", place: "box", m: 82, d: 0.32 }, { n: ["Cactus", "Cactus"], plant: "cactus", place: "pot", pot_color: "indigo", m: 62, d: 0.03, dry_below: 8, thriving_above: 30 }] },
@@ -28,6 +28,7 @@ const PlantDemo = (() => {
     { id: "above", c: { percent: "above", name: "" }, plants: [{ n: ["Sunflower", "Girasole"], plant: "sunflower", m: 86, d: 0.2 }, { n: ["Daisies", "Margherite"], plant: "daisy", m: 80, d: 0.1 }, { n: ["Tulips", "Tulipani"], plant: "tulip", color: "yellow", m: 72, d: 0.15 }] },
     { id: "alone", c: {}, plants: [{ n: ["Bonsai", "Bonsai"], plant: "bonsai", place: "ceramic", pot_color: "indigo", m: 84, d: 0.19 }] },
     { id: "plain", c: { look: "plain" }, plants: [{ n: ["Ficus", "Ficus"], plant: "leafy", m: 82, d: 0.11 }, { n: ["Mint", "Menta"], plant: "herb", place: "pot", m: 90, d: 0.3 }] },
+    { id: "hanging", c: {}, plants: [{ n: ["Pothos", "Pothos"], plant: "pothos", m: 82, d: 0.12 }, { n: ["Weeping fig", "Ficus piangente"], plant: "weeping", place: "ceramic", m: 78, d: 0.1 }, { n: ["Petunia", "Petunia"], plant: "petunia", mount: "shelf", place: "ceramic", pot_color: "indigo", m: 86, d: 0.2 }, { n: ["Spider plant", "Falangio"], plant: "spider", place: "tall", m: 80, d: 0.09 }] },
   ];
   const after = (p, days) => Math.max(2, Math.round(p.m * Math.exp(-p.d * days)));
   /* What the card needs, without the values that belong to the demo */

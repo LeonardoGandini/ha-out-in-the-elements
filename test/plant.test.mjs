@@ -54,11 +54,11 @@ test('a plant can have its own limits', () => {
 });
 
 test('every plant draws in every state and every place, without broken numbers', () => {
-  assert.equal(Object.keys(L.KINDS).length, 22);
+  assert.equal(Object.keys(L.KINDS).length, 26);
   for (const plant of Object.keys(L.KINDS)) for (const place of Object.keys(L.PLACES)) for (const health of [0, 0.1, 0.27, 0.31, 0.54, 0.8, 1]) for (const seed of [1, 4]) {
     const d = L.drawPlant({ plant, place, health, moisture: health, seed, color: '#4d86d6', pot_color: '#2b4c7e', flip: seed === 4 });
     assert.ok(!/NaN|undefined|Infinity|null/.test(d.svg), `${plant} ${place} ${health}: ${(d.svg.match(/.{0,40}(NaN|undefined|Infinity|null)/) || [])[0]}`);
-    assert.ok(d.top < -14 && d.top > -160, `${plant} ${place} ${health}: ${d.top}`);
+    assert.ok(d.top < -14 && d.top > -200, `${plant} ${place} ${health}: ${d.top}`);
   }
   // Healthy plants stand taller than dry ones. The hanging ones get longer instead
   for (const plant of Object.keys(L.KINDS)) if (!L.KINDS[plant].trail) assert.ok(L.drawPlant({ plant, health: 1 }).top < L.drawPlant({ plant, health: 0 }).top - 5, plant);

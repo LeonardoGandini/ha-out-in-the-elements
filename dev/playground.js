@@ -22,7 +22,7 @@
     { id: "lightning", tall: 506, ctl: ["storm", "minute", "pass", "more"],
       looks: [[["Soft", "Morbido"], {}], [["Flat", "Piatto"], { look: "flat" }], [["Line", "Linea"], { look: "line" }], [["Stripes", "Strisce"], { look: "stripes" }]] },
     { id: "plant", tall: 350, ctl: ["day", "flood"],
-      looks: PlantDemo.CARDS.map((c, i) => [[["Garden", "Orto"], ["Balcony", "Balcone"], ["Shelf", "Mensola"], ["Flower bed", "Aiuola"], ["One alone", "Una sola"], plain][i], (lang) => ({ ...c.c, plants: PlantDemo.config(c.plants, lang) })]) },
+      looks: PlantDemo.CARDS.map((c, i) => [[["Garden", "Orto"], ["Balcony", "Balcone"], ["Shelf", "Mensola"], ["Flower bed", "Aiuola"], ["One alone", "Una sola"], plain, ["Hanging", "Appese"]][i], (lang) => ({ ...c.c, plants: PlantDemo.config(c.plants, lang) })]) },
   ];
   const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c])), tagOf = (id) => `mai-ha-${id}-card`, classOf = (id) => customElements.get(tagOf(id)), named = (id) => classOf(id).lib.CARD[S.lang];
 

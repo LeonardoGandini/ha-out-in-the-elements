@@ -21,7 +21,9 @@
 
 ![Eight hanging plants in pots on cords: pothos, ivy, string of pearls, string of hearts, spider plant, tradescantia, petunia and fuchsia](hanging.png)
 
-Twenty-two plants and flowers, in the ground or in a pot, vase, jar or box. Pots can also hang on cords, or go on a wall shelf or a plant stand. Choose them in the visual editor. **No code needed.**
+![Standing pots with hanging leaves: ponytail palm, dracaena, weeping fig and bleeding heart, then pothos, string of pearls, spider plant and petunia in tall vases](standing.png)
+
+Twenty-six plants and flowers, in the ground or in a pot, vase, tall vase, jar or box. Pots can also hang on cords, or go on a wall shelf or a plant stand. Choose them in the visual editor. **No code needed.**
 
 It works with any sensor that measures soil moisture in percent.
 

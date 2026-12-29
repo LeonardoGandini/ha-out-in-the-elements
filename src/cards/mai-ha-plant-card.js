@@ -131,6 +131,7 @@
   /* The drawing that fits a name, in English and Italian */
   const GUESS = [
     ["pothos", /pot(h)?os\b|photos\b|scindaps|epipremn|philodendr|filodendr/], ["ivy", /\bivy\b|\bedera\b|\bhedera\b/], ["pearls", /pearls|\bperle\b|senecio/], ["hearts", /of hearts|di cuori|ceropegia/], ["spider", /spider|clorofito|chloroph|falangio/], ["tradescantia", /tradescant|wandering|\bmiseria\b/], ["petunia", /petuni|surfini/], ["fuchsia", /fuchsi|fucsi/],
+    ["ponytail", /ponytail|beaucarnea|nolina|mangiafumo/], ["dracaena", /drac(a)?ena/], ["weeping", /weeping|benjamin|piangente/], ["bleeding", /bleeding|dicentra|cuor di maria/],
     ["monstera", /monstera/], ["fern", /fern\b|ferns\b|felc[ei]/], ["snake", /snake|sansev|suocera/], ["tomato", /tomato|pomodor|pepper|peperon|chil[il]/], ["cactus", /cact|succulent|grass[ae]\b|aloe/],
     ["tulip", /tulip/], ["daisy", /dais|margherit|c[h]?amom/], ["sunflower", /sunflower|girasol/], ["lavender", /lavend|lavand/], ["orchid", /orchid/], ["rose", /\bros(e|es|a|aio|ai)\b/],
     ["herb", /basil|\bmint\b|\bmenta\b|parsley|prezzemol|herb|\berb[ae]\b|oregan|thyme|\btimo\b|\bsage\b|salvia|rosemary|rosmarin|coriand/], ["bonsai", /bonsai|\btree\b|alber|olive\b|uliv|oliv[oi]\b|lemon|limon/],
@@ -234,10 +235,10 @@
     }
     /* An arm that climbs over the rim and hangs. `to` is where it falls, `up` how high it rises first, `len` its part of the way to the ground.
        The drier, the shorter, and the closer to the pot. */
-    vine({ x = 0, to, up = 12, len = 0.8, i = 0, wave = 2, n = 0 }) {
-      const h = this.h, s = to < 0 ? -1 : 1, k = 1 - this.d, ph = i * 2.1 + this.seed * 1.3, X = to * lerp(0.8, 1, k), U = up * lerp(0.3, 1, k), end = Math.max(4, len * this.drop * lerp(0.56, 1, Math.sqrt(h))), way = [];
-      for (let j = 0; j <= 14; j++) { const t = j / 14, u = 1 - t, b = (p, q, r, v) => u * u * u * p + 3 * u * u * t * q + 3 * u * t * t * r + t * t * t * v; way.push([b(x, lerp(x, X, 0.3), X, X), b(0, -U * 1.35, -U * 1.3, 3)]); }
-      for (let y = 6; y <= end; y += 3) way.push([X + s * 2.2 * (y / 60) + wave * Math.sin(y / 13 + ph) * clamp(y / 26), y]);
+    vine({ x = 0, y: y0 = 0, to, side = to, up = 12, len = 0.8, i = 0, wave = 2, n = 0 }) {
+      const h = this.h, s = side < 0 ? -1 : 1, k = 1 - this.d, ph = i * 2.1 + this.seed * 1.3, X = x + (to - x) * lerp(0.8, 1, k), U = up * lerp(0.3, 1, k), end = y0 + Math.max(4, len * (this.drop - y0) * lerp(0.56, 1, Math.sqrt(h))), way = [];
+      for (let j = 0; j <= 14; j++) { const t = j / 14, u = 1 - t, b = (p, q, r, v) => u * u * u * p + 3 * u * u * t * q + 3 * u * t * t * r + t * t * t * v; way.push([b(x, lerp(x, X, 0.3), X, X), b(y0, y0 - U * 1.35, y0 - U * 1.3, y0 + 3)]); }
+      for (let y = 6; y0 + y <= end; y += 3) way.push([X + s * 2.2 * (y / 60) + wave * Math.sin(y / 13 + ph) * clamp(y / 26), y0 + y]);
       /* On the ground it goes on sideways */
       let over = 0; for (const p of way) if (p[1] > this.drop) { over += p[1] - this.drop; p[1] = this.drop; p[0] += s * Math.min(26, over * 0.5); }
       const far = [0]; for (let j = 1; j < way.length; j++) far.push(far[j - 1] + Math.hypot(way[j][0] - way[j - 1][0], way[j][1] - way[j - 1][1]));
@@ -598,6 +599,72 @@
         bells.forEach((b) => bell(...b));
       },
     },
+    /* ---- Standing plants with hanging leaves ---- */
+    ponytail: {
+      type: "plant", drape: true,
+      draw(g) {
+        const c = "#4c9d4a", bark = mix("#8d6b4a", "#94704a", 1 - g.h), y = -50 * g.size;
+        const T = [[0, 1, 0], [0, -9, 0], [0.6, -20, 3], [0.4, -34, 0], [0, y, 0]].map((p, i, l) => [...p, i / (l.length - 1)]), fat = (q) => (q < 0.25 ? lerp(19, 23, q * 4) : q < 0.5 ? lerp(23, 9, ease((q - 0.25) * 4)) : lerp(9, 6, (q - 0.5) * 2)) * lerp(0.8, 1, g.plump);
+        const fan = (list) => list.forEach(([to, up, len, tone]) => { const pts = g.vine({ x: to * 0.06, y, to, up, len, i: to, wave: 0, n: 14 }); g.fill(g.ribbon(pts, (q) => 3.7 * lerp(0.6, 1, g.plump) * Math.pow(1 - q, 0.55) + 0.4), g.green(c, tone)); });
+        fan([[-40, 22, 0.5, -0.26], [41, 23, 0.56, -0.26], [-30, 30, 0.7, -0.2], [31, 31, 0.62, -0.2], [-18, 34, 0.4, -0.2], [19, 35, 0.44, -0.2]]);
+        g.fill(g.ribbon(T, fat), bark); g.fill(g.ribbon(T.map((p) => [p[0] + fat(p[3]) * 0.27, p[1], p[2], p[3]]), (q) => fat(q) * 0.46), mix(bark, "#3a2418", 0.3));
+        fan([[-37, 28, 0.78, -0.06], [38, 29, 0.72, -0.06], [-26, 34, 0.56, 0], [27, 35, 0.66, 0], [-42, 17, 0.62, 0.06], [43, 18, 0.5, 0.06], [-15, 38, 0.3, 0.04], [16, 38, 0.36, 0.04], [-22, 17, 0.46, 0.12], [23, 18, 0.5, 0.12], [-9, 25, 0.12, 0.16], [10, 26, 0.16, 0.16]]);
+      },
+    },
+    dracaena: {
+      type: "plant", drape: true,
+      draw(g) {
+        const c = "#2f8f52", bark = mix("#a07c55", "#94704a", 1 - g.h);
+        [[9, -34, 0.78, -0.16], [-6, -62, 1, 0]].forEach(([x, top, k, shade], i) => {
+          const y = top * g.size, X = x * 1.25;
+          g.line(`M${xy([x, 1])}L${xy([X, y])}`, bark, 5.4); g.line(`M${xy([x + 1.3, 1])}L${xy([X + 1.3, y])}`, mix(bark, "#3a2418", 0.28), 2.6);
+          for (let r = 1; r < 6; r++) g.line(`M${xy([lerp(x, X, r / 6) - 2.4, (y * r) / 6])}h4.8`, mix(bark, "#3a2418", 0.36), 0.8);
+          [[-30, 16, 0.42, -0.2], [30, 17, 0.4, -0.2], [-20, 27, 0.4, -0.1], [21, 28, 0.36, -0.1], [-34, 23, 0.26, 0], [34, 24, 0.3, 0], [-11, 34, 0.14, 0.02], [12, 35, 0.12, 0.04], [-22, 11, 0.36, 0.06], [22, 11, 0.38, 0.08], [-3, 26, 0.02, 0.14]].forEach(([to, up, len, tone], j) => {
+            if (j > 3 && !g.keep(i * 12 + j)) return;
+            const pts = g.vine({ x: X, y, to: X + to * k, side: to, up: up * k, len: len * k, i: j, wave: 0, n: 12 }), w = (z) => (q) => z * 7.4 * k * lerp(0.6, 1, g.plump) * Math.pow(Math.sin(Math.PI * clamp(0.16 + q * 0.84)), 0.75) + 0.3;
+            g.fill(g.ribbon(pts, w(1)), g.green(c, tone + shade)); g.fill(g.ribbon(pts, w(0.34)), g.green("#cbd96f", Math.min(0, tone + shade)));
+          });
+        });
+      },
+    },
+    weeping: {
+      type: "plant", drape: true,
+      draw(g) {
+        const c = "#2c8b50", bark = mix("#7a5a3e", "#94704a", 1 - g.h), y = -66 * g.size, T = [[-1, 1, 0], [2, -18, 4], [-2, -38, -6], [1, y, 6]].map((p, i, l) => [...p, i / (l.length - 1)]);
+        const boughs = (list) => list.forEach(([to, up, len, tone, at], i) => {
+          const pts = g.vine({ x: 0, y: y * at, to, up, len, i, wave: 1.8 }), n = Math.max(4, Math.round(g.long(pts) / 8));
+          g.line(soft(pts), bark, 1.7);
+          for (let k = 0; k < n; k++) { const q = lerp(0.2, 1, k / (n - 1)), p = g.on(pts, q), s = (k + i) % 2 ? 1 : -1; g.leaf(p, turned(p[2] + (k === n - 1 ? 0 : s * 44)), lerp(15, 11, q), 8.6, { c, tone: tone + (k % 3 ? 0 : 0.1), rib: tone < -0.1 ? 0 : 0.6, limp: 0.4, lost: i * 13 + k + (tone < -0.1 ? 90 : 0) }); }
+        });
+        boughs([[-39, 21, 0.66, -0.24, 0.9], [40, 22, 0.72, -0.24, 0.9], [-22, 28, 0.44, -0.2, 1], [23, 28, 0.5, -0.2, 1], [-9, 26, 0.24, -0.2, 1], [10, 27, 0.2, -0.2, 1]]);
+        g.fill(g.ribbon(T, (q) => lerp(7.5, 3.4, q)), bark); g.fill(g.ribbon(T.map((p) => [p[0] + lerp(1.9, 0.9, p[3]), p[1], p[2], p[3]]), (q) => lerp(3.6, 1.6, q)), mix(bark, "#3a2418", 0.32));
+        boughs([[-31, 27, 0.8, 0, 1], [32, 28, 0.62, 0, 1], [-41, 15, 0.42, 0.05, 0.94], [41, 16, 0.5, 0.05, 0.94], [-16, 24, 0.34, 0.07, 1], [17, 25, 0.4, 0.07, 1], [-3, 17, 0.1, 0.12, 1.06]]);
+      },
+    },
+    bleeding: {
+      type: "flower", color: "#e4568d", drape: true,
+      draw(g) {
+        const c = "#5aa565";
+        const heart = (p, z, lost) => {
+          if (g.h < 0.45 && hash(lost * 2.7 + g.seed) > g.h * 1.6) { g.lost++; return; }
+          z *= lerp(0.7, 1, g.h) * lerp(0.8, 1, g.bloom);
+          const x = p[0], y = p[1] + 4, P = (a, b) => xy([x + a * z, y + b * z]), half = (s) => `M${P(0, 0.16)}C${P(0.1 * s, -0.16)} ${P(0.62 * s, -0.14)} ${P(0.6 * s, 0.34)}C${P(0.58 * s, 0.66)} ${P(0.2 * s, 0.8)} ${P(0, 1.06)}Z`;
+          g.line(`M${xy(p)}L${P(0, 0.14)}`, g.petal("#a8485f"), 0.9);
+          g.fill(`M${P(-0.1, 0.9)}Q${P(-0.26, 1.3)} ${P(0, 1.52)}Q${P(0.26, 1.3)} ${P(0.1, 0.9)}Z`, g.petal("#ffffff"));
+          g.fill(half(-1), g.petal(g.color, 0.14)); g.fill(half(1), g.petal(g.color, -0.12));
+        };
+        /* Low leaves in groups of three */
+        [[-62, 34, -0.2], [60, 35, -0.2], [-36, 42, -0.08], [37, 41, -0.08], [-12, 40, 0.02], [15, 36, 0.06], [-74, 22, 0.06], [73, 22, 0.08]].forEach(([a, len, tone], i) => {
+          const pts = g.stem({ a, len: len * 0.62, bend: a * 0.3, limp: 0.8, n: 8 }), p = pts[8]; g.line(soft(pts), g.green("#8a7a55"), 1.5);
+          for (const s of [-56, 56, 0]) g.leaf(p, p[2] + s, s ? 15 : 19, s ? 11 : 13, { c, tone: tone + (s ? 0 : 0.08), rib: i > 3 ? 0.7 : 0, limp: 0.7, lost: i * 4 + s });
+        });
+        [[-6, -45, 72, 0.16, -1], [6, 46, 80, 0.2, 1], [-2, -31, 90, 0.02, -1], [3, 27, 56, 0.26, 1]].forEach(([x, to, up, len, s], i) => {
+          const pts = g.vine({ x, to, up, len, i, wave: 0, n: 22 }), n = i === 3 ? 5 : 7;
+          g.line(soft(pts), g.petal("#a8566a", i === 2 ? -0.1 : 0), 1.9);
+          for (let k = 0; k < n; k++) { const q = lerp(0.42, 1, k / (n - 1)); heart(g.on(pts, q), lerp(11.5, 6.5, k / (n - 1)), i * 8 + k); }
+        });
+      },
+    },
     /* ---- Flowers ---- */
     tulip: {
       type: "flower", color: "#e8474c",
@@ -727,6 +794,13 @@
         return `<clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><rect x="-22" y="-37" width="44" height="38" fill="${mix(c, "#cfeaf0", 0.5)}" opacity=".5"/><rect x="-22" y="-37" width="44" height="38" fill="#b98c60"/><path d="M-22 1V${-n1(y)}Q-11 ${-n1(y + 3)} 0 ${-n1(y)}T22 ${-n1(y)}V1Z" fill="${WET_SOIL}"/>${stones}<rect x="-17.5" y="-40" width="4" height="34" rx="2" fill="#fff" opacity=".42"/><rect x="-11.6" y="-40" width="1.7" height="28" rx=".8" fill="#fff" opacity=".3"/></g><path d="${body}" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="1.5"/><path d="M-18 -35.6Q-9 -39.6 0 -39.6T18 -35.6Z" fill="${soil(m)}"/><path d="M-20 -36.4H20" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>`;
       },
     },
+    tall: {
+      h: 84, r: 21, scale: 0.8, color: "#e9dfcf",
+      draw(m, c) {
+        const X = (y) => 13 + (y / 84) * 8, y = lerp(3, 78, m), dark = mix(c, "#24343f", 0.2);
+        return `<path d="M-13 0L-21 -84H21L13 0Z" fill="${c}"/><path d="M${-n1(X(0))} 0L${-n1(X(y))} ${-n1(y)}Q${n1(-X(y) / 2)} ${n1(-y - 3)} 0 ${-n1(y)}T${n1(X(y))} ${-n1(y)}L${n1(X(0))} 0Z" fill="#2c6f86" opacity=".72"/><path d="M4 0L7 -84H21L13 0Z" fill="${dark}" opacity=".42"/><path d="M-20.4 -78H20.4L20 -75H-20Z" fill="#24343f" opacity=".2"/><rect x="-23" y="-85" width="46" height="7" rx="1.6" fill="${mix(c, "#ffffff", 0.35)}"/><path d="M7 -85H21.4A1.6 1.6 0 0 1 23 -83.4V-79.6A1.6 1.6 0 0 1 21.4 -78H7Z" fill="${dark}"/><path d="M-19.5 -85Q-9 -89 0 -89T19.5 -85Z" fill="${soil(m)}"/>`;
+      },
+    },
     box: {
       h: 29, r: 33, scale: 0.9, color: "#b98350",
       draw(m, c) {
@@ -749,7 +823,7 @@
     stand: { lift: 70, back: (P) => { const w = P.r + 1; return `<path d="M${-w + 7} -66L${-w - 4} 0M${w - 7} -66L${w + 4} 0" stroke="#b98350" stroke-width="4.4" stroke-linecap="round"/><path d="M0 -66V-3" stroke="#8a5c36" stroke-width="4" stroke-linecap="round"/><path d="M${-w + 1} -26H${w - 1}" stroke="#8a5c36" stroke-width="2.6"/><rect x="${-w - 2}" y="-70" width="${w * 2 + 4}" height="6" rx="2" fill="#c8935e"/><path d="M4 -70H${w}A2 2 0 0 1 ${w + 2} -68V-66A2 2 0 0 1 ${w} -64H4Z" fill="#a06f42"/>`; }, front: () => "" },
   };
   /* Where a plant lives when the options don't say it: the hanging ones in a pot on cords, the others in the ground */
-  const homeOf = (plant, p = {}) => { const hangs = (KINDS[plant] || KINDS.leafy).trail, place = p.place || (hangs || (p.mount && p.mount !== "none") ? "pot" : "ground"); return { place, mount: place === "ground" ? "none" : p.mount || (hangs ? "cords" : "none") }; };
+  const homeOf = (plant, p = {}) => { const hangs = (KINDS[plant] || KINDS.leafy).trail, place = p.place || (hangs || (p.mount && p.mount !== "none") ? "pot" : "ground"); return { place, mount: place === "ground" ? "none" : p.mount || (hangs && place !== "tall" ? "cords" : "none") }; };
   const mountOf = (p) => MOUNTS[p.mount] || MOUNTS.none;
   /* How high a plant can get, with everything under it */
   const roomFor = (p) => { const P = PLACES[p.place] || PLACES.ground, K = KINDS[p.plant] || KINDS.leafy, up = mountOf(p).lift + P.h; return p.mount === "cords" ? up + (K.trail ? 66 : 112 * P.scale + 14) : up + (K.trail ? 38 : 112) * P.scale; };
@@ -764,7 +838,7 @@
   /* One plant with its pot, standing on 0,0. `moisture` is 0 to 1. Returns the drawing and the height of its top. */
   function drawPlant({ plant = "leafy", place = "ground", health = 1, soak = 0, moisture = health, color, pot_color, seed = 1, flip = false, mount = "none", rail = 0 }) {
     const K = KINDS[plant] || KINDS.leafy, P = PLACES[place] || PLACES.ground, z = P.scale, M = MOUNTS[mount] || MOUNTS.none, up = M.lift + P.h, deep = up / z - 2;
-    const g = new Sketch(health, { seed, soak, color: color ? toHexColor(COLORS[color] || color, K.color) : K.color, drop: Math.max(6, deep), floor: K.trail ? () => deep : (x) => (P.h && Math.abs(x) * z > P.r + 1 ? (up - 5) / z : -2) });
+    const g = new Sketch(health, { seed, soak, color: color ? toHexColor(COLORS[color] || color, K.color) : K.color, drop: Math.max(6, deep), floor: K.trail || K.drape ? () => deep : (x) => (P.h && Math.abs(x) * z > P.r + 1 ? (up - 5) / z : -2) });
     K.draw(g);
     const plantOnly = g.out; g.out = ""; if (!P.h || g.lost > 3) { const f = g.floor; g.floor = () => (P.h ? up / z : 0) - (M.lift ? 2.6 : 1); g.fallen(undefined, P.h ? 40 : 32); g.floor = f; }
     const s = flip ? -1 : 1, pot = P.draw(clamp(moisture), pot_color ? toHexColor(COLORS[pot_color] || pot_color, P.color) : P.color);
@@ -1283,7 +1357,7 @@
         r.d.querySelector("b").textContent = name;
         r.d.querySelector("small").textContent = [Number.isNaN(v) ? "-" : `${Math.round(v)}%`, E[`k_${p.plant || kind}`], E[`p_${home.place}`], ...(home.mount === "none" ? [] : [E[`m_${home.mount}`]])].join(", ");
         const key = [p.plant || kind, home.place, p.color, p.pot_color].join(), form = [p.plant || kind, home.place, isOther("color", p.color), isOther("pot_color", p.pot_color), kind].join();
-        if (r.key !== key) { r.key = key; r.d.querySelector(".mini").innerHTML = drawPlant({ plant: p.plant || kind, place: home.place, health: 1, moisture: 0.6, color: p.color, pot_color: p.pot_color }).svg; }
+        if (r.key !== key) { r.key = key; r.d.querySelector(".mini").innerHTML = drawPlant({ plant: p.plant || kind, place: home.place === "tall" ? "ceramic" : home.place, health: 1, moisture: 0.6, color: p.color, pot_color: p.pot_color }).svg; }
         if (r.shape !== form) { r.shape = form; r.form.schema = plantSchema(E, p, kind); }
         r.form.hass = this._hass; r.form.data = { ...toForm(p), name: p.name || "", plant: p.plant || "auto", ...home };
       });
