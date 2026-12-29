@@ -2,22 +2,28 @@
 {
   const $ = (id) => document.getElementById(id), HOUR = 36e5, ICONS = document.currentScript.dataset.icons, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const T = {
-    en: { sub: "Weather, sky and garden cards for Home Assistant.", intro: "Pick one, change the weather, try every option.", by: "Human recipe cooked with AI.", place: "Place", units: "Units", dark: "Dark dashboard", time: "Time", options: "Options", reset: "Reset", copy: "Copy YAML", copied: "Copied", select: "Selected, press Ctrl+C", from: "Start from", all: "All cards", fresh: "New", open: "Options", width: "Card width", event: "Jump to", choose: "Choose an event", date: "Date", note: "Put your own sensors in place of the ones that start with YOUR_.", scenes: "Weather", font: "Font: Roboto", theme: "To use this font on every card, add one line to your Home Assistant theme:" },
-    it: { sub: "Meteo, cielo e giardino: card per Home Assistant.", intro: "Scegline una, cambia il meteo, prova tutte le opzioni.", by: "Ricetta umana cucinata con l'AI.", place: "Luogo", units: "Unità", dark: "Dashboard scura", time: "Ora", options: "Opzioni", reset: "Ripristina", copy: "Copia lo YAML", copied: "Copiato", select: "Selezionato, premi Ctrl+C", from: "Parti da", all: "Tutte", fresh: "Nuova", open: "Opzioni", width: "Larghezza della card", event: "Vai a", choose: "Scegli un evento", date: "Data", note: "Metti i tuoi sensori al posto di quelli che iniziano con YOUR_.", scenes: "Meteo", font: "Font: Roboto", theme: "Per usare questo font in tutte le card, aggiungi una riga al tuo tema di Home Assistant:" },
+    en: { sub: "Weather, sky and garden cards for Home Assistant.", intro: "Pick one, change the weather, try every option.", by: "Human recipe cooked with AI.", place: "Place", units: "Units", dark: "Dark dashboard", time: "Time", options: "Options", reset: "Reset", copy: "Copy YAML", copied: "Copied", select: "Selected, press Ctrl+C", from: "Start from", all: "All cards", fresh: "New", open: "Options", width: "Card width", event: "Jump to", choose: "Choose an event", date: "Date", note: "Put your own sensors in place of the ones that start with YOUR_.", scenes: "Weather", full: "Full screen", close: "Close", most: "Full width", tune: "Change the weather", font: "Font: Roboto", theme: "To use this font on every card, add one line to your Home Assistant theme:" },
+    it: { sub: "Meteo, cielo e giardino: card per Home Assistant.", intro: "Scegline una, cambia il meteo, prova tutte le opzioni.", by: "Ricetta umana cucinata con l'AI.", place: "Luogo", units: "Unità", dark: "Dashboard scura", time: "Ora", options: "Opzioni", reset: "Ripristina", copy: "Copia lo YAML", copied: "Copiato", select: "Selezionato, premi Ctrl+C", from: "Parti da", all: "Tutte", fresh: "Nuova", open: "Opzioni", width: "Larghezza della card", event: "Vai a", choose: "Scegli un evento", date: "Data", note: "Metti i tuoi sensori al posto di quelli che iniziano con YOUR_.", scenes: "Meteo", full: "Schermo intero", close: "Chiudi", most: "Tutta la pagina", tune: "Cambia il meteo", font: "Font: Roboto", theme: "Per usare questo font in tutte le card, aggiungi una riga al tuo tema di Home Assistant:" },
   };
   const PLACES = { edinburgh: "Edinburgh", milano: "Milano" }, plain = ["Theme colors", "Colori del tema"];
 
-  /* ---- The cards. Their names come from the cards themselves. looks: name in both languages, and the options of that look ---- */
+  /* ---- The cards. Their names come from the cards themselves. looks: name in both languages, and the options of that look.
+     whole: a dashboard, which shows everything and takes all the room there is ---- */
+  const FEW = [["Few sensors", "Pochi sensori"], { parts: ["sun", "moon", "temperature", "wind"] }], SKY = [["Only the sky", "Solo il cielo"], { parts: ["sun", "moon"] }], ALL = ["cloud", "temp", "wind", "from", "day", "rate", "kind", "date", "storm", "globe"];
   const CARDS = [
+    { id: "landscape", fresh: true, whole: true, ctl: ALL,
+      looks: [[["Big moon", "Luna grande"], {}], [["Giant moon", "Luna gigante"], { moon: "giant" }], [["Stream", "Corrente"], { wind: "stream", feels_like: "layer" }], [["Trees", "Alberi"], { wind: "trees", feels_like: "person" }], [["Wind rose", "Rosa dei venti"], { moon: "small", wind: "rose", feels_like: "steps" }], FEW, SKY] },
+    { id: "dial", fresh: true, whole: true, ctl: ALL,
+      looks: [[["Tilted", "Inclinato"], {}], [["From the front", "Di fronte"], { view: "front" }], FEW, SKY] },
     { id: "forecast", fresh: true, tall: 512, ctl: ["service"],
       looks: [[["Everything", "Tutto"], {}], [["Rows", "Righe"], { look: "rows" }], [["Rain", "Pioggia"], { focus: "rain" }], [["Wind", "Vento"], { focus: "wind" }], [["Sun", "Sole"], { focus: "sun" }], [["Moon", "Luna"], { focus: "moon" }], [["Storms", "Temporali"], { focus: "lightning" }], [["Plants", "Piante"], { focus: "plants" }], [["Short", "Corta"], { hours: false, days: 5 }], [plain, { look: "plain" }]] },
     { id: "solar", tall: 495, ctl: ["cloud"],
       looks: [[["Horizon", "Orizzonte"], {}], [["Clear sky", "Cielo sereno"], { chart: "clarity", light_style: "sky", uv_style: "scale" }], [["Arc", "Arco"], { chart: "arc", light_style: "rays" }], [plain, { horizon_style: "plain", light_style: "segments" }]] },
     { id: "lunar", tall: 562, ctl: ["event", "date", "cloud", "kp", "iss"],
       looks: [[["Month", "Mese"], {}], [["Week", "Settimana"], { month_style: "week" }], [["Phases", "Fasi"], { month_style: "phases", field_icons: true }], [["Horizon only", "Solo orizzonte"], { month: false }]] },
-    { id: "temperature", fresh: true, tall: 575, ctl: ["temp", "humid", "yesterday", "before", "wind", "cloud", "globe"],
+    { id: "temperature", tall: 575, ctl: ["temp", "humid", "yesterday", "before", "wind", "cloud", "globe"],
       looks: [[["Ridges", "Crinali"], {}], [["Lines", "Linee"], { look: "lines" }], [["Stripes", "Strisce"], { look: "stripes" }], [["Step by step", "Passo per passo"], { steps: true }], [["Last 24 hours", "Ultime 24 ore"], { window: "rolling" }], [["Short", "Corta"], { layout: "none", days: false }], [["Humidity", "Umidità"], { layout: "humidity" }], [plain, { look: "plain" }]] },
-    { id: "wind", fresh: true, tall: 655, ctl: ["wind", "gust", "from", "pressure", "trend"],
+    { id: "wind", tall: 655, ctl: ["wind", "gust", "from", "pressure", "trend"],
       looks: [[["Wind rose", "Rosa dei venti"], {}], [["Trail", "Scia"], { rose: "trail" }], [["7 days", "7 giorni"], { window: 168 }], [["Chart only", "Solo grafico"], { layout: "chart" }], [["Rose only", "Solo rosa"], { layout: "rose", fields: [] }], [plain, { look: "plain" }]] },
     { id: "rain", tall: 380, ctl: ["kind", "rate", "minutes"],
       looks: [[["Layers", "Strati"], {}], [["Horizon", "Orizzonte"], { layout: "horizon" }], [["Both", "Entrambi"], { layout: "both" }], [["Dots", "Punti"], { rain_style: "dots" }]] },
@@ -28,18 +34,12 @@
   ];
   const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c])), tagOf = (id) => `mai-ha-${id}-card`, classOf = (id) => customElements.get(tagOf(id)), named = (id) => classOf(id).lib.CARD[S.lang];
 
-  /* ---- The weather ---- */
-  const SCENES = {
-    summer: { n: ["Summer afternoon", "Pomeriggio estivo"], w: { date: "2026-07-10", hour: 14.5, season: "summer", cloud: 15, temp: 22, humid: 56, wind: 15, gust: 29, from: 215, pressure: 1010, trend: -0.5, yesterday: -3.5, before: 2, kind: "dry", rate: 20, wet: "summer", storm: false, day: 2 } },
-    heat: { n: ["Heat wave", "Ondata di caldo"], w: { date: "2026-08-12", hour: 16.5, season: "heatwave", cloud: 5, temp: 33.5, humid: 43, wind: 6, gust: 14, from: 150, pressure: 1003, trend: -0.5, yesterday: -2, before: -4.5, kind: "dry", rate: 20, wet: "summer", storm: false, day: 8 } },
-    storm: { n: ["Thunderstorm", "Temporale"], w: { date: "2026-08-03", hour: 20.75, season: "storm", cloud: 95, temp: 18.5, humid: 88, wind: 38, gust: 71, from: 245, pressure: 988, trend: -6.5, yesterday: 4, before: 6, kind: "rain", rate: 57, minutes: 40, wet: "summer", storm: true, day: 0 } },
-    winter: { n: ["Rainy winter day", "Giorno di pioggia"], w: { date: "2026-12-27", hour: 14.25, season: "winter", cloud: 85, temp: 5, humid: 84, wind: 22, gust: 38, from: 235, pressure: 995, trend: -2, yesterday: 2.5, before: -1, kind: "rain", rate: 15, wet: "winter", storm: false, day: 4 } },
-    frost: { n: ["Frosty night", "Notte di gelo"], w: { date: "2026-12-23", hour: 22, season: "frost", cloud: 5, temp: -3.5, humid: 88, wind: 4, gust: 7, from: 40, pressure: 1021, trend: 1.5, yesterday: 4, before: 5.5, kind: "dry", rate: 20, wet: "winter", storm: false, day: 5 } },
-  };
-  const BASE = { service: "all", minutes: 55, minute: 66, pass: 5, more: 2, flood: false, globe: true, kp: 0, iss: false }, weatherOf = (k) => ({ ...BASE, ...SCENES[k].w });
+  /* ---- The weather. What it is made of is in demo/whole.js, together with the nights that have something in the sky. ---- */
+  const SCENES = { summer: ["Summer afternoon", "Pomeriggio estivo"], heat: ["Heat wave", "Ondata di caldo"], storm: ["Thunderstorm", "Temporale"], winter: ["Rainy winter day", "Giorno di pioggia"], frost: ["Frosty night", "Notte di gelo"] };
+  const weatherOf = (k) => ({ ...WholeDemo.WEATHER, ...WholeDemo.SCENES[k] }), GARDEN = (() => { const { place, ...rose } = PlantDemo.CARDS[1].plants[0]; return [...PlantDemo.CARDS[0].plants, rose, PlantDemo.CARDS[3].plants[0]]; })();
   /* The page itself speaks English and Italian, the cards every language they have */
   const t = () => T[S.lang] || T.en, say = (n) => n[S.lang === "it" ? 1 : 0], num = (v, d = 0, sign) => new Intl.NumberFormat(S.lang, { maximumFractionDigits: d, signDisplay: sign ? "exceptZero" : "auto" }).format(v).replace("-", "\u2212");
-  const speed = (v) => (S.us ? `${num(v / 1.609344)} mph` : `${num(v)} km/h`), degrees = (v) => (S.us ? `${num(v * 1.8 + 32)}°F` : `${num(v, 1)}°C`), apart = (v) => `${num(S.us ? v * 1.8 : v, 1, true)}°`, rain = (v) => (v / 100) ** 2 * 80;
+  const speed = (v) => (S.us ? `${num(v / 1.609344)} mph` : `${num(v)} km/h`), degrees = (v) => (S.us ? `${num(v * 1.8 + 32)}°F` : `${num(v, 1)}°C`), apart = (v) => `${num(S.us ? v * 1.8 : v, 1, true)}°`, rain = WholeDemo.rate;
   /* Sliders: name, from, to, step, how to write the value. Switches have only a name, choices have a list. */
   const CTL = {
     cloud: [["Clouds", "Nuvole"], 0, 100, 5, (v) => `${v}%`], temp: [["Temperature", "Temperatura"], -15, 42, 0.5, degrees], humid: [["Humidity", "Umidità"], 10, 100, 1, (v) => `${v}%`], yesterday: [["Yesterday", "Ieri"], -12, 12, 0.5, apart], before: [["The day before", "L'altro ieri"], -12, 12, 0.5, apart],
@@ -51,7 +51,7 @@
   };
 
   /* ---- What the page remembers ---- */
-  const KEY = "elements-1", fresh = () => ({ lang: classOf("wind").lib.languageOf(navigator.language), place: "edinburgh", us: false, dark: false, font: "", scene: "summer", w: weatherOf("summer"), width: 400, look: {}, cfg: {} });
+  const KEY = "elements-1", fresh = () => ({ lang: classOf("wind").lib.languageOf(navigator.language), place: "edinburgh", us: false, dark: false, font: "", scene: "summer", w: weatherOf("summer"), width: 400, wide: 0, look: {}, cfg: {} });
   let S = fresh(), view = "";
   const take = (old) => { if (old && old.w && old.cfg) S = { ...S, ...old, lang: classOf("wind").lib.languageOf(old.lang), w: { ...S.w, ...old.w } }; };
   try { take(JSON.parse(localStorage.getItem(KEY) || "null")); } catch { /* no storage here */ }
@@ -59,26 +59,23 @@
 
   /* ---- A pretend Home Assistant for each card ---- */
   const home = () => StationDemo.PLACES[S.place], memo = {}, once = (name, key, make) => { const k = JSON.stringify(key); if (!memo[name] || memo[name].k !== k) memo[name] = { k, v: make() }; return memo[name].v; };
-  const L = (id) => classOf(id).lib, day = () => { const [y, m, d] = S.w.date.split("-").map(Number); return Date.UTC(y, m - 1, d); }, moment = () => Math.round((L("wind").dayStart(day() + 12 * HOUR, home().time_zone) + S.w.hour * HOUR) / 6e4) * 6e4;
+  const L = (id) => classOf(id).lib, moment = () => WholeDemo.momentOf(S.w, S.place);
   const locale = () => ({ language: S.lang !== "en" ? S.lang : S.us ? "en-US" : "en-GB", number_format: "language", time_format: S.us ? "12" : "24" });
   /* Every home gets the same weather service, so each card knows about tomorrow */
   function sample(id) {
-    const d = sensors(id), w = S.w, at = moment();
-    return once(`with ${id}`, [S.lang, S.place, S.us, S.dark, at, w, S.look.plant], () => ({ now: d.now, hass: ForecastDemo.add(d.hass, { scene: { heatwave: "heat" }[w.season] || w.season, at, midnight: L("wind").dayStart(at, home().time_zone), service: w.service, cloud: w.cloud / 100, past: 14, imperial: S.us }) }));
+    const w = S.w, at = moment(), all = [S.lang, S.place, S.us, S.dark, at], own = { place: S.place, us: S.us, dark: S.dark, language: S.lang, locale: locale() };
+    if (CARD[id].whole) return once("whole", [all, w], () => WholeDemo.make(w, { ...own, plants: GARDEN }));
+    const d = sensors(id, w, all, own);
+    return once(`with ${id}`, [all, w, S.look.plant], () => ({ now: d.now, hass: ForecastDemo.add(d.hass, { scene: { heatwave: "heat", spring: "summer" }[w.season] || w.season, at, midnight: L("wind").dayStart(at, home().time_zone), service: w.service, cloud: w.cloud / 100, past: 14, imperial: S.us }) }));
   }
-  function sensors(id) {
-    const w = S.w, at = moment(), all = [S.lang, S.place, S.us, S.dark], own = { language: S.lang, locale: locale(), dark: S.dark, config: home() }, sun = () => L("wind").sunAt(at, home().latitude, home().longitude).height;
-    const dressed = (d) => ({ now: d.now, hass: { ...d.hass, language: S.lang, locale: locale(), themes: { darkMode: S.dark } } });
-    if (id === "forecast") return { now: at, hass: { language: S.lang, locale: locale(), config: { ...home(), location_name: PLACES[S.place] }, states: {}, themes: { darkMode: S.dark } } };
-    if (id === "solar") return once(id, [all, at, w.cloud], () => SolarDemo.make({ ...own, at, cloud: w.cloud / 100 }));
-    if (id === "lunar") return once(id, [all, at, w.cloud, w.kp, w.iss], () => LunarDemo.make({ ...own, at, cloud: w.cloud / 100, kp: w.kp, pass: w.iss ? 10 : null }));
-    if (id === "rain") return once(id, [all, at, w.kind, w.rate, w.minutes, w.wet], () => dressed(RainDemo.make({ season: w.wet, kind: w.kind, rate: Math.round(rain(w.rate) * 10) / 10, minutes: w.minutes, inches: S.us, night: sun() < -0.8, at, home: S.place })));
-    if (id === "lightning") return once(id, [all, at, w.storm, w.minute, w.pass, w.more], () => dressed(LightningDemo.make({ quiet: !w.storm, at, day: day(), hour: w.hour - w.minute / 60, minute: w.minute, pass: w.pass, more: w.more, miles: S.us, place: S.place, dark: S.dark })));
-    if (id === "plant") return once(id, [all, at, w.day, w.flood, S.look.plant, sun() < -0.8], () => {
-      const extra = PlantDemo.CARDS[0].plants, list = PlantDemo.CARDS[S.look.plant || 0].plants, eight = Array.from({ length: 8 }, (_, i) => list[i] || extra[i % extra.length]);
-      return dressed({ now: at, hass: PlantDemo.hass(eight.map((p, i) => (w.flood ? 97 - i : PlantDemo.after(p, w.day))), { night: sun() < -0.8, days: eight.map(() => (w.flood ? 0 : w.day)), now: at, config: { ...home(), location_name: PLACES[S.place] } }) });
+  /* A card starts over only when its own weather changes */
+  function sensors(id, w, all, own) {
+    if (id === "forecast") return { now: moment(), hass: { language: S.lang, locale: locale(), config: home(), states: {}, themes: { darkMode: S.dark } } };
+    const from = { temperature: "station", wind: "station" }[id] || id, needs = { solar: [w.cloud], lunar: [w.cloud, w.kp, w.iss], rain: [w.kind, w.rate, w.minutes, w.wet], lightning: [w.storm, w.minute, w.pass, w.more], plant: [w.day, w.flood, S.look.plant] }[id] || w;
+    return once(from, [all, needs], () => {
+      const extra = PlantDemo.CARDS[0].plants, list = PlantDemo.CARDS[S.look.plant || 0].plants, plants = Array.from({ length: 8 }, (_, i) => list[i] || extra[i % extra.length]);
+      return WholeDemo.makers(w, { ...own, plants })[from]();
     });
-    return once("station", [all, at, w], () => StationDemo.make({ season: w.season, day: day(), hour: w.hour, place: S.place, language: S.lang, locale: locale(), imperial: S.us, dark: S.dark, globe: w.globe, days: [0, w.yesterday, w.before, -2], temp: w.temp, humid: w.humid, wind: w.wind / 3.6, gust: Math.max(w.wind, w.gust) / 3.6, from: w.from, cloud: w.cloud / 100, trend: w.trend, pressure: w.pressure }));
   }
   /* The options of a card: yours, or the ones of the look you started from */
   const found = {};
@@ -86,7 +83,7 @@
     if (S.cfg[id]) return S.cfg[id];
     const more = CARD[id].looks[S.look[id] || 0][1], look = typeof more === "function" ? more(S.lang) : more;
     if (!found[id]) { const { name, plants, entity, ...sensors } = id === "lunar" ? { weather_entity: LunarDemo.ids.weather, aurora_entity: LunarDemo.ids.kp, iss_entity: LunarDemo.ids.iss } : classOf(id).getStubConfig ? classOf(id).getStubConfig(sample(id).hass) : {}; found[id] = sensors; }
-    return { ...(id === "solar" ? { name: PLACES[S.place] } : {}), ...found[id], ...look };
+    return { ...(id === "solar" ? { name: PLACES[S.place] } : {}), ...found[id], ...(CARD[id].whole ? { plants: PlantDemo.config(GARDEN, S.lang).slice(0, 5) } : {}), ...look };
   }
 
   /* ---- Cards on the page ---- */
@@ -110,7 +107,7 @@
     columns.n = n;
     const cols = Array.from({ length: n }, () => ({ h: 0, el: document.createElement("div") }));
     for (const q of wall) {
-      const c = CARD[q.id], col = cols.reduce((a, b) => (b.h < a.h - 40 ? b : a)); col.h += c.tall + 80;
+      const c = CARD[q.id], col = c.whole ? { el: $("whole") } : cols.reduce((a, b) => (b.h < a.h - 40 ? b : a)); if (!c.whole) col.h += c.tall + 80;
       if (!q.box) { q.box = document.createElement("article"); q.box.className = "one"; q.box.innerHTML = `<header><h3></h3><a href="#${c.id}"></a></header><div class="ha"></div>`; q.host = q.box.lastChild; }
       col.el.append(q.box);
     }
@@ -147,21 +144,30 @@
   }
 
   /* ---- Drawing the page ---- */
+  /* The sky events have their names from the cards */
+  const skies = () => L("landscape").EDITOR[S.lang];
   const seg = (id, name, list, now) => { $(id).innerHTML = list.map(([v, n]) => `<label><input type="radio" name="${name}" id="${name}_${v}" value="${v}"${v === now ? " checked" : ""}><span>${n}</span></label>`).join(""); };
   function speak() {
     document.documentElement.lang = S.lang;
     document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t()[n.dataset.t]; });
     $("lang").innerHTML = L("wind").OPTIONS.language.slice(1).map((v) => `<option value="${v}"${v === S.lang ? " selected" : ""}>${esc(L("wind").languageName(v))}</option>`).join(""); seg("place", "place", Object.entries(PLACES), S.place); seg("units", "units", [["c", "°C"], ["f", "°F"]], S.us ? "f" : "c");
-    $("cards").setAttribute("aria-label", t().all); $("scenes").setAttribute("aria-label", t().scenes); $("note").textContent = t().note; $("font").placeholder = t().font; $("font").setAttribute("aria-label", "Font"); $("fonts").innerHTML = FONTS.map((f) => `<option value="${f}">`).join("");
+    $("cards").setAttribute("aria-label", t().all); $("scenes").setAttribute("aria-label", t().scenes); $("events").setAttribute("aria-label", skies().events); $("note").textContent = t().note; $("font").placeholder = t().font; $("font").setAttribute("aria-label", "Font"); $("fonts").innerHTML = FONTS.map((f) => `<option value="${f}">`).join("");
     $("cards").innerHTML = [{ id: "all", n: [T.en.all, T.it.all] }, ...CARDS].map((c) => `<a href="#${c.id}"><img src="${ICONS}/${c.id === "all" ? "" : `${c.id}/`}icon.svg" alt="" width="62" height="62">${esc(c.id === "all" ? say(c.n) : named(c.id).name)}${c.fresh ? `<em>${t().fresh}</em>` : ""}</a>`).join("");
-    $("scenes").innerHTML = Object.entries(SCENES).map(([k, s]) => `<button data-k="${k}">${esc(say(s.n))}</button>`).join("");
+    const weather = Object.entries(SCENES).map(([k, n]) => [k, say(n)]), events = WholeDemo.EVENTS.map((k) => [k, skies()[`preview_event_${k}`]]), chips = (list) => list.map(([k, n]) => `<button data-k="${k}">${esc(n)}</button>`).join(""), group = (name, list) => `<optgroup label="${esc(name)}">${list.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</optgroup>`;
+    $("scenes").innerHTML = chips(weather); $("events").innerHTML = chips(events); $("pick").innerHTML = `<option value="" hidden></option>${group(t().scenes, weather)}${group(skies().events, events)}`; $("pick").setAttribute("aria-label", t().scenes); $("hourBig").setAttribute("aria-label", t().time);
     for (const q of wall) if (q.box) { q.box.querySelector("h3").textContent = named(q.id).title; const a = q.box.querySelector("a"); a.textContent = t().open; a.setAttribute("aria-label", `${t().open}: ${named(q.id).title}`); }
+  }
+  /* A dashboard is as wide as its place, or as wide as you want to see it */
+  function size() {
+    const most = Math.max(330, $("hold").clientWidth & -2); if (S.wide >= most) S.wide = 0;
+    $("wide").max = most; $("wide").value = S.wide || most; $("wideOut").textContent = S.wide ? `${S.wide} px` : t().most; $("host").classList.toggle("fill", !S.wide); $("host").style.maxWidth = S.wide ? `${S.wide}px` : "";
   }
   let events = null;
   function controls(id) {
     const box = $("ctl");
-    box.innerHTML = `<label class="r wide" for="c_width"><span>${t().width}<output></output></span><input type="range" id="c_width" min="260" max="600" step="4"></label>` + CARD[id].ctl.map((k) => {
-      if (k === "date") return `<label for="c_date">${t().date}<input type="date" id="c_date" min="2026-01-02" max="2028-12-30"></label>`;
+    $(CARD[id].whole ? "tune" : "hold").append(box);
+    box.innerHTML = (CARD[id].whole ? "" : `<label class="r wide" for="c_width"><span>${t().width}<output></output></span><input type="range" id="c_width" min="260" max="600" step="4"></label>`) + CARD[id].ctl.map((k) => {
+      if (k === "date") return `<label for="c_date">${t().date}<input type="date" id="c_date" min="2026-01-02" max="2030-12-30"></label>`;
       if (k === "event") { events = LunarDemo.events(Date.now(), home(), S.lang); const f = new Intl.DateTimeFormat(S.lang, { day: "numeric", month: "short", year: "numeric", timeZone: home().time_zone }); return `<label for="c_event">${t().event}<select id="c_event"><option value="">${t().choose}</option>${events.map((e, i) => `<option value="${i}">${f.format(e.t)}: ${esc(e.name)}</option>`).join("")}</select></label>`; }
       const [n, a, b, s] = CTL[k];
       if (Array.isArray(a)) return `<label for="c_${k}" class="wide">${say(n)}<select id="c_${k}">${a.map(([v, w]) => `<option value="${v}">${say(w)}</option>`).join("")}</select></label>`;
@@ -182,19 +188,21 @@
     $("ed").replaceChildren(editor);
   }
   /* The card stays in view next to a long list of options, below the weather */
-  function stick() { const sky = document.querySelector(".sky"), under = getComputedStyle(sky).position === "sticky" ? sky.offsetHeight : 0; $("hold").style.top = `${Math.min(under + 10, innerHeight - $("hold").offsetHeight - 12)}px`; document.documentElement.style.scrollPaddingTop = `${under + 10}px`; }
+  function stick() { const sky = document.querySelector(".sky"), under = getComputedStyle(sky).position === "sticky" ? sky.offsetHeight : 0; document.documentElement.style.setProperty("--under", `${under}px`); $("hold").style.top = `${Math.min(under + 10, innerHeight - $("hold").offsetHeight - 12)}px`; document.documentElement.style.scrollPaddingTop = `${under + 10}px`; }
 
   let shown = "";
   function draw() {
     const dark = document.body.classList; dark.toggle("dark", S.dark); $("dark").checked = S.dark; $("hour").value = S.w.hour; if (document.activeElement !== $("font")) $("font").value = S.font;
-    $("hourOut").textContent = new Intl.DateTimeFormat(locale().language, { hour: S.us ? "numeric" : "2-digit", minute: "2-digit", hourCycle: S.us ? "h12" : "h23", timeZone: home().time_zone }).format(moment());
-    $("scenes").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === S.scene));
+    $("hourBig").value = S.w.hour; $("pick").value = S.scene; $("hourOut").textContent = $("hourBigOut").textContent = new Intl.DateTimeFormat(locale().language, { hour: S.us ? "numeric" : "2-digit", minute: "2-digit", hourCycle: S.us ? "h12" : "h23", timeZone: home().time_zone }).format(moment());
+    document.querySelectorAll("#scenes button,#events button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === S.scene));
     $("cards").querySelectorAll("a").forEach((a) => { if (a.hash.slice(1) === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    $("wall").hidden = view !== "all"; $("single").hidden = view === "all";
+    $("wall").hidden = view !== "all"; $("single").hidden = view === "all"; $("events").hidden = view !== "all" && view !== "lunar" && !CARD[view].whole;
     if (view === "all") { wall.forEach(dress); shown = ""; save(); return; }
     const c = CARD[view], key = [view, S.lang, S.place, S.us].join();
-    if (main.id !== view) { main.id = view; main.el = null; main.key = ""; main.demo = null; main.host = $("host"); }
-    main.host.style.maxWidth = `${S.width}px`; dress(main);
+    $("single").classList.toggle("big", !!c.whole); $("tools").hidden = $("tune").hidden = !c.whole;
+    if (main.id !== view) { main.id = view; main.el = null; main.key = ""; main.demo = null; $("host").replaceChildren(); stick(); }
+    if (c.whole) size(); else { $("host").classList.remove("fill"); $("host").style.maxWidth = `${S.width}px`; }
+    main.host = $("screen").open ? $("screenHost") : $("host"); dress(main);
     if (shown !== key) { shown = key; $("name").textContent = named(view).title; $("what").textContent = named(view).line; controls(view); $("presets").innerHTML = c.looks.map(([n], i) => `<button data-i="${i}">${esc(say(n))}</button>`).join(""); edit(view); }
     else if (editor) editor.hass = main.demo.hass;
     values();
@@ -211,13 +219,18 @@
     view = S.view = next; draw();
     const a = $("cards").querySelector("[aria-current]"), nav = $("cards"); if (a) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.clientWidth) / 2;
   }
-  addEventListener("hashchange", route); addEventListener("resize", () => { columns(); stick(); });
+  addEventListener("hashchange", route); addEventListener("resize", () => { columns(); stick(); if (CARD[view] && CARD[view].whole) size(); });
   $("lang").onchange = (e) => { S.lang = e.target.value; speak(); draw(); };
   $("place").onchange = (e) => { const old = PLACES[S.place]; S.place = e.target.value; for (const c of Object.values(S.cfg)) if (c.name === old) c.name = PLACES[S.place]; draw(); };
   $("units").onchange = (e) => { S.us = e.target.value === "f"; draw(); }; $("dark").onchange = (e) => { S.dark = e.target.checked; draw(); };
   $("font").onchange = (e) => { S.font = e.target.value; font(); draw(); };
-  $("scenes").onclick = (e) => { const k = e.target.dataset.k; if (k) { S.scene = k; S.w = { ...weatherOf(k), globe: S.w.globe }; draw(); } };
-  $("hour").oninput = (e) => { S.w.hour = +e.target.value; refresh(); };
+  const scene = (k) => { if (k) { S.scene = k; S.w = { ...weatherOf(k), globe: S.w.globe }; draw(); } };
+  $("scenes").onclick = $("events").onclick = (e) => scene(e.target.dataset.k); $("pick").onchange = (e) => scene(e.target.value);
+  $("hour").oninput = $("hourBig").oninput = (e) => { S.w.hour = +e.target.value; refresh(); };
+  $("wide").oninput = (e) => { S.wide = +e.target.value; refresh(); };
+  /* A dashboard over the whole screen, the way it looks on a tablet on the wall */
+  $("full").onclick = () => { $("screenName").textContent = named(view).title; $("screen").showModal(); draw(); const go = document.documentElement.requestFullscreen; if (go) Promise.resolve(go.call(document.documentElement)).catch(() => { /* not allowed here, then it fills the page */ }); };
+  $("close").onclick = () => $("screen").close(); $("screen").onclose = () => { if (document.fullscreenElement) document.exitFullscreen(); draw(); }; document.onfullscreenchange = () => { if (!document.fullscreenElement && $("screen").open) $("screen").close(); };
   $("ctl").oninput = (e) => {
     const n = e.target, k = n.id.slice(2), v = n.type === "checkbox" ? n.checked : n.type === "range" ? +n.value : n.value;
     if (k === "width") S.width = v;
@@ -233,7 +246,7 @@
     try { await navigator.clipboard.writeText($("yaml").textContent); tell(t().copied); } catch { getSelection().selectAllChildren($("yaml")); $("yaml").focus(); tell(t().select); }
   };
 
-  const start = (data) => { take(data && data.S); columns(); speak(); route(); if (S.font) font(); new ResizeObserver(stick).observe($("hold")); };
+  const start = (data) => { take(data && data.S); columns(); speak(); route(); if (S.font) font(); const seen = new ResizeObserver(stick); seen.observe($("hold")); seen.observe(document.querySelector(".sky")); };
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ S }));
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);

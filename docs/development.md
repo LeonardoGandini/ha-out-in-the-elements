@@ -20,7 +20,7 @@ node build.mjs --site        # the playground as a website, in site/
 ```
 
 - **Playground:** open `dev/index.html` in a browser. It runs all the cards against a fake Home Assistant, with the weather you choose, every option and the YAML to copy.
-- **Tests:** they check the math, draw every look of every card in English and Italian, check the translations, and compare the docs of the weather cards with their options.
+- **Tests:** they check the math, draw every look of every card in English and Italian, check the translations, and compare the docs with the options of the cards. They run in Node, with a small stand-in for the browser.
 
 ### Source layout
 
@@ -32,10 +32,11 @@ node build.mjs --site        # the playground as a website, in site/
 | `CHANGELOG.md`                        | What's new in each version |
 | `src/cards/`                          | Solar, lunar, rain, lightning and plant: each one complete on its own |
 | `src/weather/`                        | Temperature, wind and forecast. They share `shared.js` |
+| `src/dashboard/`                      | Landscape and Dial, on top of `src/weather/shared.js`. `sky.js`, `wind.js` and `feels.js` are the looks of the landscape |
 | `src/forecast.js`                     | Reads the forecast from Home Assistant for every card, and turns a card around |
 | `src/words.js`                        | Picks the language, and gives each card its name and texts |
 | `translations/`                       | Every text, one file per language |
-| `dev/`                                | The playground, with one demo file per card |
+| `dev/`                                | The playground, with one demo file per card. `whole.js` puts them together for Landscape and Dial |
 
 ### Names and texts
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icon of Elements - Landscape">
+  <clipPath id="tile"><rect width="512" height="512" rx="116"/></clipPath>
+  <g clip-path="url(#tile)">
+    <path d="M0 0H512V512H0Z" fill="#6c5cc4"/>
+    <circle cx="300" cy="212" r="124" fill="#fbe7ae"/>
+    <path d="M0 330C96 232 190 262 270 318S428 360 512 268V512H0Z" fill="#3f3a94"/>
+    <path d="M0 420C120 356 236 372 330 410S456 424 512 398V512H0Z" fill="#8fe0f0"/>
+  </g>
+</svg>

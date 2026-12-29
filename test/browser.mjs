@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const checked = (k, a) => { for (const v of a) if (typeof v === 'number') assert.ok(Number.isFinite(v), `${String(k)}(${a.join(', ')})`); };
 const color = (v) => { if (typeof v === 'string') assert.ok(/^(#([0-9a-f]{3}){1,2}|rgba\((\d+,\s*){3}[\d.]+\)|rgb\((\d+,\s*){2}\d+\))$/i.test(v), `color ${v}`); };
 const gradient = () => ({ addColorStop(k, c) { assert.ok(k >= 0 && k <= 1, `stop ${k}`); color(c); } });
-const pen = () => new Proxy({ measureText: (text) => ({ width: String(text).length * 6.3 }) }, {
+export const pen = () => new Proxy({ measureText: (text) => ({ width: String(text).length * 6.3 }), getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), fillText: (...a) => checked('fillText', a) }, {
   get: (o, k) => (k in o ? o[k] : (...a) => { checked(k, a); if (k === 'arc') assert.ok(a[2] >= 0, `radius ${a[2]}`); return String(k).startsWith('create') ? gradient() : undefined; }),
   set: (o, k, v) => { if (k === 'fillStyle' || k === 'strokeStyle') color(v); if (k === 'globalAlpha') assert.ok(v >= 0 && v <= 1, `alpha ${v}`); if (k === 'lineWidth') assert.ok(v > 0, `line ${v}`); o[k] = v; return true; },
 });
@@ -30,7 +30,9 @@ class FakeElement {
 }
 
 /* Runs scripts in a page of their own. Gives back its elements and its window. */
-export function open(...scripts) {
+export const open = (...scripts) => openWith(() => ({}), ...scripts);
+/* The same, with parts of the browser that a test brings itself (page.mjs) */
+export function openWith(own, ...scripts) {
   const registry = new Map(), window = { devicePixelRatio: 1 };
   const context = {
     HTMLElement: FakeElement, CustomEvent: class { constructor(type, o) { this.type = type; Object.assign(this, o); } stopPropagation() {} }, Path2D: class { constructor() { return new Proxy({}, { get: (o, k) => (...a) => checked(k, a) }); } },
@@ -39,6 +41,7 @@ export function open(...scripts) {
     getComputedStyle: () => ({ backgroundColor: '#ffffff', color: '#212121' }), matchMedia: () => ({ matches: false }), requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     ResizeObserver: class { observe() {} disconnect() {} }, IntersectionObserver: class { observe() {} disconnect() {} },
     customElements: { get: (k) => registry.get(k), define: (k, v) => { assert.ok(!registry.has(k), `${k} twice`); registry.set(k, v); } },
+    ...own(registry),
   };
   vm.createContext(context);
   for (const code of scripts) vm.runInContext(code, context);

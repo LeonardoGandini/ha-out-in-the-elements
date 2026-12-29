@@ -4,6 +4,14 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **New, Landscape:** your whole weather station as one view out of the window. The hills are the temperature of today, the lake is your rain, the plants stand on its shore, and sun and moon are up when they really are. Choose between three moons, four winds and four ways to show what it feels like.
+- **New, Dial:** the same on a clock made of light, with 24 hours of sun, moon, heat, wind, rain and lightning. Look at it from the front, or tilted in 3D.
+- **The sky takes over:** the whole scene changes for eclipses, supermoons, meteors, planets close together, earthshine, northern lights and the space station. You prefer it quiet? Then an event joins in at its place, or stays one line of text. You can try all of them in the settings.
+- **As big as your screen:** both fill the width and height they get, from the phone to the wall tablet. Every part is optional, and a sensor you don't have leaves no gap.
+- **How to start:** give the card a view of its own, of the type Panel. It looks for your sensors by itself, and the next days come from your weather service.
+
 ## 0.3.0, December 29, 2026
 
 - **New, Forecast:** the next days from the weather service in your Home Assistant, such as Open-Meteo or Pirate Weather. Tap a day to see its hours. The card can also be about one thing only: wind, rain, sun, clear nights, storms, or frost for your plants.

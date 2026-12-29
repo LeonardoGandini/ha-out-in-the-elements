@@ -1,0 +1,218 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DASHBOARD, build } from '../build.mjs';
+import { near, rest, same } from './browser.mjs';
+import { openPage } from './page.mjs';
+
+const code = build(), home = openPage(code), { Whole } = home.demo, { SCENES, EVENTS } = Whole, MIN = 6e4;
+const classOf = (name, page = home) => page.registry.get(`mai-ha-${name}-card`), LIB = Object.fromEntries(DASHBOARD.map((name) => [name, classOf(name).lib]));
+const LOOKS = { landscape: { moon: ['big', 'small', 'giant'], events: ['full', 'join', 'line'], wind: ['lines', 'stream', 'trees', 'rose'], feels_like: ['globe', 'layer', 'person', 'steps'] }, dial: { view: ['tilt', 'front'], events: ['full', 'join', 'line'] } };
+const words = (card) => { const c = card.shadowRoot.querySelector('canvas'); return [...card.shadowRoot.lines, ...(c.said || []), c.attributes['aria-label'] || ''].join(' ').replace(/[\u00a0\u202f]/g, ' '); };
+
+/* A dashboard with the sensors of a sample. w: the weather, o: place, language, units, plants. gone: sensors that don't exist. box: its place, a height of 0 leaves it to the card. */
+async function draw(name, w = {}, config = {}, { o = {}, gone, change, box = [1280, 0], layout, page = home } = {}) {
+  const Card = classOf(name, page), { hass, now } = page.demo.Whole.make(w, o), card = new Card(); if (change) change(hass); if (gone) for (const id of Object.keys(hass.states)) if (gone.test(id)) delete hass.states[id];
+  card.gone = true; card.box = box; card.layout = layout; card.previewNow = now; card.setConfig({ ...Card.lib.findSensors(hass), motion: 'still', ...config }); card.hass = hass; card.gone = false; card.connectedCallback(); for (let i = 0; i < 9; i++) await rest();
+  return { card, hass, now, D: card.D, K: card.K, V: card.V, scene: card.scene, text: words(card) };
+}
+const leave = (r) => { r.card.gone = true; r.card.disconnectedCallback(); };
+const step = (r, seconds) => { for (let i = 0; i < seconds * 20; i++) { r.card._raf = 0; r.card._paint(1 / 20); } r.text = words(r.card); return r; };
+const clean = (r, why) => { assert.ok(!/NaN|undefined|null|Infinity|\[object|\{\w*\}/.test(r.text), `${why}: ${r.text.match(/.{0,50}(NaN|undefined|null|Infinity|\[object|\{\w*\}).{0,50}/)}`); assert.ok(r.scene.h >= 200 && r.scene.w > 200, why); };
+
+/* ---- Sensors and values ---- */
+test('finds everything that a station has', () => {
+  const s = (k) => `sensor.station_${k}`, { hass } = Whole.make();
+  for (const name of DASHBOARD) {
+    const { plants, ...rest } = LIB[name].findSensors(hass);
+    same(rest, { globe_entity: s('black_globe_temperature'), feels_entity: s('feels_like_temperature'), temp_entity: s('outdoor_temperature'), humidity_entity: s('outdoor_humidity'), wind_entity: s('wind_speed'), direction_entity: s('wind_direction'), gust_entity: s('wind_gust'), rate_entity: s('rain_rate_piezo'), daily_entity: s('daily_rain_piezo'), weekly_entity: s('weekly_rain_piezo'), monthly_entity: s('monthly_rain_piezo'),
+      strikes_entity: s('lightning_strikes'), distance_entity: s('lightning_strike_distance'), time_entity: s('last_lightning_strike'), uv_entity: s('uv_index'), weather_entity: 'weather.home', aurora_entity: 'sensor.northern_lights', iss_entity: 'sensor.space_station' });
+    assert.equal(plants.length, 4); same(LIB[name].findSensors({ states: {} }), {}); same(LIB[name].findSensors(undefined), {});
+  }
+});
+
+test('all parts tell what the sensors say', async () => {
+  const { D, text } = await draw('landscape'); near(D.temp.now, 22, 0.05); near(D.temp.diff, 3.5, 0.3); assert.ok(D.temp.min < 9 && D.temp.max >= 22); assert.equal(D.temp.humid, 56); near(D.wind.now, 15, 0.1); near(D.wind.gust, 29, 0.1); assert.equal(D.wind.from, 215); near(D.wind.rose.flat().reduce((a, b) => a + b, 0), 1, 1e-6);
+  near(D.feels.now, D.temp.now + D.feels.sun + D.feels.wind + D.feels.damp, 1e-6); assert.ok(D.feels.sun > 4); same([D.clock(D.sun.rise), D.clock(D.sun.set), D.moon.name], ['04:41', '21:54', 'Waning crescent']); near(D.moon.lit, 0.21, 0.03); assert.equal(D.bolts.count, 0); assert.equal(D.rain.today, 0);
+  same(D.on, { sun: true, moon: true, temp: true, feels: true, wind: true, rain: true, bolts: false, plants: true, ahead: true }); for (const say of ['Edinburgh, 14:30', '22°', '3.5° warmer than yesterday', 'Gentle breeze', 'No rain today', 'UV 5, sets 21:54']) assert.ok(text.includes(say), `${say}: ${text}`);
+  const { D: S } = await draw('dial', SCENES.storm); assert.ok(S.rain.now > 20 && S.rain.today > 8 && S.rain.week >= S.rain.today - 0.2); assert.ok(S.bolts.active && S.bolts.count > 40); assert.equal(S.bolts.list.reduce((a, q) => a + q.n, 0), S.bolts.count); assert.equal(S.night, false);
+});
+
+test('Fahrenheit, miles and inches are the same weather', async () => {
+  const [a, b] = await Promise.all([{}, { us: true }].map((o) => draw('dial', SCENES.storm, {}, { o }))); for (const at of [(D) => D.temp.now, (D) => D.temp.max, (D) => D.feels.now, (D) => D.wind.now / 3, (D) => D.rain.today, (D) => D.rain.month / 10, (D) => D.bolts.last.km, (D) => D.ahead.days[1].hi]) near(at(a.D), at(b.D), 0.6);
+  for (const say of ['65.3°', 'mph', ' in ', '3 mi away', '8:45 PM']) assert.ok(b.text.includes(say), `${say}: ${b.text}`); assert.ok(!/km|mm|20:45/.test(b.text));
+  const own = await draw('dial', SCENES.storm, { units: 'C', wind_units: 'bft' }, { o: { us: true } }); assert.match(own.text, /18\.5°/); assert.match(own.text, /5 Bft/);
+});
+
+/* ---- Every look, in all kinds of weather ---- */
+for (const name of DASHBOARD) test(`${name}: every look draws, in every weather and at every size`, async () => {
+  const looks = Object.entries(LOOKS[name]), sizes = [[1280, 0], [390, 0], [820, 0], [1600, 0], [600, 0]]; let n = 0;
+  for (const [scene, w] of Object.entries(SCENES)) for (let i = 0; i < (name === 'dial' ? 3 : 4); i++) {
+    const c = Object.fromEntries(looks.map(([k, list], j) => [k, list[(i + (j ? n : 0) + (j > 2 ? i : 0)) % list.length]])), o = { language: n % 2 ? 'it' : 'en', us: n % 5 === 0, place: n % 3 ? 'edinburgh' : 'milano', dark: n % 4 === 0 }, why = `${name} ${scene} ${Object.values(c)} ${JSON.stringify(o)} ${sizes[n % 5]}`;
+    const r = await draw(name, w, c, { o, box: sizes[n % 5] }); clean(r, why); clean(step(r, 0.5), why); assert.ok(r.text.length > 90, why); n++;
+  }
+});
+
+test('the look of an option is the look on the screen', async () => {
+  for (const name of DASHBOARD) for (const [k, list] of Object.entries(LOOKS[name])) for (const value of list) { const { V } = await draw(name, {}, { [k]: value }); for (const v of list) assert.equal(V[v], v === value ? 1 : 0, `${name} ${k} ${value}`); }
+  /* What they start with. A change melts from one look into the other. */
+  const r = await draw('landscape', SCENES.frost, { motion: 'full' }), { V } = r; same([V.big, V.full, V.lines, V.globe], [1, 1, 1, 1]); assert.equal((await draw('dial')).V.tilt, 1);
+  r.card.setConfig({ ...r.card._config, moon: 'giant' }); home.play(0.2); assert.ok(V.giant > 0.1 && V.giant < 0.9, `${V.giant}`); home.play(3); same([V.giant, V.big], [1, 0]); leave(r);
+});
+
+/* ---- When something is missing ---- */
+const WITHOUT = { temp: /outdoor_temperature|feels_like/, feels: /globe|feels_like|outdoor_humidity/, wind: /wind/, rain: /rain/, bolts: /lightning/, plants: /soil_moisture/, ahead: /^weather/ }, PART = { temp: 'temperature', feels: 'feels_like', wind: 'wind', rain: 'rain', bolts: 'lightning', plants: 'plants', ahead: 'forecast' };
+const SAYS = { temp: /colder|Humidity/, feels: /Feels like/, wind: /km\/h/, rain: /mm/, bolts: /strikes|km away/, plants: /Sample 1/, ahead: /° \d+°(Tue|Wed)/ };
+for (const name of DASHBOARD) test(`${name}: a missing part leaves, and nothing else breaks`, async () => {
+  const all = await draw(name, SCENES.storm); for (const [k, say] of Object.entries(SAYS)) assert.match(all.text, say, k); assert.ok(Object.entries(all.K).every(([k, v]) => v === (k === 'sky' ? 0 : 1)), JSON.stringify(all.K));
+  for (const [k, gone] of Object.entries(WITHOUT)) {
+    /* The sensor is not there, or the part is not wanted */
+    for (const r of [await draw(name, SCENES.storm, {}, { gone }), await draw(name, SCENES.storm, { parts: LIB[name].OPTIONS.parts.filter((p) => p !== PART[k]) })]) { clean(step(r, 0.3), `without ${k}`); assert.equal(r.K[k], 0, k); assert.ok(!SAYS[k].test(r.text.replace(/rain|Rain/g, k === 'rain' ? '$&' : '')) || (k === 'rain' && !/\d mm(?!\/h)/.test(r.text)), `${k}: ${r.text.match(SAYS[k])}`); }
+  }
+  /* Only sun and moon, and then nothing at all */
+  const sky = await draw(name, {}, {}, { gone: /./ }); clean(step(sky, 0.3), 'only the sky'); same(Object.entries(sky.K).filter(([, v]) => v).map(([k]) => k), ['sun', 'moon']);
+  const none = await draw(name, {}, {}, { gone: /./, change: (h) => { h.config = { time_zone: 'Europe/London' }; } }); assert.equal(none.D, null); assert.equal(none.card._$.msg.hidden, false); assert.match(none.card._$.msg.innerHTML, /Choose your sensors/); assert.equal(none.card._$.stage.hidden, true);
+});
+
+test('unavailable values, no history and a failing history', async () => {
+  for (const name of DASHBOARD) {
+    const off = await draw(name, SCENES.storm, {}, { change: (h) => { for (const [id, s] of Object.entries(h.states)) h.states[id] = { ...s, state: 'unavailable' }; } }); clean(step(off, 0.3), `${name} unavailable`); for (const k of ['temp', 'feels', 'wind', 'plants']) assert.equal(off.K[k], 0, `${name} ${k}`); assert.equal(off.K.bolts, 1, 'the storm of today is in the history');
+    const none = await draw(name, SCENES.storm, {}, { change: (h) => { h.callWS = async () => ({}); } }); clean(step(none, 0.3), `${name} no history`); near(none.D.temp.now, 18.5, 0.05); assert.equal(none.D.temp.diff, null); assert.ok(none.K.wind && none.K.rain && none.K.temp);
+    const bad = await draw(name, SCENES.storm, {}, { change: (h) => { h.callWS = async () => { throw new Error('no recorder'); }; } }); clean(step(bad, 0.3), `${name} failing history`);
+    /* Sensors without statistics: the plain history steps in */
+    const plain = await draw(name, SCENES.storm, {}, { change: (h) => { const ask = h.callWS; h.callWS = async (q) => (q.type.startsWith('recorder') ? {} : ask(q)); } }); clean(plain, `${name} history only`); assert.ok(plain.D.temp.days[1].filter((v) => v !== null).length > 90, name); near(plain.D.temp.diff, -4, 0.6);
+  }
+});
+
+test('perceived temperature: with the globe, without it, or as the station says', async () => {
+  const [sun, shade, station] = await Promise.all(['sun', 'shade', 'station'].map((feels_source) => draw('landscape', { temp: 22 }, { feels_source }))); assert.ok(sun.D.feels.sun > 4); assert.equal(shade.D.feels.sun, 0); near(shade.D.feels.now, sun.D.feels.now - sun.D.feels.sun, 1e-6); assert.ok(station.D.feels.station); assert.match(station.text, /station/i);
+  const no = await draw('landscape', {}, {}, { gone: /globe/ }); near(no.D.feels.now, shade.D.feels.now, 1e-6); const small = await draw('landscape', {}, { globe_size: 150 }); assert.ok(small.D.feels.sun < sun.D.feels.sun, 'a bigger globe follows the air less, so the same reading means less sun');
+});
+
+/* ---- The sky ---- */
+const NAMES = { lunar: /Total lunar eclipse/, solar: /Solar eclipse/, aurora: /Northern lights/, iss: /Space station/, super: /Supermoon/, pair: /Venus and Jupiter/, meteor: /Quadrantids/, shine: /Earthshine/ };
+for (const name of DASHBOARD) test(`${name}: an event takes over, joins in or stays one line`, async () => {
+  for (const id of EVENTS) {
+    const full = await draw(name, SCENES[id]), join = await draw(name, SCENES[id], { events: 'join' }), line = await draw(name, SCENES[id], { events: 'line' }); for (const r of [full, join, line]) { assert.equal(r.D.event.id, id); assert.match(r.text, NAMES[id], id); clean(r, id); }
+    same([full.scene.E, full.scene.join, join.scene.E, join.scene.join, line.scene.E, line.scene.join], [1, 0, 0, 1, 0, 0], id); assert.equal(full.scene.K ? full.scene.K.plants : 0, 0);
+    /* Its own time lapse runs through the whole event */
+    const from = full.card.D.event.from; assert.ok(full.card.D.event.to > from); clean(step(full, 6), id);
+  }
+});
+
+test('nothing takes over what nobody can see', async () => {
+  const gray = await draw('dial', { ...SCENES.super, cloud: 95 }); assert.equal(gray.D.event.quiet, true); assert.equal(gray.scene.E, 0); assert.match(gray.text, /Supermoon/); const wet = await draw('dial', { ...SCENES.pair, kind: 'rain' }); assert.equal(wet.scene.E, 0);
+  /* An eclipse shows anyway, with a word about the clouds */
+  const eclipse = await draw('landscape', { ...SCENES.lunar, cloud: 90 }); assert.equal(eclipse.scene.E, 1); assert.match(eclipse.text, /9\d%|clouds/i);
+  const off = await draw('landscape', SCENES.lunar, { parts: ['temperature', 'wind'] }); assert.equal(off.scene.E, 0, 'without the part of the moon there are no events'); assert.ok(!/eclipse/.test(off.text));
+  for (const w of [{}, SCENES.heat, SCENES.storm, SCENES.winter, SCENES.frost]) { const { D } = await draw('dial', w); assert.equal(D.event, null, JSON.stringify(w)); assert.match(D.soon ? D.soon.when : 'in 1 days', /today|tomorrow|now|in \d+ days/); }
+});
+
+test('northern lights as Kp or in percent, and only at night', async () => {
+  const at = (w, unit) => draw('landscape', { ...SCENES.aurora, ...w }, {}, { change: (h) => { if (unit) { const s = h.states['sensor.northern_lights']; h.states['sensor.northern_lights'] = { ...s, state: '64', attributes: { ...s.attributes, unit_of_measurement: '%' } }; } } });
+  const kp = await at({}); assert.equal(kp.D.event.level, '7.3'); assert.match(kp.text, /7\.3/); assert.equal((await at({ kp: 2 })).D.event?.id, undefined); assert.equal((await at({ hour: 12 })).D.event, null); const percent = await at({}, true); assert.equal(percent.D.event.level, '64%'); assert.equal(percent.D.event.id, 'aurora');
+});
+
+test('the preview in the settings shows every event, whatever the day', async () => {
+  for (const name of DASHBOARD) for (const id of EVENTS) { const r = await draw(name, {}, { preview_event: id }, { gone: id === 'iss' ? /space_station/ : undefined }); assert.equal(r.D.trial, true); assert.equal(r.D.event.id, id); assert.equal(r.scene.E, 1); assert.ok(r.D.now >= r.now, id); near(r.D.temp.now, r.D.temp.now); clean(step(r, 1), `${name} ${id}`); }
+});
+
+test('an event that is over leaves softly, and the next one comes', async () => {
+  const r = await draw('landscape', SCENES.iss, { motion: 'full' }), end = r.D.event.e.end; home.play(1); assert.equal(r.scene.E, 1); r.card.previewNow = end + 5 * MIN; r.card._update(); for (let i = 0; i < 4; i++) await rest(); assert.equal(r.card.D.leaving, true); home.play(0.1); assert.ok(r.card.K.sky < 1 && r.card.K.sky > 0.2); home.play(3); assert.equal(r.card.D.event, null); assert.equal(r.scene.E, 0); clean({ ...r, text: words(r.card) }, 'after the event'); leave(r);
+});
+
+/* ---- Forecast ---- */
+test('the forecast starts at the value of the station, and shows the next four days', async () => {
+  const { D } = await draw('landscape', { temp: 19 }), list = D.ahead.list.map((v, i) => [v, i / 4]).filter(([v]) => v !== null); assert.equal(D.ahead.days.length, 4); same(D.ahead.days.map((d) => d.short), ['Sat', 'Sun', 'Mon', 'Tue']); same(D.ahead.days.map((d) => d.cond).slice(0, 3), ['sunny', 'rainy', 'pouring']);
+  assert.ok(list[0][1] >= D.hour); near(list[0][0], 19, 0.4); assert.ok(D.temp.hi >= Math.max(...list.map(([v]) => v)));
+  const none = await draw('landscape', { service: null }); assert.equal(none.D.on.ahead, false); assert.equal(none.D.ahead.days.length, 0); let asked = 0; const off = await draw('landscape', {}, { parts: ['temperature', 'sun'] }, { change: (h) => { const ask = h.connection.subscribeMessage; h.connection.subscribeMessage = (...a) => { asked++; return ask(...a); }; } }); assert.equal(asked, 0); assert.equal(off.K.ahead, 0);
+});
+
+test('sun and moon go from left to right everywhere on Earth', async () => {
+  for (const [name, latitude, longitude, time_zone] of [['Edinburgh', 55.95, -3.19, 'Europe/London'], ['Sydney', -33.87, 151.21, 'Australia/Sydney'], ['Singapore', 1.35, 103.82, 'Asia/Singapore'], ['Nairobi', -1.29, 36.82, 'Africa/Nairobi']]) for (const w of [SCENES.frost, SCENES.summer]) {
+    const change = (hass) => { hass.config = { ...hass.config, latitude, longitude, time_zone, location_name: name }; }, dial = await draw('dial', w, {}, { change }), { D, scene } = dial, { way } = D.moon, top = way.reduce((a, p) => (p.el > a.el ? p : a)); clean(dial, name);
+    /* The compass of the dial: noon is where the sun is at noon */
+    const noon = scene.to(latitude < 0 ? 0 : 180) - scene.shift, east = scene.to(90) - scene.shift, west = scene.to(270) - scene.shift; same([noon, east, west].map(Math.round), [12, 6, 18]);
+    const land = await draw('landscape', w, {}, { change }), G = land.scene.G, K = land.K, V = land.V, M = land.D.moon, at = (p) => { Object.assign(M, { azimuth: p.az, height: p.el }); return land.scene.moonAt(G, { ...K, moon: 1 }, { ...V, small: 0, big: 1, giant: 0 }).x / land.scene.w; }, X = way.map(at);
+    assert.ok(X.every((x, i) => !i || x > X[i - 1] - 0.004), `${name}: ${X.map((x) => x.toFixed(2)).join(' ')}`); near(at(top), 0.5, 0.06); assert.ok(X[0] > 0.05 && X[0] < 0.4 && X[60] > 0.6 && X[60] < 0.95, name); clean(land, name);
+  }
+});
+
+/* ---- Its place on the dashboard ---- */
+test('as wide and as high as its place', async () => {
+  for (const name of DASHBOARD) {
+    /* The only card of a view: the rest of the window, below what is already there */
+    const open = async (options, place) => { const r = await draw(name, {}, {}, options); if (place) { r.card.place = place; r.card._space(); } return r; }, page = await open({}, [0, 56]); assert.equal(page.scene.h, 744); assert.equal(page.card._fill, true); assert.equal(page.scene.w, 1280); assert.equal(page.scene.z, 1);
+    /* In a column it is as high as it needs to be, on a phone it may be longer than the screen */
+    const column = await open({ box: [500, 0] }); assert.ok(column.scene.h >= 700 && column.scene.h < 1400, `${column.scene.h}`); assert.ok((await open({ box: [390, 0] })).scene.h >= 700);
+    /* A grid with rows, or a height of your own: everything fits, smaller if it has to be */
+    const grid = await open({ box: [900, 700], layout: 'grid' }); near(grid.scene.h * grid.scene.z, 700, 2); const small = await open({ box: [600, 420], layout: 'grid' }); assert.ok(small.scene.z < 0.8); near(small.scene.h * small.scene.z, 420, 2); assert.match(small.card._$.stage.style.transform, /^scale\(0\.\d+\)$/);
+    const own = await draw(name, {}, { height: '900' }); assert.equal(own.scene.h, 900); assert.equal(own.card._$.card.style.minHeight, '900px'); assert.equal(own.card._$.card.style.height, 'auto', 'it ends there, in a taller place, too'); same(own.card.getGridOptions(), { columns: 'full', min_columns: 6, rows: 'auto', min_rows: 6 });
+    for (const height of ['tall', 50, -3]) assert.throws(() => own.card.setConfig({ height }), /height: ".+" is not valid/); own.card.setConfig({ height: 'auto' });
+  }
+});
+
+test('a margin below does not make the page scroll', async () => {
+  home.root.scrollHeight = 816; const r = await draw('dial'); assert.equal(r.scene.h, 784); home.root.scrollHeight = 2000; r.card._space(); assert.equal(r.scene.h, 800, 'a long page scrolls anyway'); home.root.scrollHeight = 800;
+});
+
+test('the dial keeps its size on tall screens, whatever the labels do', async () => {
+  const tall = openPage(code, [768, 1024]); for (const id of ['summer', 'super', 'iss', 'pair', 'shine']) for (const view of ['front', 'tilt']) for (const events of ['join', 'line']) { const r = await draw('dial', SCENES[id], { view, events }, { box: [768, 0], page: tall }), sizes = new Set(); for (let i = 0; i < 12; i++) { step(r, 0.1); sizes.add(`${r.scene.h} ${r.scene._box}`); } assert.equal(sizes.size, 1, `${id} ${view} ${events}: ${[...sizes]}`); }
+});
+
+test('the times of an event stand around the dial, from the phone to the wall', async () => {
+  for (const [width, height] of [[390, 844], [610, 900], [1280, 800]]) { const page = openPage(code, [width, height]); for (const id of ['lunar', 'solar', 'super', 'pair', 'meteor', 'shine']) for (const view of ['front', 'tilt']) {
+    const { D, scene } = await draw('dial', SCENES[id], { view }, { box: [width, 0], page }), why = `${id} ${view} ${width}`, times = D.event.marks.map(([t]) => D.clock(t)), said = scene.tags.filter((l) => times.includes(l.big)); assert.ok(said.length >= times.length - 1 && said.length > 1, `${why}: ${said.map((l) => l.big)} of ${times}`);
+    for (const l of said) { const [x, y, ax, ay] = l.at(); assert.ok(l.over < 3, `${why}: ${l.big} lies on the ring`); assert.ok(x - l.wide * ax >= 0 && x + l.wide * (1 - ax) <= scene.w && y - l.tall * ay >= 0 && y + l.tall * (1 - ay) <= scene.h, `${why}: ${l.big} is cut off`); }
+  } }
+});
+
+/* ---- Movement ---- */
+test('moves only when it may, and gets lighter on a slow device', async () => {
+  const count = () => home.page.frames.size, before = count(), still = await draw('dial'); assert.equal(count(), before); const r = await draw('dial', {}, { motion: 'full' }); assert.equal(count(), before + 1); home.play(4, 20); assert.equal(r.card._dots, 1); home.play(9, 120); assert.ok(r.card._dots < 1 && r.card._dots >= 0.4, `${r.card._dots}`); leave(r); assert.equal(count(), before); assert.ok(still.card);
+  home.page.still = true; const quiet = await draw('dial', {}, { motion: 'full' }); home.page.still = false; assert.equal(count(), before, 'somebody asked their device for less movement'); assert.ok(quiet.card);
+});
+
+test('a finger reads the day, a tap opens the sensor', async () => {
+  const at = (r, x, y) => r.card._$.stage.fire('pointermove', null, { clientX: x, clientY: y }), a = await draw('landscape'), tip = a.card.shadowRoot.querySelector('.tip'); assert.equal(tip.hidden, true); at(a, (9 / 24) * 1280, 400); step(a, 0.1); assert.equal(tip.hidden, false); assert.match(tip.lines.join(' '), /° at 09:00.*Felt like.*Yesterday/); at(a, (18 / 24) * 1280, 400); step(a, 0.1); assert.match(tip.lines.join(' '), /° at 18:00Forecast/); a.card._$.stage.fire('pointerleave'); step(a, 0.1); assert.equal(tip.hidden, true);
+  const d = await draw('dial'), hub = () => d.scene.hub.lines.join(' '); assert.match(hub(), /14:30 22° Feels like/); at(d, d.scene.cx, d.scene.cy - d.scene.R * 0.7); step(d, 0.1); assert.match(hub(), /^1[12]:\d\d /, 'noon is on top'); at(d, d.scene.cx + d.scene.R * 0.9, d.scene.cy); step(d, 0.1); assert.match(hub(), /^1[78]:\d\d .*Forecast/);
+  for (const { card } of [a, d]) { const root = card.shadowRoot, node = root.querySelectorAll('[data-e]').find((n) => /wind/.test(n.dataset.e)); root.fire('click', null, { composedPath: () => [node] }); const e = card.events.at(-1); same([e.type, e.detail], ['hass-more-info', { entityId: node.dataset.e }]); for (const n of root.querySelectorAll('[data-e]')) assert.ok(card._hass.states[n.dataset.e], n.dataset.e); }
+});
+
+test('the picture in words, and nothing dangerous in them', async () => {
+  const a = await draw('landscape', SCENES.lunar); assert.match(a.card.shadowRoot.querySelector('canvas').attributes['aria-label'], /^Edinburgh, 22:42\. Total lunar eclipse, .+\. Air 1\.5°\. Feels like/);
+  for (const name of DASHBOARD) { const bad = await draw(name, SCENES.storm, { name: '<img src=x>', texts: { strikes_many: '<b onclick=x>{n}</b>', force_5: '<i>5</i>' }, plants: [{ entity: 'sensor.sample_1_soil_moisture', name: '<img src=y>' }] }), root = bad.card.shadowRoot; assert.equal(root.querySelector('img'), null); assert.equal(root.querySelectorAll('[onclick]').length, 0); assert.match(bad.text, /<img src=y>/); assert.match(bad.text, /<img src=x>/); }
+  const own = await draw('dial', {}, { name: 'Terrace', texts: { rain_none: 'Dry as a bone' } }); assert.match(own.text, /Terrace/); assert.match(own.text, /Dry as a bone/); const none = await draw('dial', {}, { show_header: false }); assert.ok(!/Edinburgh, |July 10/.test(none.text.replace(/Edinburgh, 14:30\. Air.*/, '')));
+});
+
+/* ---- Settings ---- */
+test('plants: a sensor, or a line with more', async () => {
+  const [one, two] = ['sensor.sample_1_soil_moisture', 'sensor.sample_2_soil_moisture'], r = await draw('dial', { day: 9 }, { plants: [one, { entity: two, name: 'Chili', plant: 'chili', dry_below: 90 }] }); same(r.D.plants.map((p) => p.name), ['Sample 1', 'Chili']); assert.equal(r.D.plants[1].dry, true); assert.match(r.D.plants[1].svg, /<path/);
+  for (const name of DASHBOARD) { const card = new (classOf(name))(); assert.throws(() => card.setConfig({ plants: Array(7).fill(one) }), /plants: 7 are too many/); assert.throws(() => card.setConfig({ plants: one }), /plants: use a list/); assert.throws(() => card.setConfig({ events: 'loud' }), /events: "loud" is not valid\. Use one of: full, join, line/); assert.throws(() => card.setConfig({ parts: ['moon', 'snow'] }), /parts: "snow"/); assert.throws(() => card.setConfig(), /Invalid/); }
+
+});
+
+test('the editor saves short YAML, plants included', () => {
+  for (const name of DASHBOARD) for (const language of ['en', 'it']) {
+    const type = `custom:mai-ha-${name}-card`, e = new (home.registry.get(`mai-ha-${name}-card-editor`))(), { hass } = Whole.make({}, { language }), found = LIB[name].findSensors(hass), saved = () => JSON.parse(JSON.stringify(e.events.at(-1).detail.config)); e.setConfig({ type, ...found }); e.hass = hass; const form = e.child, change = (o) => form.fire('value-changed', { value: { ...form.data, ...o } });
+    const all = []; const walk = (list) => list.forEach((s) => { all.push(s); if (s.schema) walk(s.schema); }); walk(form.schema);
+    for (const s of all) if (s.name) { const label = form.computeLabel(s); assert.ok(label && !/undefined|_/.test(label), `${name} ${language} ${s.name}: ${label}`); } for (const s of all) for (const o of (s.selector && s.selector.select && s.selector.select.options) || []) assert.ok(o.label && !/undefined|_/.test(o.label), `${name} ${s.name}: ${o.value}`);
+    const known = new Set(all.map((s) => s.name)); for (const k of [...Object.keys(LIB[name].DEFAULTS), ...Object.keys(LIB[name].SENSORS)]) assert.ok(known.has(k) || k === 'plants', `${name} ${k}`);
+    change({}); same(saved(), { type, ...JSON.parse(JSON.stringify(found)) }); change({ height: '900', events: 'join', name: 'Garden' }); same(saved(), { type, ...JSON.parse(JSON.stringify(found)), height: 900, events: 'join', name: 'Garden' });
+    /* Plants: one more, another name, one less */
+    const extra = 'sensor.station_outdoor_humidity'; change({ add: extra }); assert.equal(saved().plants.length, 5); assert.equal(saved().plants[4], extra); change({ plant_0: { ...form.data.plant_0, name: 'Basil' } }); same(saved().plants[0], { entity: found.plants[0], name: 'Basil' }); change({ plant_4: { ...form.data.plant_4, entity: '' } }); assert.equal(saved().plants.length, 4);
+  }
+});
+
+test('every text has its place in the editor', () => { for (const name of DASHBOARD) assert.deepEqual(Object.values(LIB[name].TEXT_GROUPS).flat().sort(), Object.keys(LIB[name].TEXTS.en).sort()); });
+
+test('they only read, and ask again only every 5 minutes', async () => {
+  for (const name of DASHBOARD) {
+    const asked = [], r = await draw(name, SCENES.storm, {}, { change: (h) => { const ask = h.callWS; h.callWS = (q) => { asked.push(q.type); return ask(q); }; h.callService = () => { throw new Error('a dashboard never changes anything'); }; } }), first = asked.length; assert.ok(first >= 1 && first <= 3, `${name} ${first}`); assert.ok(asked.every((t) => /^(recorder\/statistics|history\/history)_during_period$/.test(t)), asked.join());
+    r.card._update(); r.card.hass = { ...r.hass }; for (let i = 0; i < 4; i++) await rest(); assert.equal(asked.length, first, name); r.card.previewNow = r.now + 6 * MIN; r.card._update(); for (let i = 0; i < 4; i++) await rest(); assert.ok(asked.length > first && asked.length <= first * 2, name);
+  }
+});
+
+test('new values come in without a new question', async () => {
+  const r = await draw('landscape'), id = r.card._config.temp_entity; r.card.previewNow = r.now + MIN; r.card.hass = { ...r.hass, states: { ...r.hass.states, [id]: { ...r.hass.states[id], state: '25.5', last_updated: new Date(r.now + MIN).toISOString() } } }; for (let i = 0; i < 4; i++) await rest(); near(r.card.D.temp.now, 25.5); near(r.card.D.temp.max, 25.5); assert.match(words(r.card), /25\.5°/);
+  const plant = r.card._plants[0].entity; r.card.hass = { ...r.card._hass, states: { ...r.card._hass.states, [plant]: { ...r.hass.states[plant], state: '91' } } }; for (let i = 0; i < 4; i++) await rest(); assert.equal(r.card.D.plants[0].wet, 91);
+});

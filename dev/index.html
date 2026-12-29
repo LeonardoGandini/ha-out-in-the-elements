@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Out in the Elements</title>
-<meta name="claude:search" content="Out in the Elements: weather, sky and garden cards for Home Assistant, in a playground. Eight dashboard cards: sun, moon, temperature with humidity and what it feels like from a black globe, wind with a wind rose, rain, lightning, plants and the weather forecast, which is also on the back of every other card. Switch from one card to another or see all of them, change the weather and the time of day, try every option of the visual editor in English or Italian, and copy the YAML. Sun yellow page with card icons on top. Lovelace card demo or configurator.">
+<meta name="claude:search" content="Out in the Elements: weather, sky and garden cards for Home Assistant, in a playground. Ten cards. Two show the whole weather station on one screen, full width: Landscape, a view out of the window, and Dial, a clock made of light, both with sky events such as eclipses, meteors and northern lights. The others: sun, moon, temperature with humidity and what it feels like from a black globe, wind with a wind rose, rain, lightning, plants and the weather forecast. Switch from one card to another or see all of them, change the weather and the time of day, try every option of the visual editor in English or Italian, and copy the YAML. Sun yellow page with card icons on top. Lovelace card demo or configurator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap">
 <style>
 :root{--side:clamp(16px,3vw,40px);color-scheme:light dark;--bg:light-dark(#ffffff,#12161f);--band:light-dark(#ffd045,#1b2a5c);--ink:light-dark(#14263a,#f2ecd9);--mute:light-dark(#54616e,#a9b0bd);--line:light-dark(#ccd3d9,#3a4252);--field:light-dark(#ffffff,#1b212d);--pick:light-dark(#14365b,#ffd98a);--picked:light-dark(#ffffff,#14263a);--focus:light-dark(#2f7fd0,#8fc1f2)}
@@ -41,6 +41,7 @@ nav em{position:absolute;z-index:1;top:4px;left:50%;margin-left:10px;font-style:
 .sky{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
 .sky .in{display:grid;grid-template-columns:auto minmax(190px,340px);justify-content:space-between;gap:8px 30px;align-items:center;padding-block:12px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{border-radius:21px;padding:7px 15px}.chips button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:var(--picked)}
+.sky .chips+.slide+.chips{grid-column:1/-1}
 .slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;font-size:15px}.slide output{font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
 @media(min-width:760px){.sky{position:sticky;top:0}}
 @media(max-width:1119px){.sky .in{grid-template-columns:minmax(0,1fr)}.sky .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--side));padding-inline:var(--side);scrollbar-width:none}.sky .chips button{flex:none}}
@@ -52,6 +53,8 @@ nav em{position:absolute;z-index:1;top:4px;left:50%;margin-left:10px;font-style:
 .dark .dash{background:#0b0c0e;color:#ece8dc;--mute:#a9b0bd;--line:#3a4252;--field:#1b212d;--pick:#ffd98a;--picked:#14263a}
 
 .wall{padding-block:clamp(20px,2.6vw,36px) 64px}.cols{display:flex;gap:clamp(16px,2vw,28px);align-items:flex-start}.cols>div{flex:1 1 0;display:grid;gap:28px}
+/* The dashboards: side by side on top of the other cards */
+.whole{display:grid;gap:28px;margin-bottom:28px}@media(min-width:1080px){.whole{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px)}.whole .one{display:flex;flex-direction:column}.whole .ha{flex:1;display:grid;min-height:900px}}
 .one header{display:flex;align-items:center;gap:10px;margin-bottom:9px}.one h3{flex:1}.one a{color:inherit;font-size:15px;font-weight:500;text-underline-offset:3px;padding:6px 0}
 
 main{container-type:inline-size}
@@ -66,8 +69,18 @@ main{container-type:inline-size}
 .yaml{margin-top:26px}.yaml pre{margin:0;padding:14px 16px;overflow:auto;max-height:46vh;border-radius:10px;background:light-dark(#14263a,#0b0f17);color:#f2ecd9;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.yaml p{font-size:14px;color:var(--mute);margin-top:8px}
 @media(max-width:699px){.two{grid-template-columns:minmax(0,1fr)}.hold{position:static}.dash.left{padding-bottom:28px}.set{gap:8px}.ctl{gap:4px 18px}}
 /* A laptop: less page, more card */
-@media(min-width:1000px) and (max-height:800px){.band{padding-top:16px}.head{align-items:center}h1{font-size:34px;margin:0}.head p span{display:none}nav{padding-top:10px}nav img{width:46px}nav a{gap:5px;padding-block:8px 10px}nav em{top:2px;margin-left:8px}.sky .in{padding-block:9px}.dash.left,.right{padding-top:20px}}
+@media(min-width:1000px) and (max-height:960px){.band{padding-top:16px}.head{align-items:center}h1{font-size:34px;margin:0}.head p span{display:none}nav{padding-top:10px}nav img{width:46px}nav a{gap:5px;padding-block:8px 10px}nav em{top:2px;margin-left:8px}.sky .in{padding-block:9px}.dash.left,.right{padding-top:20px}}
 footer.band{padding:0}
+
+/* A dashboard has the page for itself, its options stand beside it */
+.big .hold{max-width:none}.big .top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px 28px}.big .top>div:first-child{flex:1 1 400px}.big .top p{max-width:none}.big .bar h2{font-size:23px}.big .host{margin-top:14px}
+.tools{display:flex;align-items:center;gap:20px}.tools label{font-size:14.5px;min-width:210px;white-space:nowrap}.tools label>span{display:flex;justify-content:space-between;gap:10px}.tools output{font-variant-numeric:tabular-nums;color:var(--mute)}@media(max-width:699px){.tools label{display:none}}
+.tune{border:1px solid var(--line);border-radius:10px;margin-bottom:14px}.tune summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;font-size:15px;font-weight:500}.tune summary::-webkit-details-marker{display:none}.tune summary::after{content:"";width:8px;height:8px;margin:0 4px 4px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.tune[open]>summary::after{transform:translateY(4px) rotate(-135deg)}.tune .ctl{margin:0;border:0;padding:2px 14px 12px}.tune .wide{grid-column:auto}
+@media(min-width:1100px){.two.big{grid-template-columns:minmax(0,1fr) clamp(340px,28vw,420px)}.big .dash.left{padding:20px 24px 24px var(--side)}.big .right{padding:20px var(--side) 72px 24px}.big .fill{display:grid;min-height:max(600px,calc(100vh - var(--under,111px) - 124px))}}
+@media(max-width:1099px){.two.big{grid-template-columns:minmax(0,1fr)}.big .hold{position:static}}
+.screen{position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink)}.screen[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.screen .bar{display:flex;align-items:center;gap:10px 18px;padding:6px 16px}.screen h2{font-size:18px;margin:0;flex:1;white-space:nowrap}.screen select{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 9px;font-size:16px}.screen .slide{grid-template-columns:minmax(90px,240px) auto}.screen .ha{display:grid;overflow:auto;--ha-card-border-radius:0px}
+@media(max-width:699px){.screen h2{display:none}.screen .slide{flex:1;grid-template-columns:minmax(0,1fr) auto}.screen select{width:128px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -85,24 +98,26 @@ footer.band{padding:0}
   </div>
   <nav id="cards"></nav>
 </header>
-<div class="sky"><div class="in"><div class="chips" id="scenes" role="group"></div><label class="slide" for="hour"><span data-t="time">Time</span><input type="range" id="hour" min="0" max="23.75" step="0.25"><output id="hourOut" for="hour"></output></label></div></div>
+<div class="sky"><div class="in"><div class="chips" id="scenes" role="group"></div><label class="slide" for="hour"><span data-t="time">Time</span><input type="range" id="hour" min="0" max="23.75" step="0.25"><output id="hourOut" for="hour"></output></label><div class="chips" id="events" role="group" hidden></div></div></div>
 
 <main>
-  <section class="dash wall" id="wall"><div class="in"><div class="cols" id="cols"></div></div></section>
+  <section class="dash wall" id="wall"><div class="in"><div class="whole" id="whole"></div><div class="cols" id="cols"></div></div></section>
   <section class="two" id="single" hidden>
     <div class="dash left"><div class="hold" id="hold">
-      <h2 id="name"></h2><p id="what"></p>
+      <div class="top"><div><h2 id="name"></h2><p id="what"></p></div><div class="tools" id="tools" hidden><label for="wide"><span><span data-t="width">Card width</span><output id="wideOut" for="wide"></output></span><input type="range" id="wide" min="320" step="2"></label><button id="full" class="main" data-t="full">Full screen</button></div></div>
       <div class="ha host" id="host"></div>
       <div class="ctl" id="ctl"></div>
     </div></div>
     <div class="right">
       <div class="bar"><h2 data-t="options">Options</h2><button id="reset" data-t="reset">Reset</button><button id="copy" class="main" data-t="copy">Copy YAML</button></div>
       <div class="from"><h3 data-t="from">Start from</h3><div class="chips" id="presets"></div></div>
+      <details class="tune" id="tune" hidden><summary data-t="tune">Change the weather</summary></details>
       <div class="ed" id="ed"></div>
       <div class="yaml"><h3>YAML</h3><pre id="yaml" tabindex="0"></pre><p id="note"></p><p id="fontNote" hidden></p></div>
     </div>
   </section>
 </main>
+<dialog class="screen" id="screen" aria-labelledby="screenName"><div class="bar"><h2 id="screenName"></h2><select id="pick"></select><label class="slide" for="hourBig"><input type="range" id="hourBig" min="0" max="23.75" step="0.25"><output id="hourBigOut" for="hourBig"></output></label><button id="close" data-t="close">Close</button></div><div class="ha" id="screenHost"></div></dialog>
 <footer class="band"><p class="in"><span data-t="by">Human recipe cooked with AI.</span> <b>Built with Claudio :)</b></p></footer>
 <div role="status" id="said" style="position:absolute;clip-path:inset(50%)"></div>
 
@@ -115,6 +130,7 @@ footer.band{padding:0}
 <script src="demo/lightning.js"></script>
 <script src="demo/plant.js"></script>
 <script src="demo/forecast.js"></script>
+<script src="demo/whole.js"></script>
 <script src="../dist/ha-out-in-the-elements.js"></script>
 <script src="playground.js" data-icons="../docs"></script>
 </body>

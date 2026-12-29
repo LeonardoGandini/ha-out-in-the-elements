@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { CARDS, LANGUAGES, WEATHER, build, words } from '../build.mjs';
+import { CARDS, DASHBOARD, LANGUAGES, WEATHER, build, words } from '../build.mjs';
 import { check, load } from './translations.mjs';
 import { open, read, rest, station } from './browser.mjs';
 
@@ -63,7 +63,7 @@ test('the closest language wins, and missing words show in English', () => {
 test('one more file, and every card speaks and offers that language', async () => {
   const all = Object.fromEntries(LANGUAGES.map((l) => [l, words(l)])), mark = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'object' ? mark(v) : k === 'points' || k === 'letters' ? v : `¡${v}`]));
   const { registry } = open(build({ ...all, tlh: { ...mark(words('en')), language: 'tlhIngan Hol' } }));
-  for (const name of [...CARDS, ...WEATHER]) { const { TEXTS, OPTIONS } = registry.get(`mai-ha-${name}-card`).lib; assert.deepEqual([...OPTIONS.language], ['auto', ...LANGUAGES, 'tlh'], name); for (const [k, v] of Object.entries(TEXTS.tlh)) assert.ok(v.startsWith('¡') || k === 'points' || k === 'letters', `${name}: ${k}`); }
+  for (const name of [...CARDS, ...WEATHER, ...DASHBOARD]) { const { TEXTS, OPTIONS } = registry.get(`mai-ha-${name}-card`).lib; assert.deepEqual([...OPTIONS.language], ['auto', ...LANGUAGES, 'tlh'], name); for (const [k, v] of Object.entries(TEXTS.tlh)) assert.ok(v.startsWith('¡') || k === 'points' || k === 'letters', `${name}: ${k}`); }
   const Card = registry.get('mai-ha-wind-card'), { hass, now } = station.make({ season: 'storm' }), card = new Card();
   card.previewNow = now; card._width = 400; card.setConfig(Card.lib.findSensors(hass)); card.hass = { ...hass, language: 'tlh' }; await rest(); assert.match(card.shadowRoot.all.hd.innerHTML, /¡/);
   const Editor = registry.get('mai-ha-wind-card-editor'), editor = new Editor(); editor.setConfig({}); editor.hass = { ...hass, language: 'tlh' };

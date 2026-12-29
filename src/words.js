@@ -21,7 +21,7 @@ const localeOf = (hass, lang) => { const l = (hass.locale || {}).language || has
 /* The texts of a card, the words of its settings (all settings share the words under `all`), and its name with one line about it, in every language */
 const FAMILY = "Elements";
 function wordsOf(card) {
-  const { texts, editor, cards = {} } = WORDS.en, TEXTS = {}, EDITOR = {}, CARD = {}, fill = (en, own = {}) => Object.fromEntries(Object.entries(en).map(([k, v]) => [k, own[k] || v]));
+  const { texts, editor, cards = {} } = WORDS.en, TEXTS = {}, EDITOR = {}, CARD = {}, fill = (en = {}, own = {}) => Object.fromEntries(Object.entries(en).map(([k, v]) => [k, own[k] || v]));
   for (const code of LANGUAGES.slice(1)) {
     const own = { texts: {}, editor: {}, cards: {}, ...WORDS[code] };
     TEXTS[code] = fill(texts[card], own.texts[card]);

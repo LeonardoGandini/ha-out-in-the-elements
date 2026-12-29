@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
-import { CARDS, LANGUAGES, WEATHER, build, bundle, hacs, readme, single, words } from '../build.mjs';
+import { CARDS, DASHBOARD, LANGUAGES, WEATHER, build, bundle, hacs, readme, single, words } from '../build.mjs';
 import { open, read, rest, same, station } from './browser.mjs';
 
-const ALL = [...CARDS, ...WEATHER], TAGS = ALL.map((name) => `mai-ha-${name}-card`), HOME = `LeonardoGandini/${bundle.repository}`, RAW = `https://raw.githubusercontent.com/${HOME}/main/`;
+const ALL = [...CARDS, ...WEATHER, ...DASHBOARD], TAGS = ALL.map((name) => `mai-ha-${name}-card`), HOME = `LeonardoGandini/${bundle.repository}`, RAW = `https://raw.githubusercontent.com/${HOME}/main/`;
 
 /* A pull request may leave this to GitHub, which builds after the merge */
 test('dist and the languages in the README are up to date: run node build.mjs after a change', { skip: process.env.DIST === 'later' }, () => {
@@ -53,13 +53,13 @@ test('no broken links or pictures in the docs', () => {
   for (const [, a, b] of read('../README.md').matchAll(/!\[[^\]]*\]\(([^)\s]+)\)|src="([^"]+)"/g)) assert.match(a || b, /^https:/, `README picture: ${a || b}`);
 });
 
-test('the docs of the weather cards know every option, value and text', () => {
+test('the docs of the weather cards and the dashboards know every option, value and text', () => {
   const { registry } = open(build());
-  for (const name of WEATHER) {
+  for (const name of [...WEATHER, ...DASHBOARD]) {
     const { OPTIONS, DEFAULTS, SENSORS, TEXTS } = registry.get(`mai-ha-${name}-card`).lib, page = read(`../docs/${name}/options.md`), row = (k) => page.split('\n').find((l) => l.startsWith(`| \`${k}\``));
-    for (const k of [...Object.keys(DEFAULTS), ...Object.keys(SENSORS), ...(OPTIONS.fields || [])]) assert.ok(row(k), `${name}: ${k}`);
-    for (const [k, v] of Object.entries(DEFAULTS)) { const cell = row(k).split('|')[3].trim(); assert.equal(cell, Array.isArray(v) ? `\`[${v.join(', ')}]\`` : `\`${v}\``, `${name}: default of ${k}`); }
-    for (const [k, list] of Object.entries(OPTIONS)) if (k !== 'fields') for (const v of k === 'language' ? ['auto'] : list) assert.ok(row(k).split('|')[2].includes(`\`${v}\``), `${name}: ${k} ${v}`);
+    for (const k of [...Object.keys(DEFAULTS), ...Object.keys(SENSORS), ...(OPTIONS.fields || []), ...(OPTIONS.parts || [])]) assert.ok(row(k), `${name}: ${k}`);
+    for (const [k, v] of Object.entries(DEFAULTS)) { const cell = row(k).split('|')[3].trim(); assert.equal(cell, k === 'parts' ? 'all' : Array.isArray(v) ? `\`[${v.join(', ')}]\`` : `\`${v}\``, `${name}: default of ${k}`); }
+    for (const [k, list] of Object.entries(OPTIONS)) if (k !== 'fields' && k !== 'parts') for (const v of k === 'language' ? ['auto'] : list) assert.ok(row(k).split('|')[2].includes(`\`${v}\``), `${name}: ${k} ${v}`);
     for (const k of Object.keys(TEXTS.en)) if (!/^(field_|force_|no_sensor)/.test(k)) assert.ok(page.includes(`\`${k}\``), `${name}: text ${k}`);
   }
 });
@@ -89,5 +89,5 @@ test('the README is short, keeps its disclaimer and knows the name', () => {
 
 test('one font for all cards, as the docs say', () => {
   assert.match(read('../docs/fonts.md'), /\n {6}elements-font: "/);
-  for (const file of [...CARDS.map((name) => `../src/cards/mai-ha-${name}-card.js`), '../src/weather/shared.js']) assert.ok(read(file).includes('var(--elements-font,inherit)'), file);
+  for (const file of [...CARDS.map((name) => `../src/cards/mai-ha-${name}-card.js`), '../src/weather/shared.js', '../src/dashboard/shared.js']) assert.ok(read(file).includes('var(--elements-font,inherit)'), file);
 });
