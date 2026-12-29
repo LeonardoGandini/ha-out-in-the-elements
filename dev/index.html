@@ -41,7 +41,7 @@ nav em{position:absolute;z-index:1;top:4px;left:50%;margin-left:10px;font-style:
 .sky{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
 .sky .in{display:grid;grid-template-columns:auto minmax(190px,340px);justify-content:space-between;gap:8px 30px;align-items:center;padding-block:12px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{border-radius:21px;padding:7px 15px}.chips button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:var(--picked)}
-.sky .chips+.slide+.chips{grid-column:1/-1}
+.sky .chips button{padding-inline:13px}.sky .chips+.slide+.chips{grid-column:1/-1}
 .slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;font-size:15px}.slide output{font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
 @media(min-width:760px){.sky{position:sticky;top:0}}
 @media(max-width:1119px){.sky .in{grid-template-columns:minmax(0,1fr)}.sky .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--side));padding-inline:var(--side);scrollbar-width:none}.sky .chips button{flex:none}}
@@ -73,12 +73,12 @@ main{container-type:inline-size}
 footer.band{padding:0}
 
 /* A dashboard has the page for itself, its options stand beside it */
-.big .hold{max-width:none}.big .top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px 28px}.big .top>div:first-child{flex:1 1 400px}.big .top p{max-width:none}.big .bar h2{font-size:23px}.big .host{margin-top:14px}
+.big .hold{max-width:none}.big .top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px 28px}.big .top>div:first-child{flex:1 1 400px}.big .top p{max-width:none}.big .bar h2{font-size:21px}.big .right .bar button{padding-inline:12px}.big .host{margin-top:14px}
 .tools{display:flex;align-items:center;gap:20px}.tools label{font-size:14.5px;min-width:210px;white-space:nowrap}.tools label>span{display:flex;justify-content:space-between;gap:10px}.tools output{font-variant-numeric:tabular-nums;color:var(--mute)}@media(max-width:699px){.tools label{display:none}}
 .tune{border:1px solid var(--line);border-radius:10px;margin-bottom:14px}.tune summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;font-size:15px;font-weight:500}.tune summary::-webkit-details-marker{display:none}.tune summary::after{content:"";width:8px;height:8px;margin:0 4px 4px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.tune[open]>summary::after{transform:translateY(4px) rotate(-135deg)}.tune .ctl{margin:0;border:0;padding:2px 14px 12px}.tune .wide{grid-column:auto}
-@media(min-width:1100px){.two.big{grid-template-columns:minmax(0,1fr) clamp(340px,28vw,420px)}.big .dash.left{padding:20px 24px 24px var(--side)}.big .right{padding:20px var(--side) 72px 24px}.big .fill{display:grid;min-height:max(600px,calc(100vh - var(--under,111px) - 124px))}}
+@media(min-width:1100px){.two.big{grid-template-columns:minmax(0,1fr) clamp(360px,28vw,420px)}.big .dash.left{padding:20px 24px 24px var(--side)}.big .right{padding:20px var(--side) 72px 24px}.big .fill{display:grid;min-height:max(600px,calc(100vh - var(--under,111px) - 124px))}}
 @media(max-width:1099px){.two.big{grid-template-columns:minmax(0,1fr)}.big .hold{position:static}}
-.screen{position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink)}.screen[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+html:has(.screen[open]){overflow:hidden}.screen{position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink)}.screen[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .screen .bar{display:flex;align-items:center;gap:10px 18px;padding:6px 16px}.screen h2{font-size:18px;margin:0;flex:1;white-space:nowrap}.screen select{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 9px;font-size:16px}.screen .slide{grid-template-columns:minmax(90px,240px) auto}.screen .ha{display:grid;overflow:auto;--ha-card-border-radius:0px}
 @media(max-width:699px){.screen h2{display:none}.screen .slide{flex:1;grid-template-columns:minmax(0,1fr) auto}.screen select{width:128px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
