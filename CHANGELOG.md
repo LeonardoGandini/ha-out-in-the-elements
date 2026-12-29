@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.2.0, December 29, 2026
 
 - **Plants:** twelve new ones. Eight hang over the edge of their pot: pothos, ivy, string of pearls, string of hearts, spider plant, tradescantia, petunia and fuchsia. Four stand and let their leaves hang: ponytail palm, dracaena, weeping fig and bleeding heart.
 - **Plants:** every pot can hang on cords, sit on a wall shelf or stand on a plant stand. There is a tall vase, too.
