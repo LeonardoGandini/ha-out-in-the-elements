@@ -5,9 +5,9 @@
 ### Weather, sky and garden cards for Home Assistant
 
 > [!WARNING]
-> **Testing project, built with AI.** These cards are an experiment, written almost entirely by AI. Expect rough edges and breaking changes between versions, and don't rely on them for anything important yet.
+> **Testing project, built with AI.** These cards are written almost entirely by AI. Expect rough edges and breaking changes between versions, and don't rely on them for anything important yet.
 >
-> **AI cooked, human recipe.** Built with Claudio :)
+> **Human Recipe cooked with AI.** Built with Claudio :)
 
 **See what's going on out there.** Seven Home Assistant cards that turn your sensors into small living landscapes. The sun climbs, the wind draws its rose, the rain fills up layer by layer and thirsty tomatoes droop.
 
