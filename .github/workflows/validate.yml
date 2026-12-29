@@ -1,6 +1,6 @@
 name: Validate
 
-# Tests every push and pull request. After a merge into main it also builds dist/ and saves it.
+# Tests every push and pull request. Everything that lands on main also goes out as a new version: see release.mjs.
 on:
   push:
   pull_request:
@@ -30,28 +30,24 @@ jobs:
         with:
           category: plugin
 
-  build:
+  release:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     concurrency:
-      group: build
-      cancel-in-progress: true
+      group: release
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node build.mjs
-      - name: Save what changed
-        run: |
-          git add --all dist dev/index.html hacs.json README.md
-          git diff --cached --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --message "Build the cards"
-          git push
+      - name: Build the cards and give them the next number
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node release.mjs

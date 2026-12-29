@@ -28,6 +28,8 @@ node build.mjs --site        # the playground as a website, in site/
 | ------------------------------------- | ------------ |
 | `bundle.json`                         | Name, version and file name, and the subtitle, description and topics for GitHub |
 | `build.mjs`                           | Puts everything into one file |
+| `release.mjs`                         | Gives every push to `main` its number, on GitHub |
+| `CHANGELOG.md`                        | What's new in each version |
 | `src/cards/`                          | Solar, lunar, rain, lightning and plant: each one complete on its own |
 | `src/weather/`                        | Temperature and wind. They share `shared.js` |
 | `src/words.js`                        | Picks the language, and gives each card its name and texts |
@@ -44,11 +46,12 @@ In dashboards the cards keep their technical names, whatever people call them: `
 
 ## Pull requests
 
-Everything goes into `main`. GitHub runs the tests for every pull request, and after the merge it builds `dist/` and saves it, so a pull request can leave `dist/` alone.
+Everything goes into `main`. GitHub runs the tests for every pull request, and builds `dist/` after the merge, so a pull request can leave `dist/` alone.
 
-## Releasing
+## Versions
 
-1. Bump `version` in `bundle.json` and push. GitHub builds the file.
-2. On GitHub: **Releases > Draft a new release**, with the version as a new tag, such as `v0.1.0`.
+Every push to `main` goes out with its own number, and GitHub does the work: it tests and builds the cards, raises the number at the end (0.2.0, 0.2.1, 0.2.2) and makes the release. The Marketplace (HACS before Home Assistant 2026.11) then shows an update.
 
-The release workflow tests the cards and attaches the file. The Marketplace (HACS before Home Assistant 2026.11) shows the release as the new version.
+- **Say what's new:** write it under `## Next` at the top of the [changelog](../CHANGELOG.md), in words for people who use the cards. If the heading isn't there, add it. GitHub turns "Next" into the number and the date, and shows your lines with the update. Without them it takes the titles of the commits.
+- **Something bigger, such as a new card?** Raise `version` in `bundle.json` yourself, from 0.2.4 to 0.3.0. That number goes out as it is.
+- **Pull before you push again.** The number comes back as a commit of its own.

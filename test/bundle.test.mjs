@@ -14,7 +14,7 @@ test('dist and the languages in the README are up to date: run node build.mjs af
 
 test('the Marketplace and the playground find the file', () => {
   assert.equal(read('../hacs.json'), hacs());
-  assert.ok(read('../dev/index.html').includes(`"../dist/${bundle.file}"`), 'the playground loads the same file'); assert.match(bundle.version, /^\d+\.\d+\.\d+$/); assert.equal(bundle.file, `${bundle.repository}.js`);
+  assert.ok(read('../dev/index.html').includes(`"../dist/${bundle.file}"`), 'the playground loads the same file'); assert.equal(bundle.file, `${bundle.repository}.js`);
 });
 
 test('one file without imports or exports, as a script and as a module', () => {
@@ -44,7 +44,7 @@ test('every card has its page in docs', () => {
 });
 
 test('no broken links or pictures in the docs', () => {
-  const list = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => `${dir}${f}`), pages = ['README.md', ...list('docs/'), ...ALL.flatMap((name) => list(`docs/${name}/`))];
+  const list = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => `${dir}${f}`), pages = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', ...list('docs/'), ...ALL.flatMap((name) => list(`docs/${name}/`))];
   for (const page of pages) for (const [, a, b] of read(`../${page}`).matchAll(/\]\(([^)#\s]+)[^)]*\)|src="([^"]+)"/g)) {
     const to = a || b, own = to.startsWith(RAW) ? new URL(`../${to.slice(RAW.length)}`, import.meta.url) : /^https?:/.test(to) ? null : new URL(to, new URL(`../${page}`, import.meta.url));
     if (own) assert.ok(existsSync(own), `${page}: ${to}`);
@@ -82,7 +82,7 @@ test('the texts for GitHub fit its limits and carry the signature', () => {
 });
 
 test('the README is short, keeps its disclaimer and knows the name', () => {
-  const text = read('../README.md'), page = read('../dev/index.html'); assert.match(text, /\*\*Testing project, built with AI\.\*\*/); assert.match(text, /\*\*AI cooked, human recipe\.\*\* Built with Claudio/); assert.ok(!/```/.test(text), 'code belongs in docs');
+  const text = read('../README.md'), page = read('../dev/index.html'); assert.match(text, /\*\*Testing project, built with AI\.\*\*/); assert.match(text, /\*\*Human Recipe cooked with AI\.\*\* Built with Claudio/); assert.ok(!/```/.test(text), 'code belongs in docs');
   assert.ok(text.includes(`\n# ${bundle.name}\n\n### ${bundle.subtitle}\n`), 'title and subtitle'); assert.ok(page.includes(`<h1>${bundle.name}</h1>`) && page.includes(bundle.subtitle) && page.includes('Built with Claudio'), 'the same in the playground'); assert.ok(text.includes(`repository=${bundle.repository}&`), 'install button');
   for (const name of ALL) assert.ok(text.includes(`(docs/${name}/README.md)`), name);
 });

@@ -25,7 +25,7 @@ Open its file in [translations](translations), click the pencil, change the text
 
 ## Change a card
 
-[Development](docs/development.md) shows how the cards are made. Keep a pull request to one thing, and add a picture when it looks different.
+[Development](docs/development.md) shows how the cards are made. Keep a pull request to one thing, and add a picture when it looks different. Say what's new under "Next" in the [changelog](CHANGELOG.md).
 
 ## Something doesn't work?
 

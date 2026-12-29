@@ -27,7 +27,7 @@ const source = (name) => read(`src/cards/mai-ha-${name}-card.js`).trim();
 
 export function build(all = everyWord()) {
   const weather = ['shared.js', ...WEATHER.map((name) => `mai-ha-${name}-card.js`)].map((file) => read(`src/weather/${file}`).trim()).join('\n\n');
-  return `/*! ${bundle.name} ${bundle.version}. ${bundle.subtitle}. Testing project, built with AI: AI cooked, human recipe. Built with Claudio :) MIT license. */\n\n${block(all, ...CARDS.map(source), `{\n${weather}\n}`)}`;
+  return `/*! ${bundle.name} ${bundle.version}. ${bundle.subtitle}. Testing project, human recipe cooked with AI. Built with Claudio :) MIT license. */\n\n${block(all, ...CARDS.map(source), `{\n${weather}\n}`)}`;
 }
 /* One of the CARDS on its own, for the tests */
 export const single = (name) => block(everyWord(), source(name));

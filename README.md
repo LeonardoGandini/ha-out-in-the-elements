@@ -53,6 +53,7 @@ The cards speak <!-- languages -->English, Italiano<!-- /languages -->. Yours is
 
 ## Want to know more?
 
+- [What's new](CHANGELOG.md) in each version
 - Options, YAML examples and how it works: on the page of each card
 - [One font for all cards](docs/fonts.md)
 - [Development and manual install](docs/development.md)
