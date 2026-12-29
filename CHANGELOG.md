@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.4.2, December 29, 2026
 
 - **Landscape and Dial keep their height:** in edit mode they grew a little more every second, and in Sections the height jumped up and down. Now they stay as they are, in every kind of view. If you gave them a fixed height because of that, you can take it out again.
 - **Sections:** with automatic rows they are as high as they need to be. Give them a number of rows, and everything fits into it.

@@ -1,4 +1,4 @@
-/*! Out in the Elements 0.4.1. Weather, sky and garden cards for Home Assistant. Testing project, human recipe cooked with AI. Built with Claudio :) MIT license. */
+/*! Out in the Elements 0.4.2. Weather, sky and garden cards for Home Assistant. Testing project, human recipe cooked with AI. Built with Claudio :) MIT license. */
 
 (() => {
 "use strict";
@@ -874,7 +874,7 @@ const LIB = {};
 
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
-    ha-card{padding:16px;color:var(--primary-text-color);overflow:hidden}
+    ha-card{padding:16px;color:var(--primary-text-color);overflow:hidden;transition:none}
     .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
     .sub{font-size:13px;line-height:1.45;color:var(--secondary-text-color)}
     .big{font-size:26px;font-weight:500;line-height:1.25;letter-spacing:-.01em;margin-top:2px}
@@ -2739,7 +2739,7 @@ const LIB = {};
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
     [hidden]{display:none!important}
-    ha-card{overflow:hidden;background:${GROUND};background-clip:padding-box;color:#fff;--dim:rgba(255,255,255,.82)}
+    ha-card{overflow:hidden;transition:none;background:${GROUND};background-clip:padding-box;color:#fff;--dim:rgba(255,255,255,.82)}
     .scene{position:relative;overflow:hidden;display:block}
     canvas{display:block;width:100%}
     .hd{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;gap:12px;padding:14px 16px 0;pointer-events:none}
@@ -3899,7 +3899,7 @@ const LIB = {};
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
     [hidden]{display:none!important}
-    ha-card{overflow:hidden;color:var(--primary-text-color)}
+    ha-card{overflow:hidden;color:var(--primary-text-color);transition:none}
     .alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:1.4}
     .alert b{display:flex;align-items:center;gap:8px;font-weight:500}.alert span{font-size:13px}.alert svg{flex:none}
     .alert path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -5041,7 +5041,7 @@ const LIB = {};
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
     [hidden]{display:none!important}
-    ha-card{overflow:hidden;color:var(--primary-text-color)}
+    ha-card{overflow:hidden;color:var(--primary-text-color);transition:none}
     .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:20px}
     .bar b{display:flex;align-items:center;gap:10px;font-weight:500}.bar span{font-size:13px}svg{flex:none}
     .body,.row{transition:opacity .2s}
@@ -6479,7 +6479,7 @@ const LIB = {};
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
     [hidden]{display:none!important}
-    ha-card{overflow:hidden;color:var(--primary-text-color)}
+    ha-card{overflow:hidden;color:var(--primary-text-color);transition:none}
     .alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:1.4}
     .alert b{display:flex;align-items:center;gap:8px;font-weight:500}.alert span{font-size:13px}.alert svg{flex:none}
     .scene{position:relative;overflow:hidden;color:#fff}.plain{color:var(--primary-text-color)}
@@ -7174,7 +7174,7 @@ const dot = (g, x, y, r, color, ring) => { g.fillStyle = color; g.beginPath(); g
 const CSS = `
   :host{display:block;font-family:var(--elements-font,inherit)}
   [hidden]{display:none!important}
-  ha-card{overflow:hidden;color:var(--primary-text-color)}
+  ha-card{overflow:hidden;color:var(--primary-text-color);transition:none}
   .alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:1.4}
   .alert b{display:flex;align-items:center;gap:8px;font-weight:500}.alert span{font-size:13px}.alert svg{flex:none}
   .alert path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -8827,7 +8827,7 @@ function soonOf(list, { now, tz, W, clock }) {
 const STAGE = `
   :host{display:block;height:100%;font-family:var(--elements-font,inherit)}
   *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-  ha-card{position:relative;display:block;height:100%;overflow:hidden}
+  ha-card{position:relative;display:block;height:100%;overflow:hidden;transition:none}
   .stage{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;transform-origin:0 0;color:#fff;background:#0b1a38}
   .stage p,.stage h1,.stage h2,.stage h3{margin:0;font-weight:400}
   .msg{padding:16px;font-size:14px;line-height:1.45}
@@ -8843,7 +8843,7 @@ class Dashboard extends WeatherCard {
     const root = this.shadowRoot, { Scene } = this.constructor;
     root.innerHTML = `<style>${STAGE}${Scene.CSS}</style><ha-card><div class="stage" id="stage"></div><div class="msg" id="msg" hidden></div></ha-card>`;
     this._$ = { card: root.querySelector("ha-card"), stage: root.getElementById("stage"), msg: root.getElementById("msg") };
-    this.W = new Words(this); this._memo = {}; this._read = 0; this._below = 0; this._pace = []; this._dots = 1; this.scene = new Scene(this._$.stage, this);
+    this.W = new Words(this); this._memo = {}; this._read = 0; this._pace = []; this._dots = 1; this.scene = new Scene(this._$.stage, this);
   }
 
   /* ---- Home Assistant card API ---- */
@@ -8860,39 +8860,72 @@ class Dashboard extends WeatherCard {
   getGridOptions() { return { columns: "full", min_columns: 6, rows: "auto", min_rows: 6 }; }
   static getStubConfig(hass) { return findAll(hass); }
 
+  /* Home Assistant says what kind of place it is: "panel", "grid" for the sections, or nothing */
+  get layout() { return this._layout; }
+  set layout(v) { if (v !== this._layout) { this._layout = v; this._space(); } }
+
   /* ---- Life cycle ---- */
   connectedCallback() {
-    super.connectedCallback();
-    this._again = () => this._space(); window.addEventListener("resize", this._again); this._space();
+    this._place = null; super.connectedCallback(); this._ro.observe(this._$.card);
+    /* On a phone the window gets higher while somebody scrolls down. That is no reason to change anything. */
+    this._again = () => { const p = this._place; if (!p || p.view !== window.innerWidth || !document.documentElement.scrollTop) this._space(); };
+    window.addEventListener("resize", this._again); this._space();
+    /* What is above the card may still be on its way */
+    this._looks = [300, 1500].map((ms) => setTimeout(() => this._space(), ms));
   }
-  disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener("resize", this._again); clearTimeout(this._late); this._late = 0; cancelAnimationFrame(this._soon); }
-
-  /* The height matters here, too */
-  _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => this._space()); }
+  disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener("resize", this._again); (this._looks || []).forEach(clearTimeout); clearTimeout(this._late); this._late = 0; cancelAnimationFrame(this._soon); }
   _watch() { const c = this._config; if (c && this._hass && this.isConnected) this._forecast.watch(this._hass, c.parts.includes("forecast") ? c.weather_entity : null); }
 
-  /* The room of the card: what its place on the dashboard gives it, otherwise the rest of the window */
+  /* ---- Its size ----
+     How high the card wants to be comes from its width, the window, its place on the page and the settings, never from the height that it has at the
+     moment. Home Assistant moves every change of a card slowly, edit mode puts a bar below it, and a neighbor may be higher: a card that looks at its
+     own height there grows and grows. What it gets in the end is only read, and the picture is made for exactly that. */
+  _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => { const p = this._place; if (!p || p.w !== this._$.card.clientWidth) return this._space(); p.h = 0; this._show(); }); }
+  _show() { if (this.D) { this._paint(0); this._run(); } else this._update(); }
   _space() {
-    const { card } = this._$, w = Math.round(this.clientWidth || 0), page = document.documentElement; if (!w || !this._config || !this.isConnected) return;
-    const own = +this._config.height || 0, box = () => this.getBoundingClientRect(); card.style.minHeight = "0px"; card.style.height = own ? "auto" : ""; const given = Math.round(this.clientHeight); let room = own;
-    /* In a grid with a fixed number of rows the card has to fit. Elsewhere it may grow. */
-    this._tight = !!own || (given > 120 && this.layout === "grid"); this._below = 0;
-    if (!own && given > 120) room = given; else if (!own) { const top = box().top + (page.scrollTop || 0), view = page.clientHeight; if (top < view * 0.35 && w > page.clientWidth * 0.6) room = view - top; }
-    this._room = Math.max(0, Math.round(room)); this._fill = !own && given <= 120 && room > 0; this._width = w; this._measure();
-    /* Leave out the margin below, so that the page doesn't scroll for a few pixels */
-    if (this._fill) { const more = page.scrollHeight - page.clientHeight; if (more > 0 && more <= 96) { this._below = more; this._measure(); } }
-    if (this.D) { this._paint(0); this._run(); } else this._update();
+    const { card } = this._$, c = this._config, w = card.clientWidth; if (!c || !w || !this.isConnected) return;
+    const own = +c.height || 0, rows = own ? 0 : this._rows(), view = window.innerWidth, at = [view, window.innerHeight, own, rows].join(), now = Date.now(), old = this._place && this._place.at === at ? this._place : { since: now, turns: 0, hold: 0 }, { last } = old;
+    const p = (this._place = { ...old, at, view, w, own, rows, h: 0, edge: card.offsetHeight - card.clientHeight, fill: own || rows ? 0 : this._rest(w) });
+    /* A scroll bar takes some of the width. That may change the height, and that may take the scroll bar away again, many times in a second: then the card stays as high as it was. */
+    if (old.w && old.w !== w) {
+      const back = last && last.w === w && last.fill === p.fill && Math.abs(old.w - w) <= 20 && now - old.since < 400;
+      Object.assign(p, { since: now, turns: back ? old.turns + 1 : 0, last: { w: old.w, min: old.min, fill: old.fill } }); if (p.turns > 2) p.hold = Math.max(old.min, last.min);
+    }
+    this._width = w; card.style.height = own ? "auto" : ""; this._show();
+  }
+  /* A section with a fixed number of rows: this high */
+  _rows() {
+    const c = this._config, n = +((c.grid_options || {}).rows ?? (c.layout_options || {}).grid_rows); if (this.layout !== "grid" || !(n > 0)) return 0;
+    const css = getComputedStyle(this), px = (name, or) => { const v = parseFloat(css.getPropertyValue(name)); return Number.isNaN(v) ? or : v; }, gap = px("--row-gap", 8); return Math.round(Math.max(n, this.getGridOptions().min_rows) * (px("--row-height", 56) + gap) - gap);
+  }
+  /* The rest of the window below its upper edge, when it stands at the top of a view and goes nearly from side to side. The way up leads out of every shadow root. */
+  _rest(w) {
+    const page = document.documentElement; let top = this.getBoundingClientRect().top, under = 0;
+    for (let n = this; (n = n.assignedSlot || n.parentNode || n.host);) if (n.nodeType === 1) { const s = getComputedStyle(n); top += n.scrollTop; for (const k of ["paddingBottom", "borderBottomWidth", "marginBottom"]) under += parseFloat(s[k]) || 0; }
+    return top < page.clientHeight * 0.35 && w > page.clientWidth * 0.6 ? Math.max(0, Math.floor(page.clientHeight - top - under)) : 0;
   }
   _measure() {
-    const { scene } = this, { card, stage } = this._$, w = this._width, room = Math.max(0, this._room - this._below), tight = this._tight ? Math.max(room, 200) : 0; if (!w) return;
-    const z = tight ? this._zoom(w, tight) : 1, W = Math.round(w / z), h = Math.round(tight ? tight / z : Math.max(room, scene.need(w, room))), min = tight && !+this._config.height ? "0px" : `${Math.round(h * z)}px`; if (card.style.minHeight !== min) card.style.minHeight = min;
-    if (W === scene.w && h === scene.h && z === scene.z) return;
-    this._view = { h }; this._pace = []; scene.z = z; stage.style.setProperty("--vw", `${W / 100}px`); stage.style.setProperty("--vh", `${h / 100}px`);
-    Object.assign(stage.style, z < 1 ? { right: "auto", bottom: "auto", width: `${W}px`, height: `${h}px`, transform: `scale(${w / W})` } : { right: "", bottom: "", width: "", height: "", transform: "" }); scene.size(W, h, tight ? tight / z : room);
+    const p = this._place, { scene } = this, { card, stage } = this._$; if (!p) return;
+    /* What it asks for. With rows the section gives the height. If that doesn't reach the card, it asks for it, too. */
+    let min = p.own || (p.alone ? p.rows : 0);
+    if (!p.own && !p.rows) {
+      const need = Math.ceil(scene.need(p.w, Math.max(0, p.fill - p.edge)) + p.edge);
+      /* On a wide screen that is only a little too low, everything gets a little smaller instead of scrolling */
+      min = Math.max(p.fill, p.w >= 820 && p.fill > need * 0.85 ? 0 : need, need > p.hold - 60 ? p.hold : 0);
+    }
+    if (min !== p.min) { p.min = min; p.h = 0; card.style.minHeight = `${min}px`; }
+    /* What it gets */
+    if (!p.h) { p.h = card.clientHeight; if (p.rows && !p.alone && p.h < 40) { p.alone = true; return this._measure(); } }
+    const H = Math.max(p.h, 200), z = this._zoom(p.w, H), W = Math.round(p.w / z), h = Math.round(H / z);
+    if (W !== scene.w || h !== scene.h || z !== scene.z) {
+      this._view = { h: p.h }; this._pace = []; scene.z = z; stage.style.setProperty("--vw", `${W / 100}px`); stage.style.setProperty("--vh", `${h / 100}px`);
+      Object.assign(stage.style, z < 1 ? { right: "auto", bottom: "auto", width: `${W}px`, height: `${h}px`, transform: `scale(${p.w / W})` } : { right: "", bottom: "", width: "", height: "", transform: "" }); scene.size(W, h);
+    }
+    scene.lay();
   }
   /* A place with a fixed height that is too small for everything: the whole picture gets smaller, instead of words on top of each other */
-  _zoom(w, room) {
-    const key = `${w} ${room}`, fits = (z) => this.scene.need(w / z, room / z) <= room / z + 2, old = this._zoomed; if (old && old.key === key && fits(old.z)) return old.z;
+  _zoom(w, h) {
+    const key = `${w} ${h}`, fits = (z) => { const H = Math.round(h / z); return this.scene.need(Math.round(w / z), H) <= H + 2; }, old = this._zoomed; if (old && old.key === key && fits(old.z)) return old.z;
     let z = 1; while (z > 0.4 && !fits(z)) z = Math.round((z - 0.05) * 100) / 100; this._zoomed = { key, z }; return z;
   }
 
@@ -9023,9 +9056,9 @@ class Dashboard extends WeatherCard {
     /* Parts and looks come and go softly, the others take their room */
     const to = this._aims(), soft = dt ? 1 - Math.exp(-dt * 7) : 1; for (const [now, aim] of [[K, to.K], [V, to.V]]) for (const k in aim) now[k] = Math.abs(aim[k] - now[k]) < 0.004 ? aim[k] : lerp(now[k], aim[k], soft);
     if (D.leaving && !K.sky) { D.event = D.then || null; D.leaving = false; this._shown = D.event ? { event: D.event, trial: false } : null; scene.data(D); if (!dt) return this._paint(0); }
-    this._measure(); DPR = clamp(window.devicePixelRatio || 1, 1, 2) * this._dots; scene.frame(dt, K, V); if (dt) return this._ease();
-    /* Without motion there is no next picture that could correct this one: the words on it may need more room now */
-    this._measure(); if (!scene._key) scene.frame(0, K, V);
+    this._measure(); DPR = clamp(window.devicePixelRatio || 1, 1, 2) * this._dots; scene.frame(dt, K, V);
+    /* The words on this picture may need more room, or less */
+    this._measure(); if (!scene._key) scene.frame(0, K, V); if (dt) this._ease();
   }
   /* A slow device gets fewer dots instead of a stuttering picture */
   _ease() {
@@ -9033,7 +9066,7 @@ class Dashboard extends WeatherCard {
     if (each > (this._config.motion === "calm" ? 75 : 48) && each < 400 && (window.devicePixelRatio || 1) * this._dots > 0.8) { this._dots *= 0.75; scene_fresh(this.scene); }
   }
 }
-const scene_fresh = (scene) => scene.size(scene.w, scene.h, scene.room);
+const scene_fresh = (scene) => scene.size(scene.w, scene.h);
 
 /* ------------------------------------------------------------------ */
 /* Settings                                                            */
@@ -9388,6 +9421,7 @@ class Landscape {
   data(D) { const uid = D.event ? D.event.uid : ""; if (uid !== this.uid) { this.uid = uid; this.tape = null; } this.D = D; this._key = ""; this.span = null; this.lens = null; }
   /* The height that this look needs */
   need(w) { return w < 820 ? 760 : 600; }
+  lay() {}
   size(w, h) { this.w = w; this.h = h; this._key = ""; this._tip = null; this.host.classList.toggle("narrow", w < 820); this.host.style.setProperty("--z", clamp(w / 390, 0.7, 1.2)); }
 
   geo(K, V) {
@@ -9668,7 +9702,7 @@ register(MaiHaLandscapeCard, { findSensors: findAll });
 class Dial {
   constructor(host, card) {
     host.innerHTML = `<canvas role="img"></canvas><div class="hub"></div><div class="cols"><div class="side left"></div><div class="side right"></div></div><div class="ev" hidden></div>`;
-    [this.canvas, this.hub, this.cols, this.ev] = host.children; [this.left, this.right] = this.cols.children; this.host = host; this.card = card; this.W = card.W; this.air = new LIB.wind.Air(); this.z = 1; this.t = 0; this.look = null; this.lean = [0, 0]; this.aim = [0, 0]; this.fade = 1; this.E = this.join = this.m = this.turn = this.shift = 0; this.R = 1; this.day = 1; this.room = 0; this.family = "sans-serif";
+    [this.canvas, this.hub, this.cols, this.ev] = host.children; [this.left, this.right] = this.cols.children; this.host = host; this.card = card; this.W = card.W; this.air = new LIB.wind.Air(); this.z = 1; this.t = 0; this.look = null; this.lean = [0, 0]; this.aim = [0, 0]; this.fade = 1; this.E = this.join = this.m = this.turn = this.shift = 0; this.R = 1; this.day = 1; this.family = "sans-serif";
     /* The finger turns the hand, and the whole thing leans a little towards it */
     const point = (e) => { const b = host.getBoundingClientRect(), x = (e.clientX - b.left) / this.z - this.cx, y = (e.clientY - b.top) / this.z - this.cy, s = this.sp || 1, d = Math.hypot(x, y / s) / this.R; this.aim = [clamp(x / this.w, -0.5, 0.5) * 2, clamp(y / this.h, -0.5, 0.5) * 2]; this.look = d < 1.1 && d > 0.2 ? (((Math.atan2(x, -y / s) - this.yaw) / TAU) * 24 + 36) % 24 : null; };
     host.addEventListener("pointermove", point); host.addEventListener("pointerdown", point); host.addEventListener("pointerleave", () => { this.look = null; this.aim = [0, 0]; });
@@ -9681,18 +9715,21 @@ class Dial {
     const all = [...D.temp.days[0], ...D.temp.days[1], ...D.feels.list, ...D.ahead.list, D.feels.now, D.temp.now].filter(known); this.lo = Math.min(...all); this.hi = Math.max(...all, this.lo + 9); this.shift = D.hourOf(D.sun.noon) - 12; this.write();
   }
   /* Wide: words left and right of the dial. Tall: the dial on top, the words below it. */
-  need(w, room) {
-    const wide = w >= 820 && w > (room || 600) * 1.08, key = `${w} ${wide}`; this.room = room;
-    if (key !== this._form) { this._form = key; this._key = ""; this.wide = wide; for (const [name, on] of [["tall", !wide], ["narrow", w < 820], ["phone", !wide && w < 600]]) this.host.classList.toggle(name, on); }
-    if (wide) return 600; const b = Math.round(this.box(w)), all = Math.round(b + lerp(this.cols.offsetHeight, this.E > 0.02 ? this.ev.offsetHeight : 0, this.E) + 24), free = Math.max(0, (room || 0) - all), top = Math.round(free * 0.36), low = b + Math.round(free * 0.76);
-    /* Few words on a long screen: the dial moves down a little, and the words move to the bottom */
-    if (b !== this._box || low !== this._low) { this._box = b; this._top = top; this._low = low; this._key = ""; this.host.style.setProperty("--dial", `${low}px`); }
-    return all;
-  }
-  /* The box of the dial is a little taller than wide, for the hours of an event */
-  box(w) { const most = Math.min(w, 760), { room } = this; return 1.06 * (w < 600 || !room ? most : clamp((room - 24 - this.cols.offsetHeight) / 1.06, 400, most)); }
+  isWide(w, h) { return w >= 820 && w > (h || 600) * 1.08; }
+  shape(w, wide) { const form = { tall: !wide, narrow: w < 820, phone: !wide && w < 600 }, key = Object.values(form).join(); if (key === this._form) return; this._form = key; this._key = ""; this.told = null; this.wide = wide; for (const name in form) this.host.classList.toggle(name, form[name]); }
+  /* The height that it needs with this width. h: how high the place is anyway, 0 when nobody knows. */
+  need(w, h) { if (this.isWide(w, h)) return 600; this.shape(w, false); return this.tall(w, h)[1]; }
+  /* The box of the dial, a little taller than wide for the hours of an event, and everything with the words below it */
+  tall(w, h) { const most = Math.min(w, 760), [words, event] = this.told || this.tell(), b = Math.round(1.06 * (w < 600 || !h ? most : clamp((h - 24 - words) / 1.06, 400, most))); return [b, Math.round(b + lerp(words, event, this.E) + 24)]; }
+  /* How high the words are. Read only when all of them are in place, otherwise the card would twitch with every new value. */
+  tell() { return (this.told = [this.cols.offsetHeight, this.E > 0.02 ? this.ev.offsetHeight : 0]); }
   size(w, h) {
-    this.w = w; this.h = h; this._key = ""; this.family = getComputedStyle(this.host).fontFamily || "sans-serif"; this.pose(); const col = this.wide ? Math.max(150, w / 2 - this.R0[1] * 1.12 - clamp(w * 0.035, 24, 56) - 18) : 0; this.host.classList.toggle("slim", col < 215); this.host.style.setProperty("--col", `${Math.round(col)}px`);
+    this.w = w; this.h = h; this._key = ""; this.shape(w, this.isWide(w, h)); this.lay(); this.family = getComputedStyle(this.host).fontFamily || "sans-serif"; this.pose(); const col = this.wide ? Math.max(150, w / 2 - this.R0[1] * 1.12 - clamp(w * 0.035, 24, 56) - 18) : 0; this.host.classList.toggle("slim", col < 215); this.host.style.setProperty("--col", `${Math.round(col)}px`);
+  }
+  /* Few words on a long screen: the dial moves down a little, and the words move to the bottom */
+  lay() {
+    if (this.wide) return; const [b, all] = this.tall(this.w, this.h), free = Math.max(0, this.h - all), low = b + Math.round(free * 0.76); if (b === this._box && low === this._low) return;
+    this._box = b; this._top = Math.round(free * 0.36); this._low = low; this._key = ""; this.host.style.setProperty("--dial", `${low}px`);
   }
 
   /* ---- Space ---- */
@@ -9918,6 +9955,7 @@ class Dial {
       /* Its lines end before the dial */
       if (wide) { const head = this.inside(this.ev.firstElementChild.getBoundingClientRect()), edge = Array.from({ length: 97 }, (_, i) => this.at(i / 4, 1.09)).filter((p) => p[1] > head[1] && p[1] < head[3] + 30).reduce((a, p) => Math.min(a, p[0]), this.cx); this.ev.style.setProperty("--line", `${Math.round(Math.max(150, edge - head[0] - 12))}px`); } }
     this.starts = {}; this.blocks = wide ? [...host.querySelectorAll(".item,header")].filter((n) => n.style.display !== "none").map((n) => this.inside(n.getBoundingClientRect())) : []; if (wide) for (const n of host.querySelectorAll(".mid .item")) { if (n.style.display === "none") continue; const head = n.firstElementChild, r = document.createRange(); r.selectNodeContents(head); const [x0, y0, x1, y1] = this.inside(r.getClientRects()[0]); this.starts[n.dataset.k] = [this.left.contains(n) ? x1 + 12 : x0 - 12, (y0 + y1) / 2]; }
+    this.tell();
   }
   /* The point on the dial that a line of words talks about */
   anchor(id) {
