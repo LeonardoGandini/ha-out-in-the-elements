@@ -4,6 +4,11 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Landscape and Dial, take plants out again:** in the settings every plant now has a line of its own, as on the Plants card. Open it to change it, move it with the arrows, or take it out with the bin. A new card still starts with the soil moisture sensors that it finds.
+- **Landscape and Dial, fewer settings per plant:** what these two never show, such as shelves, cords and the message of the banner, is no longer offered there.
+
 ## 0.4.2, December 29, 2026
 
 - **Landscape and Dial keep their height:** in edit mode they grew a little more every second, and in Sections the height jumped up and down. Now they stay as they are, in every kind of view. If you gave them a fixed height because of that, you can take it out again.

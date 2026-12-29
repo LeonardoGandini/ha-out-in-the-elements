@@ -133,7 +133,9 @@ Leave one out and the picture does without it, even if there is a sensor.
 
 ### `plants`
 
-Each one can be just a soil moisture sensor, or a sensor with the options of [the plants card](../plant/options.md#plants): `name`, `plant`, `color`, `place`, `pot_color`, `dry_below`, `thriving_above` and `too_wet_above`. Here everybody stands on the shore, so `mount` changes nothing.
+Each one can be just a soil moisture sensor, or a sensor with the options of [the plants card](../plant/options.md#plants): `name`, `plant`, `color`, `place`, `pot_color`, `dry_below`, `thriving_above` and `too_wet_above`. Here everybody stands on the shore, without shelves and cords.
+
+In the settings every plant has a line of its own: open it to change it, move it with the arrows, or take it out with the bin. A new card starts with the soil moisture sensors that it finds, up to 6. To hide all plants at once, take them out of `parts` (**What to show**).
 
 ### `events`
 

@@ -231,20 +231,54 @@ test('the picture in words, and nothing dangerous in them', async () => {
 /* ---- Settings ---- */
 test('plants: a sensor, or a line with more', async () => {
   const [one, two] = ['sensor.sample_1_soil_moisture', 'sensor.sample_2_soil_moisture'], r = await draw('dial', { day: 9 }, { plants: [one, { entity: two, name: 'Chili', plant: 'chili', dry_below: 90 }] }); same(r.D.plants.map((p) => p.name), ['Sample 1', 'Chili']); assert.equal(r.D.plants[1].dry, true); assert.match(r.D.plants[1].svg, /<path/);
+  /* A plant on a shelf has a pot here, too, only without the shelf */
+  const alone = async (p) => (await draw('dial', { day: 9 }, { plants: [{ entity: one, plant: 'rose', ...p }] })).D.plants[0].svg, pot = await alone({ place: 'pot' }); assert.equal(await alone({ mount: 'shelf' }), pot); assert.notEqual(await alone({}), pot);
   for (const name of DASHBOARD) { const card = new (classOf(name))(); assert.throws(() => card.setConfig({ plants: Array(7).fill(one) }), /plants: 7 are too many/); assert.throws(() => card.setConfig({ plants: one }), /plants: use a list/); assert.throws(() => card.setConfig({ events: 'loud' }), /events: "loud" is not valid\. Use one of: full, join, line/); assert.throws(() => card.setConfig({ parts: ['moon', 'snow'] }), /parts: "snow"/); assert.throws(() => card.setConfig(), /Invalid/); }
 
 });
 
-test('the editor saves short YAML, plants included', () => {
+/* The settings of a card, with Home Assistant around them: what the settings send comes back to them */
+function settings(name, hass, config) {
+  const type = `custom:mai-ha-${name}-card`, e = new (home.registry.get(`mai-ha-${name}-card-editor`))(), r = { type, e, sent: 0, first: JSON.parse(JSON.stringify({ type, ...(config || classOf(name).getStubConfig(hass)) })), get forms() { return e.children.filter((n) => n.localName === 'ha-form'); } };
+  e.dispatchEvent = (ev) => { r.sent++; r.saved = JSON.parse(JSON.stringify(ev.detail.config)); e.setConfig(r.saved); }; e.setConfig(r.first); e.hass = hass; return r;
+}
+const fieldsOf = (schema) => schema.flatMap((s) => [s, ...fieldsOf(s.schema || [])]), change = (form, o) => form.fire('value-changed', { value: { ...form.data, ...o } });
+const labelled = (form, why) => { for (const s of fieldsOf(form.schema)) { if (s.name) { const label = form.computeLabel(s); assert.ok(label && !/undefined|_/.test(label), `${why} ${s.name}: ${label}`); } for (const o of (s.selector && s.selector.select && s.selector.select.options) || []) assert.ok(o.label && !/undefined|_/.test(o.label), `${why} ${s.name}: ${o.value}`); } };
+
+test('the editor saves short YAML', () => {
   for (const name of DASHBOARD) for (const language of ['en', 'it']) {
-    const type = `custom:mai-ha-${name}-card`, e = new (home.registry.get(`mai-ha-${name}-card-editor`))(), { hass } = Whole.make({}, { language }), found = LIB[name].findSensors(hass), saved = () => JSON.parse(JSON.stringify(e.events.at(-1).detail.config)); e.setConfig({ type, ...found }); e.hass = hass; const form = e.child, change = (o) => form.fire('value-changed', { value: { ...form.data, ...o } });
-    const all = []; const walk = (list) => list.forEach((s) => { all.push(s); if (s.schema) walk(s.schema); }); walk(form.schema);
-    for (const s of all) if (s.name) { const label = form.computeLabel(s); assert.ok(label && !/undefined|_/.test(label), `${name} ${language} ${s.name}: ${label}`); } for (const s of all) for (const o of (s.selector && s.selector.select && s.selector.select.options) || []) assert.ok(o.label && !/undefined|_/.test(o.label), `${name} ${s.name}: ${o.value}`);
-    const known = new Set(all.map((s) => s.name)); for (const k of [...Object.keys(LIB[name].DEFAULTS), ...Object.keys(LIB[name].SENSORS)]) assert.ok(known.has(k) || k === 'plants', `${name} ${k}`);
-    change({}); same(saved(), { type, ...JSON.parse(JSON.stringify(found)) }); change({ height: '900', events: 'join', name: 'Garden' }); same(saved(), { type, ...JSON.parse(JSON.stringify(found)), height: 900, events: 'join', name: 'Garden' });
-    /* Plants: one more, another name, one less */
-    const extra = 'sensor.station_outdoor_humidity'; change({ add: extra }); assert.equal(saved().plants.length, 5); assert.equal(saved().plants[4], extra); change({ plant_0: { ...form.data.plant_0, name: 'Basil' } }); same(saved().plants[0], { entity: found.plants[0], name: 'Basil' }); change({ plant_4: { ...form.data.plant_4, entity: '' } }); assert.equal(saved().plants.length, 4);
+    const { hass } = Whole.make({}, { language }), r = settings(name, hass), [top, texts] = r.forms; for (const f of r.forms) labelled(f, `${name} ${language}`);
+    const known = new Set(r.forms.flatMap((f) => fieldsOf(f.schema)).map((s) => s.name)); for (const k of [...Object.keys(LIB[name].DEFAULTS), ...Object.keys(LIB[name].SENSORS)]) assert.ok(known.has(k) || k === 'plants', `${name} ${k}`);
+    change(top, {}); same(r.saved, r.first); change(texts, {}); same(r.saved, r.first); change(top, { height: '900', events: 'join', name: 'Garden' }); same(r.saved, { ...r.first, height: 900, events: 'join', name: 'Garden' });
+    /* The second form knows what the first one did, and the other way around */
+    const [word] = fieldsOf(texts.schema).filter((s) => s.name && s.name !== 'texts'); change(texts, { texts: { [word.name]: 'Hello' } }); change(top, { height: 'auto' }); same(r.saved, { ...r.first, events: 'join', name: 'Garden', texts: { [word.name]: 'Hello' } });
   }
+});
+
+/* The list of plants, as somebody uses it. The plants card has the same one. */
+test('plants in the settings: open one, move it, take it out, add another', () => {
+  for (const [name, most] of [['landscape', 6], ['dial', 6], ['plant', 5]]) for (const language of ['en', 'it']) {
+    const why = `${name} ${language}`, { hass } = Whole.make({}, { language }), r = settings(name, hass), root = r.e.querySelector('.plants').shadowRoot, rows = () => root.querySelectorAll('details'), start = r.first.plants, { plants: _, ...others } = r.first;
+    const press = (i, what) => { const button = rows()[i].querySelectorAll('[data-do]').find((n) => n.dataset.do === what); assert.ok(button.attributes.title && button.attributes['aria-label'], why); rows()[i].fire('click', null, { target: { closest: () => button } }); }, add = (entity) => change(root.querySelector('.add ha-form'), { add: entity }), title = () => root.querySelector('.h span').textContent, plants = () => (r.saved.plants || []).map((p) => (typeof p === 'string' ? { entity: p } : p)), ids = () => plants().map((p) => p.entity), entity = (p) => p.entity || p;
+    /* Everyone that the card found has a line of its own, closed */
+    assert.ok(start.length >= 3, why); assert.equal(rows().length, start.length); assert.equal(title(), `${start.length} / ${most}`); assert.ok(rows().every((d) => !d.open)); for (const d of rows()) labelled(d.querySelector('ha-form'), why); same(rows()[0].querySelector('b').textContent, 'Sample 1'); assert.match(rows()[0].querySelector('small').textContent, /^\d+%, .+, /);
+    /* Take one out, move one, give one a name. The rest of the card stays as it is. */
+    press(1, 'remove'); const left = start.map(entity).filter((id, i) => i !== 1); same(ids(), left); assert.equal(rows().length, left.length); press(0, 'down'); same(ids(), [left[1], left[0], ...left.slice(2)]); press(1, 'up'); same(ids(), left);
+    const form = rows()[0].querySelector('ha-form'); rows()[0].open = true; change(form, { name: 'Basil' }); same(plants()[0], { entity: left[0], name: 'Basil' }); assert.equal(rows()[0].querySelector('b').textContent, 'Basil'); assert.ok(rows()[0].open && rows()[0].querySelector('ha-form') === form, `${why}: the form stays open`);
+    /* An empty sensor is nobody's wish: the bin takes a plant out */
+    const { sent } = r; change(form, { entity: undefined }); assert.equal(r.sent, sent); const { plants: __, ...same_ } = r.saved; same(same_, others);
+    /* One more, open right away. When it's full, the field goes and a line says so. */
+    add('sensor.station_outdoor_humidity'); same(ids(), [...left, 'sensor.station_outdoor_humidity']); same(rows().map((d) => !!d.open), [...left.map(() => false), true]); while (ids().length < most) { assert.ok(!root.querySelector('.add').hidden && root.querySelector('.full').hidden, why); add('sensor.station_uv_index'); }
+    assert.ok(root.querySelector('.add').hidden && !root.querySelector('.full').hidden, why); assert.match(root.querySelector('.full').lines.join(), new RegExp(`\\b${most}\\b`)); add('sensor.station_uv_index'); assert.equal(ids().length, most);
+    /* Without plants it stays without plants, also when somebody opens the settings again */
+    while (rows().length) press(0, 'remove'); same(r.saved, name === 'plant' ? { ...others, plants: [] } : others); assert.equal(title(), `0 / ${most}`); const again = settings(name, hass, r.saved); assert.equal(again.e.querySelector('.plants').shadowRoot.querySelectorAll('details').length, 0); assert.equal(again.sent, 0);
+  }
+});
+
+test('plants in the settings: only what the picture can show', () => {
+  const { hass } = Whole.make(), entity = 'sensor.sample_1_soil_moisture', names = (name, p) => fieldsOf(settings(name, hass, { plants: [{ entity, ...p }] }).e.querySelector('.plants').shadowRoot.querySelector('details ha-form').schema).map((s) => s.name).filter(Boolean), line = (name, p) => settings(name, hass, { plants: [{ entity, ...p }] }).e.querySelector('.plants').shadowRoot.querySelector('small').textContent;
+  for (const name of DASHBOARD) { const pot = names(name, { plant: 'rose', place: 'pot' }); assert.ok(['entity', 'name', 'plant', 'place', 'color', 'pot_color', 'dry_below'].every((k) => pot.includes(k)), pot.join()); assert.ok(!pot.includes('mount') && !pot.includes('message')); /* Leaves that hang always get a tall vase */ assert.ok(!names(name, { plant: 'ivy' }).includes('place')); assert.match(line(name, { plant: 'ivy' }), /, Ivy, Tall vase$/); }
+  assert.ok(['place', 'mount', 'message'].every((k) => names('plant', { plant: 'ivy' }).includes(k))); assert.doesNotMatch(line('plant', { plant: 'ivy' }), /Tall vase/);
 });
 
 test('every text has its place in the editor', () => { for (const name of DASHBOARD) assert.deepEqual(Object.values(LIB[name].TEXT_GROUPS).flat().sort(), Object.keys(LIB[name].TEXTS.en).sort()); });

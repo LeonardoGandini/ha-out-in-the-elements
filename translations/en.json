@@ -925,7 +925,7 @@
       "show_header": "Show the title and the summary",
       "_plants": "Plants",
       "_add": "Add a plant: choose its moisture sensor",
-      "_full": "Five plants is the maximum for one card. For more, add another card.",
+      "_full": "One card has room for {n} plants. For more, add another card.",
       "_up": "Move up",
       "_down": "Move down",
       "_remove": "Remove",

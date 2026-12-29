@@ -464,7 +464,7 @@ class Dashboard extends WeatherCard {
       const s = S[p.entity], v = s ? parseFloat(s.state) : NaN; if (Number.isNaN(v)) return null;
       const name = p.name || G.shortName((s.attributes || {}).friendly_name || p.entity), kind = p.plant && p.plant !== "auto" ? p.plant : G.guess(`${name} ${p.entity}`.replace(/_/g, " ")), limits = G.limitsOf(G.DEFAULTS, p), health = G.healthOf(v, limits, "smooth"), hangs = (G.KINDS[kind] || {}).trail;
       /* Everybody stands here. Leaves that hang get a tall vase. */
-      const look = { plant: kind, place: hangs ? "tall" : p.place || "ground", mount: "none", health, moisture: clamp(v / 100), color: p.color, pot_color: p.pot_color, seed: i + 3, flip: i % 2 > 0 };
+      const look = { plant: kind, place: hangs ? "tall" : G.homeOf(kind, p).place, mount: "none", health, moisture: clamp(v / 100), color: p.color, pot_color: p.pot_color, seed: i + 3, flip: i % 2 > 0 };
       return { id: p.entity, name: esc(name), wet: clamp(v, 0, 100), dry: v < limits.dry, svg: this._once(`plant ${i}`, JSON.stringify(look), () => G.drawPlant(look).svg) };
     }).filter(Boolean);
   }
@@ -543,34 +543,32 @@ const formOf = (looks) => (p, c, ready) => {
     p.group("_sky", "mdi:weather-night", [sky, ...all("uv", "aurora", "iss")]),
   ];
 };
-/* One form for everything. Every plant has a group of its own in it, with the settings of the plants card. */
+/* Two forms, and between them the plants: the same list as in the settings of the plants card */
 const editorFor = (Card) => class extends HTMLElement {
   setConfig(config) { this._config = { ...config, plants: plantsOf(config) }; this._render(); }
   set hass(hass) { this._hass = hass; this._render(); }
   _place() { return (this._hass.config || {}).location_name || ""; }
-  _kind(p) { const G = LIB.plant, s = this._hass.states[p.entity]; return G.guess(`${p.name || (s && (s.attributes || {}).friendly_name) || ""} ${p.entity || ""}`.replace(/_/g, " ")); }
+  /* A form always sends everything that it knows, the defaults too */
+  _changed(value) { const v = { ...value, name: value.name || "", plants: this._config.plants }; if (v.name === this._place()) delete v.name; if (+v.height) v.height = +v.height; this._send(v); }
   _send(value) {
-    const G = LIB.plant, S = Card.spec, v = { ...value, name: value.name || "" }, old = this._config.plants; if (v.name === this._place()) delete v.name; if (+v.height) v.height = +v.height;
-    const plants = old.map((p, i) => { const q = v[`plant_${i}`]; return q ? (q.entity ? G.plantFrom(G.fromForm(q), p, this._kind(p)) : null) : p; }).filter(Boolean); if (v.add) plants.push({ entity: v.add });
-    for (const k of Object.keys(v)) if (/^plant_\d+$|^add$/.test(k)) delete v[k];
-    const { plants: neat } = G.tidy({ plants: plants.slice(0, MOST) }), config = tidyConfig(S, { ...v, plants: neat.map((p) => (Object.keys(p).length === 1 ? p.entity : p)) });
+    const { plants } = LIB.plant.tidy({ plants: value.plants }), config = tidyConfig(Card.spec, { ...value, plants: plants.map((p) => (Object.keys(p).length === 1 ? p.entity : p)) });
     this.setConfig(config); this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
   }
   _render() {
     if (!this._config || !this._hass) return;
-    const S = Card.spec, G = LIB.plant, lang = languageOf(this._hass.language), c = this._config, data = { ...S.defaults, ...c }, { plants } = c, name = (p) => { const s = this._hass.states[p.entity]; return p.name || G.shortName((s && (s.attributes || {}).friendly_name) || p.entity); };
-    if (!this._form) { this._form = document.createElement("ha-form"); this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); this._send(e.detail.value); }); this.append(this._form); }
-    const homes = plants.map((p) => { const kind = this._kind(p); return { kind, home: G.homeOf(p.plant || kind, p) }; }), forms = plants.map(G.toForm), key = JSON.stringify([lang, data.feels_source, plants.map((p, i) => [name(p), p.plant, homes[i].kind, homes[i].home.place, forms[i].color === "custom", forms[i].pot_color === "custom"])]);
-    if (key !== this._made) {
-      const p = formParts(S, lang), { E, X } = p, own = G.EDITOR[lang]; this._made = key; this._ready = this._ready === undefined ? !!(c.temp_entity || c.wind_entity) : this._ready;
-      const garden = { type: "expandable", title: E.parts_plants, icon: "mdi:sprout", schema: [...plants.map((q, i) => ({ type: "expandable", name: `plant_${i}`, title: name(q), schema: G.plantSchema(own, q, homes[i].kind) })), ...(plants.length < MOST ? [{ name: "add", selector: { entity: { filter: [{ domain: "sensor" }] } } }] : [])] };
-      this._form.schema = [{ name: "name", selector: { text: {} } }, p.toggle("show_header"), ...S.form(p, data, this._ready), garden, ...Object.keys(S.groups).map((g) => p.words(g, "mdi:format-text"))];
-      this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.name === "add" ? own._add : /_rgb$/.test(s.name || "") ? own._pick : own[s.name] || s.title || s.name);
-      this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+    const S = Card.spec, lang = languageOf(this._hass.language), c = this._config, data = { ...S.defaults, ...c }, key = [lang, data.feels_source].join();
+    if (!this._forms) {
+      const form = () => { const f = document.createElement("ha-form"); f.addEventListener("value-changed", (e) => { e.stopPropagation(); this._changed(e.detail.value); }); return f; }, box = document.createElement("div");
+      this._forms = [form(), form()]; box.className = "plants"; for (const n of [this._forms[0], box, this._forms[1]]) this.append(n); this._plants = new LIB.plant.PlantList(box, MOST, (plants) => this._send({ ...this._config, plants }), true);
     }
-    this._form.hass = this._hass;
+    if (key !== this._made) {
+      const p = formParts(S, lang), { E, X } = p; this._made = key; this._ready = this._ready === undefined ? !!(c.temp_entity || c.wind_entity) : this._ready;
+      this._forms[0].schema = [{ name: "name", selector: { text: {} } }, p.toggle("show_header"), ...S.form(p, data, this._ready)]; this._forms[1].schema = Object.keys(S.groups).map((g) => p.words(g, "mdi:format-text"));
+      for (const f of this._forms) { f.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name); f.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined); }
+    }
+    this._plants.show(this._hass, c.plants);
     const text = Object.fromEntries(Object.keys(S.options).filter((k) => !Array.isArray(data[k])).map((k) => [k, String(data[k])]));
-    this._form.data = { ...data, ...text, height: String(data.height), name: data.name === undefined ? this._place() : data.name || "", texts: data.texts || {}, ...Object.fromEntries(plants.map((p, i) => [`plant_${i}`, { ...forms[i], name: p.name || "", plant: p.plant || "auto", ...homes[i].home }])) };
+    for (const f of this._forms) { f.hass = this._hass; f.data = { ...data, ...text, height: String(data.height), name: data.name === undefined ? this._place() : data.name || "", texts: data.texts || {} }; }
   }
 };
 /* The words that both dashboards share. The names of sensors, parts and events come from the other cards. */

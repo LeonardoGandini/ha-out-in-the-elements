@@ -1229,18 +1229,18 @@
   function fromForm(value) { const out = { ...value }; for (const k of Object.keys(MENUS)) { if (out[k] === "custom") out[k] = toHexColor(out[`${k}_rgb`] || COLORS.blue); delete out[`${k}_rgb`]; } return out; }
   const number = (name) => ({ name, selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } });
 
-  function plantSchema(E, p, kind) {
+  function plantSchema(E, p, kind, small = false) {
     const has = KINDS[p.plant || kind] || KINDS.leafy, home = homeOf(p.plant || kind, p), flowers = [...Object.keys(KINDS)];
     return [
       { name: "entity", required: true, selector: { entity: { filter: [{ domain: "sensor" }] } } },
       { name: "name", selector: { text: {} } },
       { type: "grid", name: "", schema: [
-        select("plant", [{ value: "auto", label: `${E._auto_kind}: ${E[`k_${kind}`]}` }, ...labelsOf(E, "k_", flowers)]), select("place", labelsOf(E, "p_", Object.keys(PLACES))),
-        ...(home.place !== "ground" ? [select("mount", labelsOf(E, "m_", Object.keys(MOUNTS)))] : []),
+        select("plant", [{ value: "auto", label: `${E._auto_kind}: ${E[`k_${kind}`]}` }, ...labelsOf(E, "k_", flowers)]), ...(small && has.trail ? [] : [select("place", labelsOf(E, "p_", Object.keys(PLACES)))]),
+        ...(home.place !== "ground" && !small ? [select("mount", labelsOf(E, "m_", Object.keys(MOUNTS)))] : []),
         ...(has.color ? colorField(E, "color", p.color) : []), ...(home.place !== "ground" ? colorField(E, "pot_color", p.pot_color) : []),
       ] },
       { type: "expandable", title: E._own, icon: "mdi:water-percent", schema: [{ type: "grid", name: "", schema: [number("dry_below"), number("thriving_above"), number("too_wet_above")] }] },
-      { name: "message", selector: { text: {} } },
+      ...(small ? [] : [{ name: "message", selector: { text: {} } }]),
     ];
   }
   const topSchema = () => [{ name: "name", selector: { text: {} } }, { name: "show_header", selector: { boolean: {} } }];
@@ -1284,16 +1284,75 @@
     return { ...(type ? { type } : {}), ...(name !== undefined ? { name } : {}), plants: list, ...others };
   }
 
-  const EDITOR_CSS = `
-    .h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px;font-weight:500;font-size:16px}.h span{font-weight:400;font-size:14px;color:var(--secondary-text-color)}
+  const LIST_CSS = `
+    :host{display:block;margin:22px 0 20px}
+    .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-weight:500;font-size:16px}.h span{font-weight:400;font-size:14px;color:var(--secondary-text-color)}
     details{border:1px solid var(--divider-color,#ddd);border-radius:12px;margin-bottom:8px;overflow:hidden}
     summary{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;min-height:56px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
-    summary svg.mini{width:44px;height:48px;flex:none}summary div{flex:1;min-width:0;line-height:1.35}summary b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}summary small{color:var(--secondary-text-color);font-size:13px}
-    summary button{width:40px;height:40px;border:0;border-radius:20px;background:none;color:var(--secondary-text-color);cursor:pointer;padding:9px;flex:none}summary button:hover{background:var(--secondary-background-color,#eee)}summary button[disabled]{opacity:.25;pointer-events:none}
+    summary svg.mini{width:44px;height:48px;flex:none}summary div{flex:1;min-width:0;line-height:1.35}summary b,summary small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}summary b{font-weight:500}summary small{color:var(--secondary-text-color);font-size:13px}
+    summary button{width:40px;height:40px;border:0;border-radius:20px;background:none;color:var(--secondary-text-color);cursor:pointer;padding:9px;flex:none}summary button~button{margin-left:-8px}summary button:hover{background:var(--secondary-background-color,#eee)}summary button[disabled]{opacity:.25;pointer-events:none}
     summary:focus-visible,summary button:focus-visible{outline:2px solid var(--primary-color,#03a9f4);outline-offset:-2px}
-    details>ha-form{display:block;padding:4px 12px 14px}.full{font-size:14px;line-height:1.45;color:var(--secondary-text-color);margin:4px 0 0}.rest{display:block;margin-top:20px}
+    details>ha-form{display:block;padding:4px 12px 14px}.full{font-size:14px;line-height:1.45;color:var(--secondary-text-color);margin:4px 0 0}
   `;
   const ICON = { up: "M11 17V5M5.5 10.5L11 5l5.5 5.5", down: "M11 5v12M5.5 11.5L11 17l5.5-5.5", remove: "M4 6h14M9 6V4h4v2M6 6l1 12h8l1-12M9.5 9.5v5.5M12.5 9.5v5.5" };
+
+  function formIn(host, changed) {
+    const f = document.createElement("ha-form");
+    f.addEventListener("value-changed", (e) => { e.stopPropagation(); changed(fromForm(e.detail.value)); });
+    host.append(f);
+    return f;
+  }
+  /* The plants as a list: open one to change it, move it up or down, or take it out. Landscape and Dial have the same list in their settings. */
+  class PlantList {
+    /* max: how many there can be. changed(plants): somebody did something with the list. small: the pictures have no shelves, cords and messages, so there is nothing to set. */
+    constructor(host, max, changed, small = false) { Object.assign(this, { root: host.attachShadow({ mode: "open" }), max, changed, small, plants: [], count: -1, open: -1 }); }
+    _send(plants, open = this.open) { this.open = open; this.changed(plants); }
+
+    show(hass, plants) {
+      const { root, max, small } = this, ui = languageOf(hass.language), E = (this.E = EDITOR[ui]), $ = (s) => root.querySelector(s); this.plants = plants;
+      if (this.ui !== ui) {
+        this.ui = ui; this.count = -1;
+        root.innerHTML = `<style>${LIST_CSS}</style><div class="h"><div>${esc(E._plants)}</div><span></span></div><div class="list"></div><div class="add"></div><p class="full" hidden>${esc(E._full.replace("{n}", max))}</p>`;
+      }
+      /* The rows are made again only when a plant is added, moved or removed */
+      if (this.count !== plants.length || this.again) {
+        this.count = plants.length; this.again = false; $(".list").innerHTML = "";
+        /* A new, empty field for the next plant */
+        $(".add").innerHTML = "";
+        this.add = formIn($(".add"), (v) => { if (v.add && this.plants.length < max) this._send([...this.plants, { entity: v.add }], this.plants.length); });
+        this.add.computeLabel = () => this.E._add; this.add.schema = [{ name: "add", selector: { entity: { filter: [{ domain: "sensor" }] } } }]; this.add.data = {};
+        this.rows = plants.map((_, i) => {
+          const d = document.createElement("details"), b = (k, off) => `<button type="button" data-do="${k}" aria-label="${esc(E[`_${k}`])}" title="${esc(E[`_${k}`])}"${off ? " disabled" : ""}><svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg></button>`;
+          d.open = this.open === i;
+          d.innerHTML = `<summary><svg class="mini" viewBox="-60 -128 120 132" aria-hidden="true"></svg><div><b></b><small></small></div>${b("up", i === 0)}${b("down", i === plants.length - 1)}${b("remove")}</summary>`;
+          d.addEventListener("click", (e) => {
+            const n = e.target.closest && e.target.closest("[data-do]");
+            if (!n) return;
+            e.preventDefault(); e.stopPropagation();
+            const next = [...this.plants], to = { up: i - 1, down: i + 1 }[n.dataset.do], [p] = next.splice(i, 1);
+            if (to !== undefined) next.splice(to, 0, p);
+            this.again = true; this._send(next, -1);
+          });
+          $(".list").append(d);
+          const form = formIn(d, (v) => { const next = [...this.plants]; if (!v.entity) return; next[i] = plantFrom(v, next[i], this.rows[i].kind); this._send(next); });
+          form.computeLabel = (s) => (s.name === "name" ? this.E.plant_name : /_rgb$/.test(s.name || "") ? this.E._pick : this.E[s.name] || s.title || s.name);
+          return { d, form };
+        });
+      }
+      plants.forEach((p, i) => {
+        const r = this.rows[i], s = hass.states[p.entity], auto = shortName((s && (s.attributes || {}).friendly_name) || p.entity || "?"), name = p.name || auto, kind = guess(`${name} ${p.entity || ""}`.replace(/_/g, " ")), v = s ? parseFloat(s.state) : NaN, home = homeOf(p.plant || kind, p);
+        r.kind = kind;
+        r.d.querySelector("b").textContent = name;
+        r.d.querySelector("small").textContent = [Number.isNaN(v) ? "-" : `${Math.round(v)}%`, E[`k_${p.plant || kind}`], E[`p_${small && (KINDS[p.plant || kind] || {}).trail ? "tall" : home.place}`], ...(small || home.mount === "none" ? [] : [E[`m_${home.mount}`]])].join(", ");
+        const key = [p.plant || kind, home.place, p.color, p.pot_color].join(), form = [p.plant || kind, home.place, isOther("color", p.color), isOther("pot_color", p.pot_color), kind].join();
+        if (r.key !== key) { r.key = key; r.d.querySelector(".mini").innerHTML = drawPlant({ plant: p.plant || kind, place: home.place === "tall" ? "ceramic" : home.place, health: 1, moisture: 0.6, color: p.color, pot_color: p.pot_color }).svg; }
+        if (r.shape !== form) { r.shape = form; r.form.schema = plantSchema(E, p, kind, small); }
+        r.form.hass = hass; r.form.data = { ...toForm(p), name: p.name || "", plant: p.plant || "auto", ...home };
+      });
+      $(".h span").textContent = `${plants.length} / ${max}`;
+      $(".full").hidden = plants.length < max; $(".add").hidden = plants.length >= max; this.add.hass = hass;
+    }
+  }
 
   class MaiHaPlantCardEditor extends HTMLElement {
     setConfig(config) { this._config = { ...config, plants: plantsOf(config) }; this._render(); }
@@ -1304,68 +1363,26 @@
       this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
       this._render();
     }
-    _form(host, changed) {
-      const f = document.createElement("ha-form");
-      f.addEventListener("value-changed", (e) => { e.stopPropagation(); changed(fromForm(e.detail.value)); });
-      host.append(f);
-      return f;
-    }
     _label(s) { const E = this._E, X = TEXTS[this._ui]; return /_rgb$/.test(s.name || "") ? E._pick : X[s.name] ? s.name.replace(/_/g, " ") : E[s.name] || s.title || s.name; }
     _help(s) { const X = TEXTS[this._ui]; return X[s.name] ? `${this._E._default}: ${X[s.name]}` : undefined; }
 
     _render() {
       if (!this._config || !this._hass) return;
-      const ui = languageOf(this._hass.language), c = this._config, plants = c.plants;
-      if (!this._made || this._ui !== ui) {
-        this._ui = ui; this._E = EDITOR[ui]; this._made = true; this._count = -1;
-        this.innerHTML = `<style>${EDITOR_CSS}</style><div class="top"></div><div class="h"><div>${esc(this._E._plants)}</div><span></span></div><div class="list"></div><div class="add"></div><p class="full" hidden>${esc(this._E._full)}</p><div class="rest"></div>`;
+      const ui = languageOf(this._hass.language), c = this._config;
+      if (this._ui !== ui) {
+        this._ui = ui; this._E = EDITOR[ui];
+        this.innerHTML = `<div class="top"></div><div class="plants"></div><div class="rest"></div>`;
         const $ = (s) => this.querySelector(s);
-        this._list = $(".list"); this._note = $(".h span"); this._full = $(".full"); this._addBox = $(".add");
-        this._top = this._form($(".top"), (v) => { const name = v.name || ""; const next = { ...this._config, ...v, name }; if (name === this._place()) delete next.name; this._send(next); });
-        this._rest = this._form($(".rest"), (v) => { const next = { ...this._config, ...v }; for (const k of ["alert_message", "alert_wet_message"]) if (!(k in v)) delete next[k]; this._send(next); });
+        this._top = formIn($(".top"), (v) => { const name = v.name || ""; const next = { ...this._config, ...v, name }; if (name === this._place()) delete next.name; this._send(next); });
+        this._plants = new PlantList($(".plants"), MAX, (plants) => this._send({ ...this._config, plants }));
+        this._rest = formIn($(".rest"), (v) => { const next = { ...this._config, ...v }; for (const k of ["alert_message", "alert_wet_message"]) if (!(k in v)) delete next[k]; this._send(next); });
         const say = (f) => { f.computeLabel = (s) => this._label(s); f.computeHelper = (s) => this._help(s); };
         [this._top, this._rest].forEach(say);
         this._top.schema = topSchema(); this._colors = "";
       }
-      /* The rows are made again only when a plant is added, moved or removed */
-      if (this._count !== plants.length || this._again) {
-        this._count = plants.length; this._again = false; this._list.innerHTML = "";
-        /* A new, empty field for the next plant */
-        this._addBox.innerHTML = "";
-        this._add = this._form(this._addBox, (v) => { if (v.add && this._config.plants.length < MAX) { this._open = this._config.plants.length; this._send({ ...this._config, plants: [...this._config.plants, { entity: v.add }] }); } });
-        this._add.computeLabel = () => this._E._add; this._add.schema = [{ name: "add", selector: { entity: { filter: [{ domain: "sensor" }] } } }]; this._add.data = {};
-        this._rows = plants.map((_, i) => {
-          const d = document.createElement("details"), E = this._E, b = (k, off) => `<button type="button" data-do="${k}" aria-label="${esc(E[`_${k}`])}" title="${esc(E[`_${k}`])}"${off ? " disabled" : ""}><svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg></button>`;
-          d.open = this._open === i;
-          d.innerHTML = `<summary><svg class="mini" viewBox="-60 -128 120 132" aria-hidden="true"></svg><div><b></b><small></small></div>${b("up", i === 0)}${b("down", i === plants.length - 1)}${b("remove")}</summary>`;
-          d.addEventListener("click", (e) => {
-            const n = e.target.closest && e.target.closest("[data-do]");
-            if (!n) return;
-            e.preventDefault(); e.stopPropagation();
-            const next = [...this._config.plants], to = { up: i - 1, down: i + 1 }[n.dataset.do], [p] = next.splice(i, 1);
-            if (to !== undefined) next.splice(to, 0, p);
-            this._open = -1; this._again = true; this._send({ ...this._config, plants: next });
-          });
-          this._list.append(d);
-          const form = this._form(d, (v) => { const next = [...this._config.plants]; if (!v.entity) return; next[i] = plantFrom(v, next[i], this._rows[i].kind); this._send({ ...this._config, plants: next }); });
-          form.computeLabel = (s) => (s.name === "name" ? this._E.plant_name : this._label(s));
-          return { d, form };
-        });
-      }
-      plants.forEach((p, i) => {
-        const r = this._rows[i], s = this._hass.states[p.entity], auto = shortName((s && (s.attributes || {}).friendly_name) || p.entity || "?"), name = p.name || auto, kind = guess(`${name} ${p.entity || ""}`.replace(/_/g, " ")), v = s ? parseFloat(s.state) : NaN, E = this._E, home = homeOf(p.plant || kind, p);
-        r.kind = kind;
-        r.d.querySelector("b").textContent = name;
-        r.d.querySelector("small").textContent = [Number.isNaN(v) ? "-" : `${Math.round(v)}%`, E[`k_${p.plant || kind}`], E[`p_${home.place}`], ...(home.mount === "none" ? [] : [E[`m_${home.mount}`]])].join(", ");
-        const key = [p.plant || kind, home.place, p.color, p.pot_color].join(), form = [p.plant || kind, home.place, isOther("color", p.color), isOther("pot_color", p.pot_color), kind].join();
-        if (r.key !== key) { r.key = key; r.d.querySelector(".mini").innerHTML = drawPlant({ plant: p.plant || kind, place: home.place === "tall" ? "ceramic" : home.place, health: 1, moisture: 0.6, color: p.color, pot_color: p.pot_color }).svg; }
-        if (r.shape !== form) { r.shape = form; r.form.schema = plantSchema(E, p, kind); }
-        r.form.hass = this._hass; r.form.data = { ...toForm(p), name: p.name || "", plant: p.plant || "auto", ...home };
-      });
-      this._note.textContent = `${plants.length} / ${MAX}`;
-      this._full.hidden = plants.length < MAX; this._addBox.hidden = plants.length >= MAX;
+      this._plants.show(this._hass, c.plants);
       const data = { ...DEFAULTS, ...c };
-      this._top.hass = this._add.hass = this._rest.hass = this._hass;
+      this._top.hass = this._rest.hass = this._hass;
       this._top.data = { name: c.name === undefined ? this._place() : c.name || "", show_header: data.show_header };
       const { plants: _p, name: _n, show_header: _s, type: _t, ...rest } = data;
       const colors = `${isOther("alert_color", c.alert_color)} ${isOther("alert_wet_color", c.alert_wet_color)}`;
@@ -1380,7 +1397,7 @@
     return s && isSoil(s) ? { config: { type: `custom:${TAG}`, ...withWeather(hass, { plants: [{ entity: id }] }) } } : null;
   }
 
-  MaiHaPlantCard.lib = { VERSION, CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, MOUNTS, homeOf, plantFrom, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, suggestion };
+  MaiHaPlantCard.lib = { VERSION, CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, MOUNTS, homeOf, plantFrom, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, PlantList, suggestion };
 
   if (!customElements.get(TAG)) {
     /* The line about frost and rain, and the forecast on the back: src/forecast.js */

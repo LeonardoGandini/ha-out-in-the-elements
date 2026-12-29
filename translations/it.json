@@ -925,7 +925,7 @@
       "show_header": "Mostra il titolo e il riassunto",
       "_plants": "Piante",
       "_add": "Aggiungi una pianta: scegli il suo sensore di umidità",
-      "_full": "Cinque piante sono il massimo per una card. Per averne altre, aggiungi un'altra card.",
+      "_full": "In una card c'è posto per {n} piante. Per averne altre, aggiungi un'altra card.",
       "_up": "Sposta su",
       "_down": "Sposta giù",
       "_remove": "Rimuovi",

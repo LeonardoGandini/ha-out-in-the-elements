@@ -11,6 +11,8 @@ class Element {
   constructor(tag = 'card') { this.localName = tag; this.nodes = []; this.attributes = {}; this.dataset = {}; this.style = { setProperty(k, v) { this[k] = v; } }; this.ears = {}; this.events = []; this.names = new Set(); this.parentNode = null; this.hidden = false; this.id = ''; }
   get classList() { const { names } = this; return { add: (k) => names.add(k), remove: (k) => names.delete(k), contains: (k) => names.has(k), toggle: (k, on = !names.has(k)) => { names[on ? 'add' : 'delete'](k); return on; } }; }
   setAttribute(k, v) { this.attributes[k] = v; if (k === 'class') this.names = new Set(v.split(/\s+/).filter(Boolean)); else if (k === 'id') this.id = v; else if (k === 'hidden') this.hidden = true; else if (k.startsWith('data-')) this.dataset[k.slice(5)] = v; }
+  get className() { return [...this.names].join(' '); }
+  set className(v) { this.setAttribute('class', v); }
   toggleAttribute(k, on) { this[k] = on; }
   attachShadow() { this.shadowRoot = new Element('shadow'); this.shadowRoot.host = this; this.shadowRoot.getElementById = (id) => this.shadowRoot.querySelector(`#${id}`); return this.shadowRoot; }
 
