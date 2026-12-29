@@ -25,7 +25,7 @@ Never look at the sun without a certified filter, during an eclipse either.
 
 ## Size and speed
 
-- **Full screen:** at the top of a view the card takes all the height that is left. On a tall screen the words move below the dial. In a grid it takes the rows it gets, and draws everything smaller before words lie on top of each other.
+- **Full screen:** at the top of a view the card takes all the height that is left. On a tall screen the words move below the dial. Further down, or in a narrow column, it is as high as it needs to be. In a section with a fixed number of rows it takes these rows, and draws everything smaller before words lie on top of each other.
 - **Slow tablets:** if yours can't keep up, the picture gets a little coarser instead of jerky. `calm` helps, too.
 
 The card moves only while it's on screen, and stays still if your device asks for reduced motion.

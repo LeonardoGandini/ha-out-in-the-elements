@@ -909,7 +909,7 @@
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
     [hidden]{display:none!important}
-    ha-card{overflow:hidden;color:var(--primary-text-color)}
+    ha-card{overflow:hidden;color:var(--primary-text-color);transition:none}
     .alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:1.4}
     .alert b{display:flex;align-items:center;gap:8px;font-weight:500}.alert span{font-size:13px}.alert svg{flex:none}
     .scene{position:relative;overflow:hidden;color:#fff}.plain{color:var(--primary-text-color)}

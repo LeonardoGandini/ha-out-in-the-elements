@@ -10,9 +10,9 @@ const LOOKS = { landscape: { moon: ['big', 'small', 'giant'], events: ['full', '
 const words = (card) => { const c = card.shadowRoot.querySelector('canvas'); return [...card.shadowRoot.lines, ...(c.said || []), c.attributes['aria-label'] || ''].join(' ').replace(/[\u00a0\u202f]/g, ' '); };
 
 /* A dashboard with the sensors of a sample. w: the weather, o: place, language, units, plants. gone: sensors that don't exist. box: its place, a height of 0 leaves it to the card. */
-async function draw(name, w = {}, config = {}, { o = {}, gone, change, box = [1280, 0], layout, page = home } = {}) {
+async function draw(name, w = {}, config = {}, { o = {}, gone, change, box = [1280, 0], place, layout, page = home } = {}) {
   const Card = classOf(name, page), { hass, now } = page.demo.Whole.make(w, o), card = new Card(); if (change) change(hass); if (gone) for (const id of Object.keys(hass.states)) if (gone.test(id)) delete hass.states[id];
-  card.gone = true; card.box = box; card.layout = layout; card.previewNow = now; card.setConfig({ ...Card.lib.findSensors(hass), motion: 'still', ...config }); card.hass = hass; card.gone = false; card.connectedCallback(); for (let i = 0; i < 9; i++) await rest();
+  card.gone = true; card.box = box; card.place = place; card.parentNode = page.root; card.layout = layout; card.previewNow = now; card.setConfig({ ...Card.lib.findSensors(hass), motion: 'still', ...config }); card.hass = hass; card.gone = false; card.connectedCallback(); for (let i = 0; i < 9; i++) await rest();
   return { card, hass, now, D: card.D, K: card.K, V: card.V, scene: card.scene, text: words(card) };
 }
 const leave = (r) => { r.card.gone = true; r.card.disconnectedCallback(); };
@@ -138,21 +138,65 @@ test('sun and moon go from left to right everywhere on Earth', async () => {
 });
 
 /* ---- Its place on the dashboard ---- */
+const asks = (r) => r.card._$.card.style.minHeight, look = (r) => { r.card._space(); return r; };
 test('as wide and as high as its place', async () => {
   for (const name of DASHBOARD) {
     /* The only card of a view: the rest of the window, below what is already there */
-    const open = async (options, place) => { const r = await draw(name, {}, {}, options); if (place) { r.card.place = place; r.card._space(); } return r; }, page = await open({}, [0, 56]); assert.equal(page.scene.h, 744); assert.equal(page.card._fill, true); assert.equal(page.scene.w, 1280); assert.equal(page.scene.z, 1);
+    const page = await draw(name, {}, {}, { place: [0, 56], layout: 'panel' }); same([page.scene.w, page.scene.h, page.scene.z, asks(page)], [1280, 744, 1, '744px']);
     /* In a column it is as high as it needs to be, on a phone it may be longer than the screen */
-    const column = await open({ box: [500, 0] }); assert.ok(column.scene.h >= 700 && column.scene.h < 1400, `${column.scene.h}`); assert.ok((await open({ box: [390, 0] })).scene.h >= 700);
-    /* A grid with rows, or a height of your own: everything fits, smaller if it has to be */
-    const grid = await open({ box: [900, 700], layout: 'grid' }); near(grid.scene.h * grid.scene.z, 700, 2); const small = await open({ box: [600, 420], layout: 'grid' }); assert.ok(small.scene.z < 0.8); near(small.scene.h * small.scene.z, 420, 2); assert.match(small.card._$.stage.style.transform, /^scale\(0\.\d+\)$/);
-    const own = await draw(name, {}, { height: '900' }); assert.equal(own.scene.h, 900); assert.equal(own.card._$.card.style.minHeight, '900px'); assert.equal(own.card._$.card.style.height, 'auto', 'it ends there, in a taller place, too'); same(own.card.getGridOptions(), { columns: 'full', min_columns: 6, rows: 'auto', min_rows: 6 });
+    const column = await draw(name, {}, {}, { box: [500, 0] }); assert.ok(column.scene.h >= 700 && column.scene.h < 1400, `${column.scene.h}`); assert.equal(asks(column), `${column.scene.h}px`); assert.ok((await draw(name, {}, {}, { box: [390, 0] })).scene.h >= 700);
+    const own = await draw(name, {}, { height: '900' }); assert.equal(own.scene.h, 900); assert.equal(asks(own), '900px'); assert.equal(own.card._$.card.style.height, 'auto', 'it ends there, in a taller place, too'); same(own.card.getGridOptions(), { columns: 'full', min_columns: 6, rows: 'auto', min_rows: 6 });
     for (const height of ['tall', 50, -3]) assert.throws(() => own.card.setConfig({ height }), /height: ".+" is not valid/); own.card.setConfig({ height: 'auto' });
   }
 });
 
-test('a margin below does not make the page scroll', async () => {
-  home.root.scrollHeight = 816; const r = await draw('dial'); assert.equal(r.scene.h, 784); home.root.scrollHeight = 2000; r.card._space(); assert.equal(r.scene.h, 800, 'a long page scrolls anyway'); home.root.scrollHeight = 800;
+/* Home Assistant moves every change of a card slowly, edit mode puts a bar below it, a neighbor may be higher. A card that takes its own height for the height of its place grows for ever, or jumps. */
+test('it never asks for more because it got more', async () => {
+  for (const name of DASHBOARD) for (const layout of [undefined, 'panel', 'grid']) for (const width of [500, 1280]) {
+    const r = await draw(name, {}, {}, { box: [width, 0], layout }), first = asks(r); assert.ok(parseFloat(first) >= 600, first);
+    for (const h of [40, 300, 760, 911, 1400, 2000, 130, 0]) for (const again of [() => r.card._space(), () => { r.card._sized(); home.play(0.05); }, () => r.card._update()]) { r.card.box = [width, h]; again(); assert.equal(asks(r), first, `${name} ${layout} ${width} ${h}`); }
+    /* But it fills what it got */
+    r.card.box = [width, 1400]; r.card._sized(); home.play(0.05); assert.equal(r.scene.h * r.scene.z, 1400);
+  }
+});
+
+test('new values never move the edge of the card', async () => {
+  for (const name of DASHBOARD) for (const width of [390, 700, 1280]) {
+    const r = await draw(name, SCENES.storm, {}, { box: [width, 0], place: [0, 500] }), { style } = r.card._$.card, id = r.card._config.humidity_entity, seen = []; let now = style.minHeight; Object.defineProperty(style, 'minHeight', { get: () => now, set: (v) => { seen.push(v); now = v; } });
+    for (let i = 0; i < 3; i++) { r.card._read = 0; r.card.hass = { ...r.card._hass, states: { ...r.card._hass.states, [id]: { ...r.card._hass.states[id], state: `${60 + i}` } } }; for (let j = 0; j < 3; j++) await rest(); } assert.match(words(r.card), /62%/); same(seen, [], `${name} ${width}`);
+  }
+});
+
+test('sections: it fits into its rows', async () => {
+  for (const name of DASHBOARD) {
+    const rows = (n, box, more) => draw(name, {}, { grid_options: { rows: n, columns: 'full' } }, { box, layout: 'grid', ...more }), big = await rows(12, [900, 760]); same([big.scene.h, big.scene.z, asks(big)], [760, 1, '0px']);
+    const small = await rows(7, [600, 440]); assert.ok(small.scene.z < 0.8); near(small.scene.h * small.scene.z, 440, 2); assert.match(small.card._$.stage.style.transform, /^scale\(0\.\d+\)$/); same(asks(small), '0px');
+    /* When the height of the section doesn't reach it, it counts the rows itself. At least six, that is what it told Home Assistant. */
+    for (const [n, height] of [[8, 504], [3, 376]]) { const alone = await rows(n, [600, 0]); assert.equal(asks(alone), `${height}px`); assert.equal(asks(look(alone)), `${height}px`); near(alone.scene.h * alone.scene.z, height, 2); }
+    const other = await draw(name, {}, { layout_options: { grid_rows: 8 } }, { box: [600, 0], layout: 'grid' }); other.card.look = { '--row-height': '40px', '--row-gap': '0px' }; other.card.setConfig({ ...other.card._config, layout_options: { grid_rows: 10 } }); assert.equal(asks(other), '400px', 'a theme with rows of its own');
+    /* Automatic rows, or another kind of view: as high as it needs to be */
+    for (const [n, layout] of [['auto', 'grid'], [8, undefined]]) assert.ok(parseFloat(asks(await draw(name, {}, { grid_options: { rows: n } }, { box: [500, 0], layout }))) >= 700);
+  }
+});
+
+test('the rest of the window, whatever is around the card', async () => {
+  const box = (look, parentNode, scrollTop = 0) => ({ nodeType: 1, look, parentNode, scrollTop }), r = await draw('dial', {}, {}, { place: [0, 56] }), { root } = home; assert.equal(r.scene.h, 744);
+  /* What comes below it in the boxes around it. The way up leads through a shadow root and a slot. */
+  const view = box({ paddingBottom: '20px', marginBottom: '4px' }, root); r.card.parentNode = box({ borderBottomWidth: '2px' }, { host: { ...box({ paddingBottom: '10px' }), assignedSlot: box({}, view) } }); assert.equal(look(r).scene.h, 744 - 36);
+  /* Scrolling doesn't change anything, in the window or in a box of its own */
+  root.scrollTop = 300; r.card.place = [0, 56 - 300]; assert.equal(look(r).scene.h, 744 - 36); root.scrollTop = 0; view.scrollTop = 90; r.card.place = [0, 56 - 90]; assert.equal(look(r).scene.h, 744 - 36);
+  /* On a phone the window grows while somebody scrolls: the card stays. In the end it is a window like any other. */
+  view.scrollTop = 0; r.card.place = [0, 56]; root.scrollTop = 50; root.clientHeight = 860; home.window.innerHeight = 860; home.ears.fire('resize'); assert.equal(r.scene.h, 708); root.scrollTop = 0; home.ears.fire('resize'); assert.equal(r.scene.h, 768); root.clientHeight = home.window.innerHeight = 800;
+  /* Further down, or in a narrow column: only what it needs */
+  r.card.parentNode = root; r.card.place = [0, 400]; assert.equal(look(r).scene.h, 600); r.card.place = [0, 0]; r.card.box = [700, 0]; assert.ok(look(r).scene.h > 700); leave(r);
+  /* A window that is a little too low makes everything a little smaller. When it is much too low, the page scrolls. */
+  for (const name of DASHBOARD) for (const [height, z] of [[640, 0.95], [570, 0.85], [400, 1]]) { const page = openPage(code, [1366, height]), low = await draw(name, {}, {}, { box: [1366, 0], place: [0, 56], page }); near(low.scene.z, z, 1e-6); near(low.scene.h * low.scene.z, z < 1 ? height - 56 : 600, 2); }
+});
+
+test('a scroll bar that comes and goes cannot make it jump for ever', async () => {
+  const r = await draw('dial', {}, {}, { box: [500, 0], place: [0, 500] }), at = (w) => { r.card.box = [w, 0]; r.card._space(); return parseFloat(asks(r)); }, wide = parseFloat(asks(r)), seen = Array.from({ length: 12 }, (_, i) => at(i % 2 ? 500 : 485)); assert.ok(seen[0] < wide - 10); same(seen.slice(4), Array(8).fill(wide));
+  /* A window of another size starts again, and so does a card that needs much less now */
+  home.window.innerWidth = 1290; assert.ok(at(485) < wide - 10); home.window.innerWidth = 1280; leave(r);
 });
 
 test('the dial keeps its size on tall screens, whatever the labels do', async () => {

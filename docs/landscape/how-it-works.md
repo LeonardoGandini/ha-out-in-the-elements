@@ -24,7 +24,7 @@ Never look at the sun without a certified filter, during an eclipse either.
 
 ## Size and speed
 
-- **Full screen:** at the top of a view the card takes all the height that is left. In a grid it takes the rows it gets, and draws everything smaller before words lie on top of each other.
+- **Full screen:** at the top of a view the card takes all the height that is left. Further down, or in a narrow column, it is as high as it needs to be. In a section with a fixed number of rows it takes these rows, and draws everything smaller before words lie on top of each other.
 - **Words make room:** each one looks for a free place. When there is none, the less important ones stay away, such as the time of sunrise.
 - **Slow tablets:** if yours can't keep up, the picture gets a little coarser instead of jerky. `calm` helps, too.
 

@@ -12,7 +12,7 @@ class Element {
   get classList() { const { names } = this; return { add: (k) => names.add(k), remove: (k) => names.delete(k), contains: (k) => names.has(k), toggle: (k, on = !names.has(k)) => { names[on ? 'add' : 'delete'](k); return on; } }; }
   setAttribute(k, v) { this.attributes[k] = v; if (k === 'class') this.names = new Set(v.split(/\s+/).filter(Boolean)); else if (k === 'id') this.id = v; else if (k === 'hidden') this.hidden = true; else if (k.startsWith('data-')) this.dataset[k.slice(5)] = v; }
   toggleAttribute(k, on) { this[k] = on; }
-  attachShadow() { this.shadowRoot = new Element('shadow'); this.shadowRoot.getElementById = (id) => this.shadowRoot.querySelector(`#${id}`); return this.shadowRoot; }
+  attachShadow() { this.shadowRoot = new Element('shadow'); this.shadowRoot.host = this; this.shadowRoot.getElementById = (id) => this.shadowRoot.querySelector(`#${id}`); return this.shadowRoot; }
 
   /* ---- What is in it ---- */
   get children() { return this.nodes.filter((n) => typeof n !== 'string'); }
@@ -37,8 +37,10 @@ class Element {
   get lines() { const out = ['']; const walk = (n) => n.nodes.forEach((k) => { if (typeof k === 'string') out[out.length - 1] += k; else if (!k.hidden && k.localName !== 'style' && k.style.display !== 'none' && k.style.visibility !== 'hidden') { const own = k.localName === 'br' || BLOCK.test(k.localName); if (own) out.push(''); walk(k); if (own) out.push(''); } }); if (!this.hidden) walk(this); return out.map((l) => l.trim()).filter(Boolean); }
 
   /* ---- Rough sizes ---- */
-  get offsetWidth() { return this.box ? this.box[0] : Math.max(0, ...this.lines.map((l) => l.length * 7)); }
-  get offsetHeight() { return this.box ? this.box[1] : this.lines.length * 19; }
+  /* ha-card fills the place of its card, and is at least as high as it asks for */
+  get taken() { const { host } = (this.localName === 'ha-card' && this.parentNode) || {}; return host ? [host.box[0], Math.max(parseFloat(this.style.minHeight) || 0, this.style.height === 'auto' ? 0 : host.box[1])] : this.box; }
+  get offsetWidth() { const q = this.taken; return q ? q[0] : Math.max(0, ...this.lines.map((l) => l.length * 7)); }
+  get offsetHeight() { const q = this.taken; return q ? q[1] : this.lines.length * 19; }
   get clientWidth() { return this.offsetWidth; }
   get clientHeight() { return this.offsetHeight; }
   get scrollWidth() { return this.offsetWidth; }
@@ -54,16 +56,17 @@ class Element {
 
 /* The cards and their samples in one page. size: the window. */
 export function openPage(code, size = [1280, 800]) {
-  const page = { ahead: 0, frames: new Map(), next: 1, still: false }, ears = new Element('window'), root = { clientWidth: size[0], clientHeight: size[1], scrollTop: 0, scrollHeight: size[1] };
+  const page = { ahead: 0, frames: new Map(), next: 1, still: false }, ears = new Element('window'), root = { nodeType: 1, clientWidth: size[0], clientHeight: size[1], scrollTop: 0 };
   class Clock extends Date { static now() { return Date.now() + page.ahead; } }
   const opened = openWith((registry) => ({
-    HTMLElement: class extends Element { constructor() { super(); this.box = [size[0], 0]; } get isConnected() { return !this.gone; } }, Date: Clock, matchMedia: () => ({ matches: page.still }), getComputedStyle: () => ({ backgroundColor: '#ffffff', color: '#212121', fontFamily: 'Roboto' }),
+    HTMLElement: class extends Element { constructor() { super(); this.box = [size[0], 0]; } get isConnected() { return !this.gone; } }, Date: Clock, matchMedia: () => ({ matches: page.still }), /* look: the styles that a test gives to an element */
+    getComputedStyle: ({ look = {} } = {}) => ({ backgroundColor: '#ffffff', color: '#212121', fontFamily: 'Roboto', ...look, getPropertyValue: (k) => look[k] || '' }),
     document: { documentElement: root, createElement: (tag) => (registry.has(tag) ? new (registry.get(tag))() : new Element(tag)), createRange: () => { let n; return { selectNodeContents(k) { n = k; }, getClientRects: () => [n.getBoundingClientRect()] }; } },
     /* A wait of up to a second is over at once, longer ones never end */
     setTimeout: (f, ms = 0) => (ms > 1000 ? 0 : setTimeout(() => { page.ahead += ms; f(); }, 0)), clearTimeout,
     requestAnimationFrame: (f) => { page.frames.set(page.next, f); return page.next++; }, cancelAnimationFrame: (id) => page.frames.delete(id),
   }), code, ...['station', 'solar', 'lunar', 'rain', 'lightning', 'plant', 'forecast', 'whole'].map((name) => read(`../dev/demo/${name}.js`)));
-  Object.assign(opened.window, { addEventListener: (...a) => ears.addEventListener(...a), removeEventListener: (...a) => ears.removeEventListener(...a) });
+  Object.assign(opened.window, { innerWidth: size[0], innerHeight: size[1], addEventListener: (...a) => ears.addEventListener(...a), removeEventListener: (...a) => ears.removeEventListener(...a) });
   /* Lets the pictures run for some seconds, one every `each` milliseconds */
   const play = (seconds, each = 50) => { for (let t = 0; t < seconds * 1000; t += each) { page.ahead += each; const now = [...page.frames.values()]; page.frames.clear(); for (const f of now) f(Date.now() + page.ahead); } };
   return { ...opened, page, root, ears, play, demo: vm.runInContext('({ Whole: WholeDemo, Plant: PlantDemo, Forecast: ForecastDemo })', opened.context) };

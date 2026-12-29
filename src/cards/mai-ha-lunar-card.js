@@ -1252,7 +1252,7 @@
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
     [hidden]{display:none!important}
-    ha-card{overflow:hidden;background:${GROUND};background-clip:padding-box;color:#fff;--dim:rgba(255,255,255,.82)}
+    ha-card{overflow:hidden;transition:none;background:${GROUND};background-clip:padding-box;color:#fff;--dim:rgba(255,255,255,.82)}
     .scene{position:relative;overflow:hidden;display:block}
     canvas{display:block;width:100%}
     .hd{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;gap:12px;padding:14px 16px 0;pointer-events:none}

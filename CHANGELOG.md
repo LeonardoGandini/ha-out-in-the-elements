@@ -4,6 +4,13 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Landscape and Dial keep their height:** in edit mode they grew a little more every second, and in Sections the height jumped up and down. Now they stay as they are, in every kind of view. If you gave them a fixed height because of that, you can take it out again.
+- **Sections:** with automatic rows they are as high as they need to be. Give them a number of rows, and everything fits into it.
+- **Low screens:** when a laptop window is only a little too low, everything gets a little smaller, and the page doesn't scroll.
+- **Every card:** when a card turns around to its forecast, the front no longer shines through for a moment.
+
 ## 0.4.1, December 29, 2026
 
 - **Sun:** when your light sensor is quiet for a while, the chart now keeps its last value instead of drawing a slope to the next one. The history graphs in Home Assistant 2026.12 do the same.

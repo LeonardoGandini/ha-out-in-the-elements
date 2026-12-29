@@ -286,7 +286,7 @@ function soonOf(list, { now, tz, W, clock }) {
 const STAGE = `
   :host{display:block;height:100%;font-family:var(--elements-font,inherit)}
   *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-  ha-card{position:relative;display:block;height:100%;overflow:hidden}
+  ha-card{position:relative;display:block;height:100%;overflow:hidden;transition:none}
   .stage{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;transform-origin:0 0;color:#fff;background:#0b1a38}
   .stage p,.stage h1,.stage h2,.stage h3{margin:0;font-weight:400}
   .msg{padding:16px;font-size:14px;line-height:1.45}
@@ -302,7 +302,7 @@ class Dashboard extends WeatherCard {
     const root = this.shadowRoot, { Scene } = this.constructor;
     root.innerHTML = `<style>${STAGE}${Scene.CSS}</style><ha-card><div class="stage" id="stage"></div><div class="msg" id="msg" hidden></div></ha-card>`;
     this._$ = { card: root.querySelector("ha-card"), stage: root.getElementById("stage"), msg: root.getElementById("msg") };
-    this.W = new Words(this); this._memo = {}; this._read = 0; this._below = 0; this._pace = []; this._dots = 1; this.scene = new Scene(this._$.stage, this);
+    this.W = new Words(this); this._memo = {}; this._read = 0; this._pace = []; this._dots = 1; this.scene = new Scene(this._$.stage, this);
   }
 
   /* ---- Home Assistant card API ---- */
@@ -319,39 +319,72 @@ class Dashboard extends WeatherCard {
   getGridOptions() { return { columns: "full", min_columns: 6, rows: "auto", min_rows: 6 }; }
   static getStubConfig(hass) { return findAll(hass); }
 
+  /* Home Assistant says what kind of place it is: "panel", "grid" for the sections, or nothing */
+  get layout() { return this._layout; }
+  set layout(v) { if (v !== this._layout) { this._layout = v; this._space(); } }
+
   /* ---- Life cycle ---- */
   connectedCallback() {
-    super.connectedCallback();
-    this._again = () => this._space(); window.addEventListener("resize", this._again); this._space();
+    this._place = null; super.connectedCallback(); this._ro.observe(this._$.card);
+    /* On a phone the window gets higher while somebody scrolls down. That is no reason to change anything. */
+    this._again = () => { const p = this._place; if (!p || p.view !== window.innerWidth || !document.documentElement.scrollTop) this._space(); };
+    window.addEventListener("resize", this._again); this._space();
+    /* What is above the card may still be on its way */
+    this._looks = [300, 1500].map((ms) => setTimeout(() => this._space(), ms));
   }
-  disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener("resize", this._again); clearTimeout(this._late); this._late = 0; cancelAnimationFrame(this._soon); }
-
-  /* The height matters here, too */
-  _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => this._space()); }
+  disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener("resize", this._again); (this._looks || []).forEach(clearTimeout); clearTimeout(this._late); this._late = 0; cancelAnimationFrame(this._soon); }
   _watch() { const c = this._config; if (c && this._hass && this.isConnected) this._forecast.watch(this._hass, c.parts.includes("forecast") ? c.weather_entity : null); }
 
-  /* The room of the card: what its place on the dashboard gives it, otherwise the rest of the window */
+  /* ---- Its size ----
+     How high the card wants to be comes from its width, the window, its place on the page and the settings, never from the height that it has at the
+     moment. Home Assistant moves every change of a card slowly, edit mode puts a bar below it, and a neighbor may be higher: a card that looks at its
+     own height there grows and grows. What it gets in the end is only read, and the picture is made for exactly that. */
+  _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => { const p = this._place; if (!p || p.w !== this._$.card.clientWidth) return this._space(); p.h = 0; this._show(); }); }
+  _show() { if (this.D) { this._paint(0); this._run(); } else this._update(); }
   _space() {
-    const { card } = this._$, w = Math.round(this.clientWidth || 0), page = document.documentElement; if (!w || !this._config || !this.isConnected) return;
-    const own = +this._config.height || 0, box = () => this.getBoundingClientRect(); card.style.minHeight = "0px"; card.style.height = own ? "auto" : ""; const given = Math.round(this.clientHeight); let room = own;
-    /* In a grid with a fixed number of rows the card has to fit. Elsewhere it may grow. */
-    this._tight = !!own || (given > 120 && this.layout === "grid"); this._below = 0;
-    if (!own && given > 120) room = given; else if (!own) { const top = box().top + (page.scrollTop || 0), view = page.clientHeight; if (top < view * 0.35 && w > page.clientWidth * 0.6) room = view - top; }
-    this._room = Math.max(0, Math.round(room)); this._fill = !own && given <= 120 && room > 0; this._width = w; this._measure();
-    /* Leave out the margin below, so that the page doesn't scroll for a few pixels */
-    if (this._fill) { const more = page.scrollHeight - page.clientHeight; if (more > 0 && more <= 96) { this._below = more; this._measure(); } }
-    if (this.D) { this._paint(0); this._run(); } else this._update();
+    const { card } = this._$, c = this._config, w = card.clientWidth; if (!c || !w || !this.isConnected) return;
+    const own = +c.height || 0, rows = own ? 0 : this._rows(), view = window.innerWidth, at = [view, window.innerHeight, own, rows].join(), now = Date.now(), old = this._place && this._place.at === at ? this._place : { since: now, turns: 0, hold: 0 }, { last } = old;
+    const p = (this._place = { ...old, at, view, w, own, rows, h: 0, edge: card.offsetHeight - card.clientHeight, fill: own || rows ? 0 : this._rest(w) });
+    /* A scroll bar takes some of the width. That may change the height, and that may take the scroll bar away again, many times in a second: then the card stays as high as it was. */
+    if (old.w && old.w !== w) {
+      const back = last && last.w === w && last.fill === p.fill && Math.abs(old.w - w) <= 20 && now - old.since < 400;
+      Object.assign(p, { since: now, turns: back ? old.turns + 1 : 0, last: { w: old.w, min: old.min, fill: old.fill } }); if (p.turns > 2) p.hold = Math.max(old.min, last.min);
+    }
+    this._width = w; card.style.height = own ? "auto" : ""; this._show();
+  }
+  /* A section with a fixed number of rows: this high */
+  _rows() {
+    const c = this._config, n = +((c.grid_options || {}).rows ?? (c.layout_options || {}).grid_rows); if (this.layout !== "grid" || !(n > 0)) return 0;
+    const css = getComputedStyle(this), px = (name, or) => { const v = parseFloat(css.getPropertyValue(name)); return Number.isNaN(v) ? or : v; }, gap = px("--row-gap", 8); return Math.round(Math.max(n, this.getGridOptions().min_rows) * (px("--row-height", 56) + gap) - gap);
+  }
+  /* The rest of the window below its upper edge, when it stands at the top of a view and goes nearly from side to side. The way up leads out of every shadow root. */
+  _rest(w) {
+    const page = document.documentElement; let top = this.getBoundingClientRect().top, under = 0;
+    for (let n = this; (n = n.assignedSlot || n.parentNode || n.host);) if (n.nodeType === 1) { const s = getComputedStyle(n); top += n.scrollTop; for (const k of ["paddingBottom", "borderBottomWidth", "marginBottom"]) under += parseFloat(s[k]) || 0; }
+    return top < page.clientHeight * 0.35 && w > page.clientWidth * 0.6 ? Math.max(0, Math.floor(page.clientHeight - top - under)) : 0;
   }
   _measure() {
-    const { scene } = this, { card, stage } = this._$, w = this._width, room = Math.max(0, this._room - this._below), tight = this._tight ? Math.max(room, 200) : 0; if (!w) return;
-    const z = tight ? this._zoom(w, tight) : 1, W = Math.round(w / z), h = Math.round(tight ? tight / z : Math.max(room, scene.need(w, room))), min = tight && !+this._config.height ? "0px" : `${Math.round(h * z)}px`; if (card.style.minHeight !== min) card.style.minHeight = min;
-    if (W === scene.w && h === scene.h && z === scene.z) return;
-    this._view = { h }; this._pace = []; scene.z = z; stage.style.setProperty("--vw", `${W / 100}px`); stage.style.setProperty("--vh", `${h / 100}px`);
-    Object.assign(stage.style, z < 1 ? { right: "auto", bottom: "auto", width: `${W}px`, height: `${h}px`, transform: `scale(${w / W})` } : { right: "", bottom: "", width: "", height: "", transform: "" }); scene.size(W, h, tight ? tight / z : room);
+    const p = this._place, { scene } = this, { card, stage } = this._$; if (!p) return;
+    /* What it asks for. With rows the section gives the height. If that doesn't reach the card, it asks for it, too. */
+    let min = p.own || (p.alone ? p.rows : 0);
+    if (!p.own && !p.rows) {
+      const need = Math.ceil(scene.need(p.w, Math.max(0, p.fill - p.edge)) + p.edge);
+      /* On a wide screen that is only a little too low, everything gets a little smaller instead of scrolling */
+      min = Math.max(p.fill, p.w >= 820 && p.fill > need * 0.85 ? 0 : need, need > p.hold - 60 ? p.hold : 0);
+    }
+    if (min !== p.min) { p.min = min; p.h = 0; card.style.minHeight = `${min}px`; }
+    /* What it gets */
+    if (!p.h) { p.h = card.clientHeight; if (p.rows && !p.alone && p.h < 40) { p.alone = true; return this._measure(); } }
+    const H = Math.max(p.h, 200), z = this._zoom(p.w, H), W = Math.round(p.w / z), h = Math.round(H / z);
+    if (W !== scene.w || h !== scene.h || z !== scene.z) {
+      this._view = { h: p.h }; this._pace = []; scene.z = z; stage.style.setProperty("--vw", `${W / 100}px`); stage.style.setProperty("--vh", `${h / 100}px`);
+      Object.assign(stage.style, z < 1 ? { right: "auto", bottom: "auto", width: `${W}px`, height: `${h}px`, transform: `scale(${p.w / W})` } : { right: "", bottom: "", width: "", height: "", transform: "" }); scene.size(W, h);
+    }
+    scene.lay();
   }
   /* A place with a fixed height that is too small for everything: the whole picture gets smaller, instead of words on top of each other */
-  _zoom(w, room) {
-    const key = `${w} ${room}`, fits = (z) => this.scene.need(w / z, room / z) <= room / z + 2, old = this._zoomed; if (old && old.key === key && fits(old.z)) return old.z;
+  _zoom(w, h) {
+    const key = `${w} ${h}`, fits = (z) => { const H = Math.round(h / z); return this.scene.need(Math.round(w / z), H) <= H + 2; }, old = this._zoomed; if (old && old.key === key && fits(old.z)) return old.z;
     let z = 1; while (z > 0.4 && !fits(z)) z = Math.round((z - 0.05) * 100) / 100; this._zoomed = { key, z }; return z;
   }
 
@@ -482,9 +515,9 @@ class Dashboard extends WeatherCard {
     /* Parts and looks come and go softly, the others take their room */
     const to = this._aims(), soft = dt ? 1 - Math.exp(-dt * 7) : 1; for (const [now, aim] of [[K, to.K], [V, to.V]]) for (const k in aim) now[k] = Math.abs(aim[k] - now[k]) < 0.004 ? aim[k] : lerp(now[k], aim[k], soft);
     if (D.leaving && !K.sky) { D.event = D.then || null; D.leaving = false; this._shown = D.event ? { event: D.event, trial: false } : null; scene.data(D); if (!dt) return this._paint(0); }
-    this._measure(); DPR = clamp(window.devicePixelRatio || 1, 1, 2) * this._dots; scene.frame(dt, K, V); if (dt) return this._ease();
-    /* Without motion there is no next picture that could correct this one: the words on it may need more room now */
-    this._measure(); if (!scene._key) scene.frame(0, K, V);
+    this._measure(); DPR = clamp(window.devicePixelRatio || 1, 1, 2) * this._dots; scene.frame(dt, K, V);
+    /* The words on this picture may need more room, or less */
+    this._measure(); if (!scene._key) scene.frame(0, K, V); if (dt) this._ease();
   }
   /* A slow device gets fewer dots instead of a stuttering picture */
   _ease() {
@@ -492,7 +525,7 @@ class Dashboard extends WeatherCard {
     if (each > (this._config.motion === "calm" ? 75 : 48) && each < 400 && (window.devicePixelRatio || 1) * this._dots > 0.8) { this._dots *= 0.75; scene_fresh(this.scene); }
   }
 }
-const scene_fresh = (scene) => scene.size(scene.w, scene.h, scene.room);
+const scene_fresh = (scene) => scene.size(scene.w, scene.h);
 
 /* ------------------------------------------------------------------ */
 /* Settings                                                            */

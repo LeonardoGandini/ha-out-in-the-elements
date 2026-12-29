@@ -526,7 +526,7 @@
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
     [hidden]{display:none!important}
-    ha-card{overflow:hidden;color:var(--primary-text-color)}
+    ha-card{overflow:hidden;color:var(--primary-text-color);transition:none}
     .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:8px 16px;font-size:14px;line-height:20px}
     .bar b{display:flex;align-items:center;gap:10px;font-weight:500}.bar span{font-size:13px}svg{flex:none}
     .body,.row{transition:opacity .2s}

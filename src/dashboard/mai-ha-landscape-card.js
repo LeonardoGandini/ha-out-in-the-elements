@@ -13,6 +13,7 @@ class Landscape {
   data(D) { const uid = D.event ? D.event.uid : ""; if (uid !== this.uid) { this.uid = uid; this.tape = null; } this.D = D; this._key = ""; this.span = null; this.lens = null; }
   /* The height that this look needs */
   need(w) { return w < 820 ? 760 : 600; }
+  lay() {}
   size(w, h) { this.w = w; this.h = h; this._key = ""; this._tip = null; this.host.classList.toggle("narrow", w < 820); this.host.style.setProperty("--z", clamp(w / 390, 0.7, 1.2)); }
 
   geo(K, V) {

@@ -6,7 +6,7 @@
 class Dial {
   constructor(host, card) {
     host.innerHTML = `<canvas role="img"></canvas><div class="hub"></div><div class="cols"><div class="side left"></div><div class="side right"></div></div><div class="ev" hidden></div>`;
-    [this.canvas, this.hub, this.cols, this.ev] = host.children; [this.left, this.right] = this.cols.children; this.host = host; this.card = card; this.W = card.W; this.air = new LIB.wind.Air(); this.z = 1; this.t = 0; this.look = null; this.lean = [0, 0]; this.aim = [0, 0]; this.fade = 1; this.E = this.join = this.m = this.turn = this.shift = 0; this.R = 1; this.day = 1; this.room = 0; this.family = "sans-serif";
+    [this.canvas, this.hub, this.cols, this.ev] = host.children; [this.left, this.right] = this.cols.children; this.host = host; this.card = card; this.W = card.W; this.air = new LIB.wind.Air(); this.z = 1; this.t = 0; this.look = null; this.lean = [0, 0]; this.aim = [0, 0]; this.fade = 1; this.E = this.join = this.m = this.turn = this.shift = 0; this.R = 1; this.day = 1; this.family = "sans-serif";
     /* The finger turns the hand, and the whole thing leans a little towards it */
     const point = (e) => { const b = host.getBoundingClientRect(), x = (e.clientX - b.left) / this.z - this.cx, y = (e.clientY - b.top) / this.z - this.cy, s = this.sp || 1, d = Math.hypot(x, y / s) / this.R; this.aim = [clamp(x / this.w, -0.5, 0.5) * 2, clamp(y / this.h, -0.5, 0.5) * 2]; this.look = d < 1.1 && d > 0.2 ? (((Math.atan2(x, -y / s) - this.yaw) / TAU) * 24 + 36) % 24 : null; };
     host.addEventListener("pointermove", point); host.addEventListener("pointerdown", point); host.addEventListener("pointerleave", () => { this.look = null; this.aim = [0, 0]; });
@@ -19,18 +19,21 @@ class Dial {
     const all = [...D.temp.days[0], ...D.temp.days[1], ...D.feels.list, ...D.ahead.list, D.feels.now, D.temp.now].filter(known); this.lo = Math.min(...all); this.hi = Math.max(...all, this.lo + 9); this.shift = D.hourOf(D.sun.noon) - 12; this.write();
   }
   /* Wide: words left and right of the dial. Tall: the dial on top, the words below it. */
-  need(w, room) {
-    const wide = w >= 820 && w > (room || 600) * 1.08, key = `${w} ${wide}`; this.room = room;
-    if (key !== this._form) { this._form = key; this._key = ""; this.wide = wide; for (const [name, on] of [["tall", !wide], ["narrow", w < 820], ["phone", !wide && w < 600]]) this.host.classList.toggle(name, on); }
-    if (wide) return 600; const b = Math.round(this.box(w)), all = Math.round(b + lerp(this.cols.offsetHeight, this.E > 0.02 ? this.ev.offsetHeight : 0, this.E) + 24), free = Math.max(0, (room || 0) - all), top = Math.round(free * 0.36), low = b + Math.round(free * 0.76);
-    /* Few words on a long screen: the dial moves down a little, and the words move to the bottom */
-    if (b !== this._box || low !== this._low) { this._box = b; this._top = top; this._low = low; this._key = ""; this.host.style.setProperty("--dial", `${low}px`); }
-    return all;
-  }
-  /* The box of the dial is a little taller than wide, for the hours of an event */
-  box(w) { const most = Math.min(w, 760), { room } = this; return 1.06 * (w < 600 || !room ? most : clamp((room - 24 - this.cols.offsetHeight) / 1.06, 400, most)); }
+  isWide(w, h) { return w >= 820 && w > (h || 600) * 1.08; }
+  shape(w, wide) { const form = { tall: !wide, narrow: w < 820, phone: !wide && w < 600 }, key = Object.values(form).join(); if (key === this._form) return; this._form = key; this._key = ""; this.told = null; this.wide = wide; for (const name in form) this.host.classList.toggle(name, form[name]); }
+  /* The height that it needs with this width. h: how high the place is anyway, 0 when nobody knows. */
+  need(w, h) { if (this.isWide(w, h)) return 600; this.shape(w, false); return this.tall(w, h)[1]; }
+  /* The box of the dial, a little taller than wide for the hours of an event, and everything with the words below it */
+  tall(w, h) { const most = Math.min(w, 760), [words, event] = this.told || this.tell(), b = Math.round(1.06 * (w < 600 || !h ? most : clamp((h - 24 - words) / 1.06, 400, most))); return [b, Math.round(b + lerp(words, event, this.E) + 24)]; }
+  /* How high the words are. Read only when all of them are in place, otherwise the card would twitch with every new value. */
+  tell() { return (this.told = [this.cols.offsetHeight, this.E > 0.02 ? this.ev.offsetHeight : 0]); }
   size(w, h) {
-    this.w = w; this.h = h; this._key = ""; this.family = getComputedStyle(this.host).fontFamily || "sans-serif"; this.pose(); const col = this.wide ? Math.max(150, w / 2 - this.R0[1] * 1.12 - clamp(w * 0.035, 24, 56) - 18) : 0; this.host.classList.toggle("slim", col < 215); this.host.style.setProperty("--col", `${Math.round(col)}px`);
+    this.w = w; this.h = h; this._key = ""; this.shape(w, this.isWide(w, h)); this.lay(); this.family = getComputedStyle(this.host).fontFamily || "sans-serif"; this.pose(); const col = this.wide ? Math.max(150, w / 2 - this.R0[1] * 1.12 - clamp(w * 0.035, 24, 56) - 18) : 0; this.host.classList.toggle("slim", col < 215); this.host.style.setProperty("--col", `${Math.round(col)}px`);
+  }
+  /* Few words on a long screen: the dial moves down a little, and the words move to the bottom */
+  lay() {
+    if (this.wide) return; const [b, all] = this.tall(this.w, this.h), free = Math.max(0, this.h - all), low = b + Math.round(free * 0.76); if (b === this._box && low === this._low) return;
+    this._box = b; this._top = Math.round(free * 0.36); this._low = low; this._key = ""; this.host.style.setProperty("--dial", `${low}px`);
   }
 
   /* ---- Space ---- */
@@ -256,6 +259,7 @@ class Dial {
       /* Its lines end before the dial */
       if (wide) { const head = this.inside(this.ev.firstElementChild.getBoundingClientRect()), edge = Array.from({ length: 97 }, (_, i) => this.at(i / 4, 1.09)).filter((p) => p[1] > head[1] && p[1] < head[3] + 30).reduce((a, p) => Math.min(a, p[0]), this.cx); this.ev.style.setProperty("--line", `${Math.round(Math.max(150, edge - head[0] - 12))}px`); } }
     this.starts = {}; this.blocks = wide ? [...host.querySelectorAll(".item,header")].filter((n) => n.style.display !== "none").map((n) => this.inside(n.getBoundingClientRect())) : []; if (wide) for (const n of host.querySelectorAll(".mid .item")) { if (n.style.display === "none") continue; const head = n.firstElementChild, r = document.createRange(); r.selectNodeContents(head); const [x0, y0, x1, y1] = this.inside(r.getClientRects()[0]); this.starts[n.dataset.k] = [this.left.contains(n) ? x1 + 12 : x0 - 12, (y0 + y1) / 2]; }
+    this.tell();
   }
   /* The point on the dial that a line of words talks about */
   anchor(id) {

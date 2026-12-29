@@ -344,7 +344,7 @@
 
   const CSS = `
     :host{display:block;font-family:var(--elements-font,inherit)}
-    ha-card{padding:16px;color:var(--primary-text-color);overflow:hidden}
+    ha-card{padding:16px;color:var(--primary-text-color);overflow:hidden;transition:none}
     .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
     .sub{font-size:13px;line-height:1.45;color:var(--secondary-text-color)}
     .big{font-size:26px;font-weight:500;line-height:1.25;letter-spacing:-.01em;margin-top:2px}
