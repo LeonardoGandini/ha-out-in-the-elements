@@ -23,6 +23,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
+    calm_elements: Calm.LOOKS,
     look: ["scene", "plain"],
     ground: ["auto", "soil", "shelf"],
     percent: ["below", "above", "none"],
@@ -31,7 +32,7 @@
     motion: ["full", "still"],
   };
   const DEFAULTS = {
-    language: "auto", show_header: true, look: "scene", ground: "auto", percent: "below", states: "5", motion: "full",
+    language: "auto", calm_elements: "none", show_header: true, look: "scene", ground: "auto", percent: "below", states: "5", motion: "full",
     dry_below: 20, thriving_above: 60, too_wet_above: 90, watered: "both", watering_rise: 8,
     alert: true, alert_color: "level", alert_wet: true, alert_wet_color: "blue", forecast: true, forecast_days: 7,
   };
@@ -977,7 +978,7 @@
       const old = this._hass;
       this._hass = hass;
       const ids = [...((this._config || {}).plants || []).map((p) => p.entity), "sun.sun"].filter(Boolean);
-      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || old.themes !== hass.themes || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
     }
 
     getCardSize() { return 6; }
@@ -1120,12 +1121,15 @@
       if (c.show_header) { const t = this._title(); put($.hd, `${t ? `<div class="sub">${esc(t)}</div>` : ""}<div class="big">${esc(title)}</div><div class="sub">${esc(detail)}</div>`); this._fit($.hd.querySelector(".big")); }
 
       /* Scene */
-      const w = Math.max(160, this._width - 2), sun = this._hass.states["sun.sun"], night = !!sun && sun.state === "below_horizon", plain = c.look === "plain";
+      Calm.dress(this, $.scene.parentNode, "plant");
+      const w = Math.max(160, this._width - 2), sun = this._hass.states["sun.sun"], night = !!sun && sun.state === "below_horizon", calm = calmOf(c), plain = !!calm || c.look === "plain";
       const L = (this._L = layout({ width: w, head: c.show_header ? $.hd.offsetHeight || 87 : 10, plants: list, percent: c.percent, ground: c.ground, watered: c.watered }));
-      $.scene.className = `scene${plain ? " plain" : ""}${c.motion === "still" ? " still" : ""}${L.slot < 82 ? " tight" : ""}`;
+      /* A calm ground is a line or a pale field, without the soil below */
+      if (calm) { L.height += 20 - L.deep; L.deep = 20; L.line = L.base + L.deep; }
+      $.scene.className = `scene${plain ? " plain" : ""}${calm || c.motion === "still" ? " still" : ""}${L.slot < 82 ? " tight" : ""}`;
       $.scene.style.height = `${L.height}px`; $.scene.style.background = plain ? "transparent" : SKY[night ? "night" : "day"][0];
       $.art.setAttribute("width", w); $.art.setAttribute("height", L.height); $.art.setAttribute("viewBox", `0 0 ${w} ${L.height}`);
-      const frame = [w, L.height, L.base, L.garden, night, plain, list.length].join();
+      const frame = [w, L.height, L.base, L.garden, night, plain, calm, list.length].join();
       if (frame !== this._frame || !this._G) {
         this._frame = frame;
         $.art.innerHTML = `${plain ? "" : skySvg(L, night, this._id)}<g id="plants">${list.map((p) => `<g class="spot"></g>`).join("")}</g><g id="ground"></g><g id="water"></g>`;
@@ -1142,7 +1146,7 @@
       });
 
       /* Names and percentages */
-      const over = c.percent === "above", col = (p) => { if (!p.dry && !p.wet) return ""; const a = p.wet ? wetColors(c) : alertColors(c, p.urgent); return ` style="background:${a.bg};color:${a.ink}"`; };
+      const over = c.percent === "above", col = (p) => { if (!p.dry && !p.wet) return ""; if (calm) return ` style="background:none;color:var(--${p.wet ? "wet" : "hot"})"`; const a = p.wet ? wetColors(c) : alertColors(c, p.urgent); return ` style="background:${a.bg};color:${a.ink}"`; };
       put($.tags, list.map((p, i) => `<div class="tag" data-e="${esc(p.entity || "")}" role="button" tabindex="0" aria-label="${esc(`${p.name}, ${this._percent(p.value)}, ${this._tr(`state_${p.state}`, { ...vars, plants: p.name })}${p.watered ? `, ${this._tr("watered_on", { when: `${this._day(p.watered)}, ${this._time(p.watered)}` })}` : ""}`)}" title="${esc(p.name + (p.watered ? `. ${this._tr("watered_on", { when: `${this._day(p.watered)}, ${this._time(p.watered)}` })}` : ""))}" style="left:${n1(L.xs[i] - L.slot / 2)}px;width:${n1(L.slot)}px;height:${L.strip}px">${c.percent === "below" ? `<b${col(p)}>${esc(this._percent(p.value))}</b>` : ""}<span>${esc(p.name)}</span>${this._when(p)}</div>`).join("")
         + (over ? list.map((p, i) => `<div class="over" data-i="${i}"${col(p).replace('style="', `style="left:${n1(L.xs[i])}px;`) || ` style="left:${n1(L.xs[i])}px"`} aria-hidden="true">${esc(this._percent(p.value))}</div>`).join("") : ""));
       const find = (s) => ($.tags.querySelectorAll ? [...$.tags.querySelectorAll(s)] : []);
@@ -1167,7 +1171,7 @@
     _water() {
       const now = Date.now(), c = this._config, L = this._L;
       this._list.forEach((p, i) => { const w = lastWatering(this._live[p.entity] || [], this._rise()); if (w && w.t !== this._poured[p.entity] && this._now() - w.end < MIN) { this._poured[p.entity] = w.t; this._pour[i] = now; } });
-      if (c.motion === "still") return;
+      if (c.motion === "still" || calmOf(c)) return;
       const on = this._list.filter((p, i) => this._pour[i] && now - this._pour[i] < 3400), key = on.map((p) => `${p.i}:${this._pour[p.i]}`).join();
       if (key === this._raining) return;
       this._raining = key;
@@ -1176,7 +1180,7 @@
       if (on.length) this._dry = setTimeout(() => { this._raining = ""; if (this._G) put(this._G.water, ""); }, 4200);
     }
 
-    _still() { return this._config.motion === "still" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion:reduce)").matches); }
+    _still() { return this._config.motion === "still" || !!calmOf(this._config) || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion:reduce)").matches); }
     /* Plants move from the old state to the new one in about a second, then the drawing rests */
     _run() {
       const goal = this._list.map((p) => ({ h: p.health, m: p.value === null ? 0.4 : clamp(p.value / 100), w: p.soak }));
@@ -1208,8 +1212,8 @@
         this._drawn[i] = { key, top: d.top };
         if (G.spots[i]) { G.spots[i].innerHTML = d.svg; if (G.spots[i].style.setProperty) { G.spots[i].style.setProperty("--s", `${n1(lerp(3, 11, S[i].h)) / 10}deg`); } const s = G.spots[i].querySelector && G.spots[i].querySelector(".sway"); if (s && s.style) s.style.animationDelay = `${-1.3 * i}s`; }
       });
-      const key = S.map((s) => n1(s.m * 100) + ":" + n1(s.h * 20) + ":" + n1(s.w * 50)).join() + this._frame + list.map((p) => p.place).join();
-      if (key !== this._soil) { this._soil = key; put(G.ground, groundSvg(L, list.map((p, i) => ({ place: p.place, x: L.xs[i], m: S[i].m, h: S[i].h, w: S[i].w, seed: p.seed })))); }
+      const key = S.map((s) => n1(s.m * 100) + ":" + n1(s.h * 20) + ":" + n1(s.w * 50)).join() + this._frame + list.map((p) => p.place + (p.dry ? "d" : p.wet ? "w" : "")).join(), calm = calmOf(this._config);
+      if (key !== this._soil) { this._soil = key; put(G.ground, calm ? Calm.PICTURES.ground(calm, { L, y: (x) => surface(L, x), plants: list.map((p, i) => ({ x: L.xs[i], m: p.value === null ? 0 : S[i].m, dry: p.dry, wet: p.wet })) }, L.width)[1] : groundSvg(L, list.map((p, i) => ({ place: p.place, x: L.xs[i], m: S[i].m, h: S[i].h, w: S[i].w, seed: p.seed })))); }
       this._over.forEach((n, i) => { n.style.top = `${n1(surface(L, L.xs[i]) + this._drawn[i].top * L.k - 5)}px`; });
     }
   }
@@ -1246,6 +1250,7 @@
   function editorSchema(E, c = {}) {
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
+      calmForm(E),
       { type: "expandable", title: E._limits, icon: "mdi:water-percent", schema: [{ type: "grid", name: "", schema: [number("dry_below"), number("thriving_above"), number("too_wet_above")] }] },
       { type: "expandable", title: E._watered, icon: "mdi:watering-can-outline", schema: [select("watered", labelsOf(E, "w_", OPTIONS.watered)), { name: "watering_rise", selector: { number: { min: 2, max: 50, step: 1, mode: "slider" } } }] },
       { type: "expandable", title: E._alert, icon: "mdi:alert-outline", schema: [{ name: "alert", selector: { boolean: {} } }, { name: "alert_message", selector: { text: {} } }, ...colorField(E, "alert_color", c.alert_color),
@@ -1363,7 +1368,7 @@
       this._render();
     }
     _label(s) { const E = this._E, X = TEXTS[this._ui]; return /_rgb$/.test(s.name || "") ? E._pick : X[s.name] ? s.name.replace(/_/g, " ") : E[s.name] || s.title || s.name; }
-    _help(s) { const X = TEXTS[this._ui]; return X[s.name] ? `${this._E._default}: ${X[s.name]}` : undefined; }
+    _help(s) { const X = TEXTS[this._ui]; return X[s.name] ? `${this._E._default}: ${X[s.name]}` : Calm.help(this._E, s.name); }
 
     _render() {
       if (!this._config || !this._hass) return;

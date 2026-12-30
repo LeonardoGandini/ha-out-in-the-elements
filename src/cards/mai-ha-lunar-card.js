@@ -24,6 +24,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
+    calm_elements: Calm.LOOKS,
     month_style: ["strip", "week", "phases"],
     event_view: ["replace", "stack"],
     motion: ["calm", "full", "still"],
@@ -31,7 +32,7 @@
   const MODES = ["both", "diagram", "effect", "off"];
   const FIELDS = ["moonrise", "moonset", "dark", "highest", "elevation", "azimuth", "distance", "age", "new", "full", "sunset", "sunrise", "clouds"];
   const DEFAULTS = {
-    language: "auto", show_header: true, horizon: true, month: true, month_style: "strip", fields: ["moonrise", "moonset", "dark"], field_icons: false,
+    language: "auto", calm_elements: "none", show_header: true, horizon: true, month: true, month_style: "strip", fields: ["moonrise", "moonset", "dark"], field_icons: false,
     event_bar: true, wiki: true, event_days: 10, diagram_days: 3, event_view: "replace", event_color: "event", motion: "calm", preview_event: "none",
     clouds: true, aurora_from: 0, forecast: true, forecast_days: 7,
   };
@@ -1299,6 +1300,9 @@
     .wiki a+a{padding-top:0}.wiki ha-icon{--mdc-icon-size:18px}.wiki span{min-width:0}.wiki b{flex:none;margin-left:auto;font-weight:500;color:#b9c4ff}
     .wiki a:hover{color:#fff}.wiki a:hover b{text-decoration:underline}
     :focus-visible{outline:2px solid #8fd0ff;outline-offset:-2px}
+    /* Calm Elements: a pale bar, and the picture of an event only after a tap */
+    [data-calm~=on] .bar{background:color-mix(in srgb,var(--event) 20%,var(--b))!important;color:var(--i)!important}
+    [data-calm~=on] #ev{color:#fff;--dim:rgba(255,255,255,.82)}[data-calm~=on] .fields i{background:var(--c)}[data-calm~=on] .wiki{border-color:var(--l)}[data-calm~=on] .wiki b{color:var(--c)}[data-calm~=on] .wiki a:hover{color:var(--i)}
     @media (prefers-reduced-motion:reduce){.bar svg,.reel canvas{transition:none}}
   `;
   const ARROW = (id, d) => `<button class="ar" id="${id}" type="button"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${d}"/></svg></button>`;
@@ -1384,7 +1388,7 @@
       this._hass = hass;
       if (!old || old.connection !== hass.connection) this._subscribe();
       const c = this._config || {}, ids = [c.weather_entity, c.iss_entity, c.aurora_entity].filter(Boolean);
-      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || old.themes !== hass.themes || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
     }
 
     getCardSize() { const c = this._config || DEFAULTS; return (c.horizon ? 6 : 1) + (c.month ? 2 : 0); }
@@ -1595,8 +1599,9 @@
     /* ---- Building the card ---- */
     _update() {
       if (!this._config || !this._hass || !this.isConnected || !this._width) return;
-      const c = this._config, now = this._now, p = this._place(), { bar, ev, hz, fields, mo, wiki } = this._$;
+      const c = this._config, now = this._now, p = this._place(), { bar, ev, hz, fields, mo, wiki } = this._$, calm = calmOf(c);
       if (typeof p.lat !== "number" || typeof p.lon !== "number") return;
+      Calm.dress(this, bar.parentNode, "lunar");
       const place = `${p.lat},${p.lon},${p.tz}`, n = this._once("night", `${place},${Math.floor(now / MIN)}`, () => night(now, p.lat, p.lon));
       const m = moon(now, p.lat, p.lon), next = this._once("times", `${place},${Math.floor(now / MIN)}`, () => moonTimes(now, now + 50 * HOUR, p.lat, p.lon));
       const rise = (next.find((q) => q.up) || {}).t ?? null, set = (next.find((q) => !q.up) || {}).t ?? null, up = m.el > HORIZON;
@@ -1615,13 +1620,13 @@
       if (hit) {
         const e = this._enrich(hit.e, p), mode = trial && modeOf(c, e.id) === "off" ? "both" : modeOf(c, e.id), tonight = hit.phase === "now" || hit.phase === "night", mine = this._manual && this._manual.uid === e.uid ? this._manual : null;
         const auto = mode === "both" ? (tonight ? "effect" : "diagram") : mode;
-        Object.assign(view, { e, phase: hit.phase, both: mode === "both", open: mine ? mine.open : tonight || (hit.phase === "near" && mode !== "effect"), side: mine && mode === "both" ? mine.side : auto, vars: { ...this._vars(e, p) } });
+        Object.assign(view, { e, phase: hit.phase, both: mode === "both", open: mine ? mine.open : !calm && (tonight || (hit.phase === "near" && mode !== "effect")), side: mine && mode === "both" ? mine.side : auto, vars: { ...this._vars(e, p) } });
       }
 
       bar.hidden = !(view.e && c.event_bar);
       if (view.e) {
         const title = this._title(view.e, view.vars), bg = !c.event_color || c.event_color === "event" ? COLORS[view.e.id] : toHexColor(c.event_color, COLORS[view.e.id]);
-        bar.style.background = bg; bar.style.color = inkOn(bg); bar.setAttribute("aria-expanded", view.open);
+        bar.style.background = bg; bar.style.color = inkOn(bg); if (calm) bar.style.setProperty("--event", bg); bar.setAttribute("aria-expanded", view.open);
         put(bar, `${this._icon(view.e.id)}<b>${esc(title)}</b><span>${esc(this._countdown(view.e, view.phase, now, p, view.vars))}</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>`);
         view.title = title;
       }
@@ -1637,8 +1642,9 @@
         if (this._showing !== view.e.uid + view.side) { this._showing = view.e.uid + view.side; this._opened = 0; this._clock = 0.6; }
       } else this._showing = null;
 
-      const horizon = c.horizon && !(view.open && c.event_view === "replace");
-      hz.hidden = !horizon; view.horizon = horizon;
+      /* In a calm look the next nights are part of the picture */
+      const free = !(view.open && c.event_view === "replace"), horizon = c.horizon && free;
+      hz.hidden = !(horizon || (calm && c.month && free)); view.horizon = horizon && !calm;
       const phase = this._raw(moonPhase(m.age)), detail = this._tr(rise === null && set === null ? (up ? "detail_always_up" : "detail_always_down") : up ? (set === null ? "detail_always_up" : "detail_up") : rise === null ? "detail_always_down" : "detail_down", base);
       if (horizon) {
         /* Without a title the whole first line goes, and the card gets shorter by as much */
@@ -1646,23 +1652,28 @@
         put(hz.querySelector(".hd"), `<div>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(phase)}</div><div class="sub">${esc(detail)}</div></div>`
           + `<div>${head ? `<div class="sub">${esc(base.time)}</div>` : ""}<div class="num">${base.moon_lit}%</div><div class="sub">${esc(this._raw("lit"))}</div></div>`);
         hz.setAttribute("aria-label", `${phase}, ${base.moon_lit}% ${this._raw("lit")}, ${detail}`);
-        view.sky = this._once("sky", `${place},${Math.round(n.mid / HOUR)}`, () => this._skyData(n, p));
+        if (!calm) view.sky = this._once("sky", `${place},${Math.round(n.mid / HOUR)}`, () => this._skyData(n, p));
         view.n = n;
-      }
+      } else if (calm) { put(hz.querySelector(".hd"), ""); hz.setAttribute("aria-label", phase); }
 
       const list = c.fields || [];
       fields.hidden = !list.length;
       if (list.length) put(fields, list.map((f) => `<div><span>${c.field_icons || c.icons[f] ? this._icon(f) : ""}${f === "dark" ? "<i></i>" : ""}${esc(this._raw(`field_${f}`))}</span>${esc(this._field(f, now, p, m, n, rise, set))}</div>`).join(""));
 
-      mo.hidden = !c.month;
+      mo.hidden = !c.month || !!calm;
       if (c.month) {
         view.month = this._once("month", `${place},${day}`, () => this._monthData(now, p));
         view.marks = this._once("marks", `${place},${day}`, () => known.filter((e) => modeOf(c, e.id) !== "off").map((e) => ({ e, i: dayNumber(e.allDay ? e.t : e.start, p.tz) - day })).filter((q) => q.i >= 0 && q.i < far));
-        this._monthText(view, p);
+        if (!calm) this._monthText(view, p);
       }
 
+      Calm.show(hz, calm && !hz.hidden ? Calm.svg("lunar", calm, {
+        moon: horizon ? m : null,
+        week: c.month ? view.month.nights.slice(0, 7).map((q, i) => ({ name: i ? this._day(q.t, p.tz, { weekday: "short" }) : this._raw("month_tonight"), text: `${Math.round(q.lit * 100)}%`, lit: q.lit, tilt: q.age > 180 !== p.lat < 0 ? 180 : 0, mark: view.marks.some((e) => e.i === i) })) : [],
+      }, this._width).html : "");
+
       /* Events of the night you picked, or the one in the bar */
-      const picked = this._night && view.marks ? view.marks.filter((q) => q.i === view.night).map((q) => q.e) : [], about = picked.length ? picked : view.e && (c.event_bar || view.open) ? [view.e] : [];
+      const picked = !calm && this._night && view.marks ? view.marks.filter((q) => q.i === view.night).map((q) => q.e) : [], about = picked.length ? picked : view.e && (c.event_bar || view.open) ? [view.e] : [];
       const links = c.wiki ? about.map((e) => wikiPage(e, this._lang())).filter(Boolean) : [];
       wiki.hidden = !links.length;
       put(wiki, links.map((q) => `<a href="${q.url}" target="_blank" rel="noopener noreferrer">${this._icon("wiki")}<span>${esc(this._tr("wiki_link", q))}</span><b>${q.short}</b></a>`).join(""));
@@ -1835,7 +1846,7 @@
         paintMoon(o, mx, y, isUp ? 16 : 11, { lit: m.lit, tilt: m.tilt, face: m.face, dark: night > 0.3 ? "#2b3150" : isUp ? "rgba(70,100,150,.45)" : "#2b3150" }); o.globalAlpha = 1;
         v.geo.moon = [mx, y];
       }
-      if (v.month && this._config.month_style === "strip") this._drawMonth(v);
+      if (v.month && !calmOf(this._config) && this._config.month_style === "strip") this._drawMonth(v);
     }
 
     _drawMonth(v) {
@@ -1948,6 +1959,7 @@
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
       { name: "name", selector: { text: {} } },
+      calmForm(E),
       toggle("show_header"),
       { type: "grid", name: "", schema: [choice("language", OPTIONS.language), choice("motion", OPTIONS.motion)] },
       { type: "expandable", title: E._moon, icon: "mdi:moon-waning-crescent", schema: [
@@ -2007,7 +2019,7 @@
         this._lang = lang;
         this._form.schema = editorSchema(E, X);
         this._form.computeLabel = (s) => s.label || E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
-        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : Calm.help(E, s.name));
       }
       this._form.hass = this._hass;
       const data = { ...DEFAULTS, ...this._config };

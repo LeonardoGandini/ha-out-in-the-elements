@@ -376,7 +376,7 @@ const { Forecast, Say, Heaven, foretell, lastLine, turning, forecastForm, withWe
       if (!this.wanted || !box) { if (this.line) this.line.remove(); if (this.on) this.turn(false, true); return; }
       const c = card._config, { lat, lon, tz } = this.place, say = new Say(card._hass, { language: c.language, ...this.units }, reader.state, tz), days = reader.days(this.now, tz, clamp(Math.round(+c.forecast_days) || 7, 2, 16)), told = days.some((d) => d.i) ? foretell(this.subject, { days, say, now: this.now, lat, lon }) : null;
       this.line = this.line || lastLine(root, () => this.turn(true));
-      this.line.paint(`${told ? weatherSign(told.cond) : ""}<span class="say">${told ? told.line : esc(say.raw(reader.waiting ? "wait" : "none"))}</span>`, say.raw("next"), this.o.floor ? this.o.floor(card) || "" : "", card._width || 400);
+      this.line.paint(`${told ? weatherSign(told.cond) : ""}<span class="say">${told ? told.line : esc(say.raw(reader.waiting ? "wait" : "none"))}</span>`, say.raw("next"), this.o.floor && !calmOf(card._config) ? this.o.floor(card) || "" : "", card._width || 400);
       if (this.o.edge) { this.line.style.margin = `${this.o.edge}px ${-this.o.edge}px ${-this.o.edge}px`; this.line.style.width = `calc(100% + ${2 * this.o.edge}px)`; }
       if (this.line.parentNode !== box) box.append(this.line);
       if (this.on) this.show();
@@ -385,7 +385,7 @@ const { Forecast, Say, Heaven, foretell, lastLine, turning, forecastForm, withWe
     /* The other side: the forecast card, as high as this one */
     show() {
       const { card, back } = this, c = card._config, plain = this.o.plain ? this.o.plain(card) : c.look === "plain", title = card._place ? card._place().title : card._title();
-      const config = { type: "custom:mai-ha-forecast-card", weather_entity: c.weather_entity, focus: this.subject, look: plain ? "plain" : "landscape", days: c.forecast_days, language: c.language, motion: ["calm", "still"].includes(c.motion) ? c.motion : "full", name: title || "", show_header: !!title && c.show_header !== false, ...this.units }, key = JSON.stringify(config);
+      const config = { type: "custom:mai-ha-forecast-card", weather_entity: c.weather_entity, focus: this.subject, calm_elements: calmOf(c) || "none", look: plain ? "plain" : "landscape", days: c.forecast_days, language: c.language, motion: ["calm", "still"].includes(c.motion) ? c.motion : "full", name: title || "", show_header: !!title && c.show_header !== false, ...this.units }, key = JSON.stringify(config);
       back.previewNow = card.previewNow; back.place = this.place;
       if (key !== this.key) { this.key = key; back.setConfig(config); }
       back.hass = card._hass;

@@ -6,10 +6,10 @@
 {
   const { TEXTS, EDITOR, CARD } = wordsOf("forecast"), WINDS = wordsOf("wind").TEXTS, { SNOW, STORM, LINE } = Forecast;
   const OPTIONS = {
-    look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], motion: MOTIONS, language: LANGUAGES,
+    calm_elements: Calm.LOOKS, look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], motion: MOTIONS, language: LANGUAGES,
     units: ["auto", "C", "F"], wind_units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], rain_units: ["auto", "mm", "in"],
   };
-  const DEFAULTS = { look: "landscape", focus: "all", days: 7, hours: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true };
+  const DEFAULTS = { calm_elements: "none", look: "landscape", focus: "all", days: 7, hours: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true };
 
   /* The texts that can be changed. `next`, `back`, line_temperature and line_water belong to the last line of the other cards. */
   const GROUPS = {
@@ -123,6 +123,8 @@
       num.temperature = num.all; num.plants = () => (sel.lo <= 2 ? say.temp(sel.lo) : num.rain()); num.lightning = num.wind;
       const m = { now, tz, days: D, sel, at: D.indexOf(sel), night, sky, head: { ...told, id, num: num[f](), of: f === "moon" && !sel.i ? say.raw("tonight") : say.day(sel) } };
       m.hours = c.hours ? this._hoursOf(m, f) : null;
+      /* The calm looks draw the hours of the weather only. For the sun and the moon they have the values. */
+      if (calmOf(c) && (f === "sun" || f === "moon")) m.hours = null;
       if (c.hours && !m.hours) m.cells = this._facts(m, f);
       return m;
     }
@@ -203,6 +205,42 @@
       return v;
     }
 
+    /* The name of a day at the top of its column, `cw` pixels wide */
+    _short(d, cw, narrow) { const say = this._say, moon = this._config.focus === "moon", s = d.i === 0 && !narrow ? say.raw(moon ? "tonight" : "today") : say.name(d.from + 12 * HOUR, { weekday: cw < 34 ? "narrow" : "short" }); return s[0].toUpperCase() + s.slice(1); }
+
+    /* For the calm looks: two values a day as lines, or one as bars, and the chosen day below */
+    calm(m, look) {
+      const say = this._say, f = this._config.focus, D = m.days, n = D.length, W = this._width, cw = W / (n || 1), south = this._spot.lat < 0, H = m.hours;
+      if (!n) return null;
+      const sums = D.some((d) => known(d.rain)), amount = (d) => (sums ? d.rain || 0 : (d.chance || 0) / 10), water = (d) => { const r = amount(d) >= 0.1; return { wet: r ? amount(d) : 0, note: !r ? "\u2013" : sums ? say.water(d.rain, true) : say.percent(d.chance) }; }, uv = D.some((d) => d.uv >= 1), chance = sums && D.some((d) => known(d.chance));
+      const one = (d) => {
+        if (WARM.includes(f)) return { a: d.hi, b: d.lo, top: say.temp(d.hi), low: say.temp(d.lo), ...(f === "temperature" ? {} : water(d)) };
+        if (BLOWS.includes(f)) { const both = known(d.gust) && known(d.wind) && f === "wind"; return { a: d.gust ?? d.wind, b: both ? d.wind : null, top: known(d.gust ?? d.wind) ? say.speed(d.gust ?? d.wind, true) : "", low: both ? say.speed(d.wind, true) : "", ...(f === "wind" ? {} : water(d)) }; }
+        if (f === "rain") return { a: amount(d), top: water(d).note, note: chance && known(d.chance) ? say.percent(d.chance) : "" };
+        if (f === "sun") { const s = m.sky(d) || {}; return { a: s.sun || 0, top: known(s.sun) ? say.hours(s.sun) : "\u2013", note: uv && known(d.uv) ? (cw < 48 ? say.number(d.uv) : `UV ${say.number(d.uv)}`) : "" }; }
+        const q = m.night(d) || {}, age = q.age ?? 0;
+        return { a: q.clear ?? 0, top: known(q.clear) ? say.percent(q.clear * 100) : "", note: q.moonrise && cw > 46 ? say.time(q.moonrise) : "", moon: { lit: (1 - Math.cos(age * RAD)) / 2, tilt: age > 180 !== south ? 180 : 0 } };
+      };
+      const g = (k) => k.gust ?? k.wind, get = WARM.includes(f) ? (k) => k.temp : BLOWS.includes(f) ? g : (k) => k.rain || 0, top = H && H.reduce((a, b) => (get(b) > get(a) ? b : a)), v = top && get(top), name = say.name(m.sel.from + 12 * HOUR, { weekday: "long", day: "numeric", month: "long" }), from = m.sel.from, to = m.sel.to;
+      const data = {
+        days: D.map((d) => ({ name: this._short(d, cw, cw < (f === "moon" ? 56 : 46)), cond: f === "moon" ? (m.night(d) || {}).cond || "clear-night" : d.cond, ...one(d) })), bars: { rain: 8, sun: 4, moon: 1 }[f], at: m.at, high: 88, snow: (cond) => SNOW.test(cond || ""),
+        hours: H && {
+          title: name[0].toUpperCase() + name.slice(1), sky: W > 340 ? say.sky(m.sel.cond) : "", from, to, now: m.now, list: H.map((k) => ({ t: k.t + HOUR / 2, v: get(k), wet: f === "temperature" || f === "wind" ? 0 : k.rain || 0 })), bars: f === "rain", zero: BLOWS.includes(f), size: WARM.includes(f) ? 6 : BLOWS.includes(f) ? 9 : 2,
+          marks: [6, 12, 18].map((h) => { const t = from + (h / 24) * (to - from); return [t, say.time(t, true)]; }),
+          best: f === "rain" && v < 0.05 ? null : [top.t + HOUR / 2, v, WARM.includes(f) ? say.temp(v) : BLOWS.includes(f) ? say.speed(v) : say.water(v)], none: f === "rain" && v < 0.05 ? say.text("dry", { when: say.when(m.sel) }) : "",
+        },
+      };
+      if (this.last) {
+        /* On the back of a card the picture takes the room that is there */
+        const fill = (this._$.card.clientHeight || this._high || 400) - LINE - (this._$.hd.offsetHeight || 90) - (m.cells ? this._$.fields.offsetHeight || 0 : 0), tall = () => Calm.svg("forecast", look, data, W).H;
+        let more = fill - tall();
+        if (more < -30 && data.hours) { data.hours = null; more = fill - tall(); }
+        if (more < -30 && m.cells) { more += this._$.fields.offsetHeight || 0; this._$.fields.hidden = true; }
+        data.high = clamp(data.high + more, 48, 260);
+      }
+      return data;
+    }
+
     /* The lower part: the hours of the chosen day, or its values */
     _zone(m, v, w, y, zone) {
       const say = this._say, f = v.f, d = m.sel, L = v.labels, H = m.hours, name = f === "moon" && !d.i ? say.raw("tonight") : say.name(d.from + 12 * HOUR, { weekday: "long", day: "numeric", month: "long" }), sky = say.sky(f === "moon" ? (m.night(d) || {}).cond : d.cond);
@@ -243,6 +281,14 @@
       super._update();
       const v = this._view, $ = this._$, ok = !!v && v.n > 0, say = this._say;
       if (!v) { if (this.last && this._hass && this._config) this.last.paint("", this._raw("back"), "", this._width); return; }
+      if (v.calm) {
+        /* The picture shows the days, clear buttons over it choose one */
+        const D = v.m.days, name = (d) => say.name(d.from + 12 * HOUR, { weekday: "long", day: "numeric", month: "long" }), top = v.art ? this._$.scene._art.offsetTop || 0 : 0;
+        $.days.hidden = !v.art; $.list.hidden = true;
+        if (v.art) { $.days.style.top = `${top}px`; $.days.style.height = `${v.art.day}px`; put($.days, D.map((d) => `<button type="button" data-i="${d.i}" aria-pressed="${d === v.m.sel}" aria-label="${esc([name(d), say.sky(d.cond), `${say.temp(d.hi)} / ${say.temp(d.lo)}`].filter(Boolean).join(", "))}"></button>`).join("")); this._hold($.days, held); }
+        if (this.last) { const a = (this._forecast.state || {}).attributes || {}; this.last.paint(`<span class="say from">${esc(a.attribution || a.friendly_name || "")}</span>`, say.raw("back"), "", this._width); }
+        return;
+      }
       $.days.hidden = !ok || v.rows; $.list.hidden = !ok || !v.rows; $.scene.style.background = v.plain ? "" : v.ground;
       if (this.last) { const a = (this._forecast.state || {}).attributes || {}; this.last.paint(`<span class="say from">${esc(a.attribution || a.friendly_name || "")}</span>`, say.raw("back"), v.plain ? "" : v.ground, this._width); }
       if (!ok) return;
@@ -251,8 +297,10 @@
       const attrs = (d) => `type="button" data-i="${d.i}" aria-pressed="${d === m.sel}" aria-label="${esc(said(d))}"`, box = v.rows ? $.list : $.days;
       if (v.rows) { $.list.style.top = `${v.y0}px`; $.list.className = `list${WARM.includes(f) ? "" : " one"}`; const R = this._rows(m, v); put($.list, m.days.map((d, i) => `<button ${attrs(d)} style="height:${v.row}px"><b>${esc(up(short(d)))}</b>${weatherSign(cond(d), 26)}${R[i]}</button>`).join("")); }
       else { $.days.style.top = `${v.y0}px`; $.days.style.height = `${v.base + v.under - v.y0 - 3}px`; put($.days, m.days.map((d) => `<button ${attrs(d)}><span>${esc(up(short(d, v.cw < (f === "moon" ? 52 : 44))))}</span>${weatherSign(cond(d), Math.max(14, Math.min(30, v.cw - 6)))}</button>`).join("")); }
-      if (held !== undefined && held !== null && box.querySelector) { const b = box.querySelector(`[data-i="${held}"]`); if (b && b.focus && b !== root.activeElement) b.focus({ preventScroll: true }); }
+      this._hold(box, held);
     }
+    /* The button that had the focus keeps it */
+    _hold(box, held) { if (held === undefined || held === null || !box.querySelector) return; const b = box.querySelector(`[data-i="${held}"]`); if (b && b.focus && b !== this.shadowRoot.activeElement) b.focus({ preventScroll: true }); }
     /* Look `rows`: a small text, a bar and a value for each day */
     _rows(m, v) {
       const say = this._say, f = v.f, D = m.days, share = (q, all) => `${n1(clamp(q / (all || 1)) * 100)}%`, bar = (...parts) => `<i>${parts.map(([a, b, color]) => `<s style="left:${a};width:${b};background:${color}"></s>`).join("")}</i>`, one = (small, line, value) => `<span class="r">${esc(small)}</span>${line}<span class="n">${esc(value)}</span>`, rain = (d) => ((d.rain || 0) >= 0.1 ? say.water(d.rain) : !known(d.rain) && d.chance >= 20 ? say.percent(d.chance) : "");

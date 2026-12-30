@@ -70,7 +70,7 @@ const SKY = [[-18, "#070b1f", "#18214a"], [-10, "#121a42", "#3f4079"], [-4, "#2a
 const skyAt = (height) => [1, 2].map((i) => scale(SKY.map((s) => [s[0], s[i]]), height));
 const groundOf = (top) => mix(top, "#060d1a", 0.52);
 /* The color a weather card ends with. In the plain look, or without its picture, that is the color of the theme. */
-const floorOf = ({ _config: c, _view: v }) => (v && c.look !== "plain" ? groundOf(v.sky[0]) : "");
+const floorOf = ({ _config: c, _view: v }) => (v && !v.calm && c.look !== "plain" ? groundOf(v.sky[0]) : "");
 
 /* ------------------------------------------------------------------ */
 /* Units. Inside the cards everything is °C, m/s, hPa, percent.        */
@@ -252,6 +252,7 @@ const asListed = (list, v) => { const one = (x) => { const k = (list || []).find
 /*   model(now, tz)  every number and word, null without its sensors   */
 /*   plan(m)         height of the scene and the labels on it          */
 /*   draw(g, v, dt)  one picture of the scene                          */
+/*   calm(m, look)   what its picture in src/calm.js needs, or null     */
 /* ------------------------------------------------------------------ */
 class WeatherCard extends HTMLElement {
   constructor() {
@@ -405,7 +406,9 @@ class WeatherCard extends HTMLElement {
     $.msg.hidden = !!m; $.scene.hidden = !m;
     if (!m) { $.alert.hidden = true; put($.msg, esc(this._raw("no_sensor"))); this._view = null; return; }
     this._load(now, tz);
-    $.scene.classList.toggle("plain", plain);
+    const calm = calmOf(c), kind = this.constructor.spec.tag.slice(7, -5);
+    Calm.dress(this, $.card, kind);
+    $.scene.classList.toggle("plain", plain || !!calm);
 
     const head = this._title(), h = m.head;
     put($.hd, `<div${tap(h.id)}>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`
@@ -425,6 +428,14 @@ class WeatherCard extends HTMLElement {
     /* A long value gets more room than its neighbors */
     if ([...$.fields.children].some((n) => n.scrollWidth > n.clientWidth + 1)) $.fields.classList.add("tight");
 
+    if (calm) {
+      /* A calm look is drawn once and stands still. The words around it are the same. */
+      const data = this.calm(m, calm), art = data && Calm.svg(kind, calm, data, this._width, [h.title, h.detail, h.num && `${h.num} ${h.of || ""}`].filter(Boolean).join(", "));
+      put($.over, ""); Calm.show($.scene, art && art.H ? art.html : "", true);
+      this._view = { calm, m, art, w: this._width, h: $.scene.offsetHeight || 340, plain: true };
+      return;
+    }
+    Calm.show($.scene, "");
     const v = this.plan(m, { w: this._width, top: head ? 103 : 84, foot: cells.length ? Math.ceil(cells.length / 3) * 48 - 10 + 16 : 0, plain });
     this._view = { ...v, w: this._width, m, plain };
     $.scene.style.height = `${v.h}px`; $.fields.style.bottom = `${16 + (v.below || 0)}px`;
@@ -463,7 +474,7 @@ class WeatherCard extends HTMLElement {
   /* ---- Painting ---- */
   _paint(dt) {
     const v = this._view, C = this._$.canvas;
-    if (!v) return;
+    if (!v || v.calm) return;
     const d = clamp(window.devicePixelRatio || 1, 1, 2), a = Math.round(v.w * d), b = Math.round(v.h * d), g = C.getContext("2d");
     if (C.width !== a || C.height !== b) { C.width = a; C.height = b; C.style.width = `${v.w}px`; C.style.height = `${v.h}px`; }
     this._clock += dt;
@@ -472,10 +483,10 @@ class WeatherCard extends HTMLElement {
   }
   _stillNow() { return this._config.motion === "still" || (this._quiet && this._quiet.matches); }
   _run() {
-    if (!this._view || !this.isConnected || this._raf || !this._seen || this._stillNow()) return;
+    if (!this._view || this._view.calm || !this.isConnected || this._raf || !this._seen || this._stillNow()) return;
     let last = 0;
     const step = (ts) => {
-      if (!this._view || !this._seen || !this.isConnected || this._stillNow()) { this._raf = 0; return; }
+      if (!this._view || this._view.calm || !this._seen || !this.isConnected || this._stillNow()) { this._raf = 0; return; }
       this._raf = requestAnimationFrame(step);
       const calm = this._config.motion === "calm";
       if (!last) last = ts - 16;
@@ -544,9 +555,9 @@ function editorOf(Card) {
         this._made = key;
         /* Sensors are open at the start only when some are missing */
         this._ready = this._ready === undefined ? Object.entries(S.sensors).every(([k, w]) => !w.main || this._config[k]) : this._ready;
-        this._form.schema = [{ name: "name", selector: { text: {} } }, p.toggle("show_header"), ...S.form(p, data, this._ready), ...(S.focus ? [forecastForm(E)] : []), ...(S.says ? S.says(data) : Object.keys(S.groups)).map((g) => p.words(g, "mdi:format-text"))];
+        this._form.schema = [{ name: "name", selector: { text: {} } }, calmForm(E), p.toggle("show_header"), ...S.form(p, data, this._ready), ...(S.focus ? [forecastForm(E)] : []), ...(S.says ? S.says(data) : Object.keys(S.groups)).map((g) => p.words(g, "mdi:format-text"))];
         this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
-        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : Calm.help(E, s.name));
       }
       this._form.hass = this._hass;
       const text = Object.fromEntries(Object.entries(S.options).filter(([k]) => !Array.isArray(data[k])).map(([k]) => [k, String(data[k])]));
@@ -563,7 +574,7 @@ function register(Card, lib) {
     const s = hass.states[id], found = discover(hass, S.sensors, id), offer = Object.entries(S.sensors).filter(([, w]) => w.main || w.offer).map(([k]) => found[k]);
     return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...(S.focus ? withWeather(hass, found) : found) } } : null;
   });
-  Card.lib = LIB[S.tag.slice(7, -5)] = { CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => [...S.form(formParts(S, lang), { ...S.defaults, ...data }, true), ...(S.focus ? [forecastForm(S.editor[lang])] : [])], sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
+  Card.lib = LIB[S.tag.slice(7, -5)] = { CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => [calmForm(S.editor[lang]), ...S.form(formParts(S, lang), { ...S.defaults, ...data }, true), ...(S.focus ? [forecastForm(S.editor[lang])] : [])], sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
   customElements.define(S.tag, S.focus ? turning(Card, S.focus.about, S.focus) : Card);
   customElements.define(`${S.tag}-editor`, signed((S.editorOf || editorOf)(Card)));

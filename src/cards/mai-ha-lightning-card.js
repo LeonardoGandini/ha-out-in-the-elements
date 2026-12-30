@@ -24,6 +24,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
+    calm_elements: Calm.LOOKS,
     units: ["auto", "km", "mi"],
     look: ["soft", "flat", "line", "stripes"],
     layout: ["both", "horizon", "bolts"],
@@ -38,7 +39,7 @@
   const ENTITY = { closest: "distance_entity", thunder: "distance_entity", speed: "distance_entity", arrival: "distance_entity", year_closest: "distance_entity", last: "time_entity" };
 
   const DEFAULTS = {
-    language: "auto", units: "auto", look: "soft", layout: "both", light: "sun", motion: "full", quiet: "card", show_header: true,
+    language: "auto", calm_elements: "none", units: "auto", look: "soft", layout: "both", light: "sun", motion: "full", quiet: "card", show_header: true,
     fields: ["last30", "today", "closest"], quiet_fields: ["year", "peak_day", "year_closest"],
     alert: false, alert_from: "any", forecast: true, forecast_days: 7,
   };
@@ -622,7 +623,8 @@
       for (const key of ["fields", "quiet_fields"]) [].concat(config[key] || []).forEach((f) => check(key, f, FIELDS));
       const clean = Object.fromEntries(Object.entries(config).filter(([, v]) => v !== undefined && v !== null && v !== "")), old = this._config;
       /* No title setting means the location name, an empty one means no title */
-      this._config = { ...DEFAULTS, ...clean, name: config.name === null ? "" : config.name, texts: config.texts || {} };
+      /* Calm lines are the line look, standing still */
+      this._config = Calm.quiet({ ...DEFAULTS, ...clean, name: config.name === null ? "" : config.name, texts: config.texts || {} }, { look: "line", motion: "still" });
       if (!old || ["look", "layout"].some((k) => old[k] !== this._config[k])) { this._air.clear(); this._kitKey = ""; }
       if (!old || ENTITIES.some((k) => old[k] !== this._config[k])) this.forget();
       this._update();
@@ -758,6 +760,7 @@
     _update() {
       if (!this._config || !this._hass || !this.isConnected) return;
       const c = this._config, $ = this._$, now = this._now, tz = this._tz, none = !c.strikes_entity || !c.distance_entity;
+      Calm.dress(this, $.card, "lightning");
       $.msg.hidden = !none;
       if (none) { this._hide(false); [$.bar, $.row, $.body].forEach((n) => (n.hidden = true)); this._view = null; put($.msg, esc(this._raw("no_sensor"))); return; }
       this._load();
@@ -812,6 +815,14 @@
       $.fields.hidden = !fields.length;
       put($.fields, fields.map((k) => `<div${tap(c[ENTITY[k]] || c.strikes_entity)}><span>${esc(this._tr(`field_${k}`, vars))}</span>${esc(shown[k])}</div>`).join(""));
 
+      if (calmOf(c) === "paper") {
+        /* Paper has hills instead of the landscape and the chart: the last hour, or the last months when it is quiet */
+        $.scene.hidden = false; $.cap.hidden = $.chart.hidden = true; $.body.className = "body line"; $.body.style.background = ""; $.scene.setAttribute("aria-label", titleText);
+        Calm.show($.scene, Calm.svg("lightning", "paper", this._hills(m, Y, now, tz, calm), this._width, [titleText, detailText, num && `${num} ${of}`].filter(Boolean).join(", ")).html);
+        this._view = null;
+        return;
+      }
+      Calm.show($.scene, "");
       const v = this._geometry(m, Y, now, tz, calm);
       $.cap.hidden = c.layout !== "both";
       if (c.layout === "both") put($.cap, calm ? `<div>${esc(vars.period)}</div><div>${esc(this._tr("chart_days", vars))}</div>` : `<div>${esc(v.chart.hours === 1.5 ? this._raw("chart_90") : this._tr("chart_hours", { hours: v.chart.hours }))}</div><div>${m.speed !== null ? esc(this._tr(m.trend > 0 ? "drift_in" : "drift_out", vars)) : ""}</div>`);
@@ -901,6 +912,13 @@
       return v;
     }
 
+    /* What the hills of Paper need. Places run from 0 to 1. */
+    _hills(m, Y, now, tz, calm) {
+      const from = calm ? Y.from : now - HOUR, at = (t) => clamp((t - from) / (now - from)), R = 1000, hours = calm ? this._dates(Y, now, tz, (t) => at(t) * R, R * 0.92).map(([text, x]) => ({ text, x: x / R })) : [{ text: this._raw("axis_60"), x: 0 }, { text: this._raw("axis_30"), x: 0.5 }, { text: this._raw("axis_now"), x: 1 }];
+      const list = calm ? Y.list.map((d) => ({ ...d, t: Math.min(now, d.t + DAY / 2) })) : this._strikes.filter((s) => s.t >= from);
+      return { km: [40, 20, 10, 5].map((km) => [km, this._distance(km)]), strikes: list.filter((s) => s.km !== null && s.km !== undefined).slice(-160).map((s) => ({ x: at(s.t), km: s.km })), storm: m.active, hours };
+    }
+
     /* Months under a year, dates under less */
     _dates(Y, now, tz, X, right) {
       const out = [];
@@ -976,6 +994,7 @@
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
       { name: "name", selector: { text: {} } },
+      calmForm(E),
       toggle("show_header"),
       { type: "expandable", title: E._sensors, icon: "mdi:flash", expanded: !ready, schema: [sensor("strikes_entity"), sensor("distance_entity"), sensor("time_entity", { device_class: "timestamp" })] },
       { type: "expandable", title: E._look, icon: "mdi:palette", expanded: ready, schema: [{ type: "grid", name: "", schema: ["look", "layout", "light", "motion", "language", "units"].map(choice) }] },
@@ -1022,7 +1041,7 @@
         this._made = lang;
         this._form.schema = editorSchema(E, X, this._ready);
         this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
-        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : Calm.help(E, s.name));
       }
       this._form.hass = this._hass;
       const data = { ...DEFAULTS, ...this._config };

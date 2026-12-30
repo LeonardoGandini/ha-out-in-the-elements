@@ -660,6 +660,11 @@
   },
   "editor": {
     "all": {
+      "calm_elements": "Calm Elements",
+      "calm_elements_none": "No",
+      "calm_elements_lines": "Linee",
+      "calm_elements_paper": "Carta",
+      "calm_elements_help": "Disegni tranquilli che non si muovono, per dashboard con tante card. Sostituiscono lo stile scelto sotto.",
       "name": "Titolo (vuoto = nessun titolo)",
       "show_header": "Mostra titolo e ora",
       "language": "Lingua",

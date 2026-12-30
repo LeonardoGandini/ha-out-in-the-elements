@@ -660,6 +660,11 @@
   },
   "editor": {
     "all": {
+      "calm_elements": "Calm Elements",
+      "calm_elements_none": "Off",
+      "calm_elements_lines": "Lines",
+      "calm_elements_paper": "Paper",
+      "calm_elements_help": "Quiet pictures that don't move, for dashboards with many cards. They replace the look below.",
       "name": "Title (empty = no title)",
       "show_header": "Show title and time",
       "language": "Language",
