@@ -424,7 +424,7 @@ class WeatherCard extends HTMLElement {
 
     const cells = m.cells || [];
     $.fields.hidden = !cells.length; $.fields.classList.toggle("small", this._width < 345); $.fields.classList.remove("tight");
-    if (cells.length) put($.fields, cells.map((q) => `<div${tap(q.id)}><span>${q.color ? `<i style="border-color:${q.color}${q.dotted ? ";border-top-style:dotted" : ""}"></i>` : ""}${esc(q.label)}</span>${esc(q.value)}</div>`).join(""));
+    if (cells.length) put($.fields, cells.map((q) => `<div${tap(q.id)}><span>${q.color ? `<i style="border-color:${q.color}${q.dotted ? `;border-top:${calm ? "2px dashed" : "3px dotted"} ${q.color}` : ""}"></i>` : ""}${esc(q.label)}</span>${esc(q.value)}</div>`).join(""));
     /* A long value gets more room than its neighbors */
     if ([...$.fields.children].some((n) => n.scrollWidth > n.clientWidth + 1)) $.fields.classList.add("tight");
 

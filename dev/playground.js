@@ -51,7 +51,7 @@
   };
 
   /* ---- What the page remembers ---- */
-  const KEY = "elements-1", fresh = () => ({ lang: classOf("wind").lib.languageOf(navigator.language), place: "edinburgh", us: false, dark: false, font: "", scene: "summer", w: weatherOf("summer"), width: 400, wide: 0, look: {}, cfg: {} });
+  const KEY = "elements-1", fresh = () => ({ lang: classOf("wind").lib.languageOf(navigator.language), place: "edinburgh", us: false, dark: false, font: "", calm: "none", scene: "summer", w: weatherOf("summer"), width: 400, wide: 0, look: {}, cfg: {} });
   let S = fresh(), view = "";
   const take = (old) => { if (old && old.w && old.cfg) S = { ...S, ...old, lang: classOf("wind").lib.languageOf(old.lang), w: { ...S.w, ...old.w } }; };
   try { take(JSON.parse(localStorage.getItem(KEY) || "null")); } catch { /* no storage here */ }
@@ -83,7 +83,7 @@
     if (S.cfg[id]) return S.cfg[id];
     const more = CARD[id].looks[S.look[id] || 0][1], look = typeof more === "function" ? more(S.lang) : more;
     if (!found[id]) { const { name, plants, entity, ...sensors } = id === "lunar" ? { weather_entity: LunarDemo.ids.weather, aurora_entity: LunarDemo.ids.kp, iss_entity: LunarDemo.ids.iss } : classOf(id).getStubConfig ? classOf(id).getStubConfig(sample(id).hass) : {}; found[id] = sensors; }
-    return { ...(id === "solar" ? { name: PLACES[S.place] } : {}), ...found[id], ...(CARD[id].whole ? { plants: PlantDemo.config(GARDEN, S.lang).slice(0, 5) } : {}), ...look };
+    return { ...(id === "solar" ? { name: PLACES[S.place] } : {}), ...found[id], ...(CARD[id].whole ? { plants: PlantDemo.config(GARDEN, S.lang).slice(0, 5) } : S.calm !== "none" ? { calm_elements: S.calm } : {}), ...look };
   }
 
   /* ---- Cards on the page ---- */
@@ -150,7 +150,7 @@
   function speak() {
     document.documentElement.lang = S.lang;
     document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t()[n.dataset.t]; });
-    $("lang").innerHTML = L("wind").OPTIONS.language.slice(1).map((v) => `<option value="${v}"${v === S.lang ? " selected" : ""}>${esc(L("wind").languageName(v))}</option>`).join(""); seg("place", "place", Object.entries(PLACES), S.place); seg("units", "units", [["c", "°C"], ["f", "°F"]], S.us ? "f" : "c");
+    $("lang").innerHTML = L("wind").OPTIONS.language.slice(1).map((v) => `<option value="${v}"${v === S.lang ? " selected" : ""}>${esc(L("wind").languageName(v))}</option>`).join(""); seg("place", "place", Object.entries(PLACES), S.place); seg("units", "units", [["c", "°C"], ["f", "°F"]], S.us ? "f" : "c"); { const E = L("wind").EDITOR[S.lang]; $("calmName").textContent = E.calm_elements; seg("calm", "calm", L("wind").OPTIONS.calm_elements.map((k) => [k, esc(E[`calm_elements_${k}`])]), S.calm); }
     $("cards").setAttribute("aria-label", t().all); $("scenes").setAttribute("aria-label", t().scenes); $("events").setAttribute("aria-label", skies().events); $("note").textContent = t().note; $("font").placeholder = t().font; $("font").setAttribute("aria-label", "Font"); $("fonts").innerHTML = FONTS.map((f) => `<option value="${f}">`).join("");
     $("cards").innerHTML = [{ id: "all", n: [T.en.all, T.it.all] }, ...CARDS].map((c) => `<a href="#${c.id}"><img src="${ICONS}/${c.id === "all" ? "" : `${c.id}/`}icon.svg" alt="" width="62" height="62">${esc(c.id === "all" ? say(c.n) : named(c.id).name)}${c.fresh ? `<em>${t().fresh}</em>` : ""}</a>`).join("");
     const weather = Object.entries(SCENES).map(([k, n]) => [k, say(n)]), events = WholeDemo.EVENTS.map((k) => [k, skies()[`preview_event_${k}`]]), chips = (list) => list.map(([k, n]) => `<button data-k="${k}">${esc(n)}</button>`).join(""), group = (name, list) => `<optgroup label="${esc(name)}">${list.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</optgroup>`;
@@ -223,6 +223,8 @@
   $("lang").onchange = (e) => { S.lang = e.target.value; speak(); draw(); };
   $("place").onchange = (e) => { const old = PLACES[S.place]; S.place = e.target.value; for (const c of Object.values(S.cfg)) if (c.name === old) c.name = PLACES[S.place]; draw(); };
   $("units").onchange = (e) => { S.us = e.target.value === "f"; draw(); }; $("dark").onchange = (e) => { S.dark = e.target.checked; draw(); };
+  /* Calm Elements for all cards at once, also for the ones with options of their own. The two dashboards don't have it. */
+  $("calm").onchange = (e) => { S.calm = e.target.value; for (const [id, c] of Object.entries(S.cfg)) { if (!CARD[id].whole) { delete c.calm_elements; if (S.calm !== "none") c.calm_elements = S.calm; } } draw(); if (view !== "all") edit(view); };
   $("font").onchange = (e) => { S.font = e.target.value; font(); draw(); };
   const scene = (k) => { if (k) { S.scene = k; S.w = { ...weatherOf(k), globe: S.w.globe }; draw(); } };
   $("scenes").onclick = $("events").onclick = (e) => scene(e.target.dataset.k); $("pick").onchange = (e) => scene(e.target.value);

@@ -916,7 +916,7 @@
     _hills(m, Y, now, tz, calm) {
       const from = calm ? Y.from : now - HOUR, at = (t) => clamp((t - from) / (now - from)), R = 1000, hours = calm ? this._dates(Y, now, tz, (t) => at(t) * R, R * 0.92).map(([text, x]) => ({ text, x: x / R })) : [{ text: this._raw("axis_60"), x: 0 }, { text: this._raw("axis_30"), x: 0.5 }, { text: this._raw("axis_now"), x: 1 }];
       const list = calm ? Y.list.map((d) => ({ ...d, t: Math.min(now, d.t + DAY / 2) })) : this._strikes.filter((s) => s.t >= from);
-      return { km: [40, 20, 10, 5].map((km) => [km, this._distance(km)]), strikes: list.filter((s) => s.km !== null && s.km !== undefined).slice(-160).map((s) => ({ x: at(s.t), km: s.km })), storm: m.active, hours };
+      return { km: [40, 20, 10].map((km) => [km, this._distance(km)]), strikes: list.filter((s) => s.km !== null && s.km !== undefined).slice(-160).map((s) => ({ x: at(s.t), km: s.km })), storm: m.active, hours };
     }
 
     /* Months under a year, dates under less */

@@ -622,9 +622,9 @@
         if (c.chart === "arc") html += this._arc(W, day, now, el, uv, tr, p.tz);
         html += "</div>";
       }
-      if (c.lux_entity && c.light_style !== "none" && !isBelow(lux, c.light_hide_below)) html += this._light(W, lux, tr, tap(c.lux_entity));
+      if (c.lux_entity && c.light_style !== "none" && !isBelow(lux, c.light_hide_below)) html += this._light(W, lux, tr, tap(c.lux_entity), c.light_style);
       if (c.uv_entity && c.uv_style !== "none" && !(alert && c.uv_alert_hide_row) && !isBelow(uv === null ? null : Math.round(uv), c.uv_hide_below)) {
-        html += this._uv(uv, vars, tr, tap(c.uv_entity));
+        html += this._uv(uv, vars, tr, tap(c.uv_entity), c.uv_style);
       }
 
       /* With every part hidden, show nothing instead of an empty box */
@@ -818,8 +818,8 @@
       return svg(W, H, `${Math.round(el)}°, UV ${uv === null ? "-" : Math.round(uv)}`, out);
     }
 
-    _light(W, lux, tr, tap) {
-      const style = this._config.light_style, l = lux === null ? 0 : lux, value = tr("light_value");
+    _light(W, lux, tr, tap, style) {
+      const l = lux === null ? 0 : lux, value = tr("light_value");
       if (style === "rays") {
         /* The state has its own line here, so drop it from the value */
         const short = tr("light_value", { light_state: "" }).replace(/[\s,.;:·-]+$/, "");
@@ -841,11 +841,11 @@
         + `${esc(tr("uv_alert_title", { uv: Math.round(uv), uv_level: level }))}</b><span>${esc(msg)}</span></div>`;
     }
 
-    _uv(uv, vars, tr, tap) {
+    _uv(uv, vars, tr, tap, style) {
       const band = uvBand(uv || 0), n = uv === null ? "-" : Math.round(uv);
       const pill = `<span class="pill" style="background:${band.bg};color:${band.ink}">${n}</span>`;
       const msg = uv === null ? "" : tr(`${band.key}_msg`);
-      if (this._config.uv_style === "scale") {
+      if (style === "scale") {
         let bars = "";
         for (let i = 1; i <= 11; i++) bars += `<i class="${uv !== null && Math.round(uv) >= i ? "lit" : ""}" style="background:${uvBand(i).bg}"></i>`;
         return `<section${tap}><div class="row sub"><span>${esc(tr("uv_label"))}</span><span class="val">${pill}${esc(vars.uv_level)}</span></div>`

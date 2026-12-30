@@ -1669,7 +1669,7 @@
 
       Calm.show(hz, calm && !hz.hidden ? Calm.svg("lunar", calm, {
         moon: horizon ? m : null,
-        week: c.month ? view.month.nights.slice(0, 7).map((q, i) => ({ name: i ? this._day(q.t, p.tz, { weekday: "short" }) : this._raw("month_tonight"), text: `${Math.round(q.lit * 100)}%`, lit: q.lit, tilt: q.age > 180 !== p.lat < 0 ? 180 : 0, mark: view.marks.some((e) => e.i === i) })) : [],
+        week: c.month ? view.month.nights.slice(0, 7).map((q, i) => ({ name: i ? this._day(q.t, p.tz, { weekday: "short" }).replace(/^./, (a) => a.toUpperCase()) : this._raw("month_tonight"), text: `${Math.round(q.lit * 100)}%`, lit: q.lit, tilt: q.age > 180 !== p.lat < 0 ? 180 : 0, mark: view.marks.some((e) => e.i === i) })) : [],
       }, this._width).html : "");
 
       /* Events of the night you picked, or the one in the bar */

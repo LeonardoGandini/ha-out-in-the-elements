@@ -77,8 +77,8 @@ const { Calm, calmOf, calmForm } = (() => {
   const I = "var(--i)", M = "var(--m)", L = "var(--l)", B = "var(--b)", C = "var(--c)", HOT = "var(--hot)", RAIN = "var(--wet)";
   const COLORS = { solar: ["#b87a00", "#edb440"], lunar: ["#665fc4", "#aaa4f5"], temperature: ["#cc5327", "#ff9569"], wind: ["#16807f", "#5fc6c0"], rain: ["#2f78c4", "#74b4f2"], lightning: ["#7a5fd0", "#b3a0f7"], plant: ["#3d8547", "#83c48a"], forecast: ["#5a7389", "#a0b7cb"] };
   const ON = "[data-calm~=on]", CSS = `
-    ha-card${ON}{--b:var(--ha-card-background,var(--card-background-color,#fff));--p:var(--b);--i:var(--primary-text-color,#212121);--m:var(--secondary-text-color,#6b6b6b);--l:color-mix(in srgb,var(--i) 20%,var(--b));--hot:#c93a22;--wet:${COLORS.rain[0]};--lit:#f4d98c;--shade:color-mix(in srgb,var(--c) 52%,var(--b));background:var(--p);color:var(--i);--dim:var(--m);--ink:var(--i)}
-    ha-card[data-calm~=night]{--hot:#ff8068;--wet:${COLORS.rain[1]};--lit:#f1e0ad;--shade:color-mix(in srgb,var(--c) 30%,var(--b))}
+    ha-card${ON}{--b:var(--ha-card-background,var(--card-background-color,#fff));--p:var(--b);--i:var(--primary-text-color,#212121);--m:var(--secondary-text-color,#6b6b6b);--l:color-mix(in srgb,var(--i) 20%,var(--b));--hot:#c93a22;--wet:${COLORS.rain[0]};--lit:#f4d98c;--bright:var(--b);--dull:color-mix(in srgb,var(--m) 9%,var(--b));--shade:color-mix(in srgb,var(--c) 52%,var(--b));background:var(--p);color:var(--i);--dim:var(--m);--ink:var(--i)}
+    ha-card[data-calm~=night]{--hot:#ff8068;--wet:${COLORS.rain[1]};--lit:#f1e0ad;--bright:color-mix(in srgb,var(--c) 46%,var(--b));--dull:var(--b);--shade:color-mix(in srgb,var(--c) 30%,var(--b))}
     ${Object.entries(COLORS).map(([k, [day, night]]) => `ha-card[data-calm~=${k}]{--c:${day}}ha-card[data-calm~=${k}][data-calm~=night]{--c:${night}}`).join("")}
     ha-card[data-calm~=paper]{--p:color-mix(in srgb,var(--c) 7%,var(--b))}
     ${ON} .scene.quiet{display:flex;flex-direction:column;color:var(--i);background:none;height:auto}
@@ -90,12 +90,14 @@ const { Calm, calmOf, calmForm } = (() => {
     ${ON} .quiet>.fields{order:2;position:static;padding:12px 16px 14px}
     ${ON} .pill{background:none!important;color:inherit!important;padding:0;min-width:0}
     ${ON} .quiet>#press{border-top:1px solid var(--l)}${ON} .quiet>#press svg{display:block;margin:6px auto 0;max-width:112px;width:100%}
-    ${ON} .quiet>.feels{position:relative;order:3;border-top:1px solid var(--l);padding:12px 16px 14px}${ON} .feels .globe{border-radius:50%;color:var(--i);text-shadow:none;border:2px solid var(--c)}
+    ${ON} .quiet>.feels{position:relative;order:3;border-top:1px solid var(--l);padding:12px 16px 14px}${ON} .feels .globe{border-radius:50%;color:var(--i);text-shadow:none;border:2px solid var(--c)}${ON} .feels .steps{margin-top:12px}
     ha-card[data-calm~=paper] .feels .globe{border-color:transparent;background:color-mix(in srgb,var(--c) 42%,var(--b))}
     ${ON} .quiet>.days{padding:0}${ON} .quiet>.days button[aria-pressed]{background:none}
-    [data-calm~=plant] .over{background:var(--p)!important}
+    ${ON} .sub{color:var(--m)}ha-card[data-calm~=paper] .body>.hd{position:relative;inset:auto;padding-bottom:8px}
+    [data-calm~=plant] .tag{color:var(--i)}[data-calm~=plant] .over{background:var(--p)!important}
     [data-calm~=lines] #plants :is(path,circle,ellipse,rect,polygon){fill:var(--b)!important;stroke:color-mix(in srgb,var(--i) 78%,var(--b))!important;stroke-width:.8px!important;opacity:1!important}[data-calm~=lines] #plants [fill=none]{fill:none!important}
     [data-calm~=paper] #plants :is(path,circle,ellipse,rect,polygon){fill:color-mix(in srgb,var(--c) 62%,var(--b))!important}[data-calm~=paper] #plants [fill=none]{fill:none!important;stroke:color-mix(in srgb,var(--c) 62%,var(--b))!important}
+    ha-card[data-calm~=rain]{--rain-color:color-mix(in srgb,var(--c) 62%,var(--b))}
     .art text{font-family:inherit;font-variant-numeric:tabular-nums}
   `;
 
@@ -122,7 +124,7 @@ const { Calm, calmOf, calmForm } = (() => {
   const rays = (x, y, r, c = C, w = 1.6, n = 12) => Array.from({ length: n }, (_, i) => line(...at(x, y, r, (i * 360) / n), ...at(x, y, r * 1.28, (i * 360) / n), c, w)).join("");
   /* The bright part of the moon, lit on the right before it tilts */
   const lune = (x, y, r, { lit, tilt = 0 }, style) => { const k = r1(r * Math.abs(1 - 2 * lit)); return `<path transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(tilt)})" d="M0 ${r1(-r)}A${r1(r)} ${r1(r)} 0 0 1 0 ${r1(r)}A${k} ${r1(r)} 0 0 ${lit < 0.5 ? 0 : 1} 0 ${r1(-r)}Z" style="${style}"/>`; };
-  const moonLine = (x, y, r, m, w = 1.5) => dot(x, y, r, tone(9, M)) + lune(x, y, r, m, `fill:${B}`) + dot(x, y, r, "none", C, w) + lune(x, y, r, m, `fill:none;stroke:${C};stroke-width:${r1(w * 0.8)}`);
+  const moonLine = (x, y, r, m, w = 1.5) => dot(x, y, r, "var(--dull)") + lune(x, y, r, m, "fill:var(--bright)") + dot(x, y, r, "none", C, w) + lune(x, y, r, m, `fill:none;stroke:${C};stroke-width:${r1(w * 0.8)}`);
   const moonFlat = (x, y, r, m) => dot(x, y, r, "var(--shade)") + lune(x, y, r, m, "fill:var(--lit)");
   /* Weather signs as strokes, for every kind of weather in Home Assistant */
   const KIND = { sunny: "sun", "clear-night": "moon", partlycloudy: "part", "partlycloudy-night": "half", fog: "fog", windy: "wind", "windy-variant": "wind", rainy: "rain", pouring: "rain", snowy: "snow", "snowy-rainy": "snow", hail: "snow", lightning: "storm", "lightning-rainy": "storm", frost: "frost" };
@@ -144,7 +146,7 @@ const { Calm, calmOf, calmForm } = (() => {
   /* Values of a scale between two heights, with at least `min` between its ends */
   const scaleY = (lists, top, low, min = 1) => { const a = lists.flat().filter(known), lo = a.length ? Math.min(...a) : 0, hi = a.length ? Math.max(...a) : 1, s = Math.max(min, hi - lo); return Object.assign((v) => low - ((v - lo) / s) * (low - top), { lo, hi }); };
   /* A row of values as pieces, split where nothing is known */
-  const pieces = (list, X, Y) => { const out = []; let now = null; (list || []).forEach((v, i) => { if (!known(v)) { now = null; return; } if (!now) out.push((now = [])); now.push([X(i), Y(v)]); }); return out.filter((p) => p.length > 1); };
+  const pieces = (list, X, Y) => { const out = []; let now = null; (list || []).forEach((v, i) => { if (!known(v)) { now = null; return; } if (!now) out.push((now = [])); const x = X(i); now.push([x < 3 ? 0 : x, Y(v)]); }); return out.filter((p) => p.length > 1); };
   const all = (list, make) => list.map(make).join(""), end = (p, r = 4.5) => dot(...p, r + 2.5, "var(--p)") + dot(...p, r);
   /* Hours and other words below a picture: { x, text, on }, as the cards make them for their own pictures */
   const below = (list, y, c = M) => all(list || [], (q) => text(q.x, y, q.text, /end/.test(q.on) ? "end" : "middle", / on/.test(q.on) ? I : c));
@@ -176,6 +178,7 @@ const { Calm, calmOf, calmForm } = (() => {
     },
     /* days: today, yesterday and the day before, X: their places, ahead: the rest of today, now: [x, value], marks: [value, text], notes: two words below the chart */
     temperature(look, { days, X, ahead, now, marks, hours, notes }, W) {
+      const at = X; X = (i) => (at(i) > W - 4 ? W : at(i));
       const paper = look === "paper", top = paper ? 26 : 16, low = 124, some = days && days.some((l) => l.some(known)), Y = some ? scaleY([...days, ahead || []], top, low, days.min || 4) : null;
       let H = 0, out = "";
       if (some) {
@@ -210,7 +213,7 @@ const { Calm, calmOf, calmForm } = (() => {
     /* drops: { x, v } in mm/h, rows: { label, value, id }, hours below the drops */
     rain(look, { drops, hours, rows }, W) {
       const paper = look === "paper", wet = drops.filter((q) => q.v > 0.02), top = Math.max(2, ...wet.map((q) => q.v)), high = (v) => Math.sqrt(v / top); let H = 0, out = "";
-      if (!paper) { out = path(`M0 14${"q23 13 46 0".repeat(Math.ceil(W / 46))}`, I, 1.6); H = 34; }
+      if (!paper && wet.length) { out = path(`M0 14${"q23 13 46 0".repeat(Math.ceil(W / 46))}`, I, 1.6); H = 34; }
       if (wet.length) {
         if (paper) { out += all(wet, (q) => fill(drop(q.x, 26, 2.4 + high(q.v) * 6), tone(62))) + below(hours, 58); H = 66; }
         else { out += all(wet, (q) => { const y = 30 + high(q.v) * 50; return line(q.x, 23, q.x, y - 6, C, 1.5) + `<path d="${drop(q.x, y, 3.4)}" style="fill:${B};stroke:${C};stroke-width:1.6"/>`; }) + below(hours, 106); H = 116; }
@@ -221,19 +224,19 @@ const { Calm, calmOf, calmForm } = (() => {
     },
     /* Only Paper: in Lines the card has its own line look. km: [distance, text], strikes: { x, km } with x from 0 to 1, storm: is there one now */
     lightning(look, { km, strikes, storm, hours }, W) {
-      const H = hours.length ? 186 : 168, X = (x) => 24 + x * (W - 94), Y = (k) => 44 + (1 - Math.min(1, Math.sqrt(k / 45))) * 92, hill = (k, a) => land(W, Y(k), 3, 170 + k * 6, k, H, tone(a)), e = storm && strikes.length ? last(strikes) : null;
-      return [H, (storm ? fill(`${wave(W, 22, 7, 120)}V-9H-4Z`, tone(34)) : "") + hill(40, 9) + hill(20, 16) + hill(10, 26) + hill(5, 38) + all(km, ([k, s]) => text(16, Y(k) + 16, s, "start", I)) + all(strikes, (s) => dot(X(s.x), Y(s.km), 3.6, s === e ? HOT : s.km <= 10 ? tone(70, HOT) : tone(80))) + (e ? path(bolt(X(e.x), 22, Y(e.km), 6, 34), HOT, 3.4) : "") + all(hours, (q) => text(X(q.x), H - 8, q.text, q.end ? "end" : "middle", I))];
+      const H = hours.length ? 186 : 168, X = (x) => 64 + x * (W - 94), Y = (k) => 44 + (1 - Math.min(1, Math.sqrt(k / 45))) * 92, hill = (k, a) => land(W, Y(k), 3, 170 + k * 6, k, H, tone(a)), e = storm && strikes.length ? last(strikes) : null;
+      return [H, (storm ? fill(`${wave(W, 22, 7, 120)}V-9H-4Z`, tone(34)) : "") + hill(40, 9) + hill(20, 16) + hill(10, 26) + hill(5, 38) + all(km, ([k, s]) => text(16, Y(k) + 16, s, "start", I)) + all(strikes, (s) => dot(X(s.x), Y(s.km), 3.6, s === e ? HOT : s.km <= 10 ? tone(70, HOT) : tone(80))) + (e ? path(bolt(X(e.x), 22, Y(e.km), 6, 22), HOT, 3.4) : "") + all(hours, (q) => text(X(q.x), H - 8, q.text, q.end ? "end" : "middle", I))];
     },
     /* days: { name, cond, a, b, top, low, wet, amount, note, moon }: a and b are its two values, top and low the same as text.
        bars: one value that starts at zero. at: the chosen day. high: the room for the chart. hours: the chosen day with { title, sky, list, wet, marks, best }. */
     forecast(look, { days, bars, at: sel, high, hours, snow }, W) {
-      const paper = look === "paper", n = days.length, s = W / n, x = (i) => s * (i + 0.5), every = s < 24 ? 2 : 1, small = s < 40, y0 = 78, y1 = y0 + high, two = !bars && days.some((d) => known(d.b)), pick = (d) => [d.a, two ? d.b : null], Y = bars ? scaleY([days.map((d) => d.a), [0]], y0, y1, bars) : scaleY(days.map(pick), y0, y1 - (two ? 20 : 0), 6), k = Math.min(1.1, s / 34), foot = y1 + 14, notes = days.some((d) => d.note);
-      const word = (i, y, t, c = I, size = 14, w = 400) => (t && i % every === 0 ? text(x(i), y, t, "middle", c, small ? 11 : size, w) : ""), wide = (key) => { const p = days.map((d, i) => [x(i), known(d[key]) ? Y(d[key]) : null]).filter((q) => q[1] !== null); return p.length ? [[0, p[0][1]], ...p, [W, last(p)[1]]] : []; };
+      const paper = look === "paper", n = days.length, s = W / n, x = (i) => s * (i + 0.5), every = s < 24 ? 2 : 1, small = s < 40, y0 = 84, y1 = y0 + high, two = !bars && days.some((d) => known(d.b)), pick = (d) => [d.a, two ? d.b : null], Y = bars ? scaleY([days.map((d) => d.a), [0]], y0, y1, bars) : scaleY(days.map(pick), y0, y1 - (two || paper ? 20 : 0), 6), k = Math.min(1.1, s / 34), foot = y1 + 14, notes = days.some((d) => d.note);
+      const word = (i, y, t, c = I, size = 14, w = 400, halo) => (t && i % every === 0 ? text(x(i), y, t, "middle", c, small ? 11 : size, w, halo && i !== sel) : ""), wide = (key) => { const p = days.map((d, i) => [x(i), known(d[key]) ? Y(d[key]) : null]).filter((q) => q[1] !== null); return p.length ? [[0, p[0][1]], ...p, [W, last(p)[1]]] : []; };
       let out = sel >= 0 ? `<rect x="${r1(s * sel + 1)}" y="0" width="${r1(s - 2)}" height="${foot + (!notes ? 4 : "wet" in days[0] ? 40 : 22)}" rx="10" style="fill:${tone(paper ? 13 : 8, paper ? C : I)}"/>` : "";
       out += all(days, (d, i) => word(i, 17, d.name, i === sel ? I : M, 13, i === sel ? 500 : 400) + (d.moon ? (paper ? moonFlat : moonLine)(x(i), 42, Math.min(11, s * 0.34), d.moon) : sign(d.cond, x(i), 41, k)));
       if (bars) out += all(days, (d, i) => { const y = known(d.a) ? Y(d.a) : y1; return (y1 - y > 1 ? (paper ? `<rect x="${r1(x(i) - Math.min(11, s * 0.3))}" y="${r1(y)}" width="${r1(Math.min(22, s * 0.6))}" height="${r1(y1 - y)}" rx="${r1(Math.min(6, (y1 - y) / 2))}" style="fill:${tone(i === sel ? 78 : 44)}"/>` : line(x(i), y1, x(i), y, C, 1.6) + dot(x(i), y, 3.4, B, C, 1.6)) : dot(x(i), y1 - 2, 1.6, M)) + word(i, y - 9, d.top, I, 14, 500); }) + (paper ? "" : line(0, y1, W, y1));
       else if (paper) out += all(days, (d, i) => { if (!known(d.a)) return ""; const a = Y(d.a), b = Math.max(known(d.b) ? Y(d.b) : a, a + 18), w = Math.min(18, s * 0.5); return `<rect x="${r1(x(i) - w / 2)}" y="${r1(a)}" width="${r1(w)}" height="${r1(b - a)}" rx="${r1(w / 2)}" style="fill:${tone(i === sel ? 78 : 40)}"/>` + word(i, a - 7, d.top, I, 14, 500) + word(i, b + 16, d.low, M, 13); });
-      else out += path(smooth(wide("a")), C, 2.4) + path(smooth(wide("b")), M, 1.4) + all(days, (d, i) => (known(d.a) ? word(i, Y(d.a) - 9, d.top, I, 14, 500) : "") + (known(d.b) ? word(i, Y(d.b) + 18, d.low, M, 13) : ""));
+      else out += path(smooth(wide("a")), C, 2.4) + path(smooth(wide("b")), M, 1.4) + all(days, (d, i) => (known(d.a) ? word(i, Y(d.a) - 9, d.top, I, 14, 500, true) : "") + (known(d.b) ? word(i, Y(d.b) + 18, d.low, M, 13, 400, true) : ""));
       const wet = (d, i) => { const icy = snow(d.cond), r = 2.4 + Math.min(5, Math.sqrt(d.wet || 0) * 1.4); return !d.wet ? dot(x(i), foot + 4, 1.4, M) : icy ? dot(x(i), foot + 4, r, paper ? tone(50, M) : B, paper ? "none" : M, paper ? 0 : 1.4) : paper ? fill(drop(x(i), foot + 5, r), tone(60, RAIN)) : `<path d="${drop(x(i), foot + 5, r)}" style="fill:${B};stroke:${RAIN};stroke-width:1.5"/>`; };
       if (notes) out += all(days, (d, i) => ("wet" in d ? wet(d, i) : "") + word(i, "wet" in d ? foot + 30 : foot + 8, d.note, d.wet || !("wet" in d) ? I : M, 13));
       const day = foot + (notes ? ("wet" in days[0] ? 42 : 24) : 4);
@@ -244,8 +247,8 @@ const { Calm, calmOf, calmForm } = (() => {
         out += line(0, H + 2, W, H + 2) + text(16, H + 25, hours.title, "start", I, 13, 500) + (hours.sky ? text(W - 16, H + 25, hours.sky, "end", M, 13) : "") + (hours.none ? text(W / 2, base - 18, hours.none, "middle", M, 13) : "");
         const water = (h, a) => all(rain, (q) => { const e = Math.max(2, Math.sqrt(q.wet / most) * h); return `<rect x="${r1(X(q.t) - step / 2 + 1)}" y="${r1(base - e)}" width="${r1(Math.max(1, step - 2))}" height="${r1(e)}" rx="1.5" style="fill:${tone(a, RAIN)}"/>`; });
         out += hours.bars ? water(46, paper ? 60 : 45) : paper ? fill(under(p, base), tone(34)) + water(24, 62) : water(24, 45) + path(smooth(p), C, 2);
-        out += line(0, base, W, base) + (best ? text(clamp(X(best[0]), 26, W - 26), (hours.bars ? base - Math.max(2, Math.sqrt(best[1] / most) * 46) : V(best[1])) - 8, best[2], "middle", I, 13, 500, true) : "") + all(marks, ([t, w]) => text(X(t), base + 17, w, "middle"));
         if (hours.now > from && hours.now < to) out += line(X(hours.now), top - 6, X(hours.now), base, I, 1.4);
+        out += line(0, base, W, base) + (best ? text(clamp(X(best[0]), 26, W - 26), (hours.bars ? base - Math.max(2, Math.sqrt(best[1] / most) * 46) : V(best[1])) - 8, best[2], "middle", I, 13, 500, true) : "") + all(marks, ([t, w]) => text(X(t), base + 17, w, "middle"));
         H = base + 26;
       }
       return [H, out, day];
@@ -1403,9 +1406,9 @@ const LIB = {};
         if (c.chart === "arc") html += this._arc(W, day, now, el, uv, tr, p.tz);
         html += "</div>";
       }
-      if (c.lux_entity && c.light_style !== "none" && !isBelow(lux, c.light_hide_below)) html += this._light(W, lux, tr, tap(c.lux_entity));
+      if (c.lux_entity && c.light_style !== "none" && !isBelow(lux, c.light_hide_below)) html += this._light(W, lux, tr, tap(c.lux_entity), c.light_style);
       if (c.uv_entity && c.uv_style !== "none" && !(alert && c.uv_alert_hide_row) && !isBelow(uv === null ? null : Math.round(uv), c.uv_hide_below)) {
-        html += this._uv(uv, vars, tr, tap(c.uv_entity));
+        html += this._uv(uv, vars, tr, tap(c.uv_entity), c.uv_style);
       }
 
       /* With every part hidden, show nothing instead of an empty box */
@@ -1599,8 +1602,8 @@ const LIB = {};
       return svg(W, H, `${Math.round(el)}°, UV ${uv === null ? "-" : Math.round(uv)}`, out);
     }
 
-    _light(W, lux, tr, tap) {
-      const style = this._config.light_style, l = lux === null ? 0 : lux, value = tr("light_value");
+    _light(W, lux, tr, tap, style) {
+      const l = lux === null ? 0 : lux, value = tr("light_value");
       if (style === "rays") {
         /* The state has its own line here, so drop it from the value */
         const short = tr("light_value", { light_state: "" }).replace(/[\s,.;:·-]+$/, "");
@@ -1622,11 +1625,11 @@ const LIB = {};
         + `${esc(tr("uv_alert_title", { uv: Math.round(uv), uv_level: level }))}</b><span>${esc(msg)}</span></div>`;
     }
 
-    _uv(uv, vars, tr, tap) {
+    _uv(uv, vars, tr, tap, style) {
       const band = uvBand(uv || 0), n = uv === null ? "-" : Math.round(uv);
       const pill = `<span class="pill" style="background:${band.bg};color:${band.ink}">${n}</span>`;
       const msg = uv === null ? "" : tr(`${band.key}_msg`);
-      if (this._config.uv_style === "scale") {
+      if (style === "scale") {
         let bars = "";
         for (let i = 1; i <= 11; i++) bars += `<i class="${uv !== null && Math.round(uv) >= i ? "lit" : ""}" style="background:${uvBand(i).bg}"></i>`;
         return `<section${tap}><div class="row sub"><span>${esc(tr("uv_label"))}</span><span class="val">${pill}${esc(vars.uv_level)}</span></div>`
@@ -3412,7 +3415,7 @@ const LIB = {};
 
       Calm.show(hz, calm && !hz.hidden ? Calm.svg("lunar", calm, {
         moon: horizon ? m : null,
-        week: c.month ? view.month.nights.slice(0, 7).map((q, i) => ({ name: i ? this._day(q.t, p.tz, { weekday: "short" }) : this._raw("month_tonight"), text: `${Math.round(q.lit * 100)}%`, lit: q.lit, tilt: q.age > 180 !== p.lat < 0 ? 180 : 0, mark: view.marks.some((e) => e.i === i) })) : [],
+        week: c.month ? view.month.nights.slice(0, 7).map((q, i) => ({ name: i ? this._day(q.t, p.tz, { weekday: "short" }).replace(/^./, (a) => a.toUpperCase()) : this._raw("month_tonight"), text: `${Math.round(q.lit * 100)}%`, lit: q.lit, tilt: q.age > 180 !== p.lat < 0 ? 180 : 0, mark: view.marks.some((e) => e.i === i) })) : [],
       }, this._width).html : "");
 
       /* Events of the night you picked, or the one in the bar */
@@ -4516,7 +4519,9 @@ const LIB = {};
       if (c.layout === "both") { const sum = span === DAY && known(v.h24) ? v.h24 : Math.max((rate.reduce((a, q) => a + q, 0) * span) / n / HOUR, v.hour || 0), days = span / DAY; rows.unshift({ label: days >= 2 ? this._unit(Math.round(days), "day") : this._unit(Math.round(span / HOUR), "hour"), value: this._rainText(sum), id: c.h24_entity || c.rate_entity }); }
       /* What the last rain left */
       if (c.layout === "layers" && !m.raining && m.wet < 0.02 && v.event && !rowsOf(c).includes("event")) rows.unshift(row("event"));
-      return { drops: rate.map((q, i) => ({ x: ((i + 0.5) / n) * W, v: q })), hours: this._ticks(from, now, span, W, tz), rows };
+      /* The last drop falls now, and has room for it */
+      const X = (x) => 10 + (x * (W - 20)) / W;
+      return { drops: rate.map((q, i) => ({ x: X(((i + 0.5) / n) * W), v: q })), hours: this._ticks(from, now, span, W, tz).filter((q) => q.x > 24).map((q) => ({ ...q, x: X(q.x) })), rows };
     }
 
     _ticks(from, now, span, w, tz) {
@@ -5709,7 +5714,7 @@ const LIB = {};
     _hills(m, Y, now, tz, calm) {
       const from = calm ? Y.from : now - HOUR, at = (t) => clamp((t - from) / (now - from)), R = 1000, hours = calm ? this._dates(Y, now, tz, (t) => at(t) * R, R * 0.92).map(([text, x]) => ({ text, x: x / R })) : [{ text: this._raw("axis_60"), x: 0 }, { text: this._raw("axis_30"), x: 0.5 }, { text: this._raw("axis_now"), x: 1 }];
       const list = calm ? Y.list.map((d) => ({ ...d, t: Math.min(now, d.t + DAY / 2) })) : this._strikes.filter((s) => s.t >= from);
-      return { km: [40, 20, 10, 5].map((km) => [km, this._distance(km)]), strikes: list.filter((s) => s.km !== null && s.km !== undefined).slice(-160).map((s) => ({ x: at(s.t), km: s.km })), storm: m.active, hours };
+      return { km: [40, 20, 10].map((km) => [km, this._distance(km)]), strikes: list.filter((s) => s.km !== null && s.km !== undefined).slice(-160).map((s) => ({ x: at(s.t), km: s.km })), storm: m.active, hours };
     }
 
     /* Months under a year, dates under less */
@@ -7707,7 +7712,7 @@ class WeatherCard extends HTMLElement {
 
     const cells = m.cells || [];
     $.fields.hidden = !cells.length; $.fields.classList.toggle("small", this._width < 345); $.fields.classList.remove("tight");
-    if (cells.length) put($.fields, cells.map((q) => `<div${tap(q.id)}><span>${q.color ? `<i style="border-color:${q.color}${q.dotted ? ";border-top-style:dotted" : ""}"></i>` : ""}${esc(q.label)}</span>${esc(q.value)}</div>`).join(""));
+    if (cells.length) put($.fields, cells.map((q) => `<div${tap(q.id)}><span>${q.color ? `<i style="border-color:${q.color}${q.dotted ? `;border-top:${calm ? "2px dashed" : "3px dotted"} ${q.color}` : ""}"></i>` : ""}${esc(q.label)}</span>${esc(q.value)}</div>`).join(""));
     /* A long value gets more room than its neighbors */
     if ([...$.fields.children].some((n) => n.scrollWidth > n.clientWidth + 1)) $.fields.classList.add("tight");
 

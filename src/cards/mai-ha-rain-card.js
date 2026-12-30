@@ -719,7 +719,9 @@
       if (c.layout === "both") { const sum = span === DAY && known(v.h24) ? v.h24 : Math.max((rate.reduce((a, q) => a + q, 0) * span) / n / HOUR, v.hour || 0), days = span / DAY; rows.unshift({ label: days >= 2 ? this._unit(Math.round(days), "day") : this._unit(Math.round(span / HOUR), "hour"), value: this._rainText(sum), id: c.h24_entity || c.rate_entity }); }
       /* What the last rain left */
       if (c.layout === "layers" && !m.raining && m.wet < 0.02 && v.event && !rowsOf(c).includes("event")) rows.unshift(row("event"));
-      return { drops: rate.map((q, i) => ({ x: ((i + 0.5) / n) * W, v: q })), hours: this._ticks(from, now, span, W, tz), rows };
+      /* The last drop falls now, and has room for it */
+      const X = (x) => 10 + (x * (W - 20)) / W;
+      return { drops: rate.map((q, i) => ({ x: X(((i + 0.5) / n) * W), v: q })), hours: this._ticks(from, now, span, W, tz).filter((q) => q.x > 24).map((q) => ({ ...q, x: X(q.x) })), rows };
     }
 
     _ticks(from, now, span, w, tz) {
