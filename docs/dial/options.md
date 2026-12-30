@@ -107,7 +107,7 @@ preview_event: aurora
 | `globe_size`    | millimeters                               | `60`          | Diameter of your black globe. Ecowitt's has 60 mm, the classic one 150 mm |
 | `name`          | text                                      | location name | Another name for the place |
 | `show_header`   | boolean                                   | `true`        | `false` hides place and time |
-| `height`        | `auto`, or pixels from 200                | `auto`        | `auto` fills the screen, or the place that the card gets on your dashboard |
+| `height`        | `auto`, or pixels from 200                | `auto`        | `auto` fills the screen at the top of a view. Everywhere else the card is as high as it needs to be |
 | `motion`        | `full`, `calm`, `still`                   | `full`        | `calm` moves less, `still` is a picture |
 | `units`         | `auto`, `C`, `F`                          | `auto`        | Temperature. `auto` uses the unit of your sensor |
 | `wind_units`    | `auto`, `km/h`, `m/s`, `mph`, `kn`, `bft` | `auto`        | Wind. `bft` is Beaufort. Rain and distances follow your sensors |

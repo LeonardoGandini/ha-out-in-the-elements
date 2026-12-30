@@ -21,7 +21,7 @@ class FakeElement {
   constructor() { this.style = {}; this.hidden = false; this.events = []; this.classList = { toggle() {} }; }
   attachShadow() { const all = {}; const get = (k) => (all[k] = all[k] || node(k)); this.shadowRoot = { all, set innerHTML(v) {}, getElementById: get, querySelector: get, querySelectorAll: () => [], addEventListener() {}, append(n) { put(this, n); } }; return this.shadowRoot; }
   get isConnected() { return true; }
-  append(child) { this.child = child; put(this, child); }
+  append(child) { this.child = this.child || child; put(this, child); }
   remove() { drop(this); }
   addEventListener() {}
   querySelector(k) { const all = (this.found = this.found || {}); return (all[k] = all[k] || node(k)); }

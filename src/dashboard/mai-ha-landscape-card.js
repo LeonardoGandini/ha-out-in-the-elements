@@ -283,5 +283,5 @@ Landscape.CSS = `
 class MaiHaLandscapeCard extends Dashboard {}
 MaiHaLandscapeCard.Scene = Landscape;
 MaiHaLandscapeCard.LOOKS = { moon: ["small", "big", "giant"], events: ["full", "join", "line"], wind: ["lines", "stream", "trees", "rose"], feels_like: ["globe", "layer", "person", "steps"] };
-MaiHaLandscapeCard.spec = specOf("landscape", "mai-ha-landscape-card", "#8fd0ee", MaiHaLandscapeCard.LOOKS, { moon: "big", wind: "lines", feels_like: "globe" });
+MaiHaLandscapeCard.spec = specOf("landscape", "mai-ha-landscape-card", MaiHaLandscapeCard.LOOKS, { moon: "big", wind: "lines", feels_like: "globe" });
 register(MaiHaLandscapeCard, { findSensors: findAll });

@@ -48,7 +48,7 @@ test('the closest language wins, and missing words show in English', () => {
     en: { language: 'English', texts: { solar: { a: 'One', b: 'Two' } }, editor: part() }, it: { language: 'Italiano', texts: { solar: { a: 'Uno', b: '' } }, editor: { all: { name: 'Titolo', auto: 'Come' } } },
     'pt-BR': { language: 'Português (Brasil)' }, 'pt-PT': { language: 'Português' }, 'zh-Hans': { language: '简体中文' }, de: { language: 'Deutsch' },
   };
-  const w = vm.runInNewContext(`const WORDS = ${JSON.stringify(W)};\n${read('../src/words.js')}\n({ LANGUAGES, languageName, languageOf, localeOf, wordsOf })`, { Intl });
+  const w = vm.runInNewContext(`const BUNDLE = {}, WORDS = ${JSON.stringify(W)};\n${read('../src/words.js')}\n({ LANGUAGES, languageName, languageOf, localeOf, wordsOf })`, { Intl, console: { info() {} } });
   assert.deepEqual([...w.LANGUAGES], ['auto', ...Object.keys(W)]); assert.equal(w.languageName('zh-Hans'), '简体中文');
   for (const [wish, code] of Object.entries({ it: 'it', 'it-CH': 'it', IT: 'it', en: 'en', 'en-GB': 'en', 'de-AT': 'de', pt: 'pt-BR', 'pt-PT': 'pt-PT', 'pt-AO': 'pt-BR', 'zh-CN': 'zh-Hans', zh: 'zh-Hans', 'zh-Hant': 'en', 'zh-TW': 'en', fr: 'en', fil: 'en', '': 'en', 'no idea': 'en', constructor: 'en' })) assert.equal(w.languageOf(wish), code, wish);
   assert.equal(w.languageOf(undefined), 'en'); assert.equal(w.languageOf(null), 'en');

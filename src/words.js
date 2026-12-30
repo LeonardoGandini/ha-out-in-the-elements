@@ -1,5 +1,5 @@
-/* The words of all cards. WORDS comes from translations/, one file per language, English first: the build writes it in front of this.
-   What a language does not have yet shows in English. */
+/* The words of all cards. WORDS comes from translations/, one file per language, English first: the build writes it in front of this, and BUNDLE, the name
+   and the version. What a language does not have yet shows in English. */
 
 /* The choices for the option `language`, and what each language calls itself */
 const LANGUAGES = ["auto", ...Object.keys(WORDS)];
@@ -31,6 +31,16 @@ function wordsOf(card) {
   }
   return { TEXTS, EDITOR, CARD };
 }
+
+/* The settings of every card end with the version. When a browser still keeps an old file after an update, that shows it at once. */
+const signed = (Editor) => class extends Editor {
+  _render() {
+    super._render(); if (!this._config || !this._hass) return;
+    if (!this._sign) { const n = (this._sign = document.createElement("div")); n.textContent = `${BUNDLE.name} ${BUNDLE.version}. Built with Claudio :)`; n.style.cssText = "margin-top:24px;font-size:12px;line-height:1.4;color:var(--secondary-text-color,#727272)"; }
+    if (this._sign.parentNode !== this) this.append(this._sign);
+  }
+};
+console.info(`%c ${BUNDLE.name} %c ${BUNDLE.version} `, "background:#ffd95e;color:#0a1626", "background:#0a1626;color:#fff");
 
 /* A card in the card picker. Home Assistant tells its language only when the page is ready, so the name waits until somebody asks for it. */
 function addToPicker(CARD, entry) {

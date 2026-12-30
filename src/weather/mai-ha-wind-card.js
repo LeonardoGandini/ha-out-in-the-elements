@@ -285,7 +285,7 @@
   }
 
   MaiHaWindCard.spec = {
-    tag: "mai-ha-wind-card", card: CARD, version: "0.1.0", badge: "#bfe6f5",
+    tag: "mai-ha-wind-card", card: CARD,
     /* The line about the next days, and the forecast on the back: src/forecast.js */
     focus: { about: "wind", floor: floorOf, units: (card) => ({ wind_units: card._unit() }) },
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,

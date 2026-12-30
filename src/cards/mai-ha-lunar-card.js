@@ -7,7 +7,6 @@
  * Testing project, built with AI. See the README.
  */
 {
-  const VERSION = "0.4.0";
   const TAG = "mai-ha-lunar-card";
 
   /* ------------------------------------------------------------------ */
@@ -2025,19 +2024,18 @@
   }
 
   MaiHaLunarCard.lib = {
-    suggestion, VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, MODES, FIELDS, DEFAULTS, EVENTS, COLORS, ICONS, WIKI, wikiPage, SCENES, moonGeo, sunGeo, planetGeo, centuries, moon, moonEl, sunEl, moonPhase, phases, night, darkSky, moonTimes,
+    suggestion, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, MODES, FIELDS, DEFAULTS, EVENTS, COLORS, ICONS, WIKI, wikiPage, SCENES, moonGeo, sunGeo, planetGeo, centuries, moon, moonEl, sunEl, moonPhase, phases, night, darkSky, moonTimes,
     lunarEclipse, solarEclipse, bite, cover, findEvents, phaseOf, pickEvent, nextPass, kpNeeded, clearSky, wallTime, dayNumber, parts, inkOn, editorSchema, tidy,
   };
 
   if (!customElements.get(TAG)) {
     /* The line about tonight, and the forecast on the back: src/forecast.js */
     customElements.define(TAG, turning(MaiHaLunarCard, "moon", { floor: () => GROUND }));
-    customElements.define(`${TAG}-editor`, MaiHaLunarCardEditor);
+    customElements.define(`${TAG}-editor`, signed(MaiHaLunarCardEditor));
     addToPicker(CARD, {
       type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/lunar/README.md",
       getEntitySuggestion: suggestion,
     });
-    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#f3e4ba;color:#14162b", "background:#14162b;color:#fff");
   }
 }

@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { CARDS, DASHBOARD, LANGUAGES, WEATHER, build, bundle, hacs, readme, single, words } from '../build.mjs';
 import { open, read, rest, same, station } from './browser.mjs';
+import { openPage } from './page.mjs';
 
 const ALL = [...CARDS, ...WEATHER, ...DASHBOARD], TAGS = ALL.map((name) => `mai-ha-${name}-card`), HOME = `LeonardoGandini/${bundle.repository}`, RAW = `https://raw.githubusercontent.com/${HOME}/main/`;
 
@@ -27,6 +28,16 @@ test('every card and its editor, offered once in the card picker', () => {
   const { registry, window } = open(build());
   assert.deepEqual([...registry.keys()].sort(), TAGS.flatMap((t) => [t, `${t}-editor`]).sort());
   same(window.customCards.map((c) => c.type).sort(), [...TAGS].sort()); for (const c of window.customCards) assert.ok(c.name && c.description && c.preview, c.type);
+});
+
+test('the settings of every card end with the version, so an old file in a browser shows at once', () => {
+  const { registry } = openPage(build());
+  for (const name of ALL) {
+    const e = new (registry.get(`mai-ha-${name}-card-editor`))(), said = `${bundle.name} ${bundle.version}. Built with Claudio :)`, last = () => e.children.at(-1).textContent, hass = { states: {}, config: {}, language: 'en', locale: {} };
+    e.setConfig({ type: `custom:mai-ha-${name}-card` }); assert.equal(e.children.length, 0, name); e.hass = hass; assert.ok(e.children.length > 1, name); assert.equal(last(), said, name);
+    /* Once, also after a change and in another language */
+    e.hass = { ...hass, language: 'it' }; e.setConfig({ type: `custom:mai-ha-${name}-card`, language: 'it' }); assert.equal(last(), said, name); assert.equal(e.children.filter((n) => n.textContent === said).length, 1, name);
+  }
 });
 
 test('no trouble next to the single cards you may still have', () => {

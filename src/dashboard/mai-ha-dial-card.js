@@ -305,5 +305,5 @@ Dial.CSS = `
 class MaiHaDialCard extends Dashboard {}
 MaiHaDialCard.Scene = Dial;
 MaiHaDialCard.LOOKS = { view: ["front", "tilt"], events: ["full", "join", "line"] };
-MaiHaDialCard.spec = specOf("dial", "mai-ha-dial-card", "#a9ecf5", MaiHaDialCard.LOOKS, { view: "tilt" });
+MaiHaDialCard.spec = specOf("dial", "mai-ha-dial-card", MaiHaDialCard.LOOKS, { view: "tilt" });
 register(MaiHaDialCard, { findSensors: findAll });

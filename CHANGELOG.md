@@ -4,6 +4,11 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Landscape and Dial can't grow anymore:** depending on the browser, their height could still go up and up, even in the card gallery. Now they set their exact height themselves, and nothing around them can change it. Only a section with a fixed number of rows still decides for them.
+- **Which version is this?** The number is now at the end of the settings of every card. When it's still the old one after an update, reload the page with Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
+
 ## 0.4.3, December 29, 2026
 
 - **Landscape and Dial, take plants out again:** in the settings every plant now has a line of its own, as on the Plants card. Open it to change it, move it with the arrows, or take it out with the bin. A new card still starts with the soil moisture sensors that it finds.

@@ -6,7 +6,6 @@
  * Testing project, built with AI. See the README.
  */
 {
-  const VERSION = "0.2.0";
   const TAG = "mai-ha-plant-card";
   const MAX = 5;
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
@@ -1397,17 +1396,16 @@
     return s && isSoil(s) ? { config: { type: `custom:${TAG}`, ...withWeather(hass, { plants: [{ entity: id }] }) } } : null;
   }
 
-  MaiHaPlantCard.lib = { VERSION, CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, MOUNTS, homeOf, plantFrom, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, PlantList, suggestion };
+  MaiHaPlantCard.lib = { CARD, MAX, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, DEFAULTS, KINDS, PLACES, MOUNTS, homeOf, plantFrom, COLORS, FLOWER_COLORS, POT_COLORS, HEALTH, stateOf, healthOf, soakOf, limitsOf, lastWatering, guess, shortName, isSoil, findSensors, plantsOf, alertColors, layout, damp, surface, drawPlant, puddle, inkOn, toHexColor, editorSchema, plantSchema, topSchema, toForm, fromForm, tidy, PlantList, suggestion };
 
   if (!customElements.get(TAG)) {
     /* The line about frost and rain, and the forecast on the back: src/forecast.js */
     customElements.define(TAG, turning(MaiHaPlantCard, "plants", { floor: (card) => (card._L ? (card._L.garden ? "#3b2418" : "#123f42") : "") }));
-    customElements.define(`${TAG}-editor`, MaiHaPlantCardEditor);
+    customElements.define(`${TAG}-editor`, signed(MaiHaPlantCardEditor));
     addToPicker(CARD, {
       type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/plant/README.md",
       getEntitySuggestion: suggestion,
     });
-    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#9fd36a;color:#12352b", "background:#12352b;color:#fff");
   }
 }

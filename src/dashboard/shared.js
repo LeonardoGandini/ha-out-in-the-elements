@@ -283,10 +283,12 @@ function soonOf(list, { now, tz, W, clock }) {
 /*   frame(dt, K, V)        one picture. K: how much of each part is   */
 /*                          there (0 to 1), V: the same for each look  */
 /* ------------------------------------------------------------------ */
+/* No card is ever higher than this, whatever happens around it */
+const LIMIT = 4000;
 const STAGE = `
-  :host{display:block;height:100%;font-family:var(--elements-font,inherit)}
+  :host{display:block;font-family:var(--elements-font,inherit)}:host([fits]),:host([fits]) ha-card{height:100%}
   *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-  ha-card{position:relative;display:block;height:100%;overflow:hidden;transition:none}
+  ha-card{position:relative;display:block;overflow:hidden;transition:none}
   .stage{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;transform-origin:0 0;color:#fff;background:#0b1a38}
   .stage p,.stage h1,.stage h2,.stage h3{margin:0;font-weight:400}
   .msg{padding:16px;font-size:14px;line-height:1.45}
@@ -336,9 +338,10 @@ class Dashboard extends WeatherCard {
   _watch() { const c = this._config; if (c && this._hass && this.isConnected) this._forecast.watch(this._hass, c.parts.includes("forecast") ? c.weather_entity : null); }
 
   /* ---- Its size ----
-     How high the card wants to be comes from its width, the window, its place on the page and the settings, never from the height that it has at the
-     moment. Home Assistant moves every change of a card slowly, edit mode puts a bar below it, and a neighbor may be higher: a card that looks at its
-     own height there grows and grows. What it gets in the end is only read, and the picture is made for exactly that. */
+     The card says how high it is, in pixels, and nothing around it can change that. The number comes from its width, the window, its place on the page
+     and the settings, never from the height that it has at the moment, and never from "100%": the card gallery, edit mode and the sections make their boxes
+     as high as the card, plus a border or a bar. A card that follows its box there grows and grows. Only in a section with a fixed number of rows ("fits")
+     the box has a height of its own: the card fills it, but never gets higher than these rows. */
   _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => { const p = this._place; if (!p || p.w !== this._$.card.clientWidth) return this._space(); p.h = 0; this._show(); }); }
   _show() { if (this.D) { this._paint(0); this._run(); } else this._update(); }
   _space() {
@@ -348,32 +351,36 @@ class Dashboard extends WeatherCard {
     /* A scroll bar takes some of the width. That may change the height, and that may take the scroll bar away again, many times in a second: then the card stays as high as it was. */
     if (old.w && old.w !== w) {
       const back = last && last.w === w && last.fill === p.fill && Math.abs(old.w - w) <= 20 && now - old.since < 400;
-      Object.assign(p, { since: now, turns: back ? old.turns + 1 : 0, last: { w: old.w, min: old.min, fill: old.fill } }); if (p.turns > 2) p.hold = Math.max(old.min, last.min);
+      Object.assign(p, { since: now, turns: back ? old.turns + 1 : 0, last: { w: old.w, tall: old.tall, fill: old.fill } }); if (p.turns > 2) p.hold = Math.max(old.tall, last.tall);
     }
-    this._width = w; card.style.height = own ? "auto" : ""; this._show();
+    this._width = w; this._show();
   }
   /* A section with a fixed number of rows: this high */
   _rows() {
     const c = this._config, n = +((c.grid_options || {}).rows ?? (c.layout_options || {}).grid_rows); if (this.layout !== "grid" || !(n > 0)) return 0;
     const css = getComputedStyle(this), px = (name, or) => { const v = parseFloat(css.getPropertyValue(name)); return Number.isNaN(v) ? or : v; }, gap = px("--row-gap", 8); return Math.round(Math.max(n, this.getGridOptions().min_rows) * (px("--row-height", 56) + gap) - gap);
   }
-  /* The rest of the window below its upper edge, when it stands at the top of a view and goes nearly from side to side. The way up leads out of every shadow root. */
+  /* The rest of the window below its upper edge, when it stands at the top of a view and goes nearly from side to side. The way up leads out of every shadow root.
+     In a dialog, such as the gallery or the settings, the window is not its place. */
   _rest(w) {
-    const page = document.documentElement; let top = this.getBoundingClientRect().top, under = 0;
-    for (let n = this; (n = n.assignedSlot || n.parentNode || n.host);) if (n.nodeType === 1) { const s = getComputedStyle(n); top += n.scrollTop; for (const k of ["paddingBottom", "borderBottomWidth", "marginBottom"]) under += parseFloat(s[k]) || 0; }
-    return top < page.clientHeight * 0.35 && w > page.clientWidth * 0.6 ? Math.max(0, Math.floor(page.clientHeight - top - under)) : 0;
+    const page = document.documentElement, tall = Math.min(page.clientHeight, LIMIT); let top = this.getBoundingClientRect().top, under = 0;
+    for (let n = this; (n = n.assignedSlot || n.parentNode || n.host);) if (n.nodeType === 1) {
+      const s = getComputedStyle(n); if (this.layout !== "panel" && (n.localName === "dialog" || s.position === "fixed")) return 0;
+      top += n.scrollTop; for (const k of ["paddingBottom", "borderBottomWidth", "marginBottom"]) under += parseFloat(s[k]) || 0;
+    }
+    return top < tall * 0.35 && w > page.clientWidth * 0.6 ? Math.max(0, Math.floor(tall - Math.max(0, top) - under)) : 0;
   }
   _measure() {
     const p = this._place, { scene } = this, { card, stage } = this._$; if (!p) return;
-    /* What it asks for. With rows the section gives the height. If that doesn't reach the card, it asks for it, too. */
-    let min = p.own || (p.alone ? p.rows : 0);
+    /* Its height. With rows the section gives it (0 here). If that doesn't reach the card, it takes the same number itself. */
+    let tall = p.own || (p.alone ? p.rows : 0);
     if (!p.own && !p.rows) {
-      const need = Math.ceil(scene.need(p.w, Math.max(0, p.fill - p.edge)) + p.edge);
+      const need = Math.min(LIMIT / 2, Math.ceil(scene.need(p.w, Math.max(0, p.fill - p.edge)) + p.edge)) || 600;
       /* On a wide screen that is only a little too low, everything gets a little smaller instead of scrolling */
-      min = Math.max(p.fill, p.w >= 820 && p.fill > need * 0.85 ? 0 : need, need > p.hold - 60 ? p.hold : 0);
+      tall = Math.max(p.fill, p.w >= 820 && p.fill > need * 0.85 ? 0 : need, need > p.hold - 60 ? p.hold : 0);
     }
-    if (min !== p.min) { p.min = min; p.h = 0; card.style.minHeight = `${min}px`; }
-    /* What it gets */
+    if (tall !== p.tall) { p.tall = tall; p.h = 0; Object.assign(card.style, tall ? { height: `${tall}px`, maxHeight: "" } : { height: "", maxHeight: `${p.rows}px` }); this.toggleAttribute("fits", !tall); }
+    /* What is left of it for the picture, inside of the border */
     if (!p.h) { p.h = card.clientHeight; if (p.rows && !p.alone && p.h < 40) { p.alone = true; return this._measure(); } }
     const H = Math.max(p.h, 200), z = this._zoom(p.w, H), W = Math.round(p.w / z), h = Math.round(H / z);
     if (W !== scene.w || h !== scene.h || z !== scene.z) {
@@ -498,7 +505,7 @@ class Dashboard extends WeatherCard {
     /* A station sends its values one after the other: take them together */
     const wait = this.D ? 250 - (Date.now() - this._read) : 0; if (wait > 0 && wait <= 250) { this._late = this._late || setTimeout(() => { this._late = 0; this._update(); }, wait); return; }
     this._read = Date.now(); const now = this._now, tz = this._tz, D = (this.D = this.model(now, tz)), $ = this._$;
-    $.msg.hidden = !!D; $.stage.hidden = !D; $.stage.classList.toggle("quiet", this._stillNow()); this._load(now, tz); if (!D) { put($.msg, esc(this._raw("no_sensor"))); return; }
+    $.msg.hidden = !!D; $.stage.hidden = !D; $.stage.classList.toggle("quiet", this._stillNow()); this._load(now, tz); if (!D) { put($.msg, esc(this._raw("no_sensor"))); $.card.style.height = "auto"; if (this._place) this._place.tall = -1; return; }
     /* An event that is over, or has to make room for the next one, leaves softly */
     const was = this._shown; if (was && this.K && this.K.sky > 0 && !D.trial && !was.trial && (!D.event || D.event.uid !== was.event.uid)) { D.then = D.event; D.event = was.event; D.leaving = true; } this._shown = D.event ? { event: D.event, trial: D.trial } : null;
     const to = this._aims(), first = !this.K; if (first) { this.K = { ...to.K }; this.V = { ...to.V }; }
@@ -585,4 +592,4 @@ const textsLike = (test) => Object.keys(TEXTS.en).filter((k) => test.test(k)), G
 };
 GROUPS.events = Object.keys(TEXTS.en).filter((k) => !GROUPS.weather.includes(k) && !GROUPS.sky.includes(k));
 /* looks: the choices that only this dashboard has */
-const specOf = (id, tag, badge, looks, defaults) => ({ tag, card: wordsOf(id).CARD, version: "0.1.0", badge, texts: TEXTS, groups: GROUPS, editor: EDITOR, options: { ...looks, ...DASH.options }, defaults: { ...defaults, ...DASH.defaults }, sensors: DASH.sensors, form: formOf(Object.keys(looks)), editorOf: editorFor });
+const specOf = (id, tag, looks, defaults) => ({ tag, card: wordsOf(id).CARD, texts: TEXTS, groups: GROUPS, editor: EDITOR, options: { ...looks, ...DASH.options }, defaults: { ...defaults, ...DASH.defaults }, sensors: DASH.sensors, form: formOf(Object.keys(looks)), editorOf: editorFor });

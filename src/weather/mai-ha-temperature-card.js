@@ -282,7 +282,7 @@
   }
 
   MaiHaTemperatureCard.spec = {
-    tag: "mai-ha-temperature-card", card: CARD, version: "0.1.0", badge: "#ffd95e",
+    tag: "mai-ha-temperature-card", card: CARD,
     /* The line about tomorrow, and the forecast on the back: src/forecast.js */
     focus: { about: "temperature", floor: floorOf, units: (card) => ({ units: card._isF() ? "F" : "C" }) },
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,

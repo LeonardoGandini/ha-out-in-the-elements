@@ -6,7 +6,6 @@
  * Testing project, built with AI. See the README.
  */
 {
-  const VERSION = "0.1.0";
   const TAG = "mai-ha-lightning-card";
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
@@ -1038,17 +1037,16 @@
     return { config: { type: `custom:${TAG}`, ...withWeather(hass, found) } };
   }
 
-  MaiHaLightningCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ENTITIES, DEFAULTS, LOOKS, toKm, rise, toStrikes, drift, read, titleOf, thunder, stormBar, closestOf, findSensors, marksOf, slotsOf, sunHeight, lightOf, dayStart, dayNumber, parts, flicker, softly, afterglow, editorSchema, tidy, suggestion };
+  MaiHaLightningCard.lib = { CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ENTITIES, DEFAULTS, LOOKS, toKm, rise, toStrikes, drift, read, titleOf, thunder, stormBar, closestOf, findSensors, marksOf, slotsOf, sunHeight, lightOf, dayStart, dayNumber, parts, flicker, softly, afterglow, editorSchema, tidy, suggestion };
 
   if (!customElements.get(TAG)) {
     /* The line about the next storm, and the forecast on the back: src/forecast.js */
     customElements.define(TAG, turning(MaiHaLightningCard, "lightning", { floor: (card) => (card._view || {}).ground, plain: (card) => card._config.look === "line", units: (card) => ({ wind_units: card._miles() ? "mph" : "km/h" }) }));
-    customElements.define(`${TAG}-editor`, MaiHaLightningCardEditor);
+    customElements.define(`${TAG}-editor`, signed(MaiHaLightningCardEditor));
     addToPicker(CARD, {
       type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/lightning/README.md",
       getEntitySuggestion: suggestion,
     });
-    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#ffc24d;color:#1c1230", "background:#1c1230;color:#fff");
   }
 }

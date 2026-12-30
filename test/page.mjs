@@ -19,11 +19,11 @@ class Element {
   /* ---- What is in it ---- */
   get children() { return this.nodes.filter((n) => typeof n !== 'string'); }
   get firstElementChild() { return this.children[0]; }
-  append(n) { n.remove(); n.parentNode = this; this.nodes.push(n); this.child = n; }
+  append(n) { n.remove(); n.parentNode = this; this.nodes.push(n); this.child = this.child || n; }
   remove() { if (this.parentNode) this.parentNode.nodes = this.parentNode.nodes.filter((k) => k !== this); this.parentNode = null; }
   get innerHTML() { return this.html || ''; }
   set innerHTML(html) {
-    this.html = String(html); this.nodes = []; let at = this;
+    this.html = String(html); for (const n of this.children) n.parentNode = null; this.nodes = []; let at = this;
     for (const [all, end, tag, more, alone] of this.html.matchAll(/<(\/?)([\w-]+)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*(\/?)>|[^<]+|</g)) {
       if (!tag) { if (all === '<') throw new Error(`a loose < in ${this.html.slice(0, 200)}`); at.nodes.push(at.localName === 'style' ? '' : plain(all)); continue; }
       if (end) { if (at.localName !== tag) throw new Error(`</${tag}> closes <${at.localName}> in ${this.html.slice(0, 200)}`); at = at.parentNode; continue; }
@@ -39,8 +39,8 @@ class Element {
   get lines() { const out = ['']; const walk = (n) => n.nodes.forEach((k) => { if (typeof k === 'string') out[out.length - 1] += k; else if (!k.hidden && k.localName !== 'style' && k.style.display !== 'none' && k.style.visibility !== 'hidden') { const own = k.localName === 'br' || BLOCK.test(k.localName); if (own) out.push(''); walk(k); if (own) out.push(''); } }); if (!this.hidden) walk(this); return out.map((l) => l.trim()).filter(Boolean); }
 
   /* ---- Rough sizes ---- */
-  /* ha-card fills the place of its card, and is at least as high as it asks for */
-  get taken() { const { host } = (this.localName === 'ha-card' && this.parentNode) || {}; return host ? [host.box[0], Math.max(parseFloat(this.style.minHeight) || 0, this.style.height === 'auto' ? 0 : host.box[1])] : this.box; }
+  /* ha-card is as high as it says itself. Without a height of its own it fills the place of its card. */
+  get taken() { const { host } = (this.localName === 'ha-card' && this.parentNode) || {}, own = parseFloat(this.style.height); return host ? [host.box[0], Math.max(parseFloat(this.style.minHeight) || 0, own || (this.style.height === 'auto' ? 0 : Math.min(host.box[1], parseFloat(this.style.maxHeight) || Infinity)))] : this.box; }
   get offsetWidth() { const q = this.taken; return q ? q[0] : Math.max(0, ...this.lines.map((l) => l.length * 7)); }
   get offsetHeight() { const q = this.taken; return q ? q[1] : this.lines.length * 19; }
   get clientWidth() { return this.offsetWidth; }

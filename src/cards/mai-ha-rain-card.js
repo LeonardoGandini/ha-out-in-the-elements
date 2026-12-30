@@ -6,7 +6,6 @@
  * Testing project, built with AI. See the README.
  */
 {
-  const VERSION = "0.2.1";
   const TAG = "mai-ha-rain-card";
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 
@@ -967,17 +966,16 @@
     return v.layout === "horizon" ? v.col[2] : v.edges && v.edges.length ? v.edges[v.edges.length - 1].color : v.col[0];
   }
 
-  MaiHaRainCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ROWS, WINDOWS, ENTITY, ENTITIES, DEFAULTS, ROW_DEFAULTS, toMm, levelOf, force, rainAlert, bins, amount, spell, asSteps, read, pickWindow, findSensors, dayStart, dayNumber, parts, inkOn, editorSchema, tidy, suggestion, Water, Rain };
+  MaiHaRainCard.lib = { CARD, TEXTS, TEXT_GROUPS, EDITOR, OPTIONS, FIELDS, ROWS, WINDOWS, ENTITY, ENTITIES, DEFAULTS, ROW_DEFAULTS, toMm, levelOf, force, rainAlert, bins, amount, spell, asSteps, read, pickWindow, findSensors, dayStart, dayNumber, parts, inkOn, editorSchema, tidy, suggestion, Water, Rain };
 
   if (!customElements.get(TAG)) {
     /* The line about the next rain, and the forecast on the back: src/forecast.js */
     customElements.define(TAG, turning(MaiHaRainCard, "rain", { floor: floorOf, units: (card) => ({ rain_units: card._inches() ? "in" : "mm" }) }));
-    customElements.define(`${TAG}-editor`, MaiHaRainCardEditor);
+    customElements.define(`${TAG}-editor`, signed(MaiHaRainCardEditor));
     addToPicker(CARD, {
       type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/rain/README.md",
       getEntitySuggestion: suggestion,
     });
-    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#6fdcf0;color:#0a2a36", "background:#0a2a36;color:#fff");
   }
 }

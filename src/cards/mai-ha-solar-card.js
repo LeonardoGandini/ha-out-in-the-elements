@@ -7,7 +7,6 @@
  * Testing project, built with AI. See the README.
  */
 {
-  const VERSION = "0.6.0";
   const TAG = "mai-ha-solar-card";
 
   /* ------------------------------------------------------------------ */
@@ -941,16 +940,15 @@
     }
   }
 
-  MaiHaSolarCard.lib = { VERSION, CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, steady, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
+  MaiHaSolarCard.lib = { CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, steady, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
 
   if (!customElements.get(TAG)) {
     /* The line about tomorrow, and the forecast on the back: src/forecast.js */
     customElements.define(TAG, turning(MaiHaSolarCard, "sun", { edge: 16, ahead: true, plain: ({ _config: c }) => c.chart !== "horizon" || c.horizon_style === "plain" }));
-    customElements.define(`${TAG}-editor`, MaiHaSolarCardEditor);
+    customElements.define(`${TAG}-editor`, signed(MaiHaSolarCardEditor));
     addToPicker(CARD, {
       type: TAG,
       documentationURL: "https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/solar/README.md",
     });
-    console.info(`%c ${CARD.en.title} %c ${VERSION} `, "background:#ef9f27;color:#1d1a12", "background:#1d1a12;color:#fff");
   }
 }

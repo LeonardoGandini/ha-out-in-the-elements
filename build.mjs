@@ -22,6 +22,7 @@ const everyWord = () => Object.fromEntries(LANGUAGES.map((language) => [language
 /* The words of all languages and the forecast in front, everything in one block: nothing leaks into the page, and the same strict rules everywhere */
 const block = (all, ...parts) => [
   '(() => {\n"use strict";',
+  `const BUNDLE = ${JSON.stringify({ name: bundle.name, version: bundle.version })};`,
   `const WORDS = {\n${Object.entries(all).map(([language, own]) => `${JSON.stringify(language)}: ${JSON.stringify(own)},`).join('\n')}\n};`,
   read('src/words.js').trim(), read('src/forecast.js').trim(), '/* What each card can calculate and draw: the dashboards use it */\nconst LIB = {};', ...parts, '})();',
 ].join('\n\n') + '\n';

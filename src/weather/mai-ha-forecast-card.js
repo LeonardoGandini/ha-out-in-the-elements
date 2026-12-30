@@ -389,7 +389,7 @@
 
   const weather = { name: "weather_entity", selector: { entity: { filter: [{ domain: "weather" }] } } };
   MaiHaForecastCard.spec = {
-    tag: "mai-ha-forecast-card", card: CARD, version: "1.0.0", badge: "#5cc4e0", texts: TEXTS, groups: GROUPS, says: ({ focus }) => [...(SAYS[focus] || [focus]), "values", "words"], editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: {},
+    tag: "mai-ha-forecast-card", card: CARD, texts: TEXTS, groups: GROUPS, says: ({ focus }) => [...(SAYS[focus] || [focus]), "values", "words"], editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: {},
     form: (p) => [weather, p.choice("focus"), p.group("_look", "mdi:palette-outline", [p.choice("look"), p.number("days", 2, 16, 1), p.toggle("hours"), p.choice("motion"), p.choice("language")]), p.group("_units", "mdi:ruler", [p.grid(p.choice("units"), p.choice("wind_units"), p.choice("rain_units"))])],
   };
   /* Home Assistant offers the card for every weather service that has a forecast */

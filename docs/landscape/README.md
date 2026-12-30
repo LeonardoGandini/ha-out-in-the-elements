@@ -26,7 +26,7 @@ Three moons, four winds, four ways to show what it feels like. Choose them, the 
 
 ![On an upright tablet, on a phone, and on a phone with only temperature and wind speed](screens.png)
 
-Give the card a view of its own, of the type **Panel**, and it fills the whole width and height. In a normal view it takes the room it gets.
+Give the card a view of its own, of the type **Panel**, and it fills the whole width and height. In a normal view it's as high as it needs to be.
 
 One sensor is enough to start. It was made with an Ecowitt station in mind, and northern lights and the space station need a sensor of their own.
 

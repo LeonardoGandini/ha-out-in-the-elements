@@ -138,41 +138,59 @@ test('sun and moon go from left to right everywhere on Earth', async () => {
 });
 
 /* ---- Its place on the dashboard ---- */
-const asks = (r) => r.card._$.card.style.minHeight, look = (r) => { r.card._space(); return r; };
+const asks = (r) => r.card._$.card.style.height, look = (r) => { r.card._space(); return r; };
 test('as wide and as high as its place', async () => {
   for (const name of DASHBOARD) {
     /* The only card of a view: the rest of the window, below what is already there */
     const page = await draw(name, {}, {}, { place: [0, 56], layout: 'panel' }); same([page.scene.w, page.scene.h, page.scene.z, asks(page)], [1280, 744, 1, '744px']);
     /* In a column it is as high as it needs to be, on a phone it may be longer than the screen */
     const column = await draw(name, {}, {}, { box: [500, 0] }); assert.ok(column.scene.h >= 700 && column.scene.h < 1400, `${column.scene.h}`); assert.equal(asks(column), `${column.scene.h}px`); assert.ok((await draw(name, {}, {}, { box: [390, 0] })).scene.h >= 700);
-    const own = await draw(name, {}, { height: '900' }); assert.equal(own.scene.h, 900); assert.equal(asks(own), '900px'); assert.equal(own.card._$.card.style.height, 'auto', 'it ends there, in a taller place, too'); same(own.card.getGridOptions(), { columns: 'full', min_columns: 6, rows: 'auto', min_rows: 6 });
+    const own = await draw(name, {}, { height: '900' }); assert.equal(own.scene.h, 900); assert.equal(asks(own), '900px'); same(own.card.getGridOptions(), { columns: 'full', min_columns: 6, rows: 'auto', min_rows: 6 });
     for (const height of ['tall', 50, -3]) assert.throws(() => own.card.setConfig({ height }), /height: ".+" is not valid/); own.card.setConfig({ height: 'auto' });
   }
 });
 
-/* Home Assistant moves every change of a card slowly, edit mode puts a bar below it, a neighbor may be higher. A card that takes its own height for the height of its place grows for ever, or jumps. */
-test('it never asks for more because it got more', async () => {
-  for (const name of DASHBOARD) for (const layout of [undefined, 'panel', 'grid']) for (const width of [500, 1280]) {
-    const r = await draw(name, {}, {}, { box: [width, 0], layout }), first = asks(r); assert.ok(parseFloat(first) >= 600, first);
-    for (const h of [40, 300, 760, 911, 1400, 2000, 130, 0]) for (const again of [() => r.card._space(), () => { r.card._sized(); home.play(0.05); }, () => r.card._update()]) { r.card.box = [width, h]; again(); assert.equal(asks(r), first, `${name} ${layout} ${width} ${h}`); }
-    /* But it fills what it got */
-    r.card.box = [width, 1400]; r.card._sized(); home.play(0.05); assert.equal(r.scene.h * r.scene.z, 1400);
+/* Home Assistant moves every change of a card slowly, edit mode puts a bar below it, a neighbor may be higher, and the box around a card in the gallery is two pixels higher than the card. A card that takes its place for its own height grows for ever, or jumps. */
+test('nothing around it can make it grow', async () => {
+  for (const name of DASHBOARD) for (const layout of [undefined, 'panel', 'grid']) for (const width of [277, 500, 1280]) {
+    const r = await draw(name, {}, {}, { box: [width, 0], layout }), first = asks(r), why = `${name} ${layout} ${width}`; assert.ok(parseFloat(first) >= 600 && parseFloat(first) < 1400, `${why}: ${first}`); assert.equal(r.scene.h * r.scene.z, parseFloat(first), why); assert.ok(!r.card.fits, why);
+    const again = [() => r.card._space(), () => { r.card._sized(); home.play(0.05); }, () => r.card._update()];
+    for (const h of [40, 300, 760, 911, 1400, 2000, 130, 0]) for (const f of again) { r.card.box = [width, h]; f(); same([asks(r), r.scene.h * r.scene.z], [first, parseFloat(first)], `${why} ${h}`); }
+    /* A box that is always a little higher than the card in it */
+    for (let i = 0; i < 40; i++) { r.card.box = [width, r.card._$.card.offsetHeight + 2]; again[i % 3](); } assert.equal(asks(r), first, why); assert.equal(r.scene.h * r.scene.z, parseFloat(first), why);
+  }
+});
+
+test('a hard limit, whatever happens around it', async () => {
+  for (const name of DASHBOARD) for (const layout of [undefined, 'panel']) { const page = openPage(code, [1280, 90000]), r = await draw(name, {}, {}, { page, layout }); assert.equal(asks(r), '4000px'); }
+  /* Neither can a picture that asks for more and more */
+  const r = await draw('dial', {}, {}, { box: [500, 0] }); r.scene.need = () => 1e6; r.card._space(); assert.equal(asks(r), '2000px'); r.scene.need = () => NaN; r.card._space(); assert.equal(asks(r), '600px'); leave(r);
+});
+
+test('with nothing to show it is as high as its words', async () => {
+  for (const name of DASHBOARD) for (const rows of [undefined, 8]) {
+    const grid = rows ? { grid_options: { rows } } : {}, place = { box: [500, rows ? 504 : 0], layout: 'grid' }, full = await draw(name, {}, grid, place), r = await draw(name, {}, grid, { ...place, change: (hass) => Object.assign(hass, { states: {}, config: {} }) });
+    assert.ok(!r.card.D && r.card._$.stage.hidden && !r.card._$.msg.hidden, name); assert.equal(asks(r), 'auto', name);
+    /* Sensors that come later get their picture */
+    r.card.setConfig(full.card._config); r.card.hass = full.card._hass; for (let i = 0; i < 9; i++) await rest(); assert.ok(r.card.D, name); same([asks(r), !!r.card.fits], [asks(full), !!rows], name); assert.ok(rows ? asks(r) === '' : parseFloat(asks(r)) >= 600);
   }
 });
 
 test('new values never move the edge of the card', async () => {
   for (const name of DASHBOARD) for (const width of [390, 700, 1280]) {
-    const r = await draw(name, SCENES.storm, {}, { box: [width, 0], place: [0, 500] }), { style } = r.card._$.card, id = r.card._config.humidity_entity, seen = []; let now = style.minHeight; Object.defineProperty(style, 'minHeight', { get: () => now, set: (v) => { seen.push(v); now = v; } });
+    const r = await draw(name, SCENES.storm, {}, { box: [width, 0], place: [0, 500] }), { style } = r.card._$.card, id = r.card._config.humidity_entity, seen = []; let now = style.height; Object.defineProperty(style, 'height', { get: () => now, set: (v) => { seen.push(v); now = v; } });
     for (let i = 0; i < 3; i++) { r.card._read = 0; r.card.hass = { ...r.card._hass, states: { ...r.card._hass.states, [id]: { ...r.card._hass.states[id], state: `${60 + i}` } } }; for (let j = 0; j < 3; j++) await rest(); } assert.match(words(r.card), /62%/); same(seen, [], `${name} ${width}`);
   }
 });
 
 test('sections: it fits into its rows', async () => {
   for (const name of DASHBOARD) {
-    const rows = (n, box, more) => draw(name, {}, { grid_options: { rows: n, columns: 'full' } }, { box, layout: 'grid', ...more }), big = await rows(12, [900, 760]); same([big.scene.h, big.scene.z, asks(big)], [760, 1, '0px']);
-    const small = await rows(7, [600, 440]); assert.ok(small.scene.z < 0.8); near(small.scene.h * small.scene.z, 440, 2); assert.match(small.card._$.stage.style.transform, /^scale\(0\.\d+\)$/); same(asks(small), '0px');
+    const rows = (n, box, more) => draw(name, {}, { grid_options: { rows: n, columns: 'full' } }, { box, layout: 'grid', ...more }), big = await rows(12, [900, 760]); same([big.scene.h, big.scene.z, asks(big), big.card.fits], [760, 1, '', true]);
+    const small = await rows(7, [600, 440]); assert.ok(small.scene.z < 0.8); near(small.scene.h * small.scene.z, 440, 2); assert.match(small.card._$.stage.style.transform, /^scale\(0\.\d+\)$/); same([asks(small), small.card.fits], ['', true]);
+    /* Never higher than its rows, also when the box follows the card */
+    for (let i = 0; i < 20; i++) { small.card.box = [600, small.card._$.card.offsetHeight + 2]; small.card._sized(); home.play(0.05); } near(small.scene.h * small.scene.z, 440, 2);
     /* When the height of the section doesn't reach it, it counts the rows itself. At least six, that is what it told Home Assistant. */
-    for (const [n, height] of [[8, 504], [3, 376]]) { const alone = await rows(n, [600, 0]); assert.equal(asks(alone), `${height}px`); assert.equal(asks(look(alone)), `${height}px`); near(alone.scene.h * alone.scene.z, height, 2); }
+    for (const [n, height] of [[8, 504], [3, 376]]) { const alone = await rows(n, [600, 0]); assert.equal(asks(alone), `${height}px`); assert.equal(asks(look(alone)), `${height}px`); assert.ok(!alone.card.fits); near(alone.scene.h * alone.scene.z, height, 2); }
     const other = await draw(name, {}, { layout_options: { grid_rows: 8 } }, { box: [600, 0], layout: 'grid' }); other.card.look = { '--row-height': '40px', '--row-gap': '0px' }; other.card.setConfig({ ...other.card._config, layout_options: { grid_rows: 10 } }); assert.equal(asks(other), '400px', 'a theme with rows of its own');
     /* Automatic rows, or another kind of view: as high as it needs to be */
     for (const [n, layout] of [['auto', 'grid'], [8, undefined]]) assert.ok(parseFloat(asks(await draw(name, {}, { grid_options: { rows: n } }, { box: [500, 0], layout }))) >= 700);
@@ -188,7 +206,10 @@ test('the rest of the window, whatever is around the card', async () => {
   /* On a phone the window grows while somebody scrolls: the card stays. In the end it is a window like any other. */
   view.scrollTop = 0; r.card.place = [0, 56]; root.scrollTop = 50; root.clientHeight = 860; home.window.innerHeight = 860; home.ears.fire('resize'); assert.equal(r.scene.h, 708); root.scrollTop = 0; home.ears.fire('resize'); assert.equal(r.scene.h, 768); root.clientHeight = home.window.innerHeight = 800;
   /* Further down, or in a narrow column: only what it needs */
-  r.card.parentNode = root; r.card.place = [0, 400]; assert.equal(look(r).scene.h, 600); r.card.place = [0, 0]; r.card.box = [700, 0]; assert.ok(look(r).scene.h > 700); leave(r);
+  r.card.parentNode = root; r.card.place = [0, 400]; assert.equal(look(r).scene.h, 600); r.card.place = [0, 0]; r.card.box = [700, 0]; assert.ok(look(r).scene.h > 700);
+  /* In a dialog, such as the gallery or the settings, the window is not its place: as high as it needs to be. A strange place above the window changes nothing, either. */
+  r.card.box = [1280, 0]; assert.equal(look(r).scene.h, 800); r.card.place = [0, -500]; assert.equal(look(r).scene.h, 800); r.card.place = [0, 0];
+  for (const around of [box({ position: 'fixed' }, root), { ...box({}, root), localName: 'dialog' }]) { r.card.parentNode = box({}, around); assert.equal(look(r).scene.h, 600); r.card.layout = 'panel'; assert.equal(look(r).scene.h, 800); r.card.layout = undefined; } leave(r);
   /* A window that is a little too low makes everything a little smaller. When it is much too low, the page scrolls. */
   for (const name of DASHBOARD) for (const [height, z] of [[640, 0.95], [570, 0.85], [400, 1]]) { const page = openPage(code, [1366, height]), low = await draw(name, {}, {}, { box: [1366, 0], place: [0, 56], page }); near(low.scene.z, z, 1e-6); near(low.scene.h * low.scene.z, z < 1 ? height - 56 : 600, 2); }
 });
