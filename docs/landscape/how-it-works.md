@@ -12,6 +12,7 @@
 - **Lightning:** the strikes of the last hour, in their order. The tall ones were close.
 - **Feels like:** the same number as on [the temperature card](../temperature/how-it-works.md#feels-like), with the black globe if you have one.
 - **Plants:** they stand up or droop as on [the plants card](../plant/README.md), with the same limits.
+- **Only a few plants:** up to four stand close together, on a phone up to three. The ground next to them shows the next days, the moon and the length of the day, as many as fit.
 
 ## Sky events
 

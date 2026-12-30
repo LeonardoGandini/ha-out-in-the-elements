@@ -61,7 +61,7 @@ test('the look of an option is the look on the screen', async () => {
 
 /* ---- When something is missing ---- */
 const WITHOUT = { temp: /outdoor_temperature|feels_like/, feels: /globe|feels_like|outdoor_humidity/, wind: /wind/, rain: /rain/, bolts: /lightning/, plants: /soil_moisture/, ahead: /^weather/ }, PART = { temp: 'temperature', feels: 'feels_like', wind: 'wind', rain: 'rain', bolts: 'lightning', plants: 'plants', ahead: 'forecast' };
-const SAYS = { temp: /colder|Humidity/, feels: /Feels like/, wind: /km\/h/, rain: /mm/, bolts: /strikes|km away/, plants: /Sample 1/, ahead: /° \d+°(Tue|Wed)/ };
+const SAYS = { temp: /colder|Humidity/, feels: /Feels like/, wind: /km\/h/, rain: /mm/, bolts: /strikes|km away/, plants: /Sample 1/, ahead: /° \d+° ?(Tue|Wed)/ };
 for (const name of DASHBOARD) test(`${name}: a missing part leaves, and nothing else breaks`, async () => {
   const all = await draw(name, SCENES.storm); for (const [k, say] of Object.entries(SAYS)) assert.match(all.text, say, k); assert.ok(Object.entries(all.K).every(([k, v]) => v === (k === 'sky' ? 0 : 1)), JSON.stringify(all.K));
   for (const [k, gone] of Object.entries(WITHOUT)) {
@@ -247,6 +247,52 @@ test('the picture in words, and nothing dangerous in them', async () => {
   const a = await draw('landscape', SCENES.lunar); assert.match(a.card.shadowRoot.querySelector('canvas').attributes['aria-label'], /^Edinburgh, 22:42\. Total lunar eclipse, .+\. Air 1\.5°\. Feels like/);
   for (const name of DASHBOARD) { const bad = await draw(name, SCENES.storm, { name: '<img src=x>', texts: { strikes_many: '<b onclick=x>{n}</b>', force_5: '<i>5</i>' }, plants: [{ entity: 'sensor.sample_1_soil_moisture', name: '<img src=y>' }] }), root = bad.card.shadowRoot; assert.equal(root.querySelector('img'), null); assert.equal(root.querySelectorAll('[onclick]').length, 0); assert.match(bad.text, /<img src=y>/); assert.match(bad.text, /<img src=x>/); }
   const own = await draw('dial', {}, { name: 'Terrace', texts: { rain_none: 'Dry as a bone' } }); assert.match(own.text, /Terrace/); assert.match(own.text, /Dry as a bone/); const none = await draw('dial', {}, { show_header: false }); assert.ok(!/Edinburgh, |July 10/.test(none.text.replace(/Edinburgh, 14:30\. Air.*/, '')));
+});
+
+/* ---- Landscape: the ground ---- */
+/* Where the plants stand, and who stands next to them. n: how many plants */
+async function ground(n, box, { w, c, o, names = [] } = {}) {
+  const four = LIB.landscape.findSensors(Whole.make().hass).plants, plants = Array.from({ length: n }, (_, i) => ({ entity: four[i % 4], ...(names[i] ? { name: names[i] } : {}) }));
+  const r = await draw('landscape', w, { plants, ...c }, { box, o }), root = r.card.shadowRoot, seen = (k) => k.style.visibility !== 'hidden' && k.style.display !== 'none', edge = (k) => [parseFloat(k.style.left), parseFloat(k.style.left) + k.offsetWidth], G = r.scene.geo(r.K, r.V), [shelf] = root.querySelectorAll('.shelf').filter(seen);
+  const labels = root.querySelectorAll('.plant').filter(seen).map(edge), all = shelf ? shelf.children.filter(seen) : []; clean(r, `${n} plants, ${box}`); return { ...r, G, labels, at: labels.map(([a, b]) => (a + b) / 2), shelf: shelf && edge(shelf), all, says: all.map((k) => k.lines.join(' ').replace(/[\u00a0\u202f]/g, ' ')), sky: root.querySelectorAll('.days').filter(seen).length };
+}
+const DAY = /^\S+° \S+° (Sat|Sun|Mon|Tue|Wed|Thu|Fri)$/;
+
+test('one to four plants stand close together, and others fill the ground next to them', async () => {
+  for (const box of [[1184, 844], [1440, 900], [1920, 1024], [2560, 1300]]) for (let n = 1; n < 5; n++) {
+    const q = await ground(n, box), why = `${n} plants, ${box}: ${q.at} ${q.says}`, { k, pad } = q.G; assert.equal(q.at.length, n, why); for (let i = 1; i < n; i++) assert.ok(q.at[i] - q.at[i - 1] < 183 * k && q.at[i] - q.at[i - 1] > 78 * k, why); assert.ok(q.at[0] < pad + 62 * k, why);
+    /* The next days first, in their order, then the full moon and the light. Everything to the right of the plants and inside of the card. */
+    assert.ok(q.shelf[0] > q.labels.at(-1)[1] + 20 && q.shelf[1] <= box[0] - pad + 1, why); const days = q.says.filter((t) => DAY.test(t)); assert.ok(days.length >= 4, why); same(days, q.says.slice(0, days.length), why); same(days.slice(0, 4).map((t) => t.slice(-3)), ['Sat', 'Sun', 'Mon', 'Tue'], why); assert.equal(q.sky, 0, why);
+    const more = q.says.slice(days.length); same(more, ['July 29 Full moon', '17 h 13 min Daylight'].slice(0, more.length), why); if (n < 3) assert.ok(more.length > 0, why); assert.ok(days.length === 4 || more.length === 2, `the end of the week comes last: ${why}`);
+  }
+  /* A tap on a day opens the weather service. The moon and the light have no sensor. */
+  const { all, says } = await ground(2, [1440, 900]); same(all.map((k) => k.dataset.e || ''), says.map((t) => (DAY.test(t) ? 'weather.home' : '')));
+});
+
+test('five and six plants keep the ground for themselves, and four on a phone', async () => {
+  for (const [n, box] of [[5, [1440, 900]], [6, [1440, 900]], [4, [390, 844]], [6, [390, 844]]]) { const q = await ground(n, box), why = `${n} plants, ${box}`, gaps = q.at.slice(1).map((x, i) => x - q.at[i]); assert.equal(q.shelf, undefined, why); assert.equal(q.scene.shelf, null, why); assert.equal(q.at.length, n, why); assert.ok(Math.max(...gaps) - Math.min(...gaps) < 3, `${why}: ${gaps}`); if (box[0] > 1000) assert.equal(q.sky, 1, why); }
+});
+
+test('a few plants on a phone: three days, or the moon when there is no room for them', async () => {
+  const two = await ground(2, [390, 844]); same(two.says.map((t) => t.slice(-3)), ['Sat', 'Sun', 'Mon']); assert.equal(two.sky, 0); const three = await ground(3, [390, 844]); assert.ok(three.all.length > 0 && !three.says.some((t) => DAY.test(t)), `${three.says}`); assert.equal(three.sky, 1, 'then the days stay in the sky');
+  /* The pictures stand above the words, so the ground is a bit higher than with more plants */
+  const many = await ground(4, [390, 844]); near(two.G.soil - many.G.soil, 20, 0.01); for (const q of [two, three]) { assert.ok(q.shelf[0] > q.labels.at(-1)[1], `${q.says}`); assert.ok(q.shelf[1] <= 373); }
+});
+
+test('only what is wanted stands on the ground, and nothing twice', async () => {
+  const parts = (...without) => ({ parts: LIB.landscape.OPTIONS.parts.filter((p) => !without.includes(p)) }), says = async (c, more) => (await ground(2, [1440, 900], { c, ...more })).says.join(', ');
+  assert.ok(!/°/.test(await says(parts('forecast')))); assert.ok(!/moon/i.test(await says(parts('moon')))); assert.ok(!/Daylight/.test(await says(parts('sun')))); assert.match(await says(parts('forecast', 'moon')), /^17 h 13 min Daylight$/);
+  const none = await ground(2, [1440, 900], { c: parts('forecast', 'moon', 'sun') }); assert.equal(none.shelf, undefined); assert.ok(none.at[1] - none.at[0] < 183 * none.G.k, 'the plants stand close together all the same');
+  /* The sky names the moon when it is up. When it isn't, the ground does. */
+  const up = await ground(2, [1440, 900], { w: SCENES.frost }); assert.match(up.text, /90% lit/); assert.ok(!/90% W/.test(up.says.join()), `${up.says}`); assert.match(up.says.join(), /January 22 Full moon/); assert.match(await says(parts('forecast'), { w: SCENES.winter }), /^83% Waning gibbous, January 22 Full moon, 7 h 0 min Daylight$/);
+  /* The words come in every language, the values in every unit */
+  assert.match(await says({}, { w: SCENES.storm, o: { language: 'it' } }), /° Mar, .*28 agosto Luna piena/); assert.match(await says({}, { w: SCENES.heat, o: { us: true } }), /^9\d° \d\d° Thu/);
+});
+
+test('long names of plants get more room, and the rest ends with dots', async () => {
+  const cuts = (q) => q.card.shadowRoot.querySelectorAll('.plant').map((k) => parseFloat(k.querySelector('span').attributes.style.match(/max-width:(\d+)px/)[1])), names = ['Olive tree by the front door', 'Monstera in the living room'], short = await ground(2, [1440, 900]), long = await ground(2, [1440, 900], { names }), phone = await ground(2, [390, 844], { names });
+  assert.ok(long.at[1] - long.at[0] > short.at[1] - short.at[0]); assert.ok(cuts(long).every((c, i) => c >= names[i].length * 7), `${cuts(long)}`); assert.equal(long.sky, 0, 'the days are still on the ground');
+  assert.ok(cuts(phone).every((c) => c > 70 && c < 100), `${cuts(phone)}`); assert.equal(phone.says.length, 3); const some = await ground(2, [390, 844], { names: ['Strawberries', 'Peperoncini'] }); assert.ok(cuts(some).every((c) => c > 83), `${cuts(some)}`);
 });
 
 /* ---- Settings ---- */

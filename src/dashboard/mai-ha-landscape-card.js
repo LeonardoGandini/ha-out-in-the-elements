@@ -3,6 +3,11 @@
  * the hills are the temperature, the lake is the rain. The moon, the wind and what it feels like come in several looks (sky.js, wind.js,
  * feels.js), and an event in the sky can take over the whole scene. K: how much of each part is there (0 to 1), V: the same for each look.
  */
+/* With fewer plants than this, others stand next to them on the ground */
+const FEW = 5;
+/* The moon as a small flat picture: how much of it is lit, and on which side. And the sun on the horizon. */
+const moonSign = (lit, right) => { const r = n1(8.5 * Math.abs(1 - 2 * lit)); return `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#fff" opacity=".22"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17a${r} 8.5 0 0 ${lit < 0.5 ? 0 : 1} 0-17z" fill="#f3e4ba"${right ? "" : ' transform="matrix(-1 0 0 1 24 0)"'}/></svg>`; };
+const DAYLIGHT = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path class="l" d="M3 18.5h18M12 4.5v2.6M4.6 8.4l1.9 1.9M19.4 8.4l-1.9 1.9"/><path d="M6.5 15.5a5.5 5.5 0 0 1 11 0z" fill="#ffd24a"/></svg>';
 class Landscape {
   constructor(host, card) {
     host.innerHTML = `<canvas role="img"></canvas><svg class="garden" aria-hidden="true"></svg><div class="words"></div><div class="show" hidden></div><div class="tip" hidden></div>`;
@@ -19,7 +24,7 @@ class Landscape {
   geo(K, V) {
     const { w, h, D, E } = this, wide = w >= 820, pad = wide ? clamp(w * 0.035, 32, 64) : 18, k = wide ? clamp(Math.min(h / 840, w / 1040), 0.76, 1.3) : clamp(w / 390, 0.85, 1.25), room = wide ? 268 : 246, many = w < 600 && D.plants.length > 3 && K.plants > 0.35;
     /* Without a lake the hours stand in the soil, below the plants */
-    const axis = 18 * k * K.plants * (1 - K.rain), soil = K.plants * (wide ? 80 * k : 68) + axis, R = D.rain, deep = wide ? clamp(h * 0.19, 96, 200) : many ? 140 : 112;
+    const few = D.plants.length > 0 && D.plants.length < (w < 600 ? FEW - 1 : FEW), high = few && !wide ? Math.max(K.ahead, K.moon, K.sun) : 0, axis = (18 * k + 7 * high) * K.plants * (1 - K.rain), soil = K.plants * (wide ? 80 * k : 68 + 20 * high) + axis, R = D.rain, deep = wide ? clamp(h * 0.19, 96, 200) : many ? 140 : 112;
     /* Many plants on a phone fill the whole width: the rain has its words above them, so the lake is deeper */
     const month = lerp(deep * lerp(many ? 0.76 : 0.5, 1, Math.sqrt(clamp(R.deep / 60))), room, E) * K.rain, week = R.week > 0.05 ? month * lerp(0.42, 0.7, Math.sqrt(clamp(R.week / R.deep))) : 0, today = R.today > 0.05 ? month * lerp(0.2, 0.36, Math.sqrt(clamp(R.today / (R.week || R.deep)))) : 0;
     const shore = h - soil - month - (1 - K.rain) * lerp((1 - K.plants) * 40, room, E), tall = lerp(14, h * (wide ? lerp(0.3, 0.17, E) : lerp(0.2, 0.1, E)), K.temp); let lo = D.temp.lo, hi = Math.max(D.temp.hi, lo + 9);
@@ -34,7 +39,7 @@ class Landscape {
     const floor = (x) => { const v = clamp(x / w) * N, i = Math.min(N - 1, Math.floor(v)), l = x <= X(D.hour) ? D.temp.days[0] : K.ahead > 0.5 ? D.ahead.list : null; if (!l) return hill(x); const a = known(l[i]) ? l[i] : D.temp.now, b = known(l[i + 1]) ? l[i + 1] : D.temp.now; return Y(lerp(a, b, v - i)); };
     const nx = X(D.hour), top = Y(D.temp.now), globe = { x: clamp(nx, r + 10, w - r - 10), y: top - r * 0.94, r }, person = { x: clamp(nx - 14 * k, 46, w - 46), y: top + 4, high: wide ? clamp(Math.min(h * 0.17, w * 0.13), 104, 172) : 92 * k };
     const R0 = wide ? clamp(Math.min(h * 0.12, w * 0.09), 66, 132) : 46 * k, full = lerp(R0, wide ? clamp(Math.min(h * 0.205, w * 0.15), 112, 214) : 60 * k, V.rose), rose = { x: w - pad - full - (wide ? 12 : 8), y: pad + full + (wide ? 12 : 10), r: full * K.wind, full, big: V.rose };
-    return { w, h, wide, many, pad, k, ridge, soil, axis, month, week, today, shore, tall, lo, hi, X, Y, S, hill, floor, low: Math.max(...edge), high: Math.min(...edge), nx, globe, person, rose, ground: h - soil };
+    return { w, h, wide, many, few, pad, k, ridge, soil, axis, month, week, today, shore, tall, lo, hi, X, Y, S, hill, floor, low: Math.max(...edge), high: Math.min(...edge), nx, globe, person, rose, ground: h - soil };
   }
 
   /* Who stands where: the big wind rose, and the thing that shows what it feels like, keep out of the way of the sun, the moon and each other */
@@ -229,12 +234,16 @@ class Landscape {
     const amount = (name, mm) => `${name}${mm === null ? "" : ` <b>${W.mm(mm)}</b>`}`; if (G.many && L.length) { const l = [...L].reverse(), line = (n) => l.slice(0, n).map((q) => amount(q[1], q[2])).join(" \u00b7 "); add(K.rain, "level", line(3), [w - pad, ground - month + 18, 1, 0.5]); about(l[0][3]); less(line(2)); }
     else L.forEach(([v, name, mm, id], i) => { const under = L[i + 1] ? L[i + 1][0] : 0, line = v ? ground - lerp(under, v, 0.5) : ground - Math.min(22, month * 0.22); add(K.rain, "level", amount(name, mm), [w - pad, v && !under && L.length === 2 && !today ? ground - month * 0.62 : line, 1, 0.5]); about(id); });
     if (R.now && wide) { add(K.rain, "level", W.t("rain_now", { rate: W.mm(R.now, "/h") }), [w - pad, ground - month - 20, 1, 0.5], ...[0.84, 0.8, 0.76].map((v) => [w * v, ground - Math.max(month - 16, 14), 0.5, 0.5]), [w * 0.8, ground - month - 20, 0.5, 0.5]); about(c.rate_entity); }
-    const days = (n) => D.ahead.days.slice(0, n).map((d) => `<div>${weatherSign(d.cond, 28)}<b>${W.deg(d.hi, 0)}</b> ${known(d.lo) ? W.deg(d.lo, 0) : ""}<span>${d.short}</span></div>`).join("");
-    add(K.ahead, "days", days(wide ? 4 : 3), (box) => [pad, box[3] + (wide ? 22 * k : 14), 0, 0], () => [pad, Math.max(...taken.filter((o) => !o.ring && Math.abs(o[0] - pad) < 2 && o[3] < G.shore).map((o) => o[3])) + (wide ? 20 * k : 13), 0, 0]); about(c.weather_entity); less(days(2));
-    const spots = this.spots(G); if (K.plants > 0.35) spots.forEach(([px, P]) => { const wet = `<b>${W.num(P.wet)}%</b>`; add(K.plants, `plant${P.dry ? " dry" : ""}`, `${wet}<span>${P.name}</span>`, [px, ground + G.axis + (h - ground - G.axis) * 0.6, 0.5, 0.5]); about(P.id); less(wet); });
+    /* The next days stand on the ground next to a few plants when there is room for them, otherwise below the temperature */
+    const degrees = (d) => `<b>${W.deg(d.hi, 0)}</b>${known(d.lo) ? ` ${W.deg(d.lo, 0)}` : ""}`, ahead = D.ahead.days.slice(0, wide ? 4 : 3), days = (list) => list.map((d) => `<div>${weatherSign(d.cond, 28)}${degrees(d)}<span>${d.short}</span></div>`).join("");
+    const low = K.plants > 0.35 && G.few, others = low ? this.beside(K, up && M.height > 1 && (D.night || (wide && M.lit > 0.03))) : [], spots = this.spots(G), down = low && K.ahead > 0.35 && ahead.reduce((sum, d) => sum + this.shelf.air + (wide ? 37 : 0) + plain(degrees(d)).length * (wide ? 8.2 : 7), 0) <= this.shelf.to - this.shelf.from;
+    if (down) { const week = [...D.ahead.days, ...D.ahead.later].map((d) => [weatherSign(d.cond, 28), degrees(d), d.short, c.weather_entity]); this.shelf.days = week.length; others.unshift(...week); }
+    else { add(K.ahead, "days", days(ahead), (box) => [pad, box[3] + (wide ? 22 * k : 14), 0, 0], () => [pad, Math.max(...taken.filter((o) => !o.ring && Math.abs(o[0] - pad) < 2 && o[3] < G.shore).map((o) => o[3])) + (wide ? 20 * k : 13), 0, 0]); about(c.weather_entity); less(days(ahead.slice(0, 2))); }
+    const line = ground + G.axis + (h - ground - G.axis) * 0.6; if (K.plants > 0.35) spots.forEach(([px, P, cut]) => { const wet = `<b>${W.num(P.wet)}%</b>`; add(K.plants, `plant${P.dry ? " dry" : ""}`, `${wet}<span${cut ? ` style="max-width:${cut}px"` : ""}>${P.name}</span>`, [px, line, 0.5, 0.5]); about(P.id); less(wet); });
+    if (others.length) add(K.plants, "shelf", others.map(([sign, value, name, id]) => `<div${tap(id)}>${sign}<p>${value}</p><span>${name}</span></div>`).join(""), [w - pad, wide ? line : line + 19, 1, wide ? 0.5 : 1]);
     if (K.temp > 0.35) for (const o of wide ? [3, 6, 9, 12, 15, 18, 21] : [6, 12, 18]) add(K.temp, "hour", D.axis(o), [G.X(D.at(o)), K.plants > 0.35 && K.rain < 0.35 ? ground + 17 * k : G.shore - 14, 0.5, 0.5]);
     const rank = (l) => (l.cls === "hour" ? 2 : l.late || 0); list.sort((a, b) => rank(a) - rank(b)); put(this.words, list.map((l) => `<div class="${l.cls}" style="--k:${n1(k * 10) / 10}"${tap(l.id)}>${l.html}</div>`).join(""));
-    const calmed = []; let taken = [...solid], lead = [0, 0, 0, 0]; list.forEach((l, i) => { l.node = this.words.children[i]; l.size = [l.node.offsetWidth, l.node.offsetHeight]; });
+    const calmed = []; let taken = [...solid], lead = [0, 0, 0, 0]; list.forEach((l, i) => { l.node = this.words.children[i]; if (l.cls === "shelf") this.shelve(l.node, G); l.size = [l.node.offsetWidth, l.node.offsetHeight]; });
     /* What matters always gets a place: the nearest free one, first with air around it, then closer to its neighbors */
     const inside = (o) => edge(o[0], o[2])[1] < o[1] - 3, hit = (o, m, gap = 2) => { let deep; return m.some((n) => n.sky && (deep ??= inside(o)) ? false : n.ring ? Math.hypot(Math.max(o[0] - n.ring[0], 0, n.ring[0] - o[2]), Math.max(o[1] - n.ring[1], 0, n.ring[1] - o[3])) < n.ring[2] + 5 : o[0] < n[2] + 4 + gap && o[2] > n[0] - 4 - gap && o[1] < n[3] + gap && o[3] > n[1] - gap); };
     const roam = (from, gap, reach, over) => { const fits = (o) => o[0] >= pad - 6 && o[2] <= w - pad + 6 && o[1] >= pad - 6 && o[3] <= G.shore - 6 && !hit(o, taken, gap) && (over || !hit(o, halo)); let second = null; for (let d = 8; d < reach; d += 8) for (const [x0, y0, x1, y1, ax] of from) for (let n = 0; n < 24; n++) { const dx = Math.cos((n / 24) * TAU) * d * k * 1.25, dy = Math.sin((n / 24) * TAU) * d * k, o = [x0 + dx, y0 + dy, x1 + dx, y1 + dy, ax]; if (!fits(o)) continue; if (!hit(o, soft)) return o; second = second || o; } return second; };
@@ -254,8 +263,29 @@ class Landscape {
     this.svg.setAttribute("viewBox", `0 0 ${w} ${h}`); const z = (wide ? 1.12 * k : 0.7 * k) * ease(K.plants) * Math.min(1, this.dense);
     put(this.svg, K.plants < 0.02 ? "" : spots.map(([px, P], i) => `<g transform="translate(${Math.round(px)} ${Math.round(ground + this.bump(px) + 5)}) scale(${Math.round(z * lerp(0.9, 1.12, hash(i + 2)) * 100) / 100})" style="--d:${-i * 0.9}s">${P.svg}</g>`).join(""));
   }
-  /* The plants stand in a row, with room for the rain on the right. Many of them on a phone need the whole width and get smaller. */
-  spots(G) { const { D, w } = this, list = D.plants, n = list.length, phone = w < 600, many = phone && n > 3, a = !phone ? G.pad + 60 * G.k : many ? 36 : 50, b = !phone ? w * 0.7 : many ? w - 36 : w * 0.55; this.dense = n > 1 ? clamp((b - a) / (n - 1) / (78 * G.k), 0.6, 1) : 1; return list.map((P, i) => [lerp(a, b, n > 1 ? i / (n - 1) : 0.5), P]); }
+  /* The plants stand in a row. Five and six take most of the width, many of them on a phone all of it, and get smaller. A few stand close together, and the ground on their right belongs to others. */
+  spots(G) {
+    const { D, w } = this, { parts, weather_entity } = this.card._config, { wide, many, few, pad, k } = G, list = D.plants, n = list.length, phone = w < 600, left = !phone ? pad + 60 * k : many ? 36 : 50, end = !phone ? w * 0.7 : many ? w - 36 : w * 0.55, row = (a, step, cut) => { this.dense = n > 1 ? clamp(step / (78 * k), 0.6, 1) : 1; return list.map((P, i) => [a + step * i, P, cut && cut(a + step * i)]); };
+    this.shelf = null; if (!few) return row(left, (end - left) / (n - 1));
+    /* A long name needs more room, and on a wide screen there is more for everybody. What is still too long ends with dots.
+       guests: how many may stand next to them. It's the same all day, so no plant moves when the moon comes up or the forecast comes in. */
+    const near = (wide ? 140 : phone ? 88 : 100) * k, long = list.map((P) => plain(P.name).length * 7), a = clamp(pad - 5 + long[0] / 2, left, left + (wide ? 60 : 14) * k), wish = Math.max(...long) + 12, own = wide ? Math.min(wish, near * 1.75) : wish < near * 1.3 ? wish : near, guests = (weather_entity && parts.includes("forecast") ? 4 : 0) + parts.includes("moon") + parts.includes("sun");
+    const step = Math.min(Math.max(clamp(wide ? (w - pad - a) / (n + guests) : 0, near, near * 1.3), own), n > 1 ? (end - a) / (n - 1) : Infinity), last = a + step * (n - 1), cut = (x) => Math.floor(Math.min(step - 7, (x - pad + 8) * 2));
+    this.shelf = { from: last + Math.max(Math.min(long[n - 1], cut(last)) / 2, (wide ? 54 : 34) * k), to: w - pad, air: (wide ? 26 : phone ? 10.5 : 18) * k, days: 0 }; return row(a, step, cut);
+  }
+  /* Who stands on the ground next to a few plants, besides the next days: the moon, unless the sky says it already, and the light of the day. [picture, value, name, sensor] */
+  beside(K, told) {
+    const { D, W } = this, M = D.moon, S = D.sun, list = [];
+    if (K.moon > 0.35) { if (!told) list.push([moonSign(M.lit, M.age < 180 === !D.south), `<b>${Math.round(M.lit * 100)}%</b>`, M.name]); const dark = M.lit > 0.985, when = dark ? M.fresh : M.full; if (when) list.push([moonSign(dark ? 0 : 1, true), `<b>${D.dayOf(when.t ?? when)}</b>`, W.of("lunar", dark ? "field_new" : "field_full")]); }
+    if (K.sun > 0.35 && known(S.rise) && S.set > S.rise) { const m = Math.round((S.set - S.rise) / MIN); list.push([DAYLIGHT, `<b>${Math.floor(m / 60)}</b> h <b>${m % 60}</b> min`, W.of("solar", "field_daylight")]); } return list;
+  }
+  /* As many of them as fit, with the same air between all: the next days first, then the moon and the light. The end of the week only where there is a lot of room. */
+  shelve(node, { wide, k }) {
+    const { from, to, air, days } = this.shelf, all = [...node.children], room = to - from, most = wide ? 4 : 3, rank = (i) => (i >= days ? 1 : i < most ? 0 : 2); node.style.gap = "0px"; for (const n of all) n.style.display = "";
+    const size = all.map((n) => n.offsetWidth), on = new Set(); let sum = 0, over = false;
+    for (const i of all.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b)) { const day = i < days; if ((day && over) || sum + size[i] + (rank(i) > 1 ? 62 * k : air) * (on.size + 1) > room) over = over || day; else { sum += size[i]; on.add(i); } }
+    all.forEach((n, i) => { if (!on.has(i)) n.style.display = "none"; }); node.style.gap = `${Math.floor(Math.min((wide ? 150 : 46) * k, (room - sum) / Math.max(1, on.size)))}px`;
+  }
 }
 Object.assign(Landscape.prototype, SkyPart, WindPart, FeelsPart);
 Landscape.CSS = `
@@ -267,7 +297,7 @@ Landscape.CSS = `
   .words .in{text-align:center;line-height:1.05;text-shadow:none}.words .in i{font-style:normal;font-size:12px;display:block}
   .words .side,.words .end{text-align:right}.side strong,.feel strong{font-size:calc(24px*var(--k));line-height:1.25}
   .words .level,.words .plant{text-shadow:none}.level b{margin-left:8px}.words .hour{font-size:13px}
-  .words .plant{text-align:center;line-height:1.25}.plant b{font-size:18px}.plant.dry b{color:#ffcf5a}
+  .words .plant{text-align:center;line-height:1.25}.plant span{overflow:hidden;text-overflow:ellipsis}.plant b{font-size:18px}.plant.dry b{color:#ffcf5a}
   .tip{position:absolute;left:0;top:0;pointer-events:none;background:#0b1a38e0;border-radius:9px;padding:7px 12px;font-size:14px;line-height:1.35;white-space:nowrap;text-align:center}.tip b{font-weight:500;font-size:17px}.tip span{display:block}
   .lead .next{margin-top:.7em;line-height:1.4}.words .next b{font-weight:500}.next i,.feel i,.mid i{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.5em}.words .mid{text-align:center}.mid strong{font-size:calc(24px*var(--k));line-height:1.25}
   .words .deg{font-size:calc(46px*var(--k));line-height:1.05;letter-spacing:-.035em;margin:0 0 .04em -.03em}.words .step{text-align:center;font-size:13px;line-height:1.25}.step b{font-size:17px}.words .end .deg{margin-right:-.03em}.words em{font-style:normal;font-size:calc(18px*var(--k));font-weight:500}.words b.deg{font-weight:500;font-size:calc(38px*var(--k));margin-left:.12em}
@@ -276,7 +306,8 @@ Landscape.CSS = `
   .ticks div{position:absolute;transform:translateX(-50%);text-align:center;font-size:14px;line-height:1.3;white-space:nowrap}.ticks b{display:block;font-weight:500;font-size:16px}.names span{position:absolute;left:0;top:0;font-size:16px;font-weight:500}
   .show .now{position:absolute;left:clamp(32px,3.5*var(--vw),64px);right:clamp(32px,3.5*var(--vw),64px);bottom:18px;display:flex;gap:clamp(24px,4*var(--vw),72px);font-size:14px;line-height:1.3;white-space:nowrap}.now b{display:block;font-weight:500;font-size:18px}
   .words .days{display:flex;gap:calc(26px*var(--k))}.days b{font-weight:500}
-  .narrow{font-size:14px}.narrow .lead h2{font-size:calc(84px*var(--k))}.narrow .lead .say{font-size:calc(17px*var(--k))}.narrow .lead{font-size:calc(14px*var(--k))}.narrow .side strong,.narrow .feel strong{font-size:18px}.narrow .plant b{font-size:16px}.narrow .words .days{gap:16px}.narrow .words .deg{font-size:34px}.narrow .words em{font-size:15px}.narrow .words b.deg{font-size:28px}.narrow .mid strong{font-size:18px}
+  .words .shelf{display:flex;width:max-content;text-shadow:none;line-height:1.25}.shelf>div{display:grid;grid-template-columns:auto auto;column-gap:9px;align-items:center;flex:none}.shelf svg{grid-row:1/3;display:block}.shelf b{font-size:18px}.shelf .c{fill:#fff}.shelf .l{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+  .narrow{font-size:14px}.narrow .lead h2{font-size:calc(84px*var(--k))}.narrow .lead .say{font-size:calc(17px*var(--k))}.narrow .lead{font-size:calc(14px*var(--k))}.narrow .side strong,.narrow .feel strong{font-size:18px}.narrow .plant b,.narrow .shelf b{font-size:16px}.narrow .shelf>div{display:block;text-align:center}.narrow .shelf svg{margin:0 auto 1px;width:24px;height:24px}.narrow .words .days{gap:16px}.narrow .words .deg{font-size:34px}.narrow .words em{font-size:15px}.narrow .words b.deg{font-size:28px}.narrow .mid strong{font-size:18px}
   .narrow .head{left:18px;right:18px;top:16px;width:auto;font-size:14px}.narrow .show h2{font-size:calc(43px*var(--z))}.narrow .show .now{left:18px;right:18px;bottom:12px;gap:8px;justify-content:space-between;font-size:12px}.narrow .now b{font-size:16px}.narrow .ticks div{font-size:12px}.narrow .ticks b{font-size:14px}
 `;
 

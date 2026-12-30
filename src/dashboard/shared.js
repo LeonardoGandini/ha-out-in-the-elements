@@ -457,7 +457,7 @@ class Dashboard extends WeatherCard {
     return {
       now, trial: !!trial, midnight, step, hour: hourOf(now), hourOf, at, night: home ? H.height < -0.8 : false, south: lat < 0, cloud, place: title, time: clock(now), clock, half: this._ampm(), date: date({ weekday: "long", month: "long", day: "numeric" }), month: date({ month: "long" }), dayOf: (q) => date({ month: "long", day: "numeric" }, q), axis: (o) => esc(this._time(wallTime(today.year, today.month, today.day, o, tz), tz, true)), on, plants, event,
       sun: { ...sun, again, height: home ? H.height : 30, uv: this._get("uv_entity") }, sunAt: (q) => sunAt(q, lat, lon).height, moon: { height: m.el, azimuth: m.az, lit: m.lit, tilt: m.tilt, face: m.face, age: m.age, name: W.of("lunar", L.moonPhase(m.age)), ...moon, ...ring }, soon: event || !home ? null : soonOf(events, about, lat),
-      temp: { now: here, days, lo: Math.min(...all), hi: Math.max(...all), diff: known(old) ? t - old : null, max: span ? Math.max(span.max.v, t) : here, min: span ? Math.min(span.min.v, t) : here, humid: rh }, feels: { ...feel, list: feels }, ahead: ahead || { list: grid(() => null), days: [] },
+      temp: { now: here, days, lo: Math.min(...all), hi: Math.max(...all), diff: known(old) ? t - old : null, max: span ? Math.max(span.max.v, t) : here, min: span ? Math.min(span.min.v, t) : here, humid: rh }, feels: { ...feel, list: feels }, ahead: ahead || { list: grid(() => null), days: [], later: [] },
       wind: { now: (speed || 0) * 3.6, gust: known(gust) ? gust * 3.6 : null, blow: Math.max(known(gust) ? gust : (speed || 0) * 1.5, speed || 0) * 3.6, from: known(dir) ? dir : 270, known: known(dir), rose },
       rain: { now: rate || 0, list: wet, today: fell, week, month, deep: Math.max(month ?? 0, (week ?? 0) * (known(month) ? 1 : 2.5), (fell ?? 0) * (known(week) || known(month) ? 1 : 6)) },
       bolts: { list: bolts, near: bolts.filter((q) => now - q.t <= HOUR), count: bolts.reduce((a, q) => a + q.n, 0), last: last ? { t: last.t, km: last.km ?? 20, known: known(last.km) } : null, active: storm.active, word: Z.titleOf(storm) },
@@ -478,9 +478,10 @@ class Dashboard extends WeatherCard {
   /* The forecast: the rest of today, and the days after it. null without one. It starts from what the station says now,
      and comes to its own values within six hours: no service knows your garden as well as you do. */
   _ahead(now, tz, step, here) {
-    const f = this._forecast, days = f.days(now, tz, 5).filter((d) => d.i).slice(0, 4); if (!days.length) return null;
+    const f = this._forecast, days = f.days(now, tz, 8).filter((d) => d.i); if (!days.length) return null;
     const a = dayStart(now, tz), list = f.line(a, dayStart(now, tz, 1), N + 1), [first] = f.line(now, now + HOUR, 2), gap = known(first) && known(here) ? here - first : 0;
-    return { list: list.map((v, i) => { const t = a + i * step; return t < now || !known(v) ? null : v + gap * (1 - ease((t - now) / (6 * HOUR))); }), days: days.map((d) => ({ cond: d.cond, hi: d.hi, lo: d.lo, mm: d.rain, short: esc(this._day(d.from + 12 * HOUR, tz, { weekday: "short" })) })) };
+    const week = days.map((d) => ({ cond: d.cond, hi: d.hi, lo: d.lo, mm: d.rain, short: esc(this._day(d.from + 12 * HOUR, tz, { weekday: "short" })) }));
+    return { list: list.map((v, i) => { const t = a + i * step; return t < now || !known(v) ? null : v + gap * (1 - ease((t - now) / (6 * HOUR))); }), days: week.slice(0, 4), later: week.slice(4) };
   }
   /* What can be seen right now, or in a moment */
   _hit(events, now, sun, lat, lon) {

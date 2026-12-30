@@ -137,6 +137,8 @@ Each one can be just a soil moisture sensor, or a sensor with the options of [th
 
 In the settings every plant has a line of its own: open it to change it, move it with the arrows, or take it out with the bin. A new card starts with the soil moisture sensors that it finds, up to 6. To hide all plants at once, take them out of `parts` (**What to show**).
 
+With up to four plants there is room next to them for the next days, the moon and the length of the day. Take `forecast`, `moon` or `sun` out of `parts`, and it leaves the ground, too.
+
 ### `events`
 
 | Value  | What happens |

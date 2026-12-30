@@ -41,8 +41,12 @@ class Element {
   /* ---- Rough sizes ---- */
   /* ha-card is as high as it says itself. Without a height of its own it fills the place of its card. */
   get taken() { const { host } = (this.localName === 'ha-card' && this.parentNode) || {}, own = parseFloat(this.style.height); return host ? [host.box[0], Math.max(parseFloat(this.style.minHeight) || 0, own || (this.style.height === 'auto' ? 0 : Math.min(host.box[1], parseFloat(this.style.maxHeight) || Infinity)))] : this.box; }
-  get offsetWidth() { const q = this.taken; return q ? q[0] : Math.max(0, ...this.lines.map((l) => l.length * 7)); }
-  get offsetHeight() { const q = this.taken; return q ? q[1] : this.lines.length * 19; }
+  /* These stand next to each other, everything else below each other */
+  get row() { return this.names.has('days') || this.names.has('shelf') ? this.children.filter((n) => n.style.display !== 'none') : null; }
+  /* What says how wide it may be stands on a line of its own */
+  get most() { return +((this.attributes.style || '').match(/max-width:(\d+)px/) || [])[1] || Infinity; }
+  get offsetWidth() { const { taken, row } = this, list = this.children; return taken ? taken[0] : this.style.display === 'none' ? 0 : row ? row.reduce((sum, n) => sum + n.offsetWidth, 0) + Math.max(0, row.length - 1) * (parseFloat(this.style.gap) || 0) : list.some((n) => n.most < Infinity) ? Math.max(...list.map((n) => n.offsetWidth)) : Math.min(this.most, Math.max(0, ...this.lines.map((l) => l.length * 7))); }
+  get offsetHeight() { const { taken, row } = this; return taken ? taken[1] : row ? Math.max(0, ...row.map((n) => n.offsetHeight)) : this.lines.length * 19; }
   get clientWidth() { return this.offsetWidth; }
   get clientHeight() { return this.offsetHeight; }
   get scrollWidth() { return this.offsetWidth; }

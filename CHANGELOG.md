@@ -4,6 +4,11 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Landscape with only a few plants:** up to four plants now stand close together instead of far apart. The ground next to them shows the next days, the moon and the length of the day, as many as fit on your screen. Forecast, Moon or Sun that you take out under **What to show** leave the ground, too.
+- **Long names of plants** get more room there. What is still too long ends with dots instead of disappearing.
+
 ## 0.4.4, December 30, 2026
 
 - **Landscape and Dial can't grow anymore:** depending on the browser, their height could still go up and up, even in the card gallery. Now they set their exact height themselves, and nothing around them can change it. Only a section with a fixed number of rows still decides for them.
