@@ -13,8 +13,8 @@
     values: [...FIELDS.map((k) => `field_${k}`), "letters", "now", "pressure", "soon", "soon_storm", "soon_more", "soon_less", "soon_same"],
     alert: ["alert_title", "alert_msg", "alert_title_storm", "alert_msg_storm", "alert_title_drop", "alert_msg_drop"],
   };
-  const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS };
-  const DEFAULTS = { look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level", forecast: true, forecast_days: 7 };
+  const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS, calm_elements: Calm.LOOKS };
+  const DEFAULTS = { calm_elements: "none", look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level", forecast: true, forecast_days: 7 };
   const SENSORS = {
     wind_entity: { main: true, base: "speed", kind: ["wind_speed"], yes: /wind ?speed|velocit\S* (del )?vento/, no: /gust|raffic|max|avg|average|media|10 ?m/ },
     direction_entity: { offer: true, kind: ["wind_direction"], yes: /wind (direction|bearing)|direzione/, no: /avg|average|media|10 ?m/ },
@@ -211,8 +211,7 @@
       if (chart) {
         for (let v = step; Y(v / k) > y0 + 7; v += step) lines.push(Y(v / k));
         lines.forEach((y, i) => { labels.push({ x: 16, y, text: `${this._number(step * (i + 1))}${i ? "" : `\u00a0${u}`}`, on: "up pill" }); });
-        const day = c.window > 48 ? 24 : c.window > 24 ? 12 : c.window < 24 ? 3 : 6;
-        labels.push(...this._hours(m.from, m.now, X, base + 31, m.tz, day, m.now).map((q) => (m.long && !/ on/.test(q.on) ? { ...q, text: this._day(m.from + (q.x / w) * (m.now - m.from), m.tz, { weekday: "short" }) } : q)));
+        labels.push(...this._below(m, X, base + 31, w));
         /* The strongest gust gets its number */
         const i = m.gs.reduce((b, v, j) => (known(v) && (b < 0 || v > m.gs[b]) ? j : b), -1);
         if (i >= 0 && m.gs[i] * 3.6 >= 8) { const x = X(m.from + ((i + 0.5) / m.gs.length) * (m.now - m.from)); if (x > 74) { best = { x: Math.min(x, w - 5), y: Y(m.gs[i]) }; labels.push({ x: clamp(x, 90, w - 22), y: best.y - 14, text: this._speed(m.gs[i], true), on: "mid up on" }); } }
@@ -221,12 +220,29 @@
       return { h: body + below, below, body, y0, base, high, peak, X, Y, lines, labels, disc, chart, best, sky: skyAt(sun), dark: ease((-sun - 2) / 8), plain, top };
     }
 
+    /* The hours below a chart, days for a week */
+    _below(m, X, y, w) {
+      const c = this._config, day = c.window > 48 ? 24 : c.window > 24 ? 12 : c.window < 24 ? 3 : 6;
+      return this._hours(m.from, m.now, X, y, m.tz, day, m.now).map((q) => (m.long && !/ on/.test(q.on) ? { ...q, text: this._day(m.from + (q.x / w) * (m.now - m.from), m.tz, { weekday: "short" }) } : q));
+    }
+
+    /* For the calm looks: the rose always has petals */
+    calm(m) {
+      const c = this._config, w = this._width, round = c.layout !== "chart" && !!c.direction_entity, chart = c.layout !== "rose" || !round, n = m.ws.length, top = m.gs.reduce((b, v, j) => (known(v) && (b < 0 || v > m.gs[b]) ? j : b), -1);
+      return {
+        rose: m.rose && m.rose.map(sum), from: m.dir === null || m.calm ? null : m.dir, letters: round ? m.letters.slice(0, 4) : null, side: m.here ? m.here[0] : "-",
+        winds: chart ? m.ws : null, gusts: m.gs, X: (i) => (i / (n - 1)) * w, best: chart && top >= 0 && m.gs[top] * 3.6 >= 8 ? [top, this._speed(m.gs[top], true)] : null,
+        hours: chart ? this._below(m, (t) => ((t - m.from) / (m.now - m.from)) * w, 0, w) : [],
+      };
+    }
+
     _update() {
       super._update();
       const v = this._view, $ = this._$.press, p = v && v.m.press;
       $.hidden = !p;
       if (!p) return;
       $.classList.toggle("small", this._width < 345);
+      if (v.calm) { put($, p.cells.map((q) => (q ? `<div data-e="${esc(this._config.pressure_entity)}" role="button" tabindex="0"><span>${esc(q.label)}</span>${esc(q.value)}</div>` : `<div aria-hidden="true">${Calm.trail(p.line)}</div>`)).join("")); return; }
       put($, p.cells.map((q) => (q ? `<div data-e="${esc(this._config.pressure_entity)}" role="button" tabindex="0"><span>${esc(q.label)}</span>${esc(q.value)}</div>` : "<div></div>")).join(""));
       /* The line of the pressure takes the room between its two values */
       const wide = $.children[1].offsetWidth, x = $.offsetLeft + $.children[1].offsetLeft, half = Math.min(56, wide / 2 - 10), mid = clamp(this._width / 2, x + 10 + half, x + wide - 10 - half);

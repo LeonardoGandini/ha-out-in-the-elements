@@ -10,7 +10,7 @@ const pen = () => new Proxy({ measureText: () => ({ width: 40 }) }, {
   get: (o, k) => (k in o ? o[k] : (...a) => { for (const v of a) if (typeof v === 'number') assert.ok(Number.isFinite(v), `${String(k)}(${a.join(', ')})`); return k.toString().startsWith('create') ? { addColorStop() {} } : undefined; }),
   set: (o, k, v) => { o[k] = v; return true; },
 });
-const node = (id) => ({ id, style: {}, dataset: {}, hidden: false, innerHTML: '', width: 0, height: 0, setAttribute(k, v) { this[k] = v; }, getContext() { return (this.g = this.g || pen()); }, addEventListener() {}, querySelector() { return { style: {}, clientWidth: 200, scrollWidth: 240 }; }, offsetHeight: 89 });
+const node = (id) => ({ id, style: {}, dataset: {}, classList: { toggle() {} }, hidden: false, innerHTML: '', width: 0, height: 0, setAttribute(k, v) { this[k] = v; }, getContext() { return (this.g = this.g || pen()); }, addEventListener() {}, querySelector() { return { style: {}, clientWidth: 200, scrollWidth: 240 }; }, offsetHeight: 89 });
 class FakeElement {
   attachShadow() { const all = {}; const get = (k) => (all[k] = all[k] || node(k)); this.shadowRoot = { all, set innerHTML(v) {}, getElementById: get, querySelector: get, addEventListener() {} }; return this.shadowRoot; }
   get isConnected() { return true; }

@@ -30,6 +30,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
+    calm_elements: Calm.LOOKS,
     chart: ["horizon", "clarity", "arc", "none"],
     horizon_style: ["scene", "plain"],
     light_style: ["bar", "segments", "sky", "rays", "text", "none"],
@@ -40,7 +41,7 @@
   const FIELDS = ["sunrise", "sunset", "dawn", "noon", "dusk", "daylight", "azimuth", "elevation", "moonrise", "moonset", "moon_phase"];
 
   const DEFAULTS = {
-    language: "auto", chart: "horizon", horizon_style: "scene", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
+    language: "auto", calm_elements: "none", chart: "horizon", horizon_style: "scene", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
     light_hide_below: 0, uv_hide_below: 0,
     uv_alert: true, uv_alert_from: 6, uv_alert_color: "level", uv_alert_pulse: false, uv_alert_hide_row: true,
     show_header: true, history: true, accent_color: "#ef9f27", forecast: true, forecast_days: 7,
@@ -433,7 +434,7 @@
       const old = this._hass;
       this._hass = hass;
       const ids = this._entities();
-      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || old.themes !== hass.themes
         || ids.some((e) => old.states[e] !== hass.states[e])) this._draw();
     }
 
@@ -523,7 +524,7 @@
     /* Today's radiation from the recorder, averaged into 5 minute steps */
     async _loadHistory(start) {
       const id = this._config.radiation_entity, h = this._hass;
-      if (!id || !h.callWS || !this._config.history || !["clarity", "horizon"].includes(this._config.chart)) return;
+      if (!id || !h.callWS || !this._config.history || calmOf(this._config) || !["clarity", "horizon"].includes(this._config.chart)) return;
       const now = this._now, from = Math.round(start / 6e5) * 6e5, key = [id, from, Math.floor(now / 3e5)].join();
       if (key === this._histKey) return;
       if (!this._histKey.startsWith(`${id},${from},`)) this._hist = [];
@@ -570,7 +571,7 @@
     /* ---- Drawing ---- */
     _draw() {
       if (!this._config || !this._hass || !this.isConnected || !this._width) return;
-      const c = this._config, root = this.shadowRoot.getElementById("out"), lang = this._lang();
+      const c = Calm.quiet(this._config, { chart: this._config.chart === "none" ? "none" : "horizon", light_style: this._config.light_style === "none" ? "none" : "text", uv_style: this._config.uv_style === "none" ? "none" : "pill" }), root = this.shadowRoot.getElementById("out"), lang = this._lang();
       const accent = Array.isArray(c.accent_color) ? `rgb(${c.accent_color.join(",")})` : c.accent_color;
       const raw = (k) => c.texts[k] || TEXTS[lang][k];
       if (!this._entities().length && !["horizon", "arc"].includes(c.chart)) {
@@ -621,13 +622,13 @@
         if (c.chart === "arc") html += this._arc(W, day, now, el, uv, tr, p.tz);
         html += "</div>";
       }
-      if (c.lux_entity && c.light_style !== "none" && !isBelow(lux, c.light_hide_below)) html += this._light(W, lux, tr, tap(c.lux_entity));
+      if (c.lux_entity && c.light_style !== "none" && !isBelow(lux, c.light_hide_below)) html += this._light(W, lux, tr, tap(c.lux_entity), c.light_style);
       if (c.uv_entity && c.uv_style !== "none" && !(alert && c.uv_alert_hide_row) && !isBelow(uv === null ? null : Math.round(uv), c.uv_hide_below)) {
-        html += this._uv(uv, vars, tr, tap(c.uv_entity));
+        html += this._uv(uv, vars, tr, tap(c.uv_entity), c.uv_style);
       }
 
       /* With every part hidden, show nothing instead of an empty box */
-      root.innerHTML = html ? `<ha-card style="--accent:${esc(accent)}">${html}</ha-card>` : "";
+      root.innerHTML = html ? `<ha-card data-calm="${Calm.mark(this, "solar")}" style="--accent:${esc(accent)}">${html}</ha-card>` : "";
       root.querySelectorAll("[data-e]").forEach((n) => {
         const open = () => this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } }));
         n.addEventListener("click", open);
@@ -639,7 +640,7 @@
     /* The sun's real path over 24 hours. The area under it fills by the share of
        possible sun that was measured: up to the path when clear, low when cloudy. */
     _horizon(win, now, p, sky, vars, tr, tap) {
-      const c = this._config, id = this._id, W = Math.max(250, this._width - 2), scene = c.horizon_style === "scene";
+      const c = this._config, id = this._id, W = Math.max(250, this._width - 2), calm = calmOf(c), scene = !calm && c.horizon_style === "scene";
       const base = 122, H = 170, { el } = sky, peak = Math.max(win.peak, 1);
       /* Higher in summer, lower in winter, but never too flat to read */
       const rise = 50 + 56 * clamp(peak / 65, 0, 1), drop = 26, slope = rise / peak;
@@ -714,13 +715,18 @@
         out += label(X(win.rise) - push, base + 18, "start", a) + label(X(win.set) + push, base + 18, "end", b);
       }
 
-      const fields = c.horizon_fields || [];
-      let html = `<div class="scene ${scene ? "" : "plain"}"${tap}><div class="hd"><div>`;
+      const words = `${tr(sky.sky)}, ${tr(sky.detail)}`, fields = c.horizon_fields || [];
+      let art = "";
+      if (calm) {
+        const times = win.rise !== null && win.set !== null ? [["↑", win.rise], ["↓", win.set]].map(([sign, t]) => ({ x: X(t) / W, text: `${sign} ${time(t)}` })) : [];
+        art = `<div class="art">${Calm.svg("solar", calm, { way: win.pts.map((q) => [X(q.t) / W, q.el]), now: [x / W, el], top: win.peak, gray: 1 - clear, times }, W, words).html}</div>`;
+      }
+      let html = `<div class="scene ${scene ? "" : "plain"}${calm ? " quiet" : ""}"${tap}><div class="hd"><div>`;
       if (p.title) html += `<div class="sub">${esc(p.title)}</div>`;
       html += `<div class="big">${esc(tr(sky.sky))}</div><div class="sub">${esc(tr(sky.detail))}</div></div><div>`;
       if (p.title) html += `<div class="sub">${esc(vars.time)}</div>`;
       if (sky.up && sky.rad !== null) html += `<div class="num">${esc(tr("horizon_now"))}</div><div class="sub">${esc(tr("horizon_max"))}</div>`;
-      html += `</div></div>${svg(W, fields.length ? H - 14 : H - 24, `${tr(sky.sky)}, ${tr(sky.detail)}`, out)}`;
+      html += `</div></div>${art || svg(W, fields.length ? H - 14 : H - 24, words, out)}`;
       if (fields.length) {
         const value = this._fields(win, now, p, tr);
         html += `<div class="fields">${fields.map((f) => {
@@ -812,8 +818,8 @@
       return svg(W, H, `${Math.round(el)}°, UV ${uv === null ? "-" : Math.round(uv)}`, out);
     }
 
-    _light(W, lux, tr, tap) {
-      const style = this._config.light_style, l = lux === null ? 0 : lux, value = tr("light_value");
+    _light(W, lux, tr, tap, style) {
+      const l = lux === null ? 0 : lux, value = tr("light_value");
       if (style === "rays") {
         /* The state has its own line here, so drop it from the value */
         const short = tr("light_value", { light_state: "" }).replace(/[\s,.;:·-]+$/, "");
@@ -835,11 +841,11 @@
         + `${esc(tr("uv_alert_title", { uv: Math.round(uv), uv_level: level }))}</b><span>${esc(msg)}</span></div>`;
     }
 
-    _uv(uv, vars, tr, tap) {
+    _uv(uv, vars, tr, tap, style) {
       const band = uvBand(uv || 0), n = uv === null ? "-" : Math.round(uv);
       const pill = `<span class="pill" style="background:${band.bg};color:${band.ink}">${n}</span>`;
       const msg = uv === null ? "" : tr(`${band.key}_msg`);
-      if (this._config.uv_style === "scale") {
+      if (style === "scale") {
         let bars = "";
         for (let i = 1; i <= 11; i++) bars += `<i class="${uv !== null && Math.round(uv) >= i ? "lit" : ""}" style="background:${uvBand(i).bg}"></i>`;
         return `<section${tap}><div class="row sub"><span>${esc(tr("uv_label"))}</span><span class="val">${pill}${esc(vars.uv_level)}</span></div>`
@@ -870,6 +876,7 @@
     });
     return [
       { name: "name", selector: { text: {} } },
+      calmForm(L),
       sensor("radiation_entity"), sensor("lux_entity"), sensor("uv_entity"),
       { type: "expandable", title: L._hor, icon: "mdi:weather-sunset", schema: [
         choice("horizon_style"),
@@ -921,7 +928,7 @@
         this._lang = lang;
         this._form.schema = editorSchema(L, T);
         this._form.computeLabel = (s) => L[s.name] || (T[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
-        this._form.computeHelper = (s) => (T[s.name] ? `${L._default}: ${T[s.name]}` : undefined);
+        this._form.computeHelper = (s) => (T[s.name] ? `${L._default}: ${T[s.name]}` : Calm.help(L, s.name));
       }
       this._form.hass = this._hass;
       const data = { ...DEFAULTS, ...this._config };

@@ -16,9 +16,9 @@
   };
   const OPTIONS = {
     feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
-    fields: FIELDS,
+    fields: FIELDS, calm_elements: Calm.LOOKS,
   };
-  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", forecast: true, forecast_days: 7 };
+  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, calm_elements: "none", look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", forecast: true, forecast_days: 7 };
   const OUT = /outdoor|outside|estern/;
   const SENSORS = {
     globe_entity: { offer: true, base: "temp", kind: [], must: true, yes: /black ?globe|globe ?temp|\bbgt\b|globo/, no: /wbgt|wet/ },
@@ -131,7 +131,7 @@
       const value = { min: this._deg(low), max: this._deg(top), average: this._deg(R[0] && R[0].mean), dew, humidity: wet(h), yesterday: onlyWet ? wet(old) : this._deg(old), before: onlyWet ? wet(older) : this._deg(older), shade: vars.shade, sun: this._deg(P && known(F.globe) ? P.feels : null), feels_max: this._deg(F && F.high), feels_min: this._deg(F && F.low), globe: this._deg(F && F.globe), wbgt: this._deg(wbgt), radiant: this._deg(P && P.radiant, 0), station: this._deg(F && F.said), wind: speed() };
       const id = onlyWet ? c.humidity_entity : c.temp_entity, ids = { humidity: c.humidity_entity, dew: c.humidity_entity, sun: c.globe_entity, feels_max: c.globe_entity, feels_min: c.globe_entity, globe: c.globe_entity, radiant: c.globe_entity, wbgt: c.wbgt_entity, station: c.feels_entity, wind: c.wind_entity };
       /* The three days double as the legend, so each one gets the color of its line */
-      const plain = c.look === "plain", ink = plain ? this._ink : "#ffffff", lines = [plain ? (onlyWet ? COOL : WARM) : onlyWet ? HUM : heat(t ?? 10), rgba(ink, plain ? 0.6 : 0.78), rgba(ink, 0.42)];
+      const plain = c.look === "plain", calm = calmOf(c), ink = plain ? this._ink : "#ffffff", lines = calm ? ["var(--c)", "var(--m)", "var(--l)"] : [plain ? (onlyWet ? COOL : WARM) : onlyWet ? HUM : heat(t ?? 10), rgba(ink, plain ? 0.6 : 0.78), rgba(ink, 0.42)];
       const feels = felt && felt.value, hot = known(feels) && feels >= +c.heat_from, cold = known(feels) && feels <= +c.cold_from, frost = c.frost && known(t) && t <= +c.frost_from;
       const bar = (level, key) => ({ level, title: this._tr(`alert_title${key}`, vars), text: this._tr(`alert_msg${key}`, vars) });
       return {
@@ -140,7 +140,7 @@
           title: word ? this._raw(word) : known(t) ? this._raw(`level_${LEVELS.find(([k]) => t <= k)[1]}`) : "-", detail: diff === null ? this._raw("detail_none") : this._tr(flat ? "detail_same" : diff > 0 ? "detail_more" : "detail_less", vars),
           num: onlyWet ? wet(h) : this._deg(t, 1, true), of: onlyWet ? (known(t) ? this._deg(t, 1, true) : "") : felt ? this._raw("note_air") : known(h) ? this._tr("note_humidity", vars) : this._tr("note_max", vars), id,
         },
-        legend: c.days && !bare ? names.map((label, i) => ({ label, color: c.look === "stripes" ? null : lines[i], dotted: i === 2 && c.look !== "ridges", value: onlyWet ? span(W[i], wet) : span(R[i], (v) => this._deg(v, round)), id })) : [],
+        legend: c.days && !bare ? names.map((label, i) => ({ label, color: c.look === "stripes" && !calm ? null : lines[i], dotted: calm ? calm === "lines" && i === 1 : i === 2 && c.look !== "ridges", value: onlyWet ? span(W[i], wet) : span(R[i], (v) => this._deg(v, round)), id })) : [],
         extra: (c.fields || []).map((k) => ({ label: this._tr(`field_${k}`, vars), value: value[k], id: ids[k] || id })),
         wetNow: known(h) ? this._tr("humidity", vars) : "", dewNow: known(t) && known(h) ? this._tr("dew", vars) : "",
         alert: c.alert && (hot || cold) ? (hot ? bar(feels >= 46 ? "purple" : feels >= 38 ? "red" : "orange", "") : bar(feels <= -27 ? "purple" : "blue", "_cold")) : frost ? bar(t <= 0 ? "blue" : "yellow", "_frost") : null,
@@ -190,15 +190,28 @@
       return { h: body + (part ? part.h : 0), below: part ? part.h : 0, top, sky, dark, look, plain, labels, strips, main, second, nowX, rolling, base: y, X, part };
     }
 
+    /* The same days for the calm looks: one chart, and the humidity in words */
+    calm(m) {
+      if (m.bare) return null;
+      const W = this._width, wet = m.onlyWet, rolling = this._config.window === "rolling", end = rolling ? W - 11 : W, [a, b] = m.days[0], X = (i) => (rolling && i >= N - 1 ? end : ((i + 0.5) / N) * end), here = wet ? m.h : m.t, f = !wet && this._isF(), out = (v) => (f ? v * 1.8 + 32 : v), back = (v) => (f ? (v - 32) / 1.8 : v);
+      const say = (v) => (wet ? `${v}%` : `${this._number(v)}°`), marks = (lo, hi) => { const L = out(lo), T = out(hi), step = [1, 2, 5, 10, 20, 25, 50].find((q) => (T - L) / q <= 4) || 50, list = []; for (let v = Math.ceil(L / step) * step; v <= T; v += step) list.push([back(v), say(v)]); return list; };
+      return {
+        days: Object.assign([...(wet ? m.wets : m.temps)], { min: wet ? 20 : 4 }), X, ahead: m.ahead, now: known(here) ? [((m.now - a) / (b - a)) * end, here, wet ? `${this._number(here)}%` : this._deg(here)] : null, marks,
+        hours: rolling ? this._hours(a, b, (t) => ((t - a) / (b - a)) * end, 0, m.tz, 6, m.now) : [6, 12, 18].map((h) => ({ x: (h / 24) * W, text: this._time(a + h * HOUR, m.tz, true) })),
+        notes: !m.onlyTemp && !wet ? [m.wetNow, m.dewNow] : null,
+      };
+    }
+
     _update() {
       super._update();
-      const v = this._view, $ = this._$.feels, F = v && v.part && v.m.felt;
+      const v = this._view, $ = this._$.feels, F = v && (v.part || v.calm) && v.m.felt;
       $.hidden = !F;
       if (!F) return;
-      const { h, r, steps, ink } = v.part, text = this._deg(F.value);
-      $.style.cssText = `height:${h}px;color:${ink};grid-template-rows:${h - steps}px${steps ? ` ${steps}px` : ""}`; $.dataset.e = F.id || ""; $.setAttribute("role", "button"); $.setAttribute("tabindex", "0");
+      const { h, r, steps, ink } = v.part || { r: 26, steps: this._config.steps && F.steps.length > 1 }, text = this._deg(F.value);
+      $.style.cssText = v.calm ? "" : `height:${h}px;color:${ink};grid-template-rows:${h - steps}px${steps ? ` ${steps}px` : ""}`; $.dataset.e = F.id || ""; $.setAttribute("role", "button"); $.setAttribute("tabindex", "0");
       put($, `<div><div class="sub">${esc(this._raw("feels_like"))}</div><div class="big">${esc(F.word)}</div><div class="sub">${esc(F.why)}</div></div><div class="globe" style="width:${2 * r}px;height:${2 * r}px;font-size:${Math.round(r * (text.length > 5 ? 0.5 : 0.57))}px"><span style="padding-left:.2em">${esc(text)}</span></div>`
         + (steps ? `<div class="steps">${F.steps.map((q) => `<div><span>${esc(q.label)}</span>${esc(q.value)}</div>`).join("")}</div>` : ""));
+      if (v.calm) return;
       /* Words on more lines need a higher part */
       const words = $.firstElementChild.offsetHeight + 24, was = this._words;
       this._words = words;

@@ -10,7 +10,7 @@ const paint = () => new Proxy({}, {
   set: (o, k, v) => { o[k] = v; return true; },
 });
 class Node {
-  constructor() { this.style = { setProperty(k, v) { assert.ok(!/NaN|undefined/.test(v), `${k} ${v}`); } }; this.kids = {}; this.attributes = {}; this.innerHTML = ''; this.ctx = paint(); }
+  constructor() { this.style = { setProperty(k, v) { assert.ok(!/NaN|undefined/.test(v), `${k} ${v}`); } }; this.kids = {}; this.dataset = {}; this.classList = { toggle() {} }; this.attributes = {}; this.innerHTML = ''; this.ctx = paint(); }
   addEventListener() {}
   append(n) { n.parentNode = this; }
   setAttribute(k, v) { this.attributes[k] = v; }

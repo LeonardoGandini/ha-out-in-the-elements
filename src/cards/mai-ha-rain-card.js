@@ -24,6 +24,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
+    calm_elements: Calm.LOOKS,
     units: ["auto", "mm", "in"],
     layout: ["layers", "both", "horizon"],
     rain_style: ["drops", "drip", "dots", "lines"],
@@ -37,7 +38,7 @@
   const ENTITIES = [...Object.values(ENTITY), "state_entity"];
 
   const DEFAULTS = {
-    language: "auto", units: "auto", layout: "layers", rain_style: "drops", reflection: false, motion: "full", window: "auto", show_header: true,
+    language: "auto", calm_elements: "none", units: "auto", layout: "layers", rain_style: "drops", reflection: false, motion: "full", window: "auto", show_header: true,
     fields: ["hour", "today", "h24"], days: true, totals: true,
     alert: true, alert_from: 30, alert_color: "level", forecast: true, forecast_days: 7,
   };
@@ -440,7 +441,7 @@
       const ids = [...ENTITIES.map((k) => c[k]), "sun.sun"].filter(Boolean), s = c.rate_entity && hass.states[c.rate_entity];
       /* Keep the chart going between two loads of the history */
       if (s && (!old || old.states[c.rate_entity] !== s)) { const t = Date.parse(s.last_updated || s.last_changed || "") || this._now, v = this._mm(c.rate_entity); if (v !== null && (!this._hist.length || t > this._hist[this._hist.length - 1].t)) this._hist.push({ t, v }); }
-      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
+      if (!old || old.language !== hass.language || old.config !== hass.config || old.locale !== hass.locale || old.themes !== hass.themes || ids.some((e) => old.states[e] !== hass.states[e])) this._update();
     }
 
     getCardSize() { const c = this._config || DEFAULTS; return c.layout === "horizon" ? 7 + (c.days ? 2 : 0) + (c.totals ? 1 : 0) : 8; }
@@ -552,7 +553,8 @@
     /* ---- Building the card ---- */
     _update() {
       if (!this._config || !this._hass || !this.isConnected || !this._width) return;
-      const c = this._config, $ = this._$, now = this._now, tz = this._tz, none = !c.rate_entity && !c.daily_entity;
+      const c = this._config, $ = this._$, now = this._now, tz = this._tz, none = !c.rate_entity && !c.daily_entity, calm = calmOf(c);
+      Calm.dress(this, this.shadowRoot.querySelector("ha-card"), "rain");
       this._font = "";
       $.msg.hidden = !none;
       if (none) { [$.alert, $.scene, $.days, $.totals].forEach((n) => (n.hidden = true)); put($.msg, esc(this._raw("no_sensor"))); return; }
@@ -597,7 +599,8 @@
 
       const name = (k) => this._tr(k === "event" && !m.raining && m.since > 2 * HOUR ? "field_last_event" : `field_${k}`, vars), shown = (k) => (k === "peak" || k === "rate" ? this._rainText(v[k], "/h") : this._rainText(v[k]));
       const cells = (list) => list.map((k) => `<div${tap(c[ENTITY[k]])}><span>${esc(name(k))}</span>${esc(shown(k))}</div>`).join("");
-      const view = this._geometry(m, v, now, tz, { name, shown, tap });
+      if (calm) { put($.rows, ""); Calm.show($.scene, Calm.svg("rain", calm, this._calm(m, v, now, tz, name, shown), this._width, [title, detail, num && `${num} ${of}`].filter(Boolean).join(", ")).html); } else Calm.show($.scene, "");
+      const view = calm ? null : this._geometry(m, v, now, tz, { name, shown, tap });
       const fields = c.layout === "horizon" ? c.fields || [] : [];
       $.fields.hidden = !fields.length;
       if (fields.length) put($.fields, cells(fields));
@@ -707,6 +710,18 @@
       $.scene.style.height = `${Math.round(g.h)}px`;
       $.scene.style.background = c.layout === "horizon" ? g.col[2] : g.edges && g.edges.length ? g.edges[g.edges.length - 1].color : g.col[0];
       return g;
+    }
+
+    /* For the calm looks: the rain of the last day as drops, and the sums below it */
+    _calm(m, v, now, tz, name, shown) {
+      const known = (q) => q !== null && q !== undefined, c = this._config, W = this._width, span = (c.window === "auto" || c.layout === "layers" ? 24 : +c.window) * HOUR, from = now - span, steps = span <= 25 * HOUR ? this._hist : span <= 240 * HOUR ? asSteps(this._hours, HOUR) : asSteps(this._days, DAY), n = Math.max(12, Math.round(W / 14)), rate = bins(steps, from, now, n);
+      const row = (k) => ({ label: name(k), value: shown(k), id: c[ENTITY[k]] }), rows = c.layout === "horizon" ? [] : rowsOf(c).filter((k) => known(v[k]) && (v[k] >= 0.05 || k === "year")).map(row);
+      if (c.layout === "both") { const sum = span === DAY && known(v.h24) ? v.h24 : Math.max((rate.reduce((a, q) => a + q, 0) * span) / n / HOUR, v.hour || 0), days = span / DAY; rows.unshift({ label: days >= 2 ? this._unit(Math.round(days), "day") : this._unit(Math.round(span / HOUR), "hour"), value: this._rainText(sum), id: c.h24_entity || c.rate_entity }); }
+      /* What the last rain left */
+      if (c.layout === "layers" && !m.raining && m.wet < 0.02 && v.event && !rowsOf(c).includes("event")) rows.unshift(row("event"));
+      /* The last drop falls now, and has room for it */
+      const X = (x) => 10 + (x * (W - 20)) / W;
+      return { drops: rate.map((q, i) => ({ x: X(((i + 0.5) / n) * W), v: q })), hours: this._ticks(from, now, span, W, tz).filter((q) => q.x > 24).map((q) => ({ ...q, x: X(q.x) })), rows };
     }
 
     _ticks(from, now, span, w, tz) {
@@ -893,6 +908,7 @@
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
       { name: "name", selector: { text: {} } },
+      calmForm(E),
       toggle("show_header"),
       { type: "expandable", title: E._sensors, icon: "mdi:weather-pouring", expanded: !ready, schema: [sensor("rate_entity"), { name: "state_entity", selector: { entity: { filter: [{ domain: "binary_sensor" }] } } }, ...["hourly_entity", "daily_entity", "h24_entity", "event_entity", "weekly_entity", "monthly_entity", "yearly_entity", "total_entity"].map(sensor)] },
       { type: "expandable", title: E._look, icon: "mdi:water", expanded: ready, schema: [{ type: "grid", name: "", schema: [choice("layout", OPTIONS.layout), choice("rain_style", OPTIONS.rain_style), choice("motion", OPTIONS.motion), ...(layout === "layers" ? [] : [choice("window", WINDOWS)]), choice("language", OPTIONS.language), choice("units", OPTIONS.units)] }, ...(horizon ? [toggle("reflection")] : [])] },
@@ -945,7 +961,7 @@
         this._made = key;
         this._form.schema = editorSchema(E, X, { layout: this._config.layout, ...this._start });
         this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
-        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : undefined);
+        this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : Calm.help(E, s.name));
       }
       this._form.hass = this._hass;
       const data = { ...DEFAULTS, ...this._config };
