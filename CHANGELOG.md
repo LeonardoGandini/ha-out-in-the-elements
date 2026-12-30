@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.4.4, December 30, 2026
 
 - **Landscape and Dial can't grow anymore:** depending on the browser, their height could still go up and up, even in the card gallery. Now they set their exact height themselves, and nothing around them can change it. Only a section with a fixed number of rows still decides for them.
 - **Which version is this?** The number is now at the end of the settings of every card. When it's still the old one after an update, reload the page with Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
