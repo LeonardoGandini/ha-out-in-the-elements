@@ -95,7 +95,7 @@ const { Calm, calmOf, calmForm } = (() => {
     ${ON} .quiet>.days{padding:0}${ON} .quiet>.days button[aria-pressed]{background:none}
     ${ON} .sub{color:var(--m)}ha-card[data-calm~=paper] .body>.hd{position:relative;inset:auto;padding-bottom:8px}
     [data-calm~=plant] .tag{color:var(--i)}[data-calm~=plant] .over{background:var(--p)!important}
-    [data-calm~=lines] #plants :is(path,circle,ellipse,rect,polygon){fill:var(--b)!important;stroke:color-mix(in srgb,var(--i) 78%,var(--b))!important;stroke-width:.8px!important;opacity:1!important}[data-calm~=lines] #plants [fill=none]{fill:none!important}
+    [data-calm~=lines] #plants :is(path,circle,ellipse,rect,polygon){fill:var(--b)!important;stroke:color-mix(in srgb,var(--i) 78%,var(--b))!important;stroke-width:.8px!important;opacity:1!important}[data-calm~=lines] #plants [fill=none]{fill:none!important}[data-calm~=lines] #plants [clip-path*=mai-pot]{clip-path:none!important}[data-calm~=lines] #plants [clip-path*=mai-pot]>:not(:first-child){display:none}
     [data-calm~=paper] #plants :is(path,circle,ellipse,rect,polygon){fill:color-mix(in srgb,var(--c) 62%,var(--b))!important}[data-calm~=paper] #plants [fill=none]{fill:none!important;stroke:color-mix(in srgb,var(--c) 62%,var(--b))!important}
     ha-card[data-calm~=rain]{--rain-color:color-mix(in srgb,var(--c) 62%,var(--b))}
     .art text{font-family:inherit;font-variant-numeric:tabular-nums}
@@ -164,7 +164,7 @@ const { Calm, calmOf, calmForm } = (() => {
       return [H, path(smooth(p), L, 1.6) + (gray > 0.5 ? path(cloud(W * 0.2, 32, 1.7), M, 1.3) + path(cloud(W * 0.8, 24, 1.3), L, 1.3) : "") + path(smooth(done), C, 2.2) + line(0, y0, W, y0, I, 1.5) + path(wave(W, y0 + 13, 2, 150), M, 1) + path(wave(W, y0 + 25, 2.4, 190, 2), L, 1) + (now[1] > -0.8 ? line(...here, here[0], y0, C, 1.2, "1 5") + dot(...here, 18, "var(--p)") + dot(...here, 10, B, C, 2) + rays(...here, 15) : dot(...here, 6, B, C, 2)) + words(M)];
     },
     /* moon: { lit, tilt }, week: the next nights with { name, text, mark }, empty without them */
-    lunar(look, { moon, week }, W) {
+    lunar(look, { moon, week, red }, W) {
       const paper = look === "paper", r = paper ? 54 : 50, n = week.length, s = (W - 32) / Math.max(1, n), x = (i) => 16 + s * (i + 0.5), y = paper ? 60 : 56;
       const nights = (y1) => { const dots = (q, i, h) => (q.mark ? dot(x(i), h, 2.4, C) : ""); return all(week, paper
         ? (q, i) => text(x(i), y1 + 10, q.name, "middle", i ? M : I) + moonFlat(x(i), y1 + 32, Math.min(13, s * 0.36), q) + text(x(i), y1 + 63, q.text, "middle", M) + dots(q, i, y1 + 72)
@@ -172,7 +172,7 @@ const { Calm, calmOf, calmForm } = (() => {
       const stars = paper || !moon ? "" : all([...Array(9).keys()], (i) => { const a = 20 + hash(i + 3) * (W - 40), b = 8 + hash(i + 8) * 100, q = hash(i) > 0.5 ? 3.4 : 2.3; return Math.abs(a - W / 2) < 72 ? "" : line(a - q, b, a + q, b, M, 1.2) + line(a, b - q, a, b + q, M, 1.2); });
       if (!moon && !n) return [0, ""];
       if (!moon) return paper ? [80, nights(14)] : [94, nights(2)];
-      const top = stars + (paper ? moonFlat(W / 2, y, r, moon) : moonLine(W / 2, y, r, moon, 2));
+      const full = paper ? moonFlat(W / 2, y, r, moon) : moonLine(W / 2, y, r, moon, 2), top = stars + (red ? `<g style="${paper ? "--lit" : "--bright"}:color-mix(in srgb,#c2583a ${paper ? 60 : 32}%,var(--b))">${full}</g>` : full);
       if (!n) return [y + r + 10, top];
       return paper ? [210, top + nights(134)] : [218, top + line(0, 126, W, 126) + nights(126)];
     },
@@ -3347,7 +3347,7 @@ const LIB = {};
       if (!this._config || !this._hass || !this.isConnected || !this._width) return;
       const c = this._config, now = this._now, p = this._place(), { bar, ev, hz, fields, mo, wiki } = this._$, calm = calmOf(c);
       if (typeof p.lat !== "number" || typeof p.lon !== "number") return;
-      Calm.dress(this, bar.parentNode, "lunar");
+      Calm.dress(this, this.shadowRoot.querySelector("ha-card"), "lunar");
       const place = `${p.lat},${p.lon},${p.tz}`, n = this._once("night", `${place},${Math.floor(now / MIN)}`, () => night(now, p.lat, p.lon));
       const m = moon(now, p.lat, p.lon), next = this._once("times", `${place},${Math.floor(now / MIN)}`, () => moonTimes(now, now + 50 * HOUR, p.lat, p.lon));
       const rise = (next.find((q) => q.up) || {}).t ?? null, set = (next.find((q) => !q.up) || {}).t ?? null, up = m.el > HORIZON;
@@ -3414,7 +3414,7 @@ const LIB = {};
       }
 
       Calm.show(hz, calm && !hz.hidden ? Calm.svg("lunar", calm, {
-        moon: horizon ? m : null,
+        moon: horizon ? m : null, red: !!view.e && view.e.u2 <= now && now <= view.e.u3,
         week: c.month ? view.month.nights.slice(0, 7).map((q, i) => ({ name: i ? this._day(q.t, p.tz, { weekday: "short" }).replace(/^./, (a) => a.toUpperCase()) : this._raw("month_tonight"), text: `${Math.round(q.lit * 100)}%`, lit: q.lit, tilt: q.age > 180 !== p.lat < 0 ? 180 : 0, mark: view.marks.some((e) => e.i === i) })) : [],
       }, this._width).html : "");
 
@@ -3675,13 +3675,13 @@ const LIB = {};
     _run() {
       const still = this._config && (this._config.motion === "still" || (this._still && this._still.matches));
       if (still) { if (this._view && this._view.open) { const t = this._view.e.id === "iss" && this._view.side === "effect" ? 13 : 5; if (this._clock !== t) { this._clock = t; this._paint(this._view); } } return; }
-      if (this._raf || !this._seen || !this.isConnected || !this._view) return;
+      const idle = () => !this._view || (!this._view.open && !this._view.horizon);
+      if (this._raf || !this._seen || !this.isConnected || idle()) return;
       let last = 0;
       const step = (ts) => {
-        if (!this._seen || !this.isConnected || (this._still && this._still.matches) || this._config.motion === "still") { this._raf = 0; return; }
+        if (!this._seen || !this.isConnected || (this._still && this._still.matches) || this._config.motion === "still" || idle()) { this._raf = 0; return; }
         this._raf = requestAnimationFrame(step);
         const v = this._view;
-        if (!v.open && !v.horizon) return;
         const slow = this._config.motion === "calm" && this._opened > 20, wait = v.open ? (slow ? 78 : 31) : slow ? 240 : 110;
         if (!last) last = ts - wait;
         if (ts - last < wait) return;
@@ -4354,7 +4354,7 @@ const LIB = {};
     _update() {
       if (!this._config || !this._hass || !this.isConnected || !this._width) return;
       const c = this._config, $ = this._$, now = this._now, tz = this._tz, none = !c.rate_entity && !c.daily_entity, calm = calmOf(c);
-      Calm.dress(this, $.scene.parentNode, "rain");
+      Calm.dress(this, this.shadowRoot.querySelector("ha-card"), "rain");
       this._font = "";
       $.msg.hidden = !none;
       if (none) { [$.alert, $.scene, $.days, $.totals].forEach((n) => (n.hidden = true)); put($.msg, esc(this._raw("no_sensor"))); return; }
@@ -6991,7 +6991,7 @@ const LIB = {};
       if (c.show_header) { const t = this._title(); put($.hd, `${t ? `<div class="sub">${esc(t)}</div>` : ""}<div class="big">${esc(title)}</div><div class="sub">${esc(detail)}</div>`); this._fit($.hd.querySelector(".big")); }
 
       /* Scene */
-      Calm.dress(this, $.scene.parentNode, "plant");
+      Calm.dress(this, this.shadowRoot.querySelector("ha-card"), "plant");
       const w = Math.max(160, this._width - 2), sun = this._hass.states["sun.sun"], night = !!sun && sun.state === "below_horizon", calm = calmOf(c), plain = !!calm || c.look === "plain";
       const L = (this._L = layout({ width: w, head: c.show_header ? $.hd.offsetHeight || 87 : 10, plants: list, percent: c.percent, ground: c.ground, watered: c.watered }));
       /* A calm ground is a line or a pale field, without the soil below */
@@ -7717,7 +7717,8 @@ class WeatherCard extends HTMLElement {
     if ([...$.fields.children].some((n) => n.scrollWidth > n.clientWidth + 1)) $.fields.classList.add("tight");
 
     if (calm) {
-      /* A calm look is drawn once and stands still. The words around it are the same. */
+      /* A calm look is drawn once and stands still. The words around it are the same. Its layout comes first: some pictures measure it. */
+      $.scene.classList.toggle("quiet", true);
       const data = this.calm(m, calm), art = data && Calm.svg(kind, calm, data, this._width, [h.title, h.detail, h.num && `${h.num} ${h.of || ""}`].filter(Boolean).join(", "));
       put($.over, ""); Calm.show($.scene, art && art.H ? art.html : "", true);
       this._view = { calm, m, art, w: this._width, h: $.scene.offsetHeight || 340, plain: true };

@@ -1121,7 +1121,7 @@
       if (c.show_header) { const t = this._title(); put($.hd, `${t ? `<div class="sub">${esc(t)}</div>` : ""}<div class="big">${esc(title)}</div><div class="sub">${esc(detail)}</div>`); this._fit($.hd.querySelector(".big")); }
 
       /* Scene */
-      Calm.dress(this, $.scene.parentNode, "plant");
+      Calm.dress(this, this.shadowRoot.querySelector("ha-card"), "plant");
       const w = Math.max(160, this._width - 2), sun = this._hass.states["sun.sun"], night = !!sun && sun.state === "below_horizon", calm = calmOf(c), plain = !!calm || c.look === "plain";
       const L = (this._L = layout({ width: w, head: c.show_header ? $.hd.offsetHeight || 87 : 10, plants: list, percent: c.percent, ground: c.ground, watered: c.watered }));
       /* A calm ground is a line or a pale field, without the soil below */

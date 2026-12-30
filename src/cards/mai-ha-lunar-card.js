@@ -1601,7 +1601,7 @@
       if (!this._config || !this._hass || !this.isConnected || !this._width) return;
       const c = this._config, now = this._now, p = this._place(), { bar, ev, hz, fields, mo, wiki } = this._$, calm = calmOf(c);
       if (typeof p.lat !== "number" || typeof p.lon !== "number") return;
-      Calm.dress(this, bar.parentNode, "lunar");
+      Calm.dress(this, this.shadowRoot.querySelector("ha-card"), "lunar");
       const place = `${p.lat},${p.lon},${p.tz}`, n = this._once("night", `${place},${Math.floor(now / MIN)}`, () => night(now, p.lat, p.lon));
       const m = moon(now, p.lat, p.lon), next = this._once("times", `${place},${Math.floor(now / MIN)}`, () => moonTimes(now, now + 50 * HOUR, p.lat, p.lon));
       const rise = (next.find((q) => q.up) || {}).t ?? null, set = (next.find((q) => !q.up) || {}).t ?? null, up = m.el > HORIZON;
@@ -1668,7 +1668,7 @@
       }
 
       Calm.show(hz, calm && !hz.hidden ? Calm.svg("lunar", calm, {
-        moon: horizon ? m : null,
+        moon: horizon ? m : null, red: !!view.e && view.e.u2 <= now && now <= view.e.u3,
         week: c.month ? view.month.nights.slice(0, 7).map((q, i) => ({ name: i ? this._day(q.t, p.tz, { weekday: "short" }).replace(/^./, (a) => a.toUpperCase()) : this._raw("month_tonight"), text: `${Math.round(q.lit * 100)}%`, lit: q.lit, tilt: q.age > 180 !== p.lat < 0 ? 180 : 0, mark: view.marks.some((e) => e.i === i) })) : [],
       }, this._width).html : "");
 
@@ -1929,13 +1929,13 @@
     _run() {
       const still = this._config && (this._config.motion === "still" || (this._still && this._still.matches));
       if (still) { if (this._view && this._view.open) { const t = this._view.e.id === "iss" && this._view.side === "effect" ? 13 : 5; if (this._clock !== t) { this._clock = t; this._paint(this._view); } } return; }
-      if (this._raf || !this._seen || !this.isConnected || !this._view) return;
+      const idle = () => !this._view || (!this._view.open && !this._view.horizon);
+      if (this._raf || !this._seen || !this.isConnected || idle()) return;
       let last = 0;
       const step = (ts) => {
-        if (!this._seen || !this.isConnected || (this._still && this._still.matches) || this._config.motion === "still") { this._raf = 0; return; }
+        if (!this._seen || !this.isConnected || (this._still && this._still.matches) || this._config.motion === "still" || idle()) { this._raf = 0; return; }
         this._raf = requestAnimationFrame(step);
         const v = this._view;
-        if (!v.open && !v.horizon) return;
         const slow = this._config.motion === "calm" && this._opened > 20, wait = v.open ? (slow ? 78 : 31) : slow ? 240 : 110;
         if (!last) last = ts - wait;
         if (ts - last < wait) return;

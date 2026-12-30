@@ -4,6 +4,12 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Calm Elements, two quiet looks for eight cards:** **Lines** draws everything in thin strokes, **Paper** cuts it out of flat, pale shapes. Nothing moves, each card keeps one color, and stronger colors stay for what matters. Made for pages with many cards.
+- You find it at the top of the settings of Sun, Moon, Temperature, Wind, Rain, Lightning, Plants and Forecast, as **Calm Elements**. It's off until you choose one, so your cards stay as they are. The forecast on the back follows along.
+- Landscape and Dial keep their looks, they have a page to themselves.
+
 ## 0.4.5, December 30, 2026
 
 - **Landscape with only a few plants:** up to four plants now stand close together instead of far apart. The ground next to them shows the next days, the moon and the length of the day, as many as fit on your screen. Forecast, Moon or Sun that you take out under **What to show** leave the ground, too.

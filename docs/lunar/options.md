@@ -113,6 +113,7 @@ visibility:
 | `aurora_from`   | number                        | `0`            | Level that counts as visible. `0` is automatic: 20%, or the Kp needed at your latitude |
 | `forecast`      | boolean                       | `true`         | The last line about what comes next. A tap turns the card to the next days |
 | `forecast_days` | 2 to 16                       | `7`            | Days on the back, with today. Your service may know fewer |
+| `calm_elements` | `none`, `lines`, `paper` | `none` | A calmer look for many cards on one page: thin lines, or flat pale shapes. It replaces the other looks, and nothing moves |
 | `language`      | `auto`, or a [language](../../translations) such as `it` | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `latitude`, `longitude` | number                | Home Assistant | Set both to show another place |
 | `time_zone`     | for example `Europe/Rome`     | Home Assistant | Time zone for that place |

@@ -94,6 +94,7 @@ texts:
 | `weather_entity` | a weather service                                                    |                | Your weather service, for the [forecast on the back](../forecast/how-it-works.md#on-the-back-of-the-other-cards) of the card |
 | `forecast`      | boolean                                                              | `true`         | The last line about what comes next. A tap turns the card to the next days |
 | `forecast_days` | 2 to 16                                                              | `7`            | Days on the back, with today. Your service may know fewer |
+| `calm_elements` | `none`, `lines`, `paper` | `none` | A calmer look for many cards on one page: thin lines, or flat pale shapes. It replaces the other looks, and nothing moves |
 | `language`      | `auto`, or a [language](../../translations) such as `it`             | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `accent_color`  | any CSS color, or `[r, g, b]`                                        | `#ef9f27`      | Main color                                             |
 | `show_header`   | boolean                                                              | `true`         | `false` hides the top line even if there is a title    |

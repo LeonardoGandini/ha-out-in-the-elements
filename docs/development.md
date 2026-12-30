@@ -34,6 +34,7 @@ node build.mjs --site        # the playground as a website, in site/
 | `src/weather/`                        | Temperature, wind and forecast. They share `shared.js` |
 | `src/dashboard/`                      | Landscape and Dial, on top of `src/weather/shared.js`. `sky.js`, `wind.js` and `feels.js` are the looks of the landscape |
 | `src/forecast.js`                     | Reads the forecast from Home Assistant for every card, and turns a card around |
+| `src/calm.js`                         | Calm Elements: the looks Lines and Paper for eight cards, one picture as SVG for each |
 | `src/words.js`                        | Picks the language, and gives each card its name and texts |
 | `translations/`                       | Every text, one file per language |
 | `dev/`                                | The playground, with one demo file per card. `whole.js` puts them together for Landscape and Dial |

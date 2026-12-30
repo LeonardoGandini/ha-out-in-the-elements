@@ -429,7 +429,8 @@ class WeatherCard extends HTMLElement {
     if ([...$.fields.children].some((n) => n.scrollWidth > n.clientWidth + 1)) $.fields.classList.add("tight");
 
     if (calm) {
-      /* A calm look is drawn once and stands still. The words around it are the same. */
+      /* A calm look is drawn once and stands still. The words around it are the same. Its layout comes first: some pictures measure it. */
+      $.scene.classList.toggle("quiet", true);
       const data = this.calm(m, calm), art = data && Calm.svg(kind, calm, data, this._width, [h.title, h.detail, h.num && `${h.num} ${h.of || ""}`].filter(Boolean).join(", "));
       put($.over, ""); Calm.show($.scene, art && art.H ? art.html : "", true);
       this._view = { calm, m, art, w: this._width, h: $.scene.offsetHeight || 340, plain: true };

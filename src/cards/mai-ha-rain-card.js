@@ -554,7 +554,7 @@
     _update() {
       if (!this._config || !this._hass || !this.isConnected || !this._width) return;
       const c = this._config, $ = this._$, now = this._now, tz = this._tz, none = !c.rate_entity && !c.daily_entity, calm = calmOf(c);
-      Calm.dress(this, $.scene.parentNode, "rain");
+      Calm.dress(this, this.shadowRoot.querySelector("ha-card"), "rain");
       this._font = "";
       $.msg.hidden = !none;
       if (none) { [$.alert, $.scene, $.days, $.totals].forEach((n) => (n.hidden = true)); put($.msg, esc(this._raw("no_sensor"))); return; }

@@ -101,7 +101,7 @@ const { Calm, calmOf, calmForm } = (() => {
       return [H, path(smooth(p), L, 1.6) + (gray > 0.5 ? path(cloud(W * 0.2, 32, 1.7), M, 1.3) + path(cloud(W * 0.8, 24, 1.3), L, 1.3) : "") + path(smooth(done), C, 2.2) + line(0, y0, W, y0, I, 1.5) + path(wave(W, y0 + 13, 2, 150), M, 1) + path(wave(W, y0 + 25, 2.4, 190, 2), L, 1) + (now[1] > -0.8 ? line(...here, here[0], y0, C, 1.2, "1 5") + dot(...here, 18, "var(--p)") + dot(...here, 10, B, C, 2) + rays(...here, 15) : dot(...here, 6, B, C, 2)) + words(M)];
     },
     /* moon: { lit, tilt }, week: the next nights with { name, text, mark }, empty without them */
-    lunar(look, { moon, week }, W) {
+    lunar(look, { moon, week, red }, W) {
       const paper = look === "paper", r = paper ? 54 : 50, n = week.length, s = (W - 32) / Math.max(1, n), x = (i) => 16 + s * (i + 0.5), y = paper ? 60 : 56;
       const nights = (y1) => { const dots = (q, i, h) => (q.mark ? dot(x(i), h, 2.4, C) : ""); return all(week, paper
         ? (q, i) => text(x(i), y1 + 10, q.name, "middle", i ? M : I) + moonFlat(x(i), y1 + 32, Math.min(13, s * 0.36), q) + text(x(i), y1 + 63, q.text, "middle", M) + dots(q, i, y1 + 72)
@@ -109,7 +109,7 @@ const { Calm, calmOf, calmForm } = (() => {
       const stars = paper || !moon ? "" : all([...Array(9).keys()], (i) => { const a = 20 + hash(i + 3) * (W - 40), b = 8 + hash(i + 8) * 100, q = hash(i) > 0.5 ? 3.4 : 2.3; return Math.abs(a - W / 2) < 72 ? "" : line(a - q, b, a + q, b, M, 1.2) + line(a, b - q, a, b + q, M, 1.2); });
       if (!moon && !n) return [0, ""];
       if (!moon) return paper ? [80, nights(14)] : [94, nights(2)];
-      const top = stars + (paper ? moonFlat(W / 2, y, r, moon) : moonLine(W / 2, y, r, moon, 2));
+      const full = paper ? moonFlat(W / 2, y, r, moon) : moonLine(W / 2, y, r, moon, 2), top = stars + (red ? `<g style="${paper ? "--lit" : "--bright"}:color-mix(in srgb,#c2583a ${paper ? 60 : 32}%,var(--b))">${full}</g>` : full);
       if (!n) return [y + r + 10, top];
       return paper ? [210, top + nights(134)] : [218, top + line(0, 126, W, 126) + nights(126)];
     },
