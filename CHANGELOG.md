@@ -4,6 +4,10 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **New README:** the calm looks have their own section with pictures, and Landscape and Dial are now marked as experimental. The cards themselves stay the same.
+
 ## 0.5.0, December 30, 2026
 
 - **Calm Elements, two quiet looks for eight cards:** **Lines** draws everything in thin strokes, **Paper** cuts it out of flat, pale shapes. Nothing moves, each card keeps one color, and stronger colors stay for what matters. Made for pages with many cards.

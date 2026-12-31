@@ -1,8 +1,6 @@
-<img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/icon.png" width="96" alt="Icon of the cards: sun, lightning, water and a leaf">
-
 # Out in the Elements
 
-### Weather, sky and garden cards for Home Assistant
+### Weather, Sky, Moon, Sun and Garden cards for Home Assistant
 
 > [!WARNING]
 > **Testing project, built with AI.** These cards are written almost entirely by AI. Expect rough edges and breaking changes between versions, and don't rely on them for anything important yet.
@@ -18,11 +16,20 @@
 - **They belong together.** One sky, one layout, one font, one way to set them up.
 - **They warn you.** A colored bar shows up when it matters: heat, strong gusts, heavy rain, a thirsty plant.
 
+## <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/new.png" width="52" alt="New"> Tired of the AI look? Calm styles also available.
+
+![Six cards in the quiet looks. In Lines: the sun, the forecast for the week and a storm very close. In Paper: plants in the garden, the moon and heavy rain](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/calm.png)
+
+Glowing skies are fun, until there are five of them next to each other. **Calm Elements** gives the cards two quiet looks: **Lines**, drawn in thin strokes, and **Paper**, cut out of flat, pale shapes. The pictures stand still, and color is for what matters. Pick one in the settings of each card. Landscape and Dial keep their own looks.
+
 ## Or everything on one screen
 
-![Two cards that show the whole weather station: a landscape on a summer afternoon and during a lunar eclipse, and a clock made of light in a storm and under northern lights](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/dashboards.png)
-
-**Landscape** and **Dial** put the whole station in one picture, as wide and as high as your screen. A sensor you don't have leaves no gap. And when there's an eclipse, a supermoon or northern lights, the sky takes over.
+> [!IMPORTANT]
+> **Experimental, work in progress.** These two cards still change a lot, and things may look off on some screens.
+>
+> ![Two cards that show the whole weather station: a landscape on a summer afternoon and during a lunar eclipse, and a clock made of light in a storm and under northern lights](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/dashboards.png)
+>
+> **Landscape** and **Dial** put the whole station in one picture, as wide and as high as your screen. A sensor you don't have leaves no gap. And when there's an eclipse, a supermoon or northern lights, the sky takes over.
 
 ## Pick your cards
 

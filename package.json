@@ -1,7 +1,7 @@
 {
   "private": true,
   "type": "module",
-  "description": "Weather, sky and garden cards for Home Assistant",
+  "description": "Weather, Sky, Moon, Sun and Garden cards for Home Assistant",
   "license": "MIT",
   "scripts": {
     "build": "node build.mjs",
