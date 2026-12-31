@@ -5,11 +5,10 @@
 > [!WARNING]
 > **Human Recipe cooked with AI.** Built with Claudio :)
 > 
-> **Testing project, built with AI.** These cards are written almost entirely by AI. Expect rough edges and breaking changes between versions, and don't rely on them for anything important yet.
+> These cards are written almost entirely by AI. Expect rough edges and breaking changes between versions, and don't rely on them for anything important yet.
 >
 
-
-**See what's going on out there.** Ten Home Assistant cards that turn your sensors into small living landscapes. The sun climbs, the wind draws its rose, the rain fills up layer by layer and thirsty tomatoes droop.
+**See what's going on out there.** Home Assistant cards that turn your sensors into small living landscapes. The sun climbs, the wind draws its rose, the rain fills up layer by layer and much more.
 
 ![Eight of the cards: a heat wave with a black globe, a breeze with its wind rose, a supermoon, a storm very close, the forecast for the week, a clear summer sky, moderate rain and four plants in the garden](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/preview.png)
 
