@@ -23,15 +23,6 @@
 
 Glowing skies are fun, until there are five of them next to each other. **Calm Elements** gives the cards two quiet looks: **Lines**, drawn in thin strokes, and **Paper**, cut out of flat, pale shapes. The pictures stand still, and color is for what matters. Pick one in the settings of each card. Landscape and Dial keep their own looks.
 
-## Or everything on one screen
-
-> [!IMPORTANT]
-> **Experimental, work in progress.** These two cards still change a lot, and things may look off on some screens.
->
-> ![Two cards that show the whole weather station: a landscape on a summer afternoon and during a lunar eclipse, and a clock made of light in a storm and under northern lights](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/dashboards.png)
->
-> **Landscape** and **Dial** put the whole station in one picture, as wide and as high as your screen. A sensor you don't have leaves no gap. And when there's an eclipse, a supermoon or northern lights, the sky takes over.
-
 ## Pick your cards
 
 | | Card | What you see |
@@ -48,6 +39,17 @@ Glowing skies are fun, until there are five of them next to each other. **Calm E
 | <img src="https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/dial/icon.png" width="48" alt=""> | [**Dial**](docs/dial/README.md) | Your whole weather station on a clock made of light: 24 hours of sun, moon, heat, wind and rain. |
 
 Each card has its own page with more pictures. Choose looks, values, colors and texts in the visual editor. **No code needed.**
+
+## Or everything on one screen
+
+> [!IMPORTANT]
+> **Experimental, work in progress.** These two cards still change a lot, and things may look off on some screens.
+>
+> ![Two cards that show the whole weather station: a landscape on a summer afternoon and during a lunar eclipse, and a clock made of light in a storm and under northern lights](https://raw.githubusercontent.com/LeonardoGandini/ha-out-in-the-elements/main/docs/dashboards.png)
+>
+> **Landscape** and **Dial** put the whole station in one picture, as wide and as high as your screen. A sensor you don't have leaves no gap. And when there's an eclipse, a supermoon or northern lights, the sky takes over.
+
+
 
 <!-- ha-marketplace:exclude-start -->
 
@@ -80,4 +82,3 @@ The cards speak <!-- languages -->English, Italiano<!-- /languages -->. Yours is
 - [One font for all cards](docs/fonts.md)
 - [Development and manual install](docs/development.md)
 
-Inspired by [Lovelace Horizon Card](https://github.com/rejuvenate/lovelace-horizon-card). MIT license.
