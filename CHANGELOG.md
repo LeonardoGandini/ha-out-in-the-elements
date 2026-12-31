@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.5.1, December 31, 2026
 
 - **New README:** the calm looks have their own section with pictures, and Landscape and Dial are now marked as experimental. The cards themselves stay the same.
 
