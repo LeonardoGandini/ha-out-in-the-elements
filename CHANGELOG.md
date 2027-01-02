@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.6.1, January 2, 2027
 
 - **Sun, more room for short days:** in winter the sun had only a small piece of the card. Now the dark hours are squeezed to the sides and the day gets about two thirds of the width, with a taller curve. Long summer days hardly change. Works with Horizon, Arc and the Calm Elements looks.
 - You can choose with **Night in the chart** in the settings of the card, under Horizon: small, small by day and full after dark, hidden, or as long as it is, like before.
