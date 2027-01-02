@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.6.0, January 2, 2027
 
 - **The forecast in color:** in **Lines** and **Paper**, the sun, the clouds, the rain and all other weather icons can now have their colors. Choose **Icons** only, or the lines, too: orange for the warmest and blue for the coldest of the day, or colored by how warm it is. Wind, rain, sun and moon take the color of their own card.
 - You find it in the settings as **Colors in the forecast**, on the Forecast card at the top and on the other cards under **Forecast**. It's off until you choose, and it needs Calm Elements.
