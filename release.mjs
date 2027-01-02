@@ -55,7 +55,8 @@ function release() {
   const version = highest(taken()), tag = `v${version}`, { file } = JSON.parse(run('git', 'show', `${tag}:bundle.json`)), path = join(mkdtempSync(join(tmpdir(), 'cards-')), file);
   try { return `${run('gh', 'release', 'view', tag, '--json', 'url', '--jq', '.url').trim()} is out already.`; } catch { /* not yet */ }
   writeFileSync(path, run('git', 'show', `${tag}:dist/${file}`));
-  return run('gh', 'release', 'create', tag, path, '--verify-tag', '--title', version, '--notes', notesOf(run('git', 'show', `${tag}:CHANGELOG.md`), version) || version).trim();
+  /* HACS writes the title behind the tag when the two differ ("v0.6.1 - 0.6.1"), so they are the same */
+  return run('gh', 'release', 'create', tag, path, '--verify-tag', '--title', tag, '--notes', notesOf(run('git', 'show', `${tag}:CHANGELOG.md`), version) || version).trim();
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(release());
