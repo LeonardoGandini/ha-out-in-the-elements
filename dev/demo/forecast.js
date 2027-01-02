@@ -39,7 +39,7 @@ const ForecastDemo = (() => {
   };
   /* Adds the service to a pretend Home Assistant */
   function add(hass, o) {
-    const data = make(o), us = !!o.imperial, now = data.daily[0];
+    const data = make(o), us = !!o.imperial, hour = data.hourly.reduce((a, b) => (!a || Math.abs(Date.parse(b.datetime) - o.at) < Math.abs(Date.parse(a.datetime) - o.at) ? b : a), null), now = hour || data.daily[0];
     const state = { entity_id: ID, state: now.condition, attributes: { friendly_name: "Home", attribution: MAKER, supported_features: o.service === "days" ? 1 : 3, temperature: now.temperature, ...(o.cloud === undefined ? {} : { cloud_coverage: Math.round(o.cloud * 100) }), temperature_unit: us ? "°F" : "°C", wind_speed_unit: us ? "mph" : "km/h", precipitation_unit: us ? "in" : "mm" } };
     return { ...hass, states: { ...hass.states, [ID]: state }, formatEntityState: (s, cond = s.state) => (NAMES[hass.language] || NAMES.en)[cond] || cond, connection: { subscribeMessage: async (tell, q) => { tell({ type: q.forecast_type, forecast: data[q.forecast_type] || [] }); return () => {}; } } };
   }

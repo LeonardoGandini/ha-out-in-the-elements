@@ -4,6 +4,17 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Sun, more room for short days:** in winter the sun had only a small piece of the card. Now the dark hours are squeezed to the sides and the day gets about two thirds of the width, with a taller curve. Long summer days hardly change. Works with Horizon, Arc and the Calm Elements looks.
+- You can choose with **Night in the chart** in the settings of the card, under Horizon: small, small by day and full after dark, hidden, or as long as it is, like before.
+
+## 0.6.0, January 2, 2027
+
+- **The forecast in color:** in **Lines** and **Paper**, the sun, the clouds, the rain and all other weather icons can now have their colors. Choose **Icons** only, or the lines, too: orange for the warmest and blue for the coldest of the day, or colored by how warm it is. Wind, rain, sun and moon take the color of their own card.
+- You find it in the settings as **Colors in the forecast**, on the Forecast card at the top and on the other cards under **Forecast**. It's off until you choose, and it needs Calm Elements.
+- **The current temperature, in big:** the Forecast card now starts with the temperature and the weather right now, in every look. What comes next stands right below. The card gets a little taller. To go back, switch off **Big current temperature**.
+
 ## 0.5.2, January 2, 2027
 
 - **Read the timelines:** move the mouse over a chart, or press and hold with a finger and slide, and the card shows the values at that moment. Works on Rain, Temperature, Wind, Lightning and Sun, in the Calm Elements looks, too. With the keyboard, use the arrow keys.

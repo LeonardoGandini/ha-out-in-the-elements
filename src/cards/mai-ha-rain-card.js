@@ -24,7 +24,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
-    calm_elements: Calm.LOOKS,
+    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES,
     units: ["auto", "mm", "in"],
     layout: ["layers", "both", "horizon"],
     rain_style: ["drops", "drip", "dots", "lines"],
@@ -40,7 +40,7 @@
   const DEFAULTS = {
     language: "auto", calm_elements: "none", units: "auto", layout: "layers", rain_style: "drops", reflection: false, motion: "full", window: "auto", show_header: true,
     fields: ["hour", "today", "h24"], days: true, totals: true,
-    alert: true, alert_from: 30, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7,
+    alert: true, alert_from: 30, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7, forecast_color: "none",
   };
 
   /* ------------------------------------------------------------------ */

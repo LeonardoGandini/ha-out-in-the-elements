@@ -30,10 +30,10 @@
 
   const OPTIONS = {
     language: LANGUAGES,
-    calm_elements: Calm.LOOKS,
+    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES,
     chart: ["horizon", "clarity", "arc", "none"],
     horizon_style: ["scene", "plain"],
-    night: ["full", "small", "auto", "none"],
+    night: ["small", "auto", "none", "full"],
     light_style: ["bar", "segments", "sky", "rays", "text", "none"],
     segment_colors: ["zones", "accent"],
     uv_style: ["pill", "scale", "none"],
@@ -42,10 +42,10 @@
   const FIELDS = ["sunrise", "sunset", "dawn", "noon", "dusk", "daylight", "azimuth", "elevation", "moonrise", "moonset", "moon_phase"];
 
   const DEFAULTS = {
-    language: "auto", calm_elements: "none", chart: "horizon", horizon_style: "scene", night: "full", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
+    language: "auto", calm_elements: "none", chart: "horizon", horizon_style: "scene", night: "small", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
     light_hide_below: 0, uv_hide_below: 0,
     uv_alert: true, uv_alert_from: 6, uv_alert_color: "level", uv_alert_pulse: false, uv_alert_hide_row: true,
-    show_header: true, history: true, touch_values: true, accent_color: "#ef9f27", forecast: true, forecast_days: 7,
+    show_header: true, history: true, touch_values: true, accent_color: "#ef9f27", forecast: true, forecast_days: 7, forecast_color: "none",
   };
 
   /* UV bands follow the WHO index, which uses whole numbers */

@@ -217,6 +217,9 @@ const CSS = `
   .sub{font-size:13px;line-height:19px}.hd .sub{opacity:.93}
   .big{font-size:26px;font-weight:500;line-height:33px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
   .num{font-size:18px;font-weight:500;line-height:30px;margin-top:5px;white-space:nowrap}
+  .hd.now{display:block}.now .row{display:flex;justify-content:space-between;align-items:center;gap:12px}.now .big{font-size:21px;line-height:27px;margin:0}
+  .temp{display:flex;align-items:center;gap:12px;height:72px;margin:8px 0 12px}.temp svg{display:block;flex:none}.temp b{font-size:68px;font-weight:400;line-height:72px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+  .sky{text-align:right;font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis}.small .temp{gap:8px}.small .temp svg{width:56px;height:56px}.small .temp b{font-size:54px}
   .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
   .fields div{font-size:15px;font-weight:500;line-height:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .fields span{display:block;font-size:12px;font-weight:400;line-height:17px;overflow:hidden;text-overflow:ellipsis}
@@ -415,7 +418,10 @@ class WeatherCard extends HTMLElement {
     const head = this._title(), h = m.head;
     put($.hd, `<div${tap(h.id)}>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`
       + `<div${tap(h.numId || h.id)}>${head ? `<div class="sub">${esc(this._time(now, tz))}</div>` : ""}${h.num ? `<div class="num">${esc(h.num)}</div><div class="sub">${esc(h.of || "")}</div>` : ""}</div>`);
-    this._fit($.hd.querySelector(".big"));
+    /* With the current weather, everything stands below it: see the forecast card */
+    $.hd.classList.toggle("now", !!h.now); $.hd.classList.toggle("small", this._width < 345);
+    if (h.now) put($.hd, `<div${tap(h.id)}>${head ? `<div class="row sub"><span>${esc(head)}</span><span>${esc(this._time(now, tz))}</span></div>` : ""}<div class="row"><div class="temp">${calm ? Calm.sign(h.now.cond, 72, calm, h.now.color) : weatherSign(h.now.cond, 72)}<b>${esc(h.now.temp)}</b></div><div class="sky">${esc(h.now.sky)}<div class="sub">${esc(h.now.range)}</div></div></div><div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`);
+    this._fit($.hd.querySelector(".big"), h.now ? 21 : 26);
 
     $.alert.hidden = !m.alert;
     if (m.alert) {
@@ -440,7 +446,7 @@ class WeatherCard extends HTMLElement {
       return;
     }
     Calm.show($.scene, "");
-    const v = this.plan(m, { w: this._width, top: head ? 103 : 84, foot: cells.length ? Math.ceil(cells.length / 3) * 48 - 10 + 16 : 0, plain });
+    const v = this.plan(m, { w: this._width, top: (head ? 103 : 84) + (h.now ? 84 : 0), foot: cells.length ? Math.ceil(cells.length / 3) * 48 - 10 + 16 : 0, plain });
     this._view = { ...v, w: this._width, m, plain };
     $.scene.style.height = `${v.h}px`; $.fields.style.bottom = `${16 + (v.below || 0)}px`;
     put($.over, (v.labels || []).map((q) => `<span class="${q.on || ""}" style="left:${n1(q.x)}px;top:${n1(q.y)}px${q.color ? `;color:${q.color}` : ""}">${esc(q.text)}</span>`).join(""));
@@ -456,10 +462,10 @@ class WeatherCard extends HTMLElement {
     return c.show_header ? String((c.name === undefined ? (this._hass.config || {}).location_name : c.name) || "").trim() : "";
   }
   /* Long titles on narrow cards get smaller letters, and two lines only when nothing else helps */
-  _fit(big) {
+  _fit(big, size) {
     big.style.cssText = "";
     const k = big.clientWidth / (big.scrollWidth || 1);
-    if (k < 1) big.style.fontSize = `${Math.max(19, Math.floor(26 * k * 2) / 2)}px`;
+    if (k < 1) big.style.fontSize = `${Math.max(size * 0.73, Math.floor(size * k * 2) / 2)}px`;
     if (big.scrollWidth > big.clientWidth + 1) big.style.cssText += ";white-space:normal;line-height:24px";
   }
   /* Hours below a chart that goes from a to b: every 6 hours, fewer on narrow cards */

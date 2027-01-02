@@ -6,10 +6,10 @@
 {
   const { TEXTS, EDITOR, CARD } = wordsOf("forecast"), WINDS = wordsOf("wind").TEXTS, { SNOW, STORM, LINE } = Forecast;
   const OPTIONS = {
-    calm_elements: Calm.LOOKS, look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], motion: MOTIONS, language: LANGUAGES,
+    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES, look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], motion: MOTIONS, language: LANGUAGES,
     units: ["auto", "C", "F"], wind_units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], rain_units: ["auto", "mm", "in"],
   };
-  const DEFAULTS = { calm_elements: "none", look: "landscape", focus: "all", days: 7, hours: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true };
+  const DEFAULTS = { calm_elements: "none", forecast_color: "none", look: "landscape", focus: "all", days: 7, hours: true, show_current: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true };
 
   /* The texts that can be changed. `next`, `back`, line_temperature and line_water belong to the last line of the other cards. */
   const GROUPS = {
@@ -122,12 +122,21 @@
       const num = { all: () => say.temp(sel.hi), wind: () => say.speed(sel.gust ?? sel.wind), rain: () => (known(sel.rain) ? say.water(sel.rain) : say.percent(sel.chance)), sun: () => { const s = sky(sel); return s ? say.hours(s.sun ?? s.long) : "-"; }, moon: () => { const q = night(sel); return q ? say.percent((q.clear ?? q.lit) * 100) : "-"; } };
       num.temperature = num.all; num.plants = () => (sel.lo <= 2 ? say.temp(sel.lo) : num.rain()); num.lightning = num.wind;
       const m = { now, tz, days: D, sel, at: D.indexOf(sel), night, sky, head: { ...told, id, num: num[f](), of: f === "moon" && !sel.i ? say.raw("tonight") : say.day(sel) } };
+      if (c.show_current && !this.last && (f === "all" || f === "temperature")) m.head.now = this._here(now, D[0], say);
       m.hours = c.hours ? this._hoursOf(m, f) : null;
       /* The calm looks draw the hours of the weather only. For the sun and the moon they have the values. */
       if (calmOf(c) && (f === "sun" || f === "moon")) m.hours = null;
       if (c.hours && !m.hours) m.cells = this._facts(m, f);
       return m;
     }
+    /* The weather right now, as the service tells it. Without it, the closest hour. On the back of a card it's missing: its front knows better. */
+    _here(now, today, say) {
+      const F = this._forecast, { state, attributes: a = {} } = F.state || {}, near = F.hours.filter((q) => known(q.temp) && Math.abs(q.t - now) <= 1.5 * HOUR).sort((p, q) => Math.abs(p.t - now) - Math.abs(q.t - now))[0], temp = Forecast.read([{ datetime: new Date(now).toISOString(), temperature: a.temperature }], a, F._system)[0].temp ?? (near && near.temp);
+      if (!known(temp)) return null;
+      const told = state && !["unknown", "unavailable"].includes(state) ? state : near && near.cond, cond = told === "partlycloudy" && this._sun.height < -0.8 ? "partlycloudy-night" : told;
+      return { temp: say.temp(temp), cond, sky: say.sky(cond), range: today && !today.i && today.sure ? `${say.temp(today.hi)} / ${say.temp(today.lo)}` : "", color: this._color };
+    }
+    get _color() { const v = this._config.forecast_color; return v === "none" ? "" : v; }
     /* The hours of the chosen day, when the service knows them. For the moon it is the night that follows. */
     _hoursOf({ days, sel, night, sky }, f) {
       if (f === "moon") { const n = night(sel), all = days.filter((d) => d.i === sel.i || d.i === sel.i + 1).flatMap((d) => d.hours).filter((q) => n && known(q.cloud) && q.t >= n.set - HOUR && q.t <= n.rise + HOUR); return n && all.length >= Math.min(8, (n.rise - n.set) / HOUR - 1) ? all : null; }
@@ -223,7 +232,7 @@
       };
       const g = (k) => k.gust ?? k.wind, get = WARM.includes(f) ? (k) => k.temp : BLOWS.includes(f) ? g : (k) => k.rain || 0, top = H && H.reduce((a, b) => (get(b) > get(a) ? b : a)), v = top && get(top), name = say.name(m.sel.from + 12 * HOUR, { weekday: "long", day: "numeric", month: "long" }), from = m.sel.from, to = m.sel.to;
       const data = {
-        days: D.map((d) => ({ name: this._short(d, cw, cw < (f === "moon" ? 56 : 46)), cond: f === "moon" ? (m.night(d) || {}).cond || "clear-night" : d.cond, ...one(d) })), bars: { rain: 8, sun: 4, moon: 1 }[f], at: m.at, high: 88, snow: (cond) => SNOW.test(cond || ""),
+        days: D.map((d) => ({ name: this._short(d, cw, cw < (f === "moon" ? 56 : 46)), cond: f === "moon" ? (m.night(d) || {}).cond || "clear-night" : d.cond, ...one(d) })), bars: { rain: 8, sun: 4, moon: 1 }[f], at: m.at, high: 88, color: this._color, night: Calm.isNight(this), deg: WARM.includes(f), kind: { sun: "solar", moon: "lunar" }[f] || f, snow: (cond) => SNOW.test(cond || ""),
         hours: H && {
           title: name[0].toUpperCase() + name.slice(1), sky: W > 340 ? say.sky(m.sel.cond) : "", from, to, now: m.now, list: H.map((k) => ({ t: k.t + HOUR / 2, v: get(k), wet: f === "temperature" || f === "wind" ? 0 : k.rain || 0 })), bars: f === "rain", zero: BLOWS.includes(f), size: WARM.includes(f) ? 6 : BLOWS.includes(f) ? 9 : 2,
           marks: [6, 12, 18].map((h) => { const t = from + (h / 24) * (to - from); return [t, say.time(t, true)]; }),
@@ -438,7 +447,7 @@
   const weather = { name: "weather_entity", selector: { entity: { filter: [{ domain: "weather" }] } } };
   MaiHaForecastCard.spec = {
     tag: "mai-ha-forecast-card", card: CARD, texts: TEXTS, groups: GROUPS, says: ({ focus }) => [...(SAYS[focus] || [focus]), "values", "words"], editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: {},
-    form: (p) => [weather, p.choice("focus"), p.group("_look", "mdi:palette-outline", [p.choice("look"), p.number("days", 2, 16, 1), p.toggle("hours"), p.choice("motion"), p.choice("language")]), p.group("_units", "mdi:ruler", [p.grid(p.choice("units"), p.choice("wind_units"), p.choice("rain_units"))])],
+    form: (p) => [colorForm(p.E), p.toggle("show_current"), weather, p.choice("focus"), p.group("_look", "mdi:palette-outline", [p.choice("look"), p.number("days", 2, 16, 1), p.toggle("hours"), p.choice("motion"), p.choice("language")]), p.group("_units", "mdi:ruler", [p.grid(p.choice("units"), p.choice("wind_units"), p.choice("rain_units"))])],
   };
   /* Home Assistant offers the card for every weather service that has a forecast */
   const suggestion = (hass, id) => { const s = hass.states[id]; return s && id.startsWith("weather.") && ((s.attributes || {}).supported_features || 0) & 7 ? { config: { type: "custom:mai-ha-forecast-card", weather_entity: id } } : null; };

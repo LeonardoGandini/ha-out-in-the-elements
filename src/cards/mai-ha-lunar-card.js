@@ -24,7 +24,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
-    calm_elements: Calm.LOOKS,
+    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES,
     month_style: ["strip", "week", "phases"],
     event_view: ["replace", "stack"],
     motion: ["calm", "full", "still"],
@@ -34,7 +34,7 @@
   const DEFAULTS = {
     language: "auto", calm_elements: "none", show_header: true, horizon: true, month: true, month_style: "strip", fields: ["moonrise", "moonset", "dark"], field_icons: false,
     event_bar: true, wiki: true, event_days: 10, diagram_days: 3, event_view: "replace", event_color: "event", motion: "calm", preview_event: "none",
-    clouds: true, aurora_from: 0, forecast: true, forecast_days: 7,
+    clouds: true, aurora_from: 0, forecast: true, forecast_days: 7, forecast_color: "none",
   };
 
   /* ------------------------------------------------------------------ */

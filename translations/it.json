@@ -702,7 +702,13 @@
       "_forecast": "Previsioni",
       "weather_entity": "Servizio meteo",
       "forecast": "Ultima riga su domani. Un tocco gira la card.",
-      "forecast_days": "Giorni da mostrare"
+      "forecast_days": "Giorni da mostrare",
+      "forecast_color": "Colori nelle previsioni",
+      "forecast_color_none": "No",
+      "forecast_color_icons": "Icone",
+      "forecast_color_warm": "Icone e linee, caldo e freddo",
+      "forecast_color_temperature": "Icone e linee secondo la temperatura",
+      "forecast_color_help": "Solo con Calm Elements, in Linee e Carta."
     },
     "solar": {
       "radiation_entity": "Sensore radiazione solare (W/m²)",
@@ -1058,6 +1064,7 @@
       "focus_plants": "Piante: pioggia e gelo",
       "days": "Giorni da mostrare",
       "hours": "Mostra le ore del giorno scelto",
+      "show_current": "Temperatura attuale in grande",
       "_units": "Unità",
       "units": "Temperatura",
       "units_C": "Celsius",

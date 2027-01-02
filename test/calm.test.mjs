@@ -55,3 +55,30 @@ test('the settings offer it first, with a name for every choice, and the docs kn
   for (const lang of ['en', 'it']) { const E = JSON.parse(read(`../translations/${lang}.json`)).editor.all; for (const k of ['calm_elements', 'calm_elements_none', 'calm_elements_lines', 'calm_elements_paper', 'calm_elements_help']) assert.ok(E[k], `${lang} ${k}`); }
   for (const name of NAMES) assert.match(read(`../docs/${name}/options.md`), /^\| `calm_elements` \| `none`, `lines`, `paper` \| `none` \|/m, name);
 });
+
+/* ---- The forecast in color ---- */
+const HUES = ['icons', 'warm', 'temperature'], signs = (r) => r.card.shadowRoot.all.find((k) => k.id === 'hd').innerHTML;
+test('the forecast in color: only in the calm looks, in every weather', async () => {
+  let n = 0;
+  for (const calm_elements of LOOKS) for (const forecast_color of HUES) for (const scene of Object.keys(SCENES)) {
+    const width = [400, 300, 600][n % 3], focus = ['all', 'temperature', 'wind', 'rain', 'sun', 'moon', 'lightning', 'plants'][n % 8], why = `${calm_elements} ${forecast_color} ${scene} ${focus} ${width}`; n++;
+    const r = await draw('forecast', scene, { calm_elements, forecast_color, focus }, { dark: n % 2 === 0 }, width), html = svg(r); clean(html + signs(r), why);
+    if (focus !== 'moon') assert.match(html, /var\(--(sun|sunl|cld|rn|sn|wd|fg)\)/, `${why}: colored signs`);
+    assert.equal(/id="mai-days"/.test(html), forecast_color !== 'icons' && ['all', 'temperature', 'plants'].includes(focus), `${why}: colored lines`);
+  }
+  const plain = await draw('forecast', 'summer', { calm_elements: 'lines' }), quiet = svg(plain); assert.ok(!/--(sun|cld|hi)\b/.test(quiet), 'quiet without the option');
+  const scene = await draw('forecast', 'summer', { forecast_color: 'warm' }); assert.equal(svg(scene), '', 'nothing for the other looks');
+  for (const name of NAMES) { assert.equal(classOf(name).lib.DEFAULTS.forecast_color, 'none', name); assert.throws(() => new (classOf(name))().setConfig({ forecast_color: 'loud' }), /forecast_color/, name); }
+});
+
+test('the back of every card takes the colors along', async () => {
+  for (const name of NAMES.filter((k) => k !== 'forecast')) {
+    const r = await draw(name, 'winter', { calm_elements: 'paper', forecast_color: 'warm', weather_entity: 'weather.home', motion: 'still' }); r.card._turn.turn(true, true); for (let i = 0; i < 5; i++) await rest();
+    assert.equal(r.card._turn.back._config.forecast_color, 'warm', name);
+  }
+});
+
+test('every card offers the colors, in both languages, and the docs know them', () => {
+  for (const lang of ['en', 'it']) { const E = JSON.parse(read(`../translations/${lang}.json`)).editor.all; for (const k of ['forecast_color', 'forecast_color_help', ...['none', ...HUES].map((v) => `forecast_color_${v}`)]) assert.ok(E[k], `${lang} ${k}`); }
+  for (const name of NAMES) assert.match(read(`../docs/${name}/options.md`), /^\| `forecast_color` \| `none`, `icons`, `warm`, `temperature` \| `none` \|/m, name);
+});

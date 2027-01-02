@@ -79,7 +79,7 @@ texts:
 | `name`          | text                                                                 |                | Title. Without one, the whole top line disappears, time included. New cards start with your location name |
 | `chart`         | `horizon`, `clarity`, `arc`, `none`                                  | `horizon`      | Horizon, measured against clear sky, sun arc, or hidden |
 | `horizon_style` | `scene`, `plain`                                                     | `scene`        | Sky colors, or the colors of your theme                |
-| `night`         | `full`, `small`, `auto`, `none`                                      | `full`         | Room for the night in the horizon and the arc. `small` squeezes the dark hours so that a short day gets two thirds of the width, `auto` does it only until dark, `none` shows first to last light. Long summer days hardly change |
+| `night`         | `small`, `auto`, `none`, `full`                                      | `small`        | Room for the night in the horizon and the arc. `small` squeezes the dark hours so that a short day gets two thirds of the width, `auto` does it only until dark, `none` shows first to last light. `full` gives every hour the same width. Long summer days hardly change |
 | `horizon_fields` | list, see below                                                     | `[dawn, noon, dusk]` | Values under the horizon. `[]` hides them        |
 | `moon`          | boolean                                                              | `true`         | Moon in the horizon chart, with its real phase and tilt |
 | `light_style`   | `bar`, `segments`, `sky`, `rays`, `text`, `none`                     | `bar`          | How lux is shown                                       |
@@ -96,6 +96,7 @@ texts:
 | `forecast`      | boolean                                                              | `true`         | The last line about what comes next. A tap turns the card to the next days |
 | `forecast_days` | 2 to 16                                                              | `7`            | Days on the back, with today. Your service may know fewer |
 | `calm_elements` | `none`, `lines`, `paper` | `none` | A calmer look for many cards on one page: thin lines, or flat pale shapes. It replaces the other looks, and nothing moves |
+| `forecast_color` | `none`, `icons`, `warm`, `temperature` | `none` | Colors in the forecast on the back, when `calm_elements` is on. `icons` colors the weather icons. `warm` adds orange for the highs and blue for the lows, `temperature` colors the lines by how warm it is. Wind, rain, sun and moon take the color of their card |
 | `touch_values` | boolean | `true` | Values on the timeline: move the mouse over it, press with a finger and slide, or use the arrow keys |
 | `language`      | `auto`, or a [language](../../translations) such as `it`             | `auto`         | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `accent_color`  | any CSS color, or `[r, g, b]`                                        | `#ef9f27`      | Main color                                             |
