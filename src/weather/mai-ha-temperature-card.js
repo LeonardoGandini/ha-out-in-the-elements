@@ -16,9 +16,9 @@
   };
   const OPTIONS = {
     feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
-    fields: FIELDS, calm_elements: Calm.LOOKS,
+    fields: FIELDS, calm_elements: Calm.LOOKS, forecast_color: Calm.HUES,
   };
-  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, calm_elements: "none", look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7 };
+  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, calm_elements: "none", look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7, forecast_color: "none" };
   const OUT = /outdoor|outside|estern/;
   const SENSORS = {
     globe_entity: { offer: true, base: "temp", kind: [], must: true, yes: /black ?globe|globe ?temp|\bbgt\b|globo/, no: /wbgt|wet/ },

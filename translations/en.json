@@ -702,7 +702,13 @@
       "_forecast": "Forecast",
       "weather_entity": "Weather service",
       "forecast": "Last line about tomorrow. A tap turns the card.",
-      "forecast_days": "Days to show"
+      "forecast_days": "Days to show",
+      "forecast_color": "Colors in the forecast",
+      "forecast_color_none": "Off",
+      "forecast_color_icons": "Icons",
+      "forecast_color_warm": "Icons, warm and cold lines",
+      "forecast_color_temperature": "Icons, lines by temperature",
+      "forecast_color_help": "Only with Calm Elements, in Lines and Paper."
     },
     "solar": {
       "radiation_entity": "Solar radiation sensor (W/m²)",
@@ -1053,6 +1059,7 @@
       "focus_plants": "Plants: rain and frost",
       "days": "Days to show",
       "hours": "Show the hours of the chosen day",
+      "show_current": "Big current temperature",
       "_units": "Units",
       "units": "Temperature",
       "units_C": "Celsius",

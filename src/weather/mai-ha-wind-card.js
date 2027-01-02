@@ -13,8 +13,8 @@
     values: [...FIELDS.map((k) => `field_${k}`), "letters", "now", "pressure", "soon", "soon_storm", "soon_more", "soon_less", "soon_same"],
     alert: ["alert_title", "alert_msg", "alert_title_storm", "alert_msg_storm", "alert_title_drop", "alert_msg_drop"],
   };
-  const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS, calm_elements: Calm.LOOKS };
-  const DEFAULTS = { calm_elements: "none", look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7 };
+  const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS, calm_elements: Calm.LOOKS, forecast_color: Calm.HUES };
+  const DEFAULTS = { calm_elements: "none", look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7, forecast_color: "none" };
   const SENSORS = {
     wind_entity: { main: true, base: "speed", kind: ["wind_speed"], yes: /wind ?speed|velocit\S* (del )?vento/, no: /gust|raffic|max|avg|average|media|10 ?m/ },
     direction_entity: { offer: true, kind: ["wind_direction"], yes: /wind (direction|bearing)|direzione/, no: /avg|average|media|10 ?m/ },

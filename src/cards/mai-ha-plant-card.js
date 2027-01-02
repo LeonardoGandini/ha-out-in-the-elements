@@ -23,7 +23,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
-    calm_elements: Calm.LOOKS,
+    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES,
     look: ["scene", "plain"],
     ground: ["auto", "soil", "shelf"],
     percent: ["below", "above", "none"],
@@ -34,7 +34,7 @@
   const DEFAULTS = {
     language: "auto", calm_elements: "none", show_header: true, look: "scene", ground: "auto", percent: "below", states: "5", motion: "full",
     dry_below: 20, thriving_above: 60, too_wet_above: 90, watered: "both", watering_rise: 8,
-    alert: true, alert_color: "level", alert_wet: true, alert_wet_color: "blue", forecast: true, forecast_days: 7,
+    alert: true, alert_color: "level", alert_wet: true, alert_wet_color: "blue", forecast: true, forecast_days: 7, forecast_color: "none",
   };
   const FLOWER_COLORS = ["red", "orange", "yellow", "pink", "purple", "blue", "white"], POT_COLORS = ["terracotta", "cream", "white", "indigo", "sage", "yellow", "pink", "black"];
 

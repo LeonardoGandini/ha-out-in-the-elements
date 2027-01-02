@@ -50,16 +50,18 @@ forecast_days: 5
 | `look`           | `landscape`, `rows`, `plain`               | `landscape`   | The days next to each other, or one under the other. `plain` takes the colors of your theme |
 | `days`           | 2 to 16                                    | `7`           | Days to show, with today. Your service may know fewer |
 | `hours`          | boolean                                    | `true`        | The chosen day at the bottom, hour by hour |
+| `show_current`   | boolean                                    | `true`        | The current weather at the top, in big. It shows when `focus` is `all` or `temperature` |
 | `motion`         | `full`, `calm`, `still`                    | `full`        | `calm` moves less, `still` is a picture |
 | `units`          | `auto`, `C`, `F`                           | `auto`        | Temperature. `auto` uses the unit of your weather service |
 | `wind_units`     | `auto`, `km/h`, `m/s`, `mph`, `kn`, `bft`  | `auto`        | Wind. `bft` is Beaufort |
 | `rain_units`     | `auto`, `mm`, `in`                         | `auto`        | Rain |
 | `calm_elements` | `none`, `lines`, `paper` | `none` | A calmer look for many cards on one page: thin lines, or flat pale shapes. It replaces the other looks, and nothing moves |
+| `forecast_color` | `none`, `icons`, `warm`, `temperature` | `none` | Colors in the forecast, when `calm_elements` is on. `icons` colors the weather icons. `warm` adds orange for the highs and blue for the lows, `temperature` colors the lines by how warm it is. Wind, rain, sun and moon take the color of their card |
 | `language`       | `auto`, or a [language](../../translations) such as `it` | `auto` | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `show_header`    | boolean                                    | `true`        | `false` hides title and time, same as an empty title |
 | `texts`          | object                                     |               | See below |
 
-The other cards have three options for the forecast: `weather_entity`, `forecast` (`false` hides the last line) and `forecast_days`.
+The other cards have four options for the forecast: `weather_entity`, `forecast` (`false` hides the last line), `forecast_days` and `forecast_color`.
 
 ### `texts`
 

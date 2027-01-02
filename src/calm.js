@@ -3,12 +3,14 @@
  * Both use the colors of the theme and nothing in them moves.
  * build.mjs puts this file in front of all cards. A card hands over what it knows, and gets its picture back.
  */
-const { Calm, calmOf, calmForm } = (() => {
-  const LOOKS = ["none", "lines", "paper"], RAD = Math.PI / 180, TAU = Math.PI * 2;
+const { Calm, calmOf, calmForm, colorForm } = (() => {
+  const LOOKS = ["none", "lines", "paper"], HUES = ["none", "icons", "warm", "temperature"], RAD = Math.PI / 180, TAU = Math.PI * 2;
   /* The chosen look, "" for the picture that a card has by itself */
   const calmOf = (config) => { const v = config && config.calm_elements; return v === "lines" || v === "paper" ? v : ""; };
   /* The choice in the visual editor, the same in all cards. Its line of help comes with it: src/words.js. */
   const calmForm = (E) => ({ name: "calm_elements", selector: { select: { mode: "dropdown", options: LOOKS.map((value) => ({ value, label: E[`calm_elements_${value}`] })) } } });
+  /* Colors for the forecast in these two looks: only its weather signs, or its lines, too. In the settings of every card that knows the forecast. */
+  const colorForm = (E) => ({ name: "forecast_color", selector: { select: { mode: "dropdown", options: HUES.map((value) => ({ value, label: E[`forecast_color_${value}`] })) } } });
 
   /* ---- Colors: --c is the card's own color, --i the text, --m quiet text, --l hairlines, --b the card, --p what is really behind a word ---- */
   const I = "var(--i)", M = "var(--m)", L = "var(--l)", B = "var(--b)", C = "var(--c)", HOT = "var(--hot)", RAIN = "var(--wet)";
@@ -35,6 +37,8 @@ const { Calm, calmOf, calmForm } = (() => {
     [data-calm~=lines] #plants :is(path,circle,ellipse,rect,polygon){fill:var(--b)!important;stroke:color-mix(in srgb,var(--i) 78%,var(--b))!important;stroke-width:.8px!important;opacity:1!important}[data-calm~=lines] #plants [fill=none]{fill:none!important}[data-calm~=lines] #plants [clip-path*=mai-pot]{clip-path:none!important}[data-calm~=lines] #plants [clip-path*=mai-pot]>:not(:first-child){display:none}
     [data-calm~=paper] #plants :is(path,circle,ellipse,rect,polygon){fill:color-mix(in srgb,var(--c) 62%,var(--b))!important}[data-calm~=paper] #plants [fill=none]{fill:none!important;stroke:color-mix(in srgb,var(--c) 62%,var(--b))!important}
     ha-card[data-calm~=rain]{--rain-color:color-mix(in srgb,var(--c) 62%,var(--b))}
+    ha-card${ON}{--sun:#f3ab1d;--sunl:#e08c00;--cld:#b4c4d3;--cldl:#7c92a7;--cldd:#7c92a7;--rn:#2f86d6;--sn:#54afe2;--mn:#837cdb;--wd:#2b9c98;--fg:#93a5b5;--hi:#e2652a;--lo:#3a86d0}
+    ha-card[data-calm~=night]{--sun:#ffc642;--sunl:#ffc642;--cld:#8ea3b8;--cldl:#a5b8ca;--cldd:#667b90;--rn:#68b2f6;--sn:#a5dbf8;--mn:#f0dfae;--wd:#6bcdc7;--fg:#a3b3c2;--hi:#ff9558;--lo:#6fb3f3}
     .art text{font-family:inherit;font-variant-numeric:tabular-nums}
   `;
 
@@ -65,8 +69,8 @@ const { Calm, calmOf, calmForm } = (() => {
   const moonFlat = (x, y, r, m) => dot(x, y, r, "var(--shade)") + lune(x, y, r, m, "fill:var(--lit)");
   /* Weather signs as strokes, for every kind of weather in Home Assistant */
   const KIND = { sunny: "sun", "clear-night": "moon", partlycloudy: "part", "partlycloudy-night": "half", fog: "fog", windy: "wind", "windy-variant": "wind", rainy: "rain", pouring: "rain", snowy: "snow", "snowy-rainy": "snow", hail: "snow", lightning: "storm", "lightning-rainy": "storm", frost: "frost" };
-  function sign(cond, x, y, s = 1) {
-    const k = KIND[cond] || "cloud", w = 1.5, flat = (list) => list.map(([a, b, c]) => line(x + a * s, y + c * s, x + b * s, y + c * s, I, w)).join(""), crescent = (cx, cy, r) => path(`${arc(cx, cy, r, 35, 235)}A${r1(r * 0.86)} ${r1(r * 0.86)} 0 0 0 ${xy(at(cx, cy, r, 35))}Z`, I, w);
+  function sign(cond, x, y, s = 1, w = 1.5) {
+    const k = KIND[cond] || "cloud", flat = (list) => list.map(([a, b, c]) => line(x + a * s, y + c * s, x + b * s, y + c * s, I, w)).join(""), crescent = (cx, cy, r) => path(`${arc(cx, cy, r, 35, 235)}A${r1(r * 0.86)} ${r1(r * 0.86)} 0 0 0 ${xy(at(cx, cy, r, 35))}Z`, I, w);
     if (k === "sun") return dot(x, y, 5 * s, "none", I, w) + rays(x, y, 8 * s, I, w, 8);
     if (k === "moon") return crescent(x, y, 8 * s);
     if (k === "part") return path(arc(x + 5 * s, y - 5 * s, 6 * s, -48, 118), I, w) + path(cloud(x - 2 * s, y + 3 * s, 0.66 * s), I, w);
@@ -80,6 +84,27 @@ const { Calm, calmOf, calmForm } = (() => {
     if (k === "storm") return body + path(`M${xy([x + 1.5 * s, low - 2 * s])}L${xy([x - 2 * s, low + 3 * s])}H${r1(x + 2 * s)}L${xy([x - s, low + 8 * s])}`, I, w);
     return body;
   }
+  /* The same signs in color: `paper` as flat shapes, otherwise as strokes with a touch of color inside */
+  function hue(cond, x, y, s = 1, paper = false) {
+    const k = KIND[cond] || "cloud", w = paper ? 2.1 * Math.max(1, s * 0.8) : 1.6 * Math.max(1, s * 0.72), P = (n) => `var(--${n})`, soft = (n) => `color-mix(in srgb,var(--${n}) 20%,var(--b))`;
+    const shape = (d, f, l) => `<path d="${d}" style="${paper ? `fill:${P(f)}` : `fill:${soft(f)};stroke:${P(l || f)};stroke-width:${r1(w)};stroke-linejoin:round`}"/>`, ball = (cx, cy, r) => (paper ? dot(cx, cy, r, P("sun")) : dot(cx, cy, r, soft("sun"), P("sunl"), r1(w)));
+    const shine = (cx, cy, r, c, from = 0, n = 8, of = 8) => Array.from({ length: n }, (_, i) => line(...at(cx, cy, r, from + (i * 360) / of), ...at(cx, cy, r + 3 * s, from + (i * 360) / of), P(c), r1(w))).join("");
+    const crescent = (cx, cy, r) => { const k = r / 7.6, q = (a, b) => `${r1(cx + (a - 11.9) * k)} ${r1(cy + (b - 12.1) * k)}`; return shape(`M${q(19, 14.6)}A${r1(r)} ${r1(r)} 0 1 1 ${q(10.2, 4.9)}A${r1(6.6 * k)} ${r1(6.6 * k)} 0 0 0 ${q(19, 14.6)}Z`, "mn"); }, puff = (cx, cy, z, dark) => shape(cloud(cx, cy, z), dark ? "cldd" : "cld", "cldl"), flat = (list, c) => list.map(([a, b, h]) => line(x + a * s, y + h * s, x + b * s, y + h * s, P(c), r1(w))).join("");
+    if (k === "sun") return ball(x, y, (paper ? 5.6 : 5) * s) + shine(x, y, 8 * s, paper ? "sun" : "sunl");
+    if (k === "moon") return crescent(x, y, 8.2 * s);
+    if (k === "part") return ball(x + 5 * s, y - 4.6 * s, 4.6 * s) + shine(x + 5 * s, y - 4.6 * s, 6.6 * s, paper ? "sun" : "sunl", -45, 5) + puff(x - 1.6 * s, y + 3.2 * s, 0.65 * s);
+    if (k === "half") return crescent(x + 6 * s, y - 5 * s, 6 * s) + puff(x - 1.6 * s, y + 3.2 * s, 0.65 * s);
+    if (k === "fog") return flat([[-9, 7, -5], [-7, 10, 0], [-10, 6, 5]], "fg");
+    if (k === "wind") return path(`M${xy([x - 10 * s, y - 2 * s])}h${r1(13 * s)}a${r1(3.2 * s)} ${r1(3.2 * s)} 0 1 0 ${r1(-3 * s)} ${r1(-4.4 * s)}M${xy([x - 10 * s, y + 3 * s])}h${r1(17 * s)}a${r1(3 * s)} ${r1(3 * s)} 0 1 1 ${r1(-3 * s)} ${r1(4 * s)}`, P("wd"), r1(w));
+    if (k === "frost") return [0, 60, 120].map((a) => line(...at(x, y, 8 * s, a), ...at(x, y, 8 * s, a + 180), P("sn"), r1(w))).join("");
+    const body = puff(x, y - (k === "cloud" ? 0 : 3 * s), 0.7 * s, k === "storm" || cond === "pouring"), low = y + 6 * s, fall = (list, h) => list.map((d) => line(x + d * s, low, x + (d - h * 0.32) * s, low + h * s, P("rn"), r1(w))).join("");
+    if (k === "rain") return body + (cond === "pouring" ? fall([-6, -2, 2, 6], 6) : fall([-4.6, 0.6, 5.8], 5));
+    if (k === "snow") return body + [[-5, 1], [0, 4], [5, 1]].map(([d, h], i) => (cond === "snowy-rainy" && i === 1 ? fall([0.6], 5) : dot(x + d * s, low + (h + 0.6) * s, 1.5 * s, P("sn")))).join("");
+    if (k === "storm") return body + (cond === "lightning-rainy" ? fall([-6, 6.6], 4.4) : "") + `<path d="M${xy([x + 1.8 * s, low - 4.4 * s])}L${xy([x - 3.2 * s, low + 2.4 * s])}H${r1(x)}L${xy([x - 1.4 * s, low + 7.4 * s])}L${xy([x + 4 * s, low + 0.2 * s])}H${r1(x + 0.9 * s)}Z" style="fill:${P("sun")};stroke:${paper ? "none" : P("sunl")};stroke-width:1;stroke-linejoin:round"/>`;
+    return body;
+  }
+  /* How warm it is, as a color */
+  const HEAT = [[-10, "#5b62cf", "#8f95f5"], [0, "#2f86d6", "#68b2f6"], [8, "#1f9d9a", "#5fd0c6"], [14, "#62a63a", "#9ad66b"], [19, "#dca010", "#ffd04a"], [25, "#e8762a", "#ff9e55"], [32, "#d43d2c", "#ff7463"]];
   /* Values of a scale between two heights, with at least `min` between its ends */
   const scaleY = (lists, top, low, min = 1) => { const a = lists.flat().filter(known), lo = a.length ? Math.min(...a) : 0, hi = a.length ? Math.max(...a) : 1, s = Math.max(min, hi - lo); return Object.assign((v) => low - ((v - lo) / s) * (low - top), { lo, hi }); };
   /* A row of values as pieces, split where nothing is known */
@@ -166,15 +191,23 @@ const { Calm, calmOf, calmForm } = (() => {
     },
     /* days: { name, cond, a, b, top, low, wet, amount, note, moon }: a and b are its two values, top and low the same as text.
        bars: one value that starts at zero. at: the chosen day. high: the room for the chart. hours: the chosen day with { title, sky, list, wet, marks, best }. */
-    forecast(look, { days, bars, at: sel, high, hours, snow }, W) {
-      const paper = look === "paper", n = days.length, s = W / n, x = (i) => s * (i + 0.5), every = s < 24 ? 2 : 1, small = s < 40, y0 = 84, y1 = y0 + high, two = !bars && days.some((d) => known(d.b)), pick = (d) => [d.a, two ? d.b : null], Y = bars ? scaleY([days.map((d) => d.a), [0]], y0, y1, bars) : scaleY(days.map(pick), y0, y1 - (two || paper ? 20 : 0), 6), k = Math.min(1.1, s / 34), foot = y1 + 14, notes = days.some((d) => d.note);
+    forecast(look, { days, bars, at: sel, high, hours, snow, color, night, deg, kind }, W) {
+      const paper = look === "paper", n = days.length, s = W / n, x = (i) => s * (i + 0.5), every = s < 24 ? 2 : 1, small = s < 40, y0 = color ? 92 : 84, y1 = y0 + high, two = !bars && days.some((d) => known(d.b)), pick = (d) => [d.a, two ? d.b : null], Y = bars ? scaleY([days.map((d) => d.a), [0]], y0, y1, bars) : scaleY(days.map(pick), y0, y1 - (two || paper ? 20 : 0), 6), k = Math.min(1.1, s / 34), foot = y1 + 14, notes = days.some((d) => d.note);
       const word = (i, y, t, c = I, size = 14, w = 400, halo) => (t && i % every === 0 ? text(x(i), y, t, "middle", c, small ? 11 : size, w, halo && i !== sel) : ""), wide = (key) => { const p = days.map((d, i) => [x(i), known(d[key]) ? Y(d[key]) : null]).filter((q) => q[1] !== null); return p.length ? [[0, p[0][1]], ...p, [W, last(p)[1]]] : []; };
+      /* With colored lines, degrees are warm and cold, and everything else has the color of its own card */
+      const full = color && color !== "icons", warm = full && deg, scale = warm && color === "temperature", own = full && !deg && COLORS[kind] ? COLORS[kind][night ? 1 : 0] : null;
+      /* A gradient that follows the degrees between two values */
+      const heat = (id, Yv, a, b) => { const lo = Math.min(a, b) - 0.5, hi = Math.max(a, b) + 0.5, stops = [lo, ...HEAT.map((h) => h[0]).filter((t) => t > lo && t < hi), hi], mixAt = (t) => { const i = Math.max(1, HEAT.findIndex((h) => h[0] >= t)), j = t > 32 ? HEAT.length - 1 : i, [p, q] = [HEAT[j - 1], HEAT[j]], k = clamp((t - p[0]) / (q[0] - p[0])), n = night ? 2 : 1; return `color-mix(in srgb,${q[n]} ${Math.round(k * 100)}%,${p[n]})`; }; return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${r1(Yv(lo))}" y2="${r1(Yv(hi))}">${stops.map((t) => `<stop offset="${(((t - lo) / (hi - lo)) * 100).toFixed(1)}%" style="stop-color:${mixAt(t)}"/>`).join("")}</linearGradient>`; };
+      const temps = warm ? days.flatMap((d) => [d.a, d.b]).filter(known) : [], C = own || "var(--c)", tone = (k, c = C) => `color-mix(in srgb,${c} ${k}%,var(--b))`;
+      const HI = scale ? "url(#mai-days)" : warm ? "var(--hi)" : C, LO = scale ? "url(#mai-days)" : warm ? "var(--lo)" : M;
       let out = sel >= 0 ? `<rect x="${r1(s * sel + 1)}" y="0" width="${r1(s - 2)}" height="${foot + (!notes ? 4 : "wet" in days[0] ? 40 : 22)}" rx="10" style="fill:${tone(paper ? 13 : 8, paper ? C : I)}"/>` : "";
-      out += all(days, (d, i) => word(i, 17, d.name, i === sel ? I : M, 13, i === sel ? 500 : 400) + (d.moon ? (paper ? moonFlat : moonLine)(x(i), 42, Math.min(11, s * 0.34), d.moon) : sign(d.cond, x(i), 41, k)));
+      if (scale) out = heat("mai-days", Y, Math.min(...temps), Math.max(...temps)) + out;
+      if (warm && !scale) out = `<linearGradient id="mai-days" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--hi)"/><stop offset="1" style="stop-color:var(--lo)"/></linearGradient>` + out;
+      out += all(days, (d, i) => word(i, 17, d.name, i === sel ? I : M, 13, i === sel ? 500 : 400) + (d.moon ? (paper ? moonFlat : moonLine)(x(i), 42, Math.min(11, s * 0.34), d.moon) : color ? hue(d.cond, x(i), 45, Math.min(1.5, s / 32), paper) : sign(d.cond, x(i), 41, k)));
       if (bars) out += all(days, (d, i) => { const y = known(d.a) ? Y(d.a) : y1; return (y1 - y > 1 ? (paper ? `<rect x="${r1(x(i) - Math.min(11, s * 0.3))}" y="${r1(y)}" width="${r1(Math.min(22, s * 0.6))}" height="${r1(y1 - y)}" rx="${r1(Math.min(6, (y1 - y) / 2))}" style="fill:${tone(i === sel ? 78 : 44)}"/>` : line(x(i), y1, x(i), y, C, 1.6) + dot(x(i), y, 3.4, B, C, 1.6)) : dot(x(i), y1 - 2, 1.6, M)) + word(i, y - 9, d.top, I, 14, 500); }) + (paper ? "" : line(0, y1, W, y1));
-      else if (paper) out += all(days, (d, i) => { if (!known(d.a)) return ""; const a = Y(d.a), b = Math.max(known(d.b) ? Y(d.b) : a, a + 18), w = Math.min(18, s * 0.5); return `<rect x="${r1(x(i) - w / 2)}" y="${r1(a)}" width="${r1(w)}" height="${r1(b - a)}" rx="${r1(w / 2)}" style="fill:${tone(i === sel ? 78 : 40)}"/>` + word(i, a - 7, d.top, I, 14, 500) + word(i, b + 16, d.low, M, 13); });
-      else out += path(smooth(wide("a")), C, 2.4) + path(smooth(wide("b")), M, 1.4) + all(days, (d, i) => (known(d.a) ? word(i, Y(d.a) - 9, d.top, I, 14, 500, true) : "") + (known(d.b) ? word(i, Y(d.b) + 18, d.low, M, 13, 400, true) : ""));
-      const wet = (d, i) => { const icy = snow(d.cond), r = 2.4 + Math.min(5, Math.sqrt(d.wet || 0) * 1.4); return !d.wet ? dot(x(i), foot + 4, 1.4, M) : icy ? dot(x(i), foot + 4, r, paper ? tone(50, M) : B, paper ? "none" : M, paper ? 0 : 1.4) : paper ? fill(drop(x(i), foot + 5, r), tone(60, RAIN)) : `<path d="${drop(x(i), foot + 5, r)}" style="fill:${B};stroke:${RAIN};stroke-width:1.5"/>`; };
+      else if (paper) out += all(days, (d, i) => { if (!known(d.a)) return ""; const a = Y(d.a), b = Math.max(known(d.b) ? Y(d.b) : a, a + 18), w = Math.min(18, s * 0.5); return `<rect x="${r1(x(i) - w / 2)}" y="${r1(a)}" width="${r1(w)}" height="${r1(b - a)}" rx="${r1(w / 2)}" style="${warm ? `fill:url(#mai-days);opacity:${i === sel ? 1 : 0.82}` : `fill:${tone(i === sel ? 78 : 40)}`}"/>` + word(i, a - 7, d.top, I, 14, 500) + word(i, b + 16, d.low, M, 13); });
+      else out += path(smooth(wide("a")), HI, warm ? 2.8 : 2.4) + path(smooth(wide("b")), LO, warm ? 2 : 1.4) + all(days, (d, i) => (known(d.a) ? word(i, Y(d.a) - 9, d.top, I, 14, 500, true) : "") + (known(d.b) ? word(i, Y(d.b) + 18, d.low, M, 13, 400, true) : ""));
+      const wet = (d, i) => { const icy = snow(d.cond), r = 2.4 + Math.min(5, Math.sqrt(d.wet || 0) * 1.4); return !d.wet ? dot(x(i), foot + 4, 1.4, M) : icy ? dot(x(i), foot + 4, r, paper ? (color ? "var(--sn)" : tone(50, M)) : B, paper ? "none" : color ? "var(--sn)" : M, paper ? 0 : 1.4) : paper ? fill(drop(x(i), foot + 5, r), tone(60, RAIN)) : `<path d="${drop(x(i), foot + 5, r)}" style="fill:${B};stroke:${RAIN};stroke-width:1.5"/>`; };
       if (notes) out += all(days, (d, i) => ("wet" in d ? wet(d, i) : "") + word(i, "wet" in d ? foot + 30 : foot + 8, d.note, d.wet || !("wet" in d) ? I : M, 13));
       const day = foot + (notes ? ("wet" in days[0] ? 42 : 24) : 4);
       let H = day;
@@ -182,8 +215,10 @@ const { Calm, calmOf, calmForm } = (() => {
         const { from, to, list, marks, best } = hours, X = (t) => ((t - from) / (to - from)) * W, top = H + 58, base = top + 48, V = scaleY([list.map((q) => q.v), hours.zero ? [0] : []], top, base - (hours.zero ? 0 : 8), hours.size), p = list.map((q) => [X(q.t), V(q.v)]), rain = list.filter((q) => q.wet >= 0.05), most = Math.max(2, ...rain.map((q) => q.wet)), step = X(from + 36e5);
         if (p.length && p[0][0] < step) p.unshift([0, p[0][1]]); if (p.length && last(p)[0] > W - step) p.push([W, last(p)[1]]);
         out += line(0, H + 2, W, H + 2) + text(16, H + 25, hours.title, "start", I, 13, 500) + (hours.sky ? text(W - 16, H + 25, hours.sky, "end", M, 13) : "") + (hours.none ? text(W / 2, base - 18, hours.none, "middle", M, 13) : "");
+        const vals = list.map((q) => q.v).filter(known); if (scale && vals.length) out += heat("mai-hours", V, Math.min(...vals), Math.max(...vals));
+        const CH = scale ? "url(#mai-hours)" : warm ? "var(--hi)" : C;
         const water = (h, a) => all(rain, (q) => { const e = Math.max(2, Math.sqrt(q.wet / most) * h); return `<rect x="${r1(X(q.t) - step / 2 + 1)}" y="${r1(base - e)}" width="${r1(Math.max(1, step - 2))}" height="${r1(e)}" rx="1.5" style="fill:${tone(a, RAIN)}"/>`; });
-        out += hours.bars ? water(46, paper ? 60 : 45) : paper ? fill(under(p, base), tone(34)) + water(24, 62) : water(24, 45) + path(smooth(p), C, 2);
+        out += hours.bars ? water(46, paper ? 60 : 45) : paper ? (warm ? `<path d="${under(p, base)}" style="fill:${CH};opacity:${night ? 0.55 : 0.45}"/>` : fill(under(p, base), tone(34))) + water(24, 62) : water(24, 45) + path(smooth(p), CH, warm ? 2.6 : 2);
         if (hours.now > from && hours.now < to) out += line(X(hours.now), top - 6, X(hours.now), base, I, 1.4);
         out += line(0, base, W, base) + (best ? text(clamp(X(best[0]), 26, W - 26), (hours.bars ? base - Math.max(2, Math.sqrt(best[1] / most) * 46) : V(best[1])) - 8, best[2], "middle", I, 13, 500, true) : "") + all(marks, ([t, w]) => text(X(t), base + 17, w, "middle"));
         H = base + 26;
@@ -208,7 +243,9 @@ const { Calm, calmOf, calmForm } = (() => {
   const Calm = {
     /* The options of a card with the ones that a calm look brings along */
     quiet: (config, own) => (calmOf(config) ? { ...config, ...own } : config),
-    LOOKS, COLORS, PICTURES,
+    LOOKS, HUES, COLORS, PICTURES, isNight,
+    /* One weather sign on its own, for the current weather */
+    sign: (cond, size, look, color) => `<svg viewBox="-14 -14 28 28" width="${size}" height="${size}" aria-hidden="true">${color ? hue(cond, 0, 0, 1.12, look === "paper") : sign(cond, 0, 0, 1.12, 1.2)}</svg>`,
     /* Where a strike stands on the hills of Paper */
     strike: (s, W) => ({ x: 64 + s.x * (W - 94), y: 44 + (1 - Math.min(1, Math.sqrt(s.km / 45))) * 92 }),
     /* A picture as SVG */
@@ -219,7 +256,7 @@ const { Calm, calmOf, calmForm } = (() => {
       return `<svg viewBox="0 0 112 28">${all(p, (q) => path(smooth(q), M, 1.6))}${p.length ? dot(...last(last(p)), 3) : ""}</svg>`;
     },
     /* The line of help below the choice in the visual editor */
-    help: (E, name) => (name === "calm_elements" ? E.calm_elements_help : undefined),
+    help: (E, name) => (["calm_elements", "forecast_color"].includes(name) ? E[`${name}_help`] : undefined),
     /* What the page needs to know about a card in one of the two looks, as the attribute data-calm */
     mark(card, name) {
       const root = card.shadowRoot, look = calmOf(card._config);
@@ -239,5 +276,5 @@ const { Calm, calmOf, calmForm } = (() => {
       if (html && art._html !== html) { art._html = html; art.innerHTML = html; }
     },
   };
-  return { Calm, calmOf, calmForm };
+  return { Calm, calmOf, calmForm, colorForm };
 })();

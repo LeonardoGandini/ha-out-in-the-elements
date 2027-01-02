@@ -121,6 +121,7 @@ Colors: `red`, `orange`, `yellow`, `pink`, `purple`, `blue`, `white`, `terracott
 | `forecast`       | boolean                            | `true`           | The last line about what comes next. A tap turns the card to the next days |
 | `forecast_days`  | 2 to 16                            | `7`              | Days on the back, with today. Your service may know fewer |
 | `calm_elements` | `none`, `lines`, `paper` | `none` | A calmer look for many cards on one page: thin lines, or flat pale shapes. It replaces the other looks, and nothing moves |
+| `forecast_color` | `none`, `icons`, `warm`, `temperature` | `none` | Colors in the forecast on the back, when `calm_elements` is on. `icons` colors the weather icons. `warm` adds orange for the highs and blue for the lows, `temperature` colors the lines by how warm it is. Wind, rain, sun and moon take the color of their card |
 | `language`       | `auto`, or a [language](../../translations) such as `it` | `auto`           | `auto` follows Home Assistant |
 | `texts`          | object                             |                  | See below |
 

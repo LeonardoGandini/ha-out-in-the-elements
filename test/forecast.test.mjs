@@ -216,3 +216,16 @@ test('every card has the forecast in its settings', async () => {
     const Editor = registry.get(`mai-ha-${name}-card-editor`), e = new Editor(), { hass, first } = await other(name); e.setConfig({ type: `custom:mai-ha-${name}-card`, ...first }); e.hass = { ...hass, language: lang }; const all = JSON.stringify([e.child, ...Object.values(e)].filter((v) => v && v.schema).map((v) => v.schema)); for (const k of ['weather_entity', 'forecast', 'forecast_days']) assert.ok(all.includes(`"name":"${k}"`), `${name} ${lang} ${k}`);
   }
 });
+
+/* ---- The current weather at the top ---- */
+test('the current temperature stands at the top, in big', async () => {
+  const head = (r) => words(r.$.hd.innerHTML), now = (change) => (hass) => change(Object.values(hass.states).find((s) => /^weather/.test(s.entity_id)));
+  const r = await draw({}, { change: now((s) => { s.attributes.temperature = 17.6; s.state = 'rainy'; }) }); assert.match(head(r), /^Edinburgh 14:30 18° Rainy 22° \/ 12° Rain on Sunday/); r.card._choose(3); assert.match(head(r), / 18° Rainy /, 'the same on every day');
+  for (const look of ['rows', 'plain']) assert.match(head(await draw({ look }, { change: now((s) => { s.attributes.temperature = 17.6; }) })), / 18° /, look);
+  /* Without a value, the closest hour. Without any, the header stays as it was. */
+  assert.match(head(await draw({}, { change: now((s) => { delete s.attributes.temperature; s.state = 'unknown'; }) })), /^Edinburgh 14:30 2[12]° \w/);
+  assert.match(head(await draw({}, { service: 'days', change: now((s) => { delete s.attributes.temperature; }) })), /tomorrow$/);
+  assert.match(head(await draw({ show_current: false })), /^Edinburgh Rain on Sunday .* 14:30 24° tomorrow$/); for (const focus of ['wind', 'rain', 'plants']) assert.ok(!(await draw({ focus })).card._view.m.head.now, focus);
+  const tall = (await draw({})).card._view.h; assert.equal(tall - (await draw({ show_current: false })).card._view.h, 84);
+  const night = await draw({}, { scene: 'frost', change: now((s) => { s.state = 'partlycloudy'; }) }); assert.equal(night.card._view.m.head.now.cond, 'partlycloudy-night');
+});

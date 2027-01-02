@@ -385,7 +385,7 @@ const { Forecast, Say, Heaven, foretell, lastLine, turning, forecastForm, withWe
     /* The other side: the forecast card, as high as this one */
     show() {
       const { card, back } = this, c = card._config, plain = this.o.plain ? this.o.plain(card) : c.look === "plain", title = card._place ? card._place().title : card._title();
-      const config = { type: "custom:mai-ha-forecast-card", weather_entity: c.weather_entity, focus: this.subject, calm_elements: calmOf(c) || "none", look: plain ? "plain" : "landscape", days: c.forecast_days, language: c.language, motion: ["calm", "still"].includes(c.motion) ? c.motion : "full", name: title || "", show_header: !!title && c.show_header !== false, ...this.units }, key = JSON.stringify(config);
+      const config = { type: "custom:mai-ha-forecast-card", weather_entity: c.weather_entity, focus: this.subject, calm_elements: calmOf(c) || "none", forecast_color: c.forecast_color || "none", look: plain ? "plain" : "landscape", days: c.forecast_days, language: c.language, motion: ["calm", "still"].includes(c.motion) ? c.motion : "full", name: title || "", show_header: !!title && c.show_header !== false, ...this.units }, key = JSON.stringify(config);
       back.previewNow = card.previewNow; back.place = this.place;
       if (key !== this.key) { this.key = key; back.setConfig(config); }
       back.hass = card._hass;
@@ -467,7 +467,7 @@ const { Forecast, Say, Heaven, foretell, lastLine, turning, forecastForm, withWe
   }
   /* The part of the visual editor that all cards share */
   const forecastForm = (E, ...more) => ({ type: "expandable", title: E._forecast, icon: "mdi:weather-partly-rainy", schema: [
-    { name: "weather_entity", selector: { entity: { filter: [{ domain: "weather" }] } } }, { name: "forecast", selector: { boolean: {} } }, { name: "forecast_days", selector: { number: { min: 2, max: 16, step: 1, mode: "box" } } }, ...more,
+    { name: "weather_entity", selector: { entity: { filter: [{ domain: "weather" }] } } }, { name: "forecast", selector: { boolean: {} } }, { name: "forecast_days", selector: { number: { min: 2, max: 16, step: 1, mode: "box" } } }, colorForm(E), ...more,
   ] });
 
   Object.assign(Forecast, { read, isWet, nextRain, stormOf, SNOW, STORM, LINE });

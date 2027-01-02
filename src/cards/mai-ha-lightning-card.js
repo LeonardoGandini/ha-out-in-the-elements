@@ -24,7 +24,7 @@
 
   const OPTIONS = {
     language: LANGUAGES,
-    calm_elements: Calm.LOOKS,
+    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES,
     units: ["auto", "km", "mi"],
     look: ["soft", "flat", "line", "stripes"],
     layout: ["both", "horizon", "bolts"],
@@ -41,7 +41,7 @@
   const DEFAULTS = {
     language: "auto", calm_elements: "none", units: "auto", look: "soft", layout: "both", light: "sun", motion: "full", quiet: "card", show_header: true,
     fields: ["last30", "today", "closest"], quiet_fields: ["year", "peak_day", "year_closest"],
-    alert: false, alert_from: "any", forecast: true, forecast_days: 7,
+    alert: false, alert_from: "any", forecast: true, forecast_days: 7, forecast_color: "none",
   };
 
   /* ------------------------------------------------------------------ */
