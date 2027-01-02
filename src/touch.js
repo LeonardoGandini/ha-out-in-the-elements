@@ -25,6 +25,9 @@ const { Reader, touchForm } = (() => {
        node, w         the picture and how wide its own coordinates are
        x0 x1 y0 y1     where it listens, in the coordinates of the picture
        stops           what can be chosen: { x } or, with `free`, { x, y }
+       above           where its values stand, when that is lower than y0
+       id              for a picture that can make room for another one: its values leave with it
+       hold            a tap does something else there, only a press reads
        reach           how far away a stop may be, without it the closest one always answers
        ink             the color of the marks
        read(stop)      { title, value, notes, rows: [{ label, value, color, dotted }], marks } */
@@ -61,7 +64,7 @@ const { Reader, touchForm } = (() => {
       }
       if (this.box.parentNode !== host) host.append(this.box);
       this.keys.hidden = !found.length; this.keys.setAttribute("aria-label", this.label());
-      if (this.now) { const { zone, stop, key } = this.now, z = found[zone], k = z && this.near(z, stop.x, stop.y); if (k) { this.show(z, k, key); if (key && this.root.activeElement !== this.keys) this.keys.focus({ preventScroll: true }); } else this.hide(); } else if (found.length) this.frame(found[0]);
+      if (this.now) { const { zone, id, stop, key } = this.now, z = found[zone], k = z && z.id === id && this.near(z, stop.x, stop.y); if (k) { this.show(z, k, key); if (key && this.root.activeElement !== this.keys) this.keys.focus({ preventScroll: true }); } else this.hide(); } else if (found.length) this.frame(found[0]);
     }
 
     /* Where the timelines are on the card right now */
@@ -95,7 +98,7 @@ const { Reader, touchForm } = (() => {
       if (e.pointerType === "mouse") return;
       const q = e.isPrimary === false ? null : this.at(e); this.drop();
       if (!q) { this.hide(); return; }
-      const p = (this.press = { id: e.pointerId, x: e.clientX, y: e.clientY, zone: q.z.i, tap: !e.composedPath().some((n) => n.dataset && n.dataset.e), on: false });
+      const p = (this.press = { id: e.pointerId, x: e.clientX, y: e.clientY, zone: q.z.i, tap: !q.z.hold && !e.composedPath().some((n) => n.dataset && n.dataset.e), on: false });
       this.host().classList.add("held");
       p.timer = setTimeout(() => { p.on = true; window.dispatchEvent(new CustomEvent("haptic", { detail: "selection" })); this.show(q.z, q.stop); }, HOLD);
     }
@@ -121,13 +124,13 @@ const { Reader, touchForm } = (() => {
     /* The frame for the arrow keys goes around the timeline that they move on */
     frame(z) { this.keys.style.cssText = `left:${r1(z.left + z.x0 * z.k)}px;top:${r1(z.top + z.y0 * z.k)}px;width:${r1((z.x1 - z.x0) * z.k)}px;height:${r1((z.y1 - z.y0) * z.k)}px`; }
     show(z, stop, key = false) {
-      const q = z.read(stop), ink = z.ink || "var(--primary-text-color,#212121)", now = (this.now = { zone: z.i, stop, key });
+      const q = z.read(stop), ink = z.ink || "var(--primary-text-color,#212121)", now = (this.now = { zone: z.i, id: z.id, stop, key });
       clearTimeout(this.timer); this.frame(z);
       const rows = (q.rows || []).map((r) => `<dt>${r.color ? `<i style="border-top-color:${r.color}${r.dotted ? ";border-top-style:dotted" : ""}"></i>` : ""}${esc(r.label)}</dt><dd>${esc(r.value)}</dd>`).join("");
       this.art.innerHTML = `<svg aria-hidden="true"><g transform="translate(${r1(z.left)} ${r1(z.top)}) scale(${Math.round(z.k * 1e4) / 1e4})" style="color:${ink}">${q.marks || ""}</g></svg><div class="tip"><p><span>${esc(q.title)}</span>${q.value ? `<span>${esc(q.value)}</span>` : ""}</p>${(q.notes || []).filter(Boolean).map((n) => `<div>${esc(n)}</div>`).join("")}${rows ? `<dl>${rows}</dl>` : ""}</div>`;
       const words = [q.title, q.value, ...(q.notes || []), ...(q.rows || []).map((r) => `${r.label} ${r.value}`)].filter(Boolean).join(", "); this.keys.setAttribute("aria-valuetext", words); this.keys.setAttribute("aria-valuenow", String(z.stops.indexOf(stop) + 1)); this.keys.setAttribute("aria-valuemin", "1"); this.keys.setAttribute("aria-valuemax", String(z.stops.length));
       /* Above the chart, where no finger covers it. Without room there, below. */
-      const tip = this.art.querySelector(".tip"), [w, h] = z.size, a = tip.offsetWidth, b = tip.offsetHeight, x = z.left + stop.x * z.k, top = z.top + (z.free ? stop.y - 14 : z.y0) * z.k - GAP - b, low = z.top + (z.free ? stop.y + 14 : z.y1) * z.k + GAP;
+      const tip = this.art.querySelector(".tip"), [w, h] = z.size, a = tip.offsetWidth, b = tip.offsetHeight, x = z.left + stop.x * z.k, top = z.top + (z.free ? stop.y - 14 : z.above ?? z.y0) * z.k - GAP - b, low = z.top + (z.free ? stop.y + 14 : z.y1) * z.k + GAP;
       tip.style.transform = `translate(${Math.round(clamp(x - a / 2, EDGE, Math.max(EDGE, w - a - EDGE)))}px,${Math.round(top >= EDGE - 30 || low + b > h - EDGE ? Math.max(EDGE, top) : low)}px)`;
       return now;
     }

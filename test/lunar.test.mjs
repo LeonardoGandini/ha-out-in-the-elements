@@ -216,6 +216,19 @@ test('the horizon and the month tell their values', () => {
   assert.equal(zones({ month: false }).length, 1); assert.equal(zones({ horizon: false }).length, 1); assert.equal(zones({ horizon: false, month: false }).length, 0);
 });
 
+test('an event in place of the horizon tells its values, too', () => {
+  const zones = (when, config = {}, home = MILANO) => card(config, hass(home), at(when))._timelines(), said = (z) => z.stops.map((s) => { const q = z.read(s), all = JSON.stringify(q); assert.ok(q.title && (q.value || q.notes.length || q.rows.length) && !/undefined|NaN|null|\{\w+\}/.test(all), all); return q; });
+  /* Two days before the Quadrantids their diagram is open: this had no values at all */
+  const [night, month] = zones('2027-01-02 20:39'), a = said(night), best = a.reduce((m, q) => (parseFloat(q.rows[0].value) > parseFloat(m.rows[0].value) ? q : m)); assert.ok(a.length > 11 && a.length < 17); assert.equal(month.stops.length, 30);
+  assert.match(best.title, /^0[456]:00$/); assert.match(best.notes[0], /^Best from/); assert.equal(a[0].notes[0], ''); assert.ok(parseFloat(a[0].rows[0].value) < 5); assert.ok(night.hold && night.above > night.y0 && night.y1 > night.above);
+  for (const s of night.stops) assert.ok(s.x > 0 && s.x < night.w);
+  /* Above the horizon both can be read, and without the scene the horizon is back */
+  assert.equal(zones('2027-01-02 20:39', { event_view: 'stack' }).length, 3);
+  const c = card({}, hass(MILANO), at('2027-01-02 20:39')); c._choose({ open: false }); assert.equal(c._timelines()[0].stops.length, 289); c._choose({ open: true, side: 'effect' }); assert.equal(c._timelines().length, 1, 'the sky of the event has no axis');
+  for (const [id, n, word] of [['lunar', 121, /Total until|Shadow|Starts at/], ['solar', 91, /of the sun covered/], ['harvest', 6, /Sunset/]]) { const [z] = zones('2027-01-15 20:00', { preview_event: id, events: { [id]: 'diagram' } }), all = said(z); assert.equal(all.length, n, id); assert.match(JSON.stringify(all), word, id); }
+  for (const id of EVENTS) for (const z of zones('2027-01-15 20:00', { preview_event: id, events: { [id]: 'diagram' } }, EDINBURGH)) said(z);
+});
+
 test('a moon that is up only for a few hours gets more room', () => {
   const part = (when, moon_down) => { const c = card({ moon_down, events: Object.fromEntries(EVENTS.map((id) => [id, 'off'])) }, hass(EDINBURGH), at(when)), { X } = c._view.geo, [r, s] = [c._view.sky.times.find((q) => q.up), c._view.sky.times.find((q) => !q.up)]; return (X(s.t) - X(r.t)) / c._width; };
   const low = ['2027-06-18 23:30', 'full'], wide = ['2027-01-22 22:30', 'full'];

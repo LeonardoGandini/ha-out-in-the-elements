@@ -110,7 +110,7 @@ visibility:
 | `events`        | object                        | all `both`     | What to show for each event, see below |
 | `preview_event` | `none`, or an event key       | `none`         | Show the next event of this kind as if it were tonight |
 | `motion`        | `calm`, `full`, `still`       | `calm`         | `calm` runs at full speed for 20 seconds, then slowly and with fewer frames, for wall tablets |
-| `touch_values`  | boolean                       | `true`         | Values on the horizon and on the moons of the month: move the mouse over them, press with a finger and slide, or use the arrow keys |
+| `touch_values`  | boolean                       | `true`         | Values on the horizon, on the moons of the month and on the diagrams of shooting stars, eclipses and the harvest moon: move the mouse over them, press with a finger and slide, or use the arrow keys |
 | `clouds`        | boolean                       | `true`         | Draw the clouds |
 | `aurora_from`   | number                        | `0`            | Level that counts as visible. `0` is automatic: 20%, or the Kp needed at your latitude |
 | `forecast`      | boolean                       | `true`         | The last line about what comes next. A tap turns the card to the next days |

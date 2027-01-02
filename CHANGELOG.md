@@ -4,6 +4,11 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Moon, values during an event, too:** when an event such as the Quadrantids was open in place of the horizon, the picture told nothing under the mouse or the finger. Now shooting stars show how many to expect at each hour, how high the moon is and how cloudy it gets. Eclipses tell how far they are at each moment, and the harvest moon shows when it rises on each evening.
+- To see the path of the moon while an event is open, tap the colored bar at the top. Or show both with **Where the event scene goes** in the settings.
+
 ## 0.6.9, January 2, 2027
 
 - **Forecast, a country flag next to the title:** handy with one card per city. Choose the country in the settings under **Country flag**: every country of the ISO list, plus Kosovo, England, Scotland and Wales. It's off until you choose one.

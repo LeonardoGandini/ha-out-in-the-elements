@@ -1691,6 +1691,8 @@
     _timelines() {
       const v = this._view, $ = this._$, w = this._width, calm = calmOf(this._config), out = [];
       if (!v) return out;
+      const scene = v.open && v.side === "diagram" && this._eventLine(v);
+      if (scene) out.push(scene);
       /* Along the way of the moon: how high, where, how bright, and how cloudy */
       if (v.horizon && v.geo) {
         const { X, Y, base, room } = v.geo, { lat, lon, tz } = v.p, size = DAY / 288, points = this._points();
@@ -1717,6 +1719,33 @@
         }
       }
       return out;
+    }
+    /* The diagram of an event, where it runs through a night, an eclipse or a few evenings. It takes the place of the horizon, so it has to tell its values, too. */
+    _eventLine(v) {
+      const { e, p } = v, { k, x0, y0, h } = this._stage(), at = (t) => this._time(t, p.tz), moonHeight = (t) => ({ label: this._raw("field_elevation"), value: `${this._number(moon(t, p.lat, p.lon).el, 1)}°` }), dot = (x, y) => Reader.dot(x0 + x * k, y0 + y * k, "#fff", 5);
+      /* x, top and base are places in the drawing. It listens below the title, and its values stand above the chart. A tap turns the scene around, so it takes a press to read. */
+      const zone = (list, top, base, read) => ({ id: e.uid, node: this._$.ev.querySelector("canvas"), w: this._width, x0: 0, x1: this._width, y0: 62, y1: h, above: y0 + top * k, hold: true, ink: "#ffffff", stops: list.map((q) => ({ x: x0 + q.x * k, q })), read: ({ x, q }) => { const { mark, ...said } = read(q); return { ...said, marks: Reader.line(x, y0 + top * k, y0 + base * k) + (mark || "") }; } });
+      if (e.id === "meteor") {
+        const B = e.hours, size = 308 / B.length, top = Math.max(...B.map((q) => q.rate), 1);
+        return zone(B.map((q, i) => ({ ...q, x: 16 + (i + 0.5) * size })), 172, 206, (q) => {
+          const cloud = this._config.clouds ? this._cloudAt(q.t) : null, x = x0 + (q.x - size * 0.38) * k, high = Math.max(1, (q.rate / top) * 32) * k;
+          return { title: at(q.t), notes: [q.t >= e.start - 20 * MIN && q.t <= e.end ? this._tr("meteor_a", {}, v.vars) : ""], rows: [{ label: this._raw("label_meteors"), value: this._number(q.rate < 10 ? Math.round(q.rate) : Math.round(q.rate / 5) * 5) }, moonHeight(q.t), ...(cloud === null ? [] : [{ label: this._raw("field_clouds"), value: `${Math.round(cloud)}%` }])],
+            mark: `<path d="M${x} ${y0 + 206 * k}v${-high}h${size * 0.76 * k}v${high}Z" style="fill:#fff"/>` };
+        });
+      }
+      if (e.id === "lunar") {
+        const a = e.u1 - 22 * MIN, b = e.u4 + 22 * MIN;
+        return zone(Array.from({ length: 121 }, (_, i) => ({ t: lerp(a, b, i / 120), x: lerp(24, W - 24, i / 120) })), 196, 209, (q) => ({ title: at(q.t), notes: [this._tr(`lunar_${lunarStage(e, q.t)}`, { start: at(e.u1), end: at(e.u4) }, v.vars)], rows: [moonHeight(q.t)], mark: dot(q.x, 202.5) }));
+      }
+      if (e.id === "solar") {
+        const top = Math.max(...e.curve.map((q) => q.clear), 1);
+        return zone(e.curve.map((q, i) => ({ ...q, x: 16 + (i / (e.curve.length - 1)) * 308 })), 96, 204, (q) => ({ title: at(q.t), notes: [q.covered > 0.004 ? this._tr("solar_during", { covered: Math.round(q.covered * 100) }, v.vars) : this._tr(q.t < e.max ? "solar_before" : "solar_after", { start: at(e.start), end: at(e.end) }, v.vars)], mark: dot(q.x, 204 - ((q.clear * (1 - q.covered)) / top) * 104) }));
+      }
+      if (e.id === "harvest") {
+        const D = e.evenings, gap = 250 / Math.max(1, D.length - 1);
+        return zone(D.map((q, i) => ({ ...q, x: 46 + i * gap })), 76, 200, (q) => ({ title: this._day(q.rise, p.tz, { weekday: "short", month: "short", day: "numeric" }), value: `${Math.round(q.lit.lit * 100)}%`, rows: [{ label: this._raw("field_moonrise"), value: at(q.rise) }, { label: this._raw("label_sunset"), value: at(q.set) }] }));
+      }
+      return null;
     }
     /* One night of the month: its phase, when the moon is up, and what else happens */
     _nightValues(v, q, day, exact) {
@@ -1954,10 +1983,11 @@
       return spot;
     }
 
+    /* From card pixels to the 340 x 226 drawing space of an event, centered and aligned to the bottom */
+    _stage() { const w = this._width, h = Math.max(212, this._height()), k = Math.min(h / H, w / W); return { w, h, k, x0: (w - W * k) / 2, y0: h - H * k }; }
+
     _paintEvent(v) {
-      const w = this._width, h = Math.max(212, this._height()), node = this._$.ev, g = this._fit(node.querySelector("canvas"), w, h), e = v.e, p = v.p, k = Math.min(h / H, w / W), now = this._now;
-      /* From card pixels to the 340 x 226 drawing space, centered and aligned to the bottom */
-      const x0 = (w - W * k) / 2, y0 = h - H * k;
+      const { w, h, k, x0, y0 } = this._stage(), node = this._$.ev, g = this._fit(node.querySelector("canvas"), w, h), e = v.e, p = v.p, now = this._now;
       L = -x0 / k; R = W + x0 / k; T = -y0 / k; SMALL = 11 / k; FONT = getComputedStyle(this).fontFamily || "sans-serif";
       g.save(); g.translate(x0, y0); g.scale(k, k);
       const live = v.phase === "now" && now >= e.start && now <= e.end;
