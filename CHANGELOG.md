@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.5.2, January 2, 2027
 
 - **Read the timelines:** move the mouse over a chart, or press and hold with a finger and slide, and the card shows the values at that moment. Works on Rain, Temperature, Wind, Lightning and Sun, in the Calm Elements looks, too. With the keyboard, use the arrow keys.
 - **Rain, drop by drop:** tap a drop to see its exact time, how hard it rained and how much fell. The drops of the last 30 days tell the date, the amount and the hours it rained.
