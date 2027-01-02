@@ -32,6 +32,7 @@ Choose what the card is about, the look, the days, the units and every text in t
 You need a weather service with a forecast in Home Assistant. What it doesn't know, the card leaves out.
 
 - [All options and YAML examples](options.md)
+- [About the country flags](flags.md)
 - [How it works](how-it-works.md)
 
 [Back to all cards](../../README.md)

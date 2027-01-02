@@ -19,12 +19,15 @@ export const LANGUAGES = readdirSync(here('translations/')).filter((file) => fil
 export const words = (language) => JSON.parse(read(`translations/${language}.json`).replace(/^\uFEFF/, ''));
 const everyWord = () => Object.fromEntries(LANGUAGES.map((language) => [language, words(language)]));
 
+/* The flags of flag-icons, with the license that has to stay with them */
+const flags = () => `/* FLAGS are from flag-icons 7.10.0, https://github.com/lipis/flag-icons, made smaller.\n\n${read('src/flags/LICENSE').trim()}\n*/\nconst FLAGS = ${read('src/flags/flags.json').trim()};`;
+
 /* The words of all languages, the calm looks and the forecast in front, everything in one block: nothing leaks into the page, and the same strict rules everywhere */
 const block = (all, ...parts) => [
   '(() => {\n"use strict";',
   `const BUNDLE = ${JSON.stringify({ name: bundle.name, version: bundle.version })};`,
   `const WORDS = {\n${Object.entries(all).map(([language, own]) => `${JSON.stringify(language)}: ${JSON.stringify(own)},`).join('\n')}\n};`,
-  read('src/words.js').trim(), read('src/calm.js').trim(), read('src/touch.js').trim(), read('src/room.js').trim(), read('src/forecast.js').trim(), '/* What each card can calculate and draw: the dashboards use it */\nconst LIB = {};', ...parts, '})();',
+  read('src/words.js').trim(), read('src/calm.js').trim(), read('src/touch.js').trim(), read('src/room.js').trim(), read('src/forecast.js').trim(), flags(), read('src/flags.js').trim(), '/* What each card can calculate and draw: the dashboards use it */\nconst LIB = {};', ...parts, '})();',
 ].join('\n\n') + '\n';
 const source = (name) => {
   const code = read(`src/cards/mai-ha-${name}-card.js`).trim(), shared = code.replace(/^( *\w+Card\.lib = )\{/m, `$1LIB.${name} = {`);

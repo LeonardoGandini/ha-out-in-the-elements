@@ -256,7 +256,7 @@ const { Calm, calmOf, calmForm, colorForm } = (() => {
       return `<svg viewBox="0 0 112 28">${all(p, (q) => path(smooth(q), M, 1.6))}${p.length ? dot(...last(last(p)), 3) : ""}</svg>`;
     },
     /* The line of help below the choice in the visual editor */
-    help: (E, name) => (["calm_elements", "forecast_color"].includes(name) ? E[`${name}_help`] : undefined),
+    help: (E, name) => (["calm_elements", "forecast_color", "flag", "flag_color"].includes(name) ? E[`${name}_help`] : undefined),
     /* What the page needs to know about a card in one of the two looks, as the attribute data-calm */
     mark(card, name) {
       const root = card.shadowRoot, look = calmOf(card._config);

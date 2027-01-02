@@ -30,7 +30,7 @@ wind_units: kn
 hours: false
 ```
 
-One card per city, with the name in big and no clock:
+One card per city, with the name in big, a flag and no clock:
 
 ```yaml
 type: custom:mai-ha-forecast-card
@@ -38,6 +38,7 @@ weather_entity: weather.YOUR_OTHER_CITY
 name: Milano
 title_size: large
 show_clock: false
+flag: it
 ```
 
 On the back of another card, here the rain card with five days:
@@ -58,6 +59,10 @@ forecast_days: 5
 | `name`           | text                                       | location name | Title. `""` takes the whole line away, time included |
 | `title_size`     | `small`, `medium`, `large`                 | `small`       | How big the title is. Useful with one card per city |
 | `show_clock`     | boolean                                    | `true`        | `false` hides the time next to the title |
+| `flag`           | two letters of a country, such as `it` or `jp`, or `gb-sct`, `gb-eng`, `gb-wls` | `none` | A [country flag](flags.md) next to the title. For Norway, write `"no"` in quotes |
+| `flag_color`     | `full`, `soft`, `card`                     | `full`        | `soft` is paler. `card` draws the flag in the color of the card, and some flags then look the same |
+| `flag_shape`     | `rectangle`, `round`                       | `rectangle`   | `round` cuts off the edges of the flag |
+| `flag_side`      | `before`, `after`                          | `before`      | Before or after the title |
 | `focus`          | `all`, `temperature`, `wind`, `rain`, `sun`, `moon`, `lightning`, `plants` | `all` | What the card is about. `moon` is about clear nights, `lightning` about storms, `plants` about rain and frost |
 | `look`           | `landscape`, `rows`, `plain`               | `landscape`   | The days next to each other, or one under the other. `plain` takes the colors of your theme |
 | `days`           | 2 to 16                                    | `7`           | Days to show, with today. Your service may know fewer |

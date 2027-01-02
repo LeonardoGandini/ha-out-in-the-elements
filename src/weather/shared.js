@@ -221,6 +221,8 @@ const CSS = `
   .num{font-size:18px;font-weight:500;line-height:30px;margin-top:5px;white-space:nowrap}
   .hd.named{flex-wrap:wrap;gap:0 12px}.hd.named>.place{flex:1 0 100%;text-align:left}.hd.named>.place+div{flex:1 1 0;text-align:left}
   .place{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:5px}.place b{min-width:0;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.place .sub{flex:none}
+  .place b.with{display:flex;align-items:baseline}.with>span:not(.flag){min-width:0;overflow:hidden;text-overflow:ellipsis}.with>.flag{align-self:center}
+  ${Flags.CSS}
   .hd.now{display:block}.hd.now>div{text-align:left}.now .row{display:flex;justify-content:space-between;align-items:center;gap:12px}.now .big{font-size:21px;line-height:27px;margin:0}
   .temp{display:flex;align-items:center;gap:12px;height:72px;margin:8px 0 12px}.temp svg{display:block;flex:none}.temp b{font-size:68px;font-weight:400;line-height:72px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
   .sky{text-align:right;font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis}.small .temp{gap:8px}.small .temp svg{width:56px;height:56px}.small .temp b{font-size:54px}
@@ -426,16 +428,18 @@ class WeatherCard extends HTMLElement {
 
     /* A bigger name of the place has a line of its own, and the clock can be off. Only the forecast card has these two options. */
     const head = this._title(), h = m.head, size = (head && PLACE[c.title_size]) || null, clock = head && c.show_clock !== false ? esc(this._time(now, tz)) : "";
-    const place = size ? `<div class="place"${tap(h.id)}><b style="font-size:${size.font}px;line-height:${size.line}px">${esc(head)}</b>${clock && `<span class="sub">${clock}</span>`}</div>` : "";
-    put($.hd, place + `<div${tap(h.id)}>${head && !size ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`
+    const flag = head ? this._flag(size ? Math.round(size.font * 0.82) : 12, plain, calm) : "", after = flag && c.flag_side === "after", name = after ? `${esc(head)}${flag}` : `${flag}${esc(head)}`;
+    const named = after ? `<span>${esc(head)}</span>${flag}` : `${flag}<span>${esc(head)}</span>`;
+    const place = size ? `<div class="place"${tap(h.id)}><b${flag ? ' class="with"' : ""} style="font-size:${size.font}px;line-height:${size.line}px">${flag ? named : esc(head)}</b>${clock && `<span class="sub">${clock}</span>`}</div>` : "";
+    put($.hd, place + `<div${tap(h.id)}>${head && !size ? `<div class="sub">${name}</div>` : ""}<div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`
       + `<div${tap(h.numId || h.id)}>${head && !size ? `<div class="sub">${clock || "&nbsp;"}</div>` : ""}${h.num ? `<div class="num${h.chip ? " tall" : ""}">${esc(h.num)}</div>${h.chip || `<div class="sub">${esc(h.of || "")}</div>`}` : ""}</div>`);
     /* Something that stands between the headline and the picture, and is as high as it says */
     const strip = this.shadowRoot.getElementById("strip"); strip.hidden = !h.strip; put(strip, h.strip ? h.strip.html : "");
     /* With the current weather, everything stands below it: see the forecast card */
     $.hd.classList.toggle("named", !!size && !h.now); $.hd.classList.toggle("now", !!h.now); $.hd.classList.toggle("small", this._width < 345);
-    if (h.now) put($.hd, `${place}<div${tap(h.id)}>${head && !size ? `<div class="row sub"><span>${esc(head)}</span><span>${clock}</span></div>` : ""}<div class="row"><div class="temp">${calm ? Calm.sign(h.now.cond, 72, calm, h.now.color) : weatherSign(h.now.cond, 72)}<b>${esc(h.now.temp)}</b></div><div class="sky">${esc(h.now.sky)}<div class="sub">${esc(h.now.range)}</div></div></div><div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`);
+    if (h.now) put($.hd, `${place}<div${tap(h.id)}>${head && !size ? `<div class="row sub"><span>${name}</span><span>${clock}</span></div>` : ""}<div class="row"><div class="temp">${calm ? Calm.sign(h.now.cond, 72, calm, h.now.color) : weatherSign(h.now.cond, 72)}<b>${esc(h.now.temp)}</b></div><div class="sky">${esc(h.now.sky)}<div class="sub">${esc(h.now.range)}</div></div></div><div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`);
     this._fit($.hd.querySelector(".big"), h.now ? 21 : 26);
-    if (size) { const b = $.hd.querySelector(".place b"), k = b.clientWidth / (b.scrollWidth || 1); if (k < 1) b.style.fontSize = `${Math.max(16, Math.floor(size.font * k * 2) / 2)}px`; }
+    if (size) { const b = $.hd.querySelector(".place b"), word = b.querySelector("span:not(.flag)") || b, k = word.clientWidth / (word.scrollWidth || 1); if (k < 1) { const px = Math.max(16, Math.floor(size.font * k * 2) / 2), sign = b.querySelector(".flag"); b.style.fontSize = `${px}px`; if (sign) sign.style.setProperty("--fh", `${Math.round(px * 0.82)}px`); } }
 
     $.alert.hidden = !m.alert;
     if (m.alert) {
@@ -472,6 +476,8 @@ class WeatherCard extends HTMLElement {
     if (this.timelines) this._reader.refresh();
   }
 
+  /* A flag next to the title, `high` pixels tall: the forecast card has one */
+  _flag() { return ""; }
   /* The location name when nobody chose a title. An empty title takes its whole line away, time included. */
   _title() {
     const c = this._config;
@@ -542,7 +548,7 @@ function formParts(spec, lang) {
   const E = spec.editor[lang], X = spec.texts[lang], label = (name, v) => (name === "language" && v !== "auto" ? languageName(v) : E[`${name}_${v}`] || E[v] || X[`field_${v}`] || String(v));
   const pick = (list) => list.map((v) => ({ value: String(v), label: v }));
   return {
-    E, X,
+    E, X, lang,
     sensor: (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } }),
     toggle: (name) => ({ name, selector: { boolean: {} } }),
     number: (name, min, max, step, unit) => ({ name, selector: { number: { min, max, step, mode: "box", ...(unit ? { unit_of_measurement: unit } : {}) } } }),
@@ -576,7 +582,7 @@ function editorOf(Card) {
         });
         this.append(this._form);
       }
-      const data = { ...S.defaults, ...this._config }, key = [lang, data.look, data.layout, data.focus].join();
+      const data = { ...S.defaults, ...this._config }, key = [lang, data.look, data.layout, data.focus, !!Flags.code(data.flag)].join();
       if (key !== this._made) {
         const p = formParts(S, lang), { E, X } = p;
         this._made = key;

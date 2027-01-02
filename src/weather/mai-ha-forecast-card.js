@@ -6,10 +6,10 @@
 {
   const { TEXTS, EDITOR, CARD } = wordsOf("forecast"), WINDS = wordsOf("wind").TEXTS, { SNOW, STORM, LINE } = Forecast;
   const OPTIONS = {
-    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES, look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], title_size: ["small", "medium", "large"], motion: MOTIONS, language: LANGUAGES,
+    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES, look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], title_size: ["small", "medium", "large"], flag_color: ["full", "soft", "card"], flag_shape: ["rectangle", "round"], flag_side: ["before", "after"], motion: MOTIONS, language: LANGUAGES,
     units: ["auto", "C", "F"], wind_units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], rain_units: ["auto", "mm", "in"],
   };
-  const DEFAULTS = { calm_elements: "none", forecast_color: "none", look: "landscape", focus: "all", days: 7, hours: true, show_current: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true, title_size: "small", show_clock: true };
+  const DEFAULTS = { calm_elements: "none", forecast_color: "none", look: "landscape", focus: "all", days: 7, hours: true, show_current: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true, title_size: "small", show_clock: true, flag: "none", flag_color: "full", flag_shape: "rectangle", flag_side: "before" };
 
   /* The texts that can be changed. `next`, `back`, line_temperature and line_water belong to the last line of the other cards. */
   const GROUPS = {
@@ -99,6 +99,13 @@
     }
     static getStubConfig(hass) { return withWeather(hass, {}); }
     disconnectedCallback() { super.disconnectedCallback(); clearTimeout(this._later); }
+
+    setConfig(config) { Flags.check(config && config.flag); super.setConfig(config); }
+    /* In the color of the card, the flag is drawn from that color to white, or from black to it where everything else is dark */
+    _flag(high, plain, calm) {
+      const c = this._config, night = calm ? this._$.card.dataset.calm.includes(" night") : plain && inkOn(this._paper) === "#ffffff", tone = calm ? "var(--c)" : plain ? (night ? "#a0b7cb" : "#5a7389") : "#1f5a9e";
+      return Flags.html(c.flag, { high, color: c.flag_color, shape: c.flag_shape, side: c.flag_side, tone, night, light: night || (!plain && !calm), name: Flags.nameOf(c.flag, this._lang(), EDITOR[this._lang()]) });
+    }
 
     /* On the back of another card: as high as its front, with a line that leads back */
     asBack(go) { this.last = lastLine(this.shadowRoot, go); this._$.card.classList.add("back"); this._$.card.append(this.last); }
@@ -447,7 +454,7 @@
   const weather = { name: "weather_entity", selector: { entity: { filter: [{ domain: "weather" }] } } };
   MaiHaForecastCard.spec = {
     tag: "mai-ha-forecast-card", card: CARD, texts: TEXTS, groups: GROUPS, says: ({ focus }) => [...(SAYS[focus] || [focus]), "values", "words"], editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: {},
-    form: (p) => [p.choice("title_size"), p.toggle("show_clock"), colorForm(p.E), p.toggle("show_current"), weather, p.choice("focus"), p.group("_look", "mdi:palette-outline", [p.choice("look"), p.number("days", 2, 16, 1), p.toggle("hours"), p.choice("motion"), p.choice("language")]), p.group("_units", "mdi:ruler", [p.grid(p.choice("units"), p.choice("wind_units"), p.choice("rain_units"))])],
+    form: (p, data) => [p.choice("title_size"), p.toggle("show_clock"), Flags.form(p.E, p.lang), ...(Flags.code(data.flag) ? [p.grid(p.choice("flag_color"), p.choice("flag_shape"), p.choice("flag_side"))] : []), colorForm(p.E), p.toggle("show_current"), weather, p.choice("focus"), p.group("_look", "mdi:palette-outline", [p.choice("look"), p.number("days", 2, 16, 1), p.toggle("hours"), p.choice("motion"), p.choice("language")]), p.group("_units", "mdi:ruler", [p.grid(p.choice("units"), p.choice("wind_units"), p.choice("rain_units"))])],
   };
   /* Home Assistant offers the card for every weather service that has a forecast */
   const suggestion = (hass, id) => { const s = hass.states[id]; return s && id.startsWith("weather.") && ((s.attributes || {}).supported_features || 0) & 7 ? { config: { type: "custom:mai-ha-forecast-card", weather_entity: id } } : null; };

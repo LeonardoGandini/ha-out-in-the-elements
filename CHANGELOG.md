@@ -4,6 +4,12 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Forecast, a country flag next to the title:** handy with one card per city. Choose the country in the settings under **Country flag**: every country of the ISO list, plus Kosovo, England, Scotland and Wales. It's off until you choose one.
+- The flag comes in full colors, softer, or in the color of the card. It can be a rectangle or round, and stand before or after the title.
+- The flags come from [flag-icons](https://github.com/lipis/flag-icons), an open collection made by others. We can't promise that they are correct, and they are no political statement. More about that in [About the country flags](https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/forecast/flags.md).
+
 ## 0.6.8, January 2, 2027
 
 - **New pictures:** the README and the pages of the cards show what the cards look like today: the big current temperature in the forecast, the line about what comes next, the smaller night on the Sun card, the three places for feels like, the Calm Elements looks and the values on the timelines.

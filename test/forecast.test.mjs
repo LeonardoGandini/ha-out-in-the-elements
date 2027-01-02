@@ -161,8 +161,8 @@ test('found by itself: the service with days and hours first', () => {
 
 test('the editor has every option and every text, and saves short YAML', () => {
   const E = new (registry.get('mai-ha-forecast-card-editor'))(), { hass } = home(), start = { type: 'custom:mai-ha-forecast-card', weather_entity: D.forecast.ID }; E.setConfig(start); E.hass = hass; const form = E.child, flat = (l) => l.flatMap((s) => [s, ...(s.schema ? flat(s.schema) : [])]);
-  for (const focus of L.OPTIONS.focus) { form.fire('value-changed', { value: { ...form.data, focus } }); const all = flat(form.schema); for (const k of ['weather_entity', ...Object.keys(L.DEFAULTS)]) assert.ok(all.some((s) => s.name === k), k); for (const s of all) if (s.name || s.title) { const label = form.computeLabel(s); assert.ok(label && !/^_|undefined/.test(label), `${focus} ${s.name} ${label}`); } }
-  form.fire('value-changed', { value: { ...form.data, focus: 'all' } }); same(E.events.at(-1).detail.config, start); form.fire('value-changed', { value: { ...form.data, focus: 'wind', days: 7, texts: { wind_calm: 'Calm' } } }); same(E.events.at(-1).detail.config, { ...start, focus: 'wind', texts: { wind_calm: 'Calm' } });
+  for (const focus of L.OPTIONS.focus) { form.fire('value-changed', { value: { ...form.data, focus, flag: 'it' } }); const all = flat(form.schema); for (const k of ['weather_entity', ...Object.keys(L.DEFAULTS)]) assert.ok(all.some((s) => s.name === k), k); for (const s of all) if (s.name || s.title) { const label = form.computeLabel(s); assert.ok(label && !/^_|undefined/.test(label), `${focus} ${s.name} ${label}`); } }
+  form.fire('value-changed', { value: { ...form.data, focus: 'all', flag: 'none' } }); same(E.events.at(-1).detail.config, start); form.fire('value-changed', { value: { ...form.data, focus: 'wind', days: 7, texts: { wind_calm: 'Calm' } } }); same(E.events.at(-1).detail.config, { ...start, focus: 'wind', texts: { wind_calm: 'Calm' } });
   same([...Object.values(L.TEXT_GROUPS).flat(), 'no_sensor', 'next', 'back', 'line_temperature', 'line_water'].sort(), Object.keys(L.TEXTS.en).sort());
   for (const [k, v] of [['focus', 'snow'], ['look', 'shiny'], ['wind_units', 'miles']]) assert.throws(() => new Card().setConfig({ [k]: v }), new RegExp(`${k}: "${v}" is not valid`));
 });
@@ -246,4 +246,28 @@ test('the title comes in three sizes, and the clock can be off', async () => {
   /* Without a title there is nothing to make bigger */
   const none = await draw({ name: '', title_size: 'large' }), off = await draw({ show_header: false, title_size: 'large' }); for (const r of [none, off]) assert.ok(!html(r).includes('class="place"') && !head(r).includes('14:30'));
   assert.ok(!html(await draw({ name: '<b>x', title_size: 'large' })).includes('<b>x')); await assert.rejects(draw({ title_size: 'huge' }), /title_size/);
+});
+
+/* ---- Country flags ---- */
+test('a flag stands next to the title in every size and look, and only when somebody chose one', async () => {
+  const html = (r) => r.$.hd.innerHTML; assert.ok(!html(await draw({})).includes('flag')); for (const flag of ['none', '', null, false]) assert.ok(!html(await draw({ flag })).includes('flag'), String(flag));
+  for (const focus of ['all', 'wind']) for (const title_size of ['small', 'medium', 'large']) for (const calm_elements of ['none', 'lines', 'paper']) for (const look of ['landscape', 'plain']) {
+    const at = (o) => draw({ focus, title_size, calm_elements, look, name: 'Milano', ...o }), why = [focus, title_size, calm_elements, look].join(), none = await at({}), r = await at({ flag: 'it' }), after = await at({ flag: 'it', flag_side: 'after' });
+    assert.match(html(r), /<span class="flag full rectangle before[^"]*" style="--fh:\d+px;--tone:[^"]+"><img src="data:image\/svg[^"]+" alt="Italy"/, why); assert.equal(html(r).split('<img').length, 2, why); assert.equal(words(html(r)), words(html(none)), why);
+    assert.ok(html(r).indexOf('<img') < html(r).indexOf('Milano') && html(after).indexOf('<img') > html(after).indexOf('Milano'), why); if (calm_elements === 'none') assert.equal(r.card._view.h, none.card._view.h, why);
+  }
+  for (const flag_color of ['full', 'soft', 'card']) for (const flag_shape of ['rectangle', 'round']) assert.ok(html(await draw({ flag: 'jp', flag_color, flag_shape })).includes(`class="flag ${flag_color} ${flag_shape} before`));
+  for (const [flag, name, lang] of [['IT', 'Italy', 'en'], ['uk', 'United Kingdom', 'en'], ['gb_sct', 'Scotland', 'en'], ['gb-sct', 'Scozia', 'it'], ['jp', 'Giappone', 'it'], ['no', 'Norway', 'en']]) assert.ok(html(await draw({ flag, language: lang })).includes(`alt="${name}"`), flag);
+  for (const flag of ['xy', 'italy', 'toString', '<b>']) await assert.rejects(draw({ flag }), /flag: /); await assert.rejects(draw({ flag: 'it', flag_color: 'gray' }), /flag_color/); assert.ok(!html(await draw({ flag: 'it', name: '' })).includes('flag'));
+});
+
+test('the flags: all of ISO 3166-1 and four more, small, harmless, with their license', () => {
+  const flags = JSON.parse(read('../src/flags/flags.json')), code = build(), E = registry.get('mai-ha-forecast-card-editor'); assert.equal(Object.keys(flags).length, 253); for (const k of ['xk', 'gb-eng', 'gb-sct', 'gb-wls', 'tw', 'ps', 'eh']) assert.ok(flags[k], k);
+  for (const [k, v] of Object.entries(flags)) { assert.match(k, /^[a-z]{2}(-[a-z]{3})?$/); assert.match(v, /^(<svg [^]*<\/svg>|UklGR[\w+/]+=*)$/, k); assert.ok(!/<script|<foreignObject|\son\w+=|href="(?!#)/i.test(v) && v.length < 9000, k); }
+  assert.ok(code.includes(read('../src/flags/LICENSE').trim()));
+  for (const lang of ['en', 'it']) {
+    const e = new E(), names = (config) => { e.setConfig({ type: 'custom:mai-ha-forecast-card', ...config }); e.hass = { states: {}, config: {}, language: lang, locale: {} }; return e._form.schema; }, off = names({}), list = off.find((q) => q.name === 'flag').selector.select.options;
+    assert.equal(list.length, 254); assert.equal(list[0].value, 'none'); for (const q of list) assert.ok(q.label && !/^[A-Z]{2}$/.test(q.label), q.value); assert.equal(new Set(list.map((q) => q.label)).size, 254);
+    assert.ok(!JSON.stringify(off).includes('flag_color')); const on = JSON.stringify(names({ flag: 'jp' })); for (const k of ['flag_color', 'flag_shape', 'flag_side']) assert.ok(on.includes(`"${k}"`), k);
+  }
 });
