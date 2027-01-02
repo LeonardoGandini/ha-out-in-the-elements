@@ -21,6 +21,12 @@
 
 Choose the chart, colors, values and texts in the visual editor. **No code needed.**
 
+## Quiet looks, and values to touch
+
+![The card in Lines on a summer day, in Paper on a winter day, and the values at 11:23 under the finger](calm.png)
+
+The Calm Elements looks **Lines** and **Paper** keep the picture still. And in every look you can read the chart: move the mouse over it, or press with a finger and slide.
+
 It works with any weather station that measures solar radiation, lux or UV, and even with no sensor at all, as a sun and moon card.
 
 - [All options and YAML examples](options.md)

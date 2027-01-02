@@ -15,6 +15,12 @@
 
 ![The card at dusk, in the middle of the night and at dawn](moments.png)
 
+## Quiet looks, and values to touch
+
+![The card in Lines, in Paper, and a summer full moon with its height and direction under the finger](calm.png)
+
+The Calm Elements looks **Lines** and **Paper** keep the picture still. And in every look you can read the chart: move the mouse over it, or press with a finger and slide.
+
 ## Thirteen reasons to look up
 
 ![Nine of the event scenes, from the supermoon to the northern lights](events.png)

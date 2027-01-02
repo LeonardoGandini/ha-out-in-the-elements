@@ -23,6 +23,12 @@ New strikes flash while you watch. The light follows the sun at your home.
 
 Choose the look, the layout, the values, an optional bar on top and every text in the visual editor. **No code needed.**
 
+## Quiet looks, and values to touch
+
+![A storm very close in Lines, in Paper, and a strike with its time and distance under the finger](calm.png)
+
+The Calm Elements looks **Lines** and **Paper** keep the picture still. And in every look you can read the chart: move the mouse over it, or press with a finger and slide.
+
 You need a sensor that counts strikes and one with the distance of the last one. It was made with an Ecowitt station in mind.
 
 **It's not a safety device.** A lightning sensor misses strikes, and the card only knows what the sensor tells it. When you hear thunder, go inside.

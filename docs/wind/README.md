@@ -17,6 +17,12 @@
 
 Choose the rose, the hours, the values, the units and every text in the visual editor. **No code needed.**
 
+## Quiet looks, and values to touch
+
+![The card in Lines, in Paper, and wind, gusts and direction at 00:30 under the finger](calm.png)
+
+The Calm Elements looks **Lines** and **Paper** keep the picture still. And in every look you can read the chart: move the mouse over it, or press with a finger and slide.
+
 You need a wind speed sensor. Direction and gusts make it complete, pressure adds a small line at the bottom. It was made with an Ecowitt station in mind.
 
 - [All options and YAML examples](options.md)

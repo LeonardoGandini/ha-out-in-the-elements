@@ -23,6 +23,12 @@ When the rain stops the water calms down. After that the card counts the dry day
 
 Choose the look, values, units and texts in the visual editor. **No code needed.**
 
+## Quiet looks, and values to touch
+
+![The card in Lines, heavy rain in Paper, and one drop of the last 24 hours with its time and amount](calm.png)
+
+The Calm Elements looks **Lines** and **Paper** keep the picture still. And in every look you can tap a drop to see when it fell, how hard it rained and how much.
+
 It works with any rain gauge that measures the intensity or the rain of the day. It was made with an Ecowitt station in mind, with a classic gauge or a piezo one.
 
 - [All options and YAML examples](options.md)

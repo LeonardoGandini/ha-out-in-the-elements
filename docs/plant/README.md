@@ -26,6 +26,12 @@
 
 Twenty-six plants and flowers, in the ground or in a pot, vase, tall vase, jar or box. Pots can also hang on cords, or go on a wall shelf or a plant stand. Choose them in the visual editor. **No code needed.**
 
+## Quiet looks
+
+![A garden in Lines, a balcony with a thirsty plant in Paper, and five plants in Paper on a dark dashboard](calm.png)
+
+The Calm Elements looks **Lines** and **Paper** keep the picture still. Color is for the plant that needs you.
+
 It works with any sensor that measures soil moisture in percent.
 
 - [All options and YAML examples](options.md)

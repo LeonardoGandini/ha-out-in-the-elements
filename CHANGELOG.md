@@ -4,6 +4,11 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **New pictures:** the README and the pages of the cards show what the cards look like today: the big current temperature in the forecast, the line about what comes next, the smaller night on the Sun card, the three places for feels like, the Calm Elements looks and the values on the timelines.
+- **Sun, no more empty strip:** without light, UV and forecast, the card had a thin empty strip at the bottom. It's gone.
+
 ## 0.6.7, January 2, 2027
 
 - **Forecast, one card per city:** the title can be small, medium or large, so you see at once which city a card is about. And you can hide the clock. Both are near the top of the settings, as **Title size** and **Show the clock**. Your cards stay as they are until you choose.

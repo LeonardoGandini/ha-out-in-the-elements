@@ -378,7 +378,7 @@
     .fields div{font-size:15px;font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums}
     .fields span{display:block;font-size:12px;font-weight:400;color:var(--dim)}
     .fields div:nth-child(3n+2){text-align:center}.fields div:nth-child(3n){text-align:right}
-    .scene:last-child{margin-bottom:-16px}.scene .mini{display:inline-block;vertical-align:-2px;margin-right:5px}
+    .scene:last-child{margin-bottom:-16px}.scene:has(+.reader:last-child){margin-bottom:-16px}.scene .mini{display:inline-block;vertical-align:-2px;margin-right:5px}
     .scene+section{border-top:0;margin-top:0}.scene.plain+section{border-top:1px solid var(--divider-color);margin-top:0}
     .hp{fill:none;stroke:var(--rim);stroke-width:1.6}.hl{stroke:var(--rim);stroke-width:1.2}
     .hd2{fill:#fff;opacity:.2}.plain .hd2{fill:#8fbbe8;opacity:.45}.hn{opacity:.9}.plain .hn{fill:#454789;opacity:.85}
