@@ -33,6 +33,7 @@
     calm_elements: Calm.LOOKS,
     chart: ["horizon", "clarity", "arc", "none"],
     horizon_style: ["scene", "plain"],
+    night: ["full", "small", "auto", "none"],
     light_style: ["bar", "segments", "sky", "rays", "text", "none"],
     segment_colors: ["zones", "accent"],
     uv_style: ["pill", "scale", "none"],
@@ -41,7 +42,7 @@
   const FIELDS = ["sunrise", "sunset", "dawn", "noon", "dusk", "daylight", "azimuth", "elevation", "moonrise", "moonset", "moon_phase"];
 
   const DEFAULTS = {
-    language: "auto", calm_elements: "none", chart: "horizon", horizon_style: "scene", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
+    language: "auto", calm_elements: "none", chart: "horizon", horizon_style: "scene", night: "full", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
     light_hide_below: 0, uv_hide_below: 0,
     uv_alert: true, uv_alert_from: 6, uv_alert_color: "level", uv_alert_pulse: false, uv_alert_hide_row: true,
     show_header: true, history: true, touch_values: true, accent_color: "#ef9f27", forecast: true, forecast_days: 7,
@@ -176,6 +177,27 @@
       dawn: crossing(up, h, -6, 1), dusk: crossing(down, h, -6, -1),
       moonrise: crossing(times, hm, HORIZON, 1), moonset: crossing(times, hm, HORIZON, -1),
     };
+  }
+
+  /* How much of the width each part of the day gets. pts: the day as { t, el }, el: the height of the sun now.
+     full   every hour is as wide as the others
+     small  time runs faster the deeper the sun is, so the day gets two thirds of the width. Long summer days stay as they are.
+     auto   small while the sun is up, full after dark, and it opens slowly at dusk
+     none   only from first to last light
+     Gives back the part of the day to draw, where a moment is from 0 to 1, and how much the night has given away, 0 to 1. */
+  const DAY_SHARE = 0.68, soft = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  function share(pts, night, el) {
+    const even = (list, tight) => { const a = list[0].t, b = list[list.length - 1].t; return { pts: list, from: a, to: b, at: (t) => clamp((t - a) / (b - a), 0, 1), tight }; };
+    const light = pts.filter((q) => q.el > -6), tight = night === "auto" ? soft(-9, -1, el) : night === "full" ? 0 : 1;
+    if (!light.length || !tight) return even(pts, 0);
+    if (night === "none") return even(pts.slice(Math.max(0, pts.indexOf(light[0]) - 1), pts.indexOf(light[light.length - 1]) + 2), 1);
+    const mid = pts.slice(1).map((q, i) => (q.el + pts[i].el) / 2), widths = (m) => mid.map((e) => m + (1 - m) * soft(-18, 1, e)), sum = (list) => list.reduce((a, b) => a + b, 0);
+    const day = (m) => { const w = widths(m); return sum(w.filter((_, i) => mid[i] > HORIZON)) / sum(w); };
+    let lo = 0.02, hi = 1;
+    if (day(1) < DAY_SHARE) for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (day(m) < DAY_SHARE) hi = m; else lo = m; }
+    const w = widths(1 + (hi - 1) * tight), all = sum(w), x = [0]; w.forEach((v) => x.push(x[x.length - 1] + v / all));
+    const a = pts[0].t, step = pts[1].t - a;
+    return { ...even(pts, tight), at: (t) => { const k = clamp((t - a) / step, 0, w.length), i = Math.min(w.length - 1, Math.floor(k)); return x[i] + (x[i + 1] - x[i]) * (k - i); } };
   }
 
   /* Radiation on a flat surface under a cloudless sky, in W/m² (Haurwitz) */
@@ -646,19 +668,19 @@
       const c = this._config, id = this._id, W = Math.max(250, this._width - 2), calm = calmOf(c), scene = !calm && c.horizon_style === "scene";
       const base = 122, H = 170, { el } = sky, peak = Math.max(win.peak, 1);
       /* Higher in summer, lower in winter, but never too flat to read */
-      const rise = 50 + 56 * clamp(peak / 65, 0, 1), drop = 26, slope = rise / peak;
-      const X = (t) => ((t - win.start) / (win.end - win.start)) * W;
+      const room = share(win.pts, c.night, el), high = clamp(peak / 65, 0, 1), rise = 50 + 56 * high + (1 - high) * 40 * room.tight, drop = 26, slope = rise / peak;
+      const X = (t) => room.at(t) * W;
       /* Below the horizon the curve levels off, with the same slope at the crossing */
       const Y = (e) => (e >= 0 ? base - e * slope : base + drop * (1 - Math.exp((e * slope) / drop)));
       const line = (list) => list.map(([x, y], i) => `${i ? "L" : "M"}${n1(x)} ${n1(y)}`).join("");
-      const path = line(win.pts.map((q) => [X(q.t), Y(q.el)])), area = `${path}L${W} ${base}L0 ${base}Z`, x = X(now), y = Y(el);
+      const path = line(room.pts.map((q) => [X(q.t), Y(q.el)])), area = `${path}L${W} ${base}L0 ${base}Z`, x = c.night === "none" && !sky.up ? clamp(X(now), 15, W - 15) : X(now), y = Y(el);
       const clear = sky.ratio === null || !sky.up ? 1 : clamp(sky.lowSun ? Math.max(sky.ratio, 0.6) : sky.ratio, 0, 1);
       const col = skyColors(el, clear);
 
       /* Measured share of the possible sun, along the path */
-      const share = this._hist.filter((q) => q.t >= win.start && q.t < now).map((q) => ({ ...q, el: elevation(q.t, p.lat, p.lon) }));
-      if (sky.rad !== null) share.push({ t: now, v: sky.rad, el });
-      const got = share.filter((q) => q.el > 0).map((q) => [X(q.t), base - (base - Y(q.el)) * clamp(q.v / Math.max(clearSky(q.el), 15), 0, 1)]);
+      const known = this._hist.filter((q) => q.t >= win.start && q.t < now).map((q) => ({ ...q, el: elevation(q.t, p.lat, p.lon) }));
+      if (sky.rad !== null) known.push({ t: now, v: sky.rad, el });
+      const got = known.filter((q) => q.el > 0).map((q) => [X(q.t), base - (base - Y(q.el)) * clamp(q.v / Math.max(clearSky(q.el), 15), 0, 1)]);
 
       /* The rest of the day as the weather service expects it, starting from what is measured now */
       const later = [], own = sky.up && sky.ratio !== null ? clamp(sky.ratio, 0, 1) : null;
@@ -666,11 +688,11 @@
         if (q.el <= 0) { if (later.length) break; continue; }
         const cloud = this._turn.cloud(q.t);
         if (cloud === null) break;
-        const share = Heaven.through(cloud), k = own === null ? 0 : Math.max(0, 1 - (q.t - now) / 54e5);
-        later.push([X(q.t), base - (base - Y(q.el)) * (share + (own - share) * k)]);
+        const part = Heaven.through(cloud), k = own === null ? 0 : Math.max(0, 1 - (q.t - now) / 54e5);
+        later.push([X(q.t), base - (base - Y(q.el)) * (part + (own - part) * k)]);
       }
 
-      this._way = { p, W, from: win.start, to: win.end, y0: 4, y1: base + 24, base, now, Y: calm ? null : (t) => Y(elevation(t, p.lat, p.lon)), ink: scene ? "#ffffff" : undefined };
+      this._way = { p, W, X, from: room.from, to: room.to, y0: 4, y1: base + 24, base, now, Y: calm ? null : (t) => Y(elevation(t, p.lat, p.lon)), ink: scene ? "#ffffff" : undefined };
       let out = `<defs><clipPath id="${id}d"><rect width="${n1(x)}" height="${base}"/></clipPath><clipPath id="${id}n"><rect y="${base}" width="${n1(x)}" height="80"/></clipPath>`
         + `<clipPath id="${id}u"><rect y="-300" width="${W}" height="${300 + base}"/></clipPath>`
         + `<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-96" y2="${base}"><stop offset="0" stop-color="${col.top}"/><stop offset=".42" stop-color="${mix(col.top, col.low, 0.1)}"/><stop offset="1" stop-color="${col.low}"/></linearGradient>`
@@ -695,7 +717,7 @@
       if (scene && sky.up) out += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(24 + 34 * clear)}" fill="url(#${id}g)" opacity="${n1(0.25 + 0.75 * clear)}" clip-path="url(#${id}u)"/>`;
       out += `<path d="${path}" class="hp"/><path d="M0 ${base}H${W}" class="hl"/>`;
       if (c.moon) {
-        const m = moon(now, p.lat, p.lon), mx = clamp((0.5 + m.ha / 360) * W, 14, W - 14);
+        const m = moon(now, p.lat, p.lon), free = c.night === "none" ? soft(0, -8, el) : 0, mx = clamp((X(win.noon + (m.ha / 360) * DAY) * (1 - free)) + (0.5 + m.ha / 360) * W * free, 14, W - 14);
         const my = m.el >= 0 ? base - 12 - (m.el / 90) * 96 : base + 12 + (-m.el / 90) * 26;
         out += `<g transform="translate(${n1(mx)} ${n1(my)}) rotate(${n1(270 - m.limb)})" opacity="${m.el > HORIZON ? 1 : 0.5}">`
           + `<circle r="9" class="moon0"${sky.up ? ' style="opacity:.28"' : ""}/><path d="${moonShape(9, m.lit)}" class="moon1"/><g class="crater"><circle cx="3" cy="-3" r="1.9"/><circle cx="4" cy="3.4" r="1.2"/><circle cx="-2.6" cy="2" r="1.6"/></g></g>`;
@@ -723,7 +745,7 @@
       let art = "";
       if (calm) {
         const times = win.rise !== null && win.set !== null ? [["↑", win.rise], ["↓", win.set]].map(([sign, t]) => ({ x: X(t) / W, text: `${sign} ${time(t)}` })) : [];
-        art = `<div class="art">${Calm.svg("solar", calm, { way: win.pts.map((q) => [X(q.t) / W, q.el]), now: [x / W, el], top: win.peak, gray: 1 - clear, times }, W, words).html}</div>`;
+        art = `<div class="art">${Calm.svg("solar", calm, { way: room.pts.map((q) => [X(q.t) / W, q.el]), now: [x / W, el], top: win.peak, tall: room.tight, gray: 1 - clear, times }, W, words).html}</div>`;
       }
       let html = `<div class="scene ${scene ? "" : "plain"}${calm ? " quiet" : ""}"${tap}><div class="hd"><div>`;
       if (p.title) html += `<div class="sub">${esc(p.title)}</div>`;
@@ -747,8 +769,8 @@
     _timelines() {
       const q = this._way, root = this.shadowRoot.getElementById("out"), node = root.querySelector(".art svg") || (q && root.querySelector(`svg[width="${q.W}"]`));
       if (!q || !node) return [];
-      const size = (q.to - q.from) / 288, x = (t) => ((t - q.from) / (q.to - q.from)) * q.W, T = TEXTS[this._lang()], raw = (k) => this._config.texts[k] || T[k], points = raw("points").split(",");
-      return [{ node, w: q.W, x0: 0, x1: q.W, y0: q.y0, y1: q.y1, ink: q.ink, stops: Array.from({ length: 289 }, (_, i) => ({ x: clamp(x(q.from + i * size), 1, q.W - 1), t: q.from + i * size })), read: ({ x: at, t }) => {
+      const size = (q.to - q.from) / 288, T = TEXTS[this._lang()], raw = (k) => this._config.texts[k] || T[k], points = raw("points").split(",");
+      return [{ node, w: q.W, x0: 0, x1: q.W, y0: q.y0, y1: q.y1, ink: q.ink, stops: Array.from({ length: 289 }, (_, i) => ({ x: clamp(q.X(q.from + i * size), 1, q.W - 1), t: q.from + i * size })), read: ({ x: at, t }) => {
         const s = sun(t, q.p.lat, q.p.lon), el = elevation(t, q.p.lat, q.p.lon), got = t <= q.now ? this._hist.filter((h) => Math.abs(h.t - t) <= size).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0] : null;
         return { title: this._time(t, q.p.tz), value: got && el > 0 ? raw("horizon_now").replace("{radiation}", this._number(got.v)) : "", rows: [{ label: raw("field_elevation"), value: `${this._number(el, 1)}°` }, { label: raw("field_azimuth"), value: `${Math.round(s.az)}° ${points[Math.round(s.az / 45) % 8]}` }], marks: q.Y ? Reader.line(at, Math.min(q.base, q.Y(t)), Math.max(q.base, q.Y(t))) + Reader.dot(at, q.Y(t), "#ffd45e", 6) : Reader.line(at, 14, 122) };
       } }];
@@ -778,7 +800,7 @@
       if (rad !== null) hist.push({ t: now, v: rad });
       const peak = clearSky(day.peak), max = Math.max(peak, ...hist.map((q) => q.v), 50);
       const X = (t) => ((t - a) / (b - a)) * W, Y = (v) => base - (v / max) * (base - top);
-      this._way = { p: this._place(), W, from: a, to: b, y0: top - 6, y1: base + 20, base, now, Y: (t) => Y(clearSky(elevation(t, this._place().lat, this._place().lon))) };
+      this._way = { p: this._place(), W, X, from: a, to: b, y0: top - 6, y1: base + 20, base, now, Y: (t) => Y(clearSky(elevation(t, this._place().lat, this._place().lon))) };
       const path = (list) => list.map((q, i) => `${i ? "L" : "M"}${n1(X(q.t))} ${n1(Y(q.v))}`).join("");
       const curve = day.pts.filter((q) => q.t >= a && q.t <= b).map((q) => ({ t: q.t, v: clearSky(q.el) }));
       let out = "";
@@ -813,16 +835,18 @@
     }
 
     _arc(W, day, now, el, uv, tr, tz) {
-      const low = Math.min(...day.pts.map((q) => q.el)), peak = Math.max(day.peak, 8);
+      const low = Math.min(...day.pts.map((q) => q.el)), peak = Math.max(day.peak, 8), room = share(day.pts, this._config.night, el);
       const H = 156, top = 20, base = 112, floor = 138;
-      const X = (t) => ((t - day.start) / (day.end - day.start)) * W;
-      const Y = (e) => (e >= 0 ? base - (e / Math.max(peak, 25)) * (base - top) : base + (e / Math.min(low, -1)) * (floor - base));
-      this._way = { p: this._place(), W, from: day.start, to: day.end, y0: 4, y1: floor + 4, base, now, Y: (t) => Y(elevation(t, this._place().lat, this._place().lon)) };
+      const X = (t) => room.at(t) * W;
+      const slope = (base - top) / Math.max(peak, 25 - 12 * room.tight), drop = floor - base;
+      /* A short night goes down as steeply as the day came up, so the line has no corner */
+      const Y = (e) => (e >= 0 ? base - e * slope : base + drop * ((e / Math.min(low, -1)) * (1 - room.tight) + (1 - Math.exp((e * slope) / drop)) * room.tight));
+      this._way = { p: this._place(), W, X, from: room.from, to: room.to, y0: 4, y1: floor + 4, base, now, Y: (t) => Y(elevation(t, this._place().lat, this._place().lon)) };
       const path = (list) => list.map((q, i) => `${i ? "L" : "M"}${n1(X(q.t))} ${n1(Y(q.el))}`).join("");
       const lit = day.pts.filter((q) => q.el > HORIZON), done = lit.filter((q) => q.t <= now);
       if (el > HORIZON) done.push({ t: now, el });
       const band = uv === null ? null : uvBand(uv), x = clamp(X(now), 15, W - 15), y = Y(el);
-      let out = `<path d="${path(day.pts)}" class="path"/><path d="M0 ${base}H${W}" class="base"/>`;
+      let out = `<path d="${path(room.pts)}" class="path"/><path d="M0 ${base}H${W}" class="base"/>`;
       if (lit.length > 1) out += `<path d="${path(lit)}" class="path day"/>`;
       if (done.length > 1) out += `<path d="${path(done)}" class="path done"/>`;
       if (day.rise !== null && day.set !== null) {
@@ -884,7 +908,7 @@
 
   function editorSchema(L, T) {
     const sensor = (name) => ({ name, selector: { entity: { filter: [{ domain: "sensor" }] } } });
-    const optionLabel = (name, value) => (name === "language" && value !== "auto" ? languageName(value) : L[value]);
+    const optionLabel = (name, value) => (name === "language" && value !== "auto" ? languageName(value) : L[name === "night" ? `night_${value}` : value]);
     const choice = (name) => ({
       name, selector: { select: { mode: "dropdown", options: OPTIONS[name].map((value) => ({ value, label: optionLabel(name, value) })) } },
     });
@@ -898,7 +922,7 @@
       touchForm(),
       sensor("radiation_entity"), sensor("lux_entity"), sensor("uv_entity"),
       { type: "expandable", title: L._hor, icon: "mdi:weather-sunset", schema: [
-        choice("horizon_style"),
+        choice("horizon_style"), choice("night"),
         { name: "horizon_fields", selector: { select: { multiple: true, mode: "dropdown", options: FIELDS.map((value) => ({ value, label: T[`field_${value}`] })) } } },
         { name: "moon", selector: { boolean: {} } },
       ] },
@@ -966,7 +990,7 @@
     }
   }
 
-  MaiHaSolarCard.lib = { CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, clearSky, steady, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
+  MaiHaSolarCard.lib = { CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, share, clearSky, steady, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
 
   if (!customElements.get(TAG)) {
     /* The line about tomorrow, and the forecast on the back: src/forecast.js */

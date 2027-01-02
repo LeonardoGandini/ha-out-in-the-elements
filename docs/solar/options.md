@@ -79,6 +79,7 @@ texts:
 | `name`          | text                                                                 |                | Title. Without one, the whole top line disappears, time included. New cards start with your location name |
 | `chart`         | `horizon`, `clarity`, `arc`, `none`                                  | `horizon`      | Horizon, measured against clear sky, sun arc, or hidden |
 | `horizon_style` | `scene`, `plain`                                                     | `scene`        | Sky colors, or the colors of your theme                |
+| `night`         | `full`, `small`, `auto`, `none`                                      | `full`         | Room for the night in the horizon and the arc. `small` squeezes the dark hours so that a short day gets two thirds of the width, `auto` does it only until dark, `none` shows first to last light. Long summer days hardly change |
 | `horizon_fields` | list, see below                                                     | `[dawn, noon, dusk]` | Values under the horizon. `[]` hides them        |
 | `moon`          | boolean                                                              | `true`         | Moon in the horizon chart, with its real phase and tilt |
 | `light_style`   | `bar`, `segments`, `sky`, `rays`, `text`, `none`                     | `bar`          | How lux is shown                                       |
