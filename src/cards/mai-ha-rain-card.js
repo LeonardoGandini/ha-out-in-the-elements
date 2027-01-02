@@ -40,7 +40,7 @@
   const DEFAULTS = {
     language: "auto", calm_elements: "none", units: "auto", layout: "layers", rain_style: "drops", reflection: false, motion: "full", window: "auto", show_header: true,
     fields: ["hour", "today", "h24"], days: true, totals: true,
-    alert: true, alert_from: 30, alert_color: "level", forecast: true, forecast_days: 7,
+    alert: true, alert_from: 30, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7,
   };
 
   /* ------------------------------------------------------------------ */
@@ -413,6 +413,7 @@
       this._$ = Object.fromEntries(["alert", "scene", "hd", "rows", "fields", "days", "totals", "msg"].map((k) => [k, root.getElementById(k)]));
       this._$.canvas = root.querySelector("canvas"); this._$.card = root.querySelector("ha-card");
       this._width = 0; this._hist = []; this._hours = []; this._days = []; this._key = ""; this._seen = true; this._rain = new Rain();
+      this._reader = new Reader(this, () => this._timelines(), () => EDITOR[this._lang()].timeline);
       const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
       root.addEventListener("click", open);
       root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
@@ -462,14 +463,14 @@
     disconnectedCallback() {
       if (this._ro) this._ro.disconnect();
       if (this._io) this._io.disconnect();
-      clearInterval(this._timer); cancelAnimationFrame(this._raf);
+      this._reader.stop(); clearInterval(this._timer); cancelAnimationFrame(this._raf);
       this._raf = 0;
     }
 
     /* ---- Data ---- */
     /* previewNow lets a demo page fix the clock, forget() drops the history it has loaded. Home Assistant uses neither. */
     get _now() { return this.previewNow || Date.now(); }
-    forget() { this._key = ""; this._hist = []; this._hours = []; this._days = []; }
+    forget() { this._key = ""; this._hist = []; this._hours = []; this._days = []; this._month = []; }
     get _tz() { return (this._hass.config || {}).time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone; }
     _unitOf(id) { const s = id && this._hass.states[id]; return (s && (s.attributes || {}).unit_of_measurement) || ""; }
     _mm(id) {
@@ -488,7 +489,7 @@
       const stats = (period, start) => soft(h.callWS({ type: "recorder/statistics_during_period", statistic_ids: [sum], period, start_time: iso(start), end_time: iso(now), types: ["change"] }));
       const [hist, hours, days] = await Promise.all([
         rate ? soft(h.callWS({ type: "history/history_during_period", entity_ids: [rate], start_time: iso(now - 25 * HOUR), end_time: iso(now), minimal_response: true, no_attributes: true, significant_changes_only: false })) : null,
-        sum ? stats("hour", now - 10 * DAY) : null,
+        sum ? stats("hour", now - 31 * DAY) : null,
         sum ? stats("day", dayStart(now, tz, -30)) : null,
       ]);
       if (key !== this._key) return;
@@ -498,7 +499,7 @@
         const end = got.length ? got[got.length - 1].t : 0;
         this._hist = [...got, ...this._hist.filter((q) => q.t > end)];
       }
-      if (hours) this._hours = list(hours, sum);
+      if (hours) { this._month = list(hours, sum); this._hours = this._month.filter((q) => q.t >= now - 10 * DAY - HOUR); }
       if (days) this._days = list(days, sum);
       this._update();
     }
@@ -599,7 +600,8 @@
 
       const name = (k) => this._tr(k === "event" && !m.raining && m.since > 2 * HOUR ? "field_last_event" : `field_${k}`, vars), shown = (k) => (k === "peak" || k === "rate" ? this._rainText(v[k], "/h") : this._rainText(v[k]));
       const cells = (list) => list.map((k) => `<div${tap(c[ENTITY[k]])}><span>${esc(name(k))}</span>${esc(shown(k))}</div>`).join("");
-      if (calm) { put($.rows, ""); Calm.show($.scene, Calm.svg("rain", calm, this._calm(m, v, now, tz, name, shown), this._width, [title, detail, num && `${num} ${of}`].filter(Boolean).join(", ")).html); } else Calm.show($.scene, "");
+      const quiet = calm ? this._calm(m, v, now, tz, name, shown) : null;
+      if (calm) { put($.rows, ""); Calm.show($.scene, Calm.svg("rain", calm, quiet, this._width, [title, detail, num && `${num} ${of}`].filter(Boolean).join(", ")).html); } else Calm.show($.scene, "");
       const view = calm ? null : this._geometry(m, v, now, tz, { name, shown, tap });
       const fields = c.layout === "horizon" ? c.fields || [] : [];
       $.fields.hidden = !fields.length;
@@ -610,10 +612,11 @@
       if (!$.totals.hidden) put($.totals, `<div class="fields">${cells(["week", "month", "year"])}</div>`);
 
       $.canvas.setAttribute("role", "img"); $.canvas.setAttribute("aria-label", [title, detail, num && `${num} ${of}`].filter(Boolean).join(", "));
-      this._view = view;
+      this._view = view; this._quietData = quiet;
       this._frozen = false;
       if (!this._stillNow()) this._paint(m.wet > 0 && !this._rain.t ? 1.6 : 0);
       this._run();
+      this._reader.refresh();
     }
 
     /* The location name when nobody chose a title. An empty title takes its whole line away, time included. */
@@ -637,8 +640,10 @@
       if (today !== null) by.set(first + 29, today);
       const X = (i) => 9 + (i * (w - 18)) / 29, size = (v) => clamp(2.2 * Math.sqrt(v), 1.7, 10.5);
       let out = "", wet = 0;
+      this._strips = { w, y, days: [] };
       for (let i = 0; i < 30; i++) {
         const v = by.get(first + i) || 0, x = n1(X(i)), r = size(v), q = (k) => n1(r * k);
+        this._strips.days.push({ x: +x, v, r, t: dayStart(now, tz, i - 29) });
         if (v >= 0.05) { wet++; out += `<path class="wet" d="M${x} ${n1(y - r * 2.05)}C${n1(+x + r * 0.32)} ${n1(y - r * 1.25)} ${n1(+x + r)} ${n1(y - r * 0.72)} ${n1(+x + r)} ${y}A${q(1)} ${q(1)} 0 1 1 ${n1(+x - r)} ${y}C${n1(+x - r)} ${n1(y - r * 0.72)} ${n1(+x - r * 0.32)} ${n1(y - r * 1.25)} ${x} ${n1(y - r * 2.05)}Z"/>`; }
         else out += `<circle class="none" cx="${x}" cy="${y}" r="1.5"/>`;
         if (i === 29 && v < 0.05) out += `<circle class="ring" cx="${x}" cy="${y}" r="5"/>`;
@@ -658,7 +663,7 @@
         const steps = span <= 25 * HOUR ? this._hist : span <= 240 * HOUR ? asSteps(this._hours, HOUR) : asSteps(this._days, DAY), n = Math.max(12, Math.round(w / PITCH[c.rain_style])), p = w / n;
         const rate = bins(steps, from, now, n), top = head + 13, peak = Math.max(...rate), full = Math.max(peak, span <= 25 * HOUR ? 8 : span <= 240 * HOUR ? 2.5 : 0.4);
         const sum = rate.reduce((a, q) => a + q, 0) * (span / n / HOUR), rise = V * clamp(Math.sqrt(sum / 18), sum ? 0.42 : 0, 1);
-        g.base = top + L + (c.layout === "both" ? 8 + V : 74); g.top = top; g.p = p; g.span = span; g.from = from;
+        g.base = top + L + (c.layout === "both" ? 8 + V : 74); g.top = top; g.p = p; g.span = span; g.from = from; g.now = now; g.tz = tz; g.steps = steps;
         g.len = rate.map((q) => (q > 0.02 ? Math.max(4, L * Math.sqrt(q / full)) : 0));
         /* The running total, as height over the ground, in steps of 4 pixels */
         const k = Math.max(24, Math.round(w / 4) + 1), fine = bins(steps, from, now, (k - 1) * 2), raw = [0];
@@ -721,7 +726,60 @@
       if (c.layout === "layers" && !m.raining && m.wet < 0.02 && v.event && !rowsOf(c).includes("event")) rows.unshift(row("event"));
       /* The last drop falls now, and has room for it */
       const X = (x) => 10 + (x * (W - 20)) / W;
-      return { drops: rate.map((q, i) => ({ x: X(((i + 0.5) / n) * W), v: q })), hours: this._ticks(from, now, span, W, tz).filter((q) => q.x > 24).map((q) => ({ ...q, x: X(q.x) })), rows };
+      return { from, now, tz, span, steps, drops: rate.map((q, i) => ({ x: X(((i + 0.5) / n) * W), v: q })), hours: this._ticks(from, now, span, W, tz).filter((q) => q.x > 24).map((q) => ({ ...q, x: X(q.x) })), rows };
+    }
+
+    /* ---- Values on the timeline: src/touch.js ---- */
+    /* The chart with its drops, or the drops of a calm look, and the last 30 days */
+    _timelines() {
+      const { _view: v, _quietData: q, _$: $ } = this, out = [], calm = calmOf(this._config);
+      if (calm && q && $.scene._art && q.drops.some((d) => d.v > 0.02)) {
+        const top = Math.max(2, ...q.drops.map((d) => d.v)), paper = calm === "paper", n = q.drops.length, size = (d) => (paper ? 2.4 + Math.sqrt(d.v / top) * 6 : 3.4), low = (d) => (paper ? 26 : 30 + Math.sqrt(d.v / top) * 50);
+        out.push({ node: $.scene._art.firstElementChild, w: this._width, x0: 0, x1: this._width, y0: 2, y1: paper ? 62 : 110, stops: q.drops.map((d, i) => ({ x: d.x, i })), read: ({ x, i }) => { const d = q.drops[i], wet = d.v > 0.02; return { ...this._moment(q, q.from + (i * q.span) / n, q.from + ((i + 1) * q.span) / n), marks: wet ? Reader.drop(x, low(d), size(d) * 1.35, "var(--c)") : Reader.line(x, paper ? 20 : 24, paper ? 40 : 92) }; } });
+      } else if (v && v.len) {
+        const n = v.len.length, full = Math.max(...v.len, 1);
+        out.push({ node: $.canvas, w: v.w, x0: 0, x1: v.w, y0: v.top - 2, y1: v.base + 24, ink: "#ffffff", stops: v.len.map((l, i) => ({ x: (i + 0.5) * v.p, i })), read: ({ x, i }) => {
+          const l = v.len[i], r = lerp(3.4, 6.2, l / full);
+          return { ...this._moment(v, v.from + (i * v.span) / n, v.from + ((i + 1) * v.span) / n), marks: l ? `<path d="M${n1(x)} ${n1(v.top)}V${n1(v.top + l - r)}" style="fill:none;stroke:currentColor;stroke-width:1.6"/>${Reader.drop(x, v.top + l, r, "#ffd45e")}` : Reader.line(x, v.top, v.base) };
+        } });
+      }
+      if (!$.days.hidden && this._strips) {
+        const { w, days, y } = this._strips;
+        out.push({ node: $.days.querySelector("svg"), w, x0: 0, x1: w, y0: 2, y1: 66, stops: days.map((d, i) => ({ x: d.x, i })), read: ({ x, i }) => { const d = days[i]; return { ...this._dayRain(d.t, d.v), marks: d.v >= 0.05 ? Reader.drop(x, y, d.r * 1.2, "var(--rain-color,#2389b3)") : Reader.ring(x, y, 6) }; } });
+      }
+      return out;
+    }
+    /* One drop of a chart: when it rained hardest in it, how hard, from when to when, and how much came down */
+    _moment({ steps, now, tz, span }, a, b) {
+      const long = { weekday: "short", month: "short", day: "numeric" }, dry = this._raw("dry_unknown"), word = (rate) => this._raw(`rain_${levelOf(rate)}`), clock = (from, to) => (to - from < MIN ? this._time(from, tz) : `${this._time(from, tz)} \u2013 ${this._time(to, tz)}`);
+      if (span > 25 * HOUR) {
+        /* From the statistics: whole hours, or whole days */
+        const days = span > 240 * HOUR, size = days ? DAY : HOUR, list = days ? this._days : this._hours, mid = (a + b) / 2, own = list.filter((q) => q.t + size / 2 >= a && q.t + size / 2 < b), got = (own.length ? own : list.filter((q) => q.t <= mid && q.t + size > mid)).filter((q) => q.v >= 0.05);
+        if (days) return { title: this._day(got.length ? got[0].t + HOUR : mid, tz, long), value: got.length ? this._rainText(got.reduce((s, q) => s + q.v, 0)) : dry, notes: got.length ? [this._hoursOf(got[0].t, tz)] : [] };
+        if (!got.length) return { title: `${this._day(mid, tz, long)}, ${this._time(Math.floor(mid / HOUR) * HOUR, tz)}`, value: dry };
+        return { title: `${this._day(got[0].t, tz, long)}, ${clock(got[0].t, got[got.length - 1].t + HOUR)}`, value: this._rainText(got.reduce((s, q) => s + q.v, 0)) };
+      }
+      let peak = null, from = null, to = null;
+      steps.forEach((s, i) => {
+        const t0 = Math.max(a, s.t), t1 = Math.min(b, i + 1 < steps.length ? steps[i + 1].t : now);
+        if (!(s.v > 0) || t1 <= t0) return;
+        if (from === null) from = t0;
+        to = t1; if (!peak || s.v > peak.v) peak = { t: t0, v: s.v };
+      });
+      if (!peak) return { title: this._time((a + b) / 2, tz), value: dry };
+      const sum = amount(steps, a, Math.min(b, now));
+      return { title: this._time(peak.t, tz), value: this._rainText(peak.v, "/h"), notes: [word(peak.v), `${clock(from, to)}${sum >= 0.05 ? `, ${this._rainText(sum)}` : ""}`] };
+    }
+    /* When it rained on a day: up to two stretches, with more of them the first and the last hour. Empty without hourly statistics. */
+    _hoursOf(day, tz) {
+      const end = dayStart(day + 2 * HOUR, tz, 1), list = [];
+      for (const q of this._month) if (q.t >= day && q.t < end && q.v >= 0.05) { const old = list[list.length - 1]; if (old && q.t - old[1] <= HOUR) old[1] = q.t + HOUR; else list.push([q.t, q.t + HOUR]); }
+      const say = ([a, b]) => `${this._time(a, tz)} \u2013 ${this._time(b, tz)}`;
+      return !list.length ? "" : list.length > 2 ? say([list[0][0], list[list.length - 1][1]]) : list.map(say).join(", ");
+    }
+    _dayRain(t, v) {
+      const tz = this._tz, wet = v >= 0.05, best = wet ? this._month.filter((q) => q.t >= t && q.t < dayStart(t + 2 * HOUR, tz, 1)).reduce((a, q) => (!a || q.v > a.v ? q : a), null) : null;
+      return { title: this._day(t + 12 * HOUR, tz, { weekday: "short", month: "short", day: "numeric" }), value: wet ? this._rainText(v) : this._raw("dry_unknown"), notes: wet ? [this._hoursOf(t, tz), best && best.v >= 0.05 ? `${this._raw("field_peak")} ${this._time(best.t, tz)}, ${this._rainText(best.v)}` : ""] : [] };
     }
 
     _ticks(from, now, span, w, tz) {
@@ -909,7 +967,7 @@
     return [
       { name: "name", selector: { text: {} } },
       calmForm(E),
-      toggle("show_header"),
+      toggle("show_header"), touchForm(),
       { type: "expandable", title: E._sensors, icon: "mdi:weather-pouring", expanded: !ready, schema: [sensor("rate_entity"), { name: "state_entity", selector: { entity: { filter: [{ domain: "binary_sensor" }] } } }, ...["hourly_entity", "daily_entity", "h24_entity", "event_entity", "weekly_entity", "monthly_entity", "yearly_entity", "total_entity"].map(sensor)] },
       { type: "expandable", title: E._look, icon: "mdi:water", expanded: ready, schema: [{ type: "grid", name: "", schema: [choice("layout", OPTIONS.layout), choice("rain_style", OPTIONS.rain_style), choice("motion", OPTIONS.motion), ...(layout === "layers" ? [] : [choice("window", WINDOWS)]), choice("language", OPTIONS.language), choice("units", OPTIONS.units)] }, ...(horizon ? [toggle("reflection")] : [])] },
       { type: "expandable", title: E._show, icon: "mdi:format-list-bulleted", schema: horizon ? [many("fields", FIELDS), toggle("days"), toggle("totals")] : [many("rows", ROWS)] },

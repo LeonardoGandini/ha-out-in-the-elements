@@ -44,7 +44,7 @@
     language: "auto", calm_elements: "none", chart: "horizon", horizon_style: "scene", horizon_fields: ["dawn", "noon", "dusk"], moon: true, light_style: "bar", segment_colors: "zones", uv_style: "pill",
     light_hide_below: 0, uv_hide_below: 0,
     uv_alert: true, uv_alert_from: 6, uv_alert_color: "level", uv_alert_pulse: false, uv_alert_hide_row: true,
-    show_header: true, history: true, accent_color: "#ef9f27", forecast: true, forecast_days: 7,
+    show_header: true, history: true, touch_values: true, accent_color: "#ef9f27", forecast: true, forecast_days: 7,
   };
 
   /* UV bands follow the WHO index, which uses whole numbers */
@@ -414,6 +414,7 @@
       this._width = 0;
       this._hist = [];
       this._histKey = "";
+      this._reader = new Reader(this, () => this._timelines(), () => EDITOR[this._lang()].timeline);
     }
 
     /* ---- Home Assistant card API ---- */
@@ -467,7 +468,7 @@
     }
     disconnectedCallback() {
       if (this._ro) this._ro.disconnect();
-      clearInterval(this._timer);
+      this._reader.stop(); clearInterval(this._timer);
     }
 
     /* ---- Data ---- */
@@ -586,6 +587,7 @@
       const ratio = rad !== null && possible > 0 ? rad / possible : null;
       const nextRise = day.rise !== null && now < day.rise ? day.rise : this._sunDay(day.end + 36e5, p).rise;
 
+      this._way = null;
       const vars = {
         name: p.name, time: this._time(now, p.tz),
         elevation: this._number(Math.max(0, el)), possible: this._number(possible),
@@ -635,6 +637,7 @@
         n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
       });
       this._loadHistory(start);
+      this._reader.refresh();
     }
 
     /* The sun's real path over 24 hours. The area under it fills by the share of
@@ -667,6 +670,7 @@
         later.push([X(q.t), base - (base - Y(q.el)) * (share + (own - share) * k)]);
       }
 
+      this._way = { p, W, from: win.start, to: win.end, y0: 4, y1: base + 24, base, now, Y: calm ? null : (t) => Y(elevation(t, p.lat, p.lon)), ink: scene ? "#ffffff" : undefined };
       let out = `<defs><clipPath id="${id}d"><rect width="${n1(x)}" height="${base}"/></clipPath><clipPath id="${id}n"><rect y="${base}" width="${n1(x)}" height="80"/></clipPath>`
         + `<clipPath id="${id}u"><rect y="-300" width="${W}" height="${300 + base}"/></clipPath>`
         + `<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-96" y2="${base}"><stop offset="0" stop-color="${col.top}"/><stop offset=".42" stop-color="${mix(col.top, col.low, 0.1)}"/><stop offset="1" stop-color="${col.low}"/></linearGradient>`
@@ -738,6 +742,18 @@
       return `${html}</div>`;
     }
 
+    /* ---- Values on the timeline: src/touch.js ---- */
+    /* Along the way of the sun: how high it stands, where, and how much of it was measured */
+    _timelines() {
+      const q = this._way, root = this.shadowRoot.getElementById("out"), node = root.querySelector(".art svg") || (q && root.querySelector(`svg[width="${q.W}"]`));
+      if (!q || !node) return [];
+      const size = (q.to - q.from) / 288, x = (t) => ((t - q.from) / (q.to - q.from)) * q.W, T = TEXTS[this._lang()], raw = (k) => this._config.texts[k] || T[k], points = raw("points").split(",");
+      return [{ node, w: q.W, x0: 0, x1: q.W, y0: q.y0, y1: q.y1, ink: q.ink, stops: Array.from({ length: 289 }, (_, i) => ({ x: clamp(x(q.from + i * size), 1, q.W - 1), t: q.from + i * size })), read: ({ x: at, t }) => {
+        const s = sun(t, q.p.lat, q.p.lon), el = elevation(t, q.p.lat, q.p.lon), got = t <= q.now ? this._hist.filter((h) => Math.abs(h.t - t) <= size).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0] : null;
+        return { title: this._time(t, q.p.tz), value: got && el > 0 ? raw("horizon_now").replace("{radiation}", this._number(got.v)) : "", rows: [{ label: raw("field_elevation"), value: `${this._number(el, 1)}°` }, { label: raw("field_azimuth"), value: `${Math.round(s.az)}° ${points[Math.round(s.az / 45) % 8]}` }], marks: q.Y ? Reader.line(at, Math.min(q.base, q.Y(t)), Math.max(q.base, q.Y(t))) + Reader.dot(at, q.Y(t), "#ffd45e", 6) : Reader.line(at, 14, 122) };
+      } }];
+    }
+
     _fields(win, now, p, tr) {
       const time = (t) => () => this._time(t, p.tz), s = sun(now, p.lat, p.lon);
       const points = tr("points").split(",");
@@ -762,6 +778,7 @@
       if (rad !== null) hist.push({ t: now, v: rad });
       const peak = clearSky(day.peak), max = Math.max(peak, ...hist.map((q) => q.v), 50);
       const X = (t) => ((t - a) / (b - a)) * W, Y = (v) => base - (v / max) * (base - top);
+      this._way = { p: this._place(), W, from: a, to: b, y0: top - 6, y1: base + 20, base, now, Y: (t) => Y(clearSky(elevation(t, this._place().lat, this._place().lon))) };
       const path = (list) => list.map((q, i) => `${i ? "L" : "M"}${n1(X(q.t))} ${n1(Y(q.v))}`).join("");
       const curve = day.pts.filter((q) => q.t >= a && q.t <= b).map((q) => ({ t: q.t, v: clearSky(q.el) }));
       let out = "";
@@ -800,6 +817,7 @@
       const H = 156, top = 20, base = 112, floor = 138;
       const X = (t) => ((t - day.start) / (day.end - day.start)) * W;
       const Y = (e) => (e >= 0 ? base - (e / Math.max(peak, 25)) * (base - top) : base + (e / Math.min(low, -1)) * (floor - base));
+      this._way = { p: this._place(), W, from: day.start, to: day.end, y0: 4, y1: floor + 4, base, now, Y: (t) => Y(elevation(t, this._place().lat, this._place().lon)) };
       const path = (list) => list.map((q, i) => `${i ? "L" : "M"}${n1(X(q.t))} ${n1(Y(q.el))}`).join("");
       const lit = day.pts.filter((q) => q.el > HORIZON), done = lit.filter((q) => q.t <= now);
       if (el > HORIZON) done.push({ t: now, el });
@@ -877,6 +895,7 @@
     return [
       { name: "name", selector: { text: {} } },
       calmForm(L),
+      touchForm(),
       sensor("radiation_entity"), sensor("lux_entity"), sensor("uv_entity"),
       { type: "expandable", title: L._hor, icon: "mdi:weather-sunset", schema: [
         choice("horizon_style"),

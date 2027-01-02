@@ -666,6 +666,8 @@
       "calm_elements_paper": "Paper",
       "calm_elements_help": "Quiet pictures that don't move, for dashboards with many cards. They replace the look below.",
       "name": "Title (empty = no title)",
+      "touch_values": "Values on the timeline: move the mouse, or press and slide",
+      "timeline": "Timeline",
       "show_header": "Show title and time",
       "language": "Language",
       "units": "Units",

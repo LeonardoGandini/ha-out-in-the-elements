@@ -14,7 +14,7 @@
     alert: ["alert_title", "alert_msg", "alert_title_storm", "alert_msg_storm", "alert_title_drop", "alert_msg_drop"],
   };
   const OPTIONS = { look: ["sky", "plain"], layout: ["both", "rose", "chart"], rose: ["petals", "trail"], window: [12, 24, 48, 168], motion: MOTIONS, language: LANGUAGES, units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], fields: FIELDS, calm_elements: Calm.LOOKS };
-  const DEFAULTS = { calm_elements: "none", look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level", forecast: true, forecast_days: 7 };
+  const DEFAULTS = { calm_elements: "none", look: "sky", layout: "both", rose: "petals", window: 24, motion: "full", language: "auto", units: "auto", show_header: true, fields: ["max", "average", "main"], alert: true, alert_from: 62, drop_from: 6, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7 };
   const SENSORS = {
     wind_entity: { main: true, base: "speed", kind: ["wind_speed"], yes: /wind ?speed|velocit\S* (del )?vento/, no: /gust|raffic|max|avg|average|media|10 ?m/ },
     direction_entity: { offer: true, kind: ["wind_direction"], yes: /wind (direction|bearing)|direzione/, no: /avg|average|media|10 ?m/ },
@@ -234,6 +234,20 @@
         winds: chart ? m.ws : null, gusts: m.gs, X: (i) => (i / (n - 1)) * w, best: chart && top >= 0 && m.gs[top] * 3.6 >= 8 ? [top, this._speed(m.gs[top], true)] : null,
         hours: chart ? this._below(m, (t) => ((t - m.from) / (m.now - m.from)) * w, 0, w) : [],
       };
+    }
+
+    /* The chart hour by hour: how hard it blew, the strongest gust, and from where */
+    timelines(v) {
+      const { m, calm } = v, n = m.ws.length, wide = v.w;
+      if (calm ? !v.data || !v.data.winds : !v.chart) return [];
+      const size = (m.now - m.from) / n, X = calm ? v.data.X : (i) => v.X(m.from + (i + 0.5) * size), y0 = calm ? v.art.H - 70 : v.y0, base = calm ? v.art.H - 21 : v.base, sides = m.letters, side = (d) => ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"][point(d, 16)].replace(/[NESW]/g, (x) => sides["NESW".indexOf(x)] || x);
+      return [{ node: calm ? this._$.scene._art.firstElementChild : this._$.canvas, w: wide, x0: 0, x1: wide, y0, y1: base + (calm ? 20 : 38), ink: v.plain ? undefined : "#ffffff", stops: m.ws.map((_, i) => ({ x: clamp(X(i), 1, wide - 1), i })).filter(({ i }) => known(m.ws[i]) || known(m.gs[i])), read: ({ x, i }) => {
+        const w = m.ws[i], g = m.gs[i], d = m.ds[i], t = i === n - 1 ? m.now : m.from + i * size, time = this._time(t, m.tz), rows = [];
+        if (known(w)) rows.push({ label: this._raw("field_speed"), value: this._speed(w) });
+        if (known(g)) rows.push({ label: this._raw("field_gust"), value: this._speed(g) });
+        if (known(d)) rows.push({ label: this._raw("field_direction"), value: `${side(d)} ${Math.round(d)}°` });
+        return { title: this._config.window > 24 ? `${this._day(t, m.tz, { weekday: "short", day: "numeric" })}, ${time}` : time, notes: known(w) ? [this._raw(`force_${beaufort(w)}`)] : [], rows, marks: Reader.line(x, y0, base) + (calm ? "" : (known(g) ? Reader.dot(x, v.Y(g), "#8a8f98", 3.2) : "") + (known(w) ? Reader.dot(x, v.Y(w), blow(w)) : "")) };
+      } }];
     }
 
     _update() {

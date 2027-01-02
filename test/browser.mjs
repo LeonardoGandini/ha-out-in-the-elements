@@ -13,7 +13,7 @@ export const pen = () => new Proxy({ measureText: (text) => ({ width: String(tex
 });
 const node = (id) => ({
   id, children: [{}, { offsetLeft: 100, offsetWidth: 150 }, {}], firstElementChild: { offsetHeight: 66 }, offsetLeft: 16, style: { setProperty(k, v) { this[k] = v; } }, dataset: {}, hidden: false, innerHTML: '', width: 0, height: 0, classList: { toggle() {}, add() {}, remove() {} },
-  setAttribute(k, v) { this[k] = v; }, getContext() { return (this.g = this.g || pen()); }, addEventListener() {}, append(n) { put(this, n); }, remove() { drop(this); }, querySelector(k) { const all = (this.found = this.found || {}); return (all[k] = all[k] || Object.assign(node(k), { clientWidth: 200, scrollWidth: 240 })); }, querySelectorAll() { return []; }, attachShadow() { return (this.shadowRoot = node('shadow')); }, offsetHeight: 89,
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 356, height: 400 }), contains: () => true, setAttribute(k, v) { this[k] = v; }, getContext() { return (this.g = this.g || pen()); }, addEventListener() {}, append(n) { put(this, n); }, remove() { drop(this); }, querySelector(k) { const all = (this.found = this.found || {}); return (all[k] = all[k] || Object.assign(node(k), { clientWidth: 200, scrollWidth: 240 })); }, querySelectorAll() { return []; }, attachShadow() { return (this.shadowRoot = node('shadow')); }, offsetHeight: 89,
 });
 /* Only what somebody appends, in the order it came */
 const drop = (n) => { if (n.parentNode) n.parentNode.nodes = n.parentNode.nodes.filter((k) => k !== n); n.parentNode = null; }, put = (box, n) => { if (n.parentNode) drop(n); n.parentNode = box; box.nodes = [...(box.nodes || []), n]; };

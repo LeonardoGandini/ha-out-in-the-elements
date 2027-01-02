@@ -14,13 +14,14 @@ const pen = () => new Proxy({}, {
   set: (o, k, v) => { if (k === 'fillStyle' || k === 'strokeStyle') color(v); if (k === 'globalAlpha') assert.ok(v >= 0 && v <= 1, `alpha ${v}`); o[k] = v; return true; },
 });
 class Path2D { constructor() { return new Proxy({}, { get: (o, k) => (...a) => checked(k, a) }); } }
-const node = (id) => ({ id, style: { setProperty(k, v) { this[k] = v; } }, dataset: {}, classList: { toggle() {} }, hidden: false, innerHTML: '', width: 0, height: 0, setAttribute(k, v) { this[k] = v; }, getContext() { return (this.g = this.g || pen()); }, addEventListener() {}, querySelector() { return { style: {}, clientWidth: 200, scrollWidth: 240 }; }, offsetHeight: 89 });
+const node = (id) => ({ id, style: { setProperty(k, v) { this[k] = v; } }, dataset: {}, classList: { toggle() {} }, hidden: false, innerHTML: '', width: 0, height: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: 356, height: 400 }), contains: () => true, append(n) { n.parentNode = this; }, remove() {}, setAttribute(k, v) { this[k] = v; }, getContext() { return (this.g = this.g || pen()); }, addEventListener() {}, querySelector() { return { style: {}, clientWidth: 200, scrollWidth: 240 }; }, offsetHeight: 89 });
 class FakeElement {
   constructor() { this.style = {}; this.hidden = false; this.events = []; }
-  attachShadow() { const all = {}; const get = (k) => (all[k] = all[k] || node(k)); this.shadowRoot = { all, set innerHTML(v) {}, getElementById: get, querySelector: get, addEventListener() {} }; return this.shadowRoot; }
+  attachShadow() { const all = {}; const get = (k) => (all[k] = all[k] || node(k)); this.shadowRoot = { all, set innerHTML(v) {}, getElementById: get, querySelector: get, addEventListener() {}, append() {} }; return this.shadowRoot; }
   get isConnected() { return true; }
   toggleAttribute(k, on) { this[k] = on; }
   dispatchEvent(e) { this.events.push(e); }
+  addEventListener() {}
 }
 const context = {
   HTMLElement: FakeElement, CustomEvent: class { constructor(type, o) { this.type = type; Object.assign(this, o); } }, Path2D, window: { devicePixelRatio: 1 }, console: { info() {}, warn() {} }, Intl, Date, Math, Proxy, Promise, setTimeout, clearTimeout,

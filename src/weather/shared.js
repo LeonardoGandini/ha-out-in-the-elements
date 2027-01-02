@@ -253,6 +253,7 @@ const asListed = (list, v) => { const one = (x) => { const k = (list || []).find
 /*   plan(m)         height of the scene and the labels on it          */
 /*   draw(g, v, dt)  one picture of the scene                          */
 /*   calm(m, look)   what its picture in src/calm.js needs, or null     */
+/*   timelines(v)    where its values can be read: src/touch.js         */
 /* ------------------------------------------------------------------ */
 class WeatherCard extends HTMLElement {
   constructor() {
@@ -263,6 +264,7 @@ class WeatherCard extends HTMLElement {
     this._$.canvas = root.querySelector("canvas"); this._$.card = root.querySelector("ha-card");
     this._width = 0; this._seen = true; this._clock = 0; this.forget();
     this._forecast = new Forecast(() => this._update());
+    this._reader = new Reader(this, () => (this._view && this.timelines ? this.timelines(this._view) : []), () => this.constructor.spec.editor[this._lang()].timeline);
     const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
     root.addEventListener("click", open);
     root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
@@ -313,7 +315,7 @@ class WeatherCard extends HTMLElement {
     this._forecast.stop();
     if (this._ro) this._ro.disconnect();
     if (this._io) this._io.disconnect();
-    clearInterval(this._timer); cancelAnimationFrame(this._raf);
+    this._reader.stop(); clearInterval(this._timer); cancelAnimationFrame(this._raf);
     this._raf = 0;
   }
 
@@ -433,7 +435,8 @@ class WeatherCard extends HTMLElement {
       $.scene.classList.toggle("quiet", true);
       const data = this.calm(m, calm), art = data && Calm.svg(kind, calm, data, this._width, [h.title, h.detail, h.num && `${h.num} ${h.of || ""}`].filter(Boolean).join(", "));
       put($.over, ""); Calm.show($.scene, art && art.H ? art.html : "", true);
-      this._view = { calm, m, art, w: this._width, h: $.scene.offsetHeight || 340, plain: true };
+      this._view = { calm, m, art, data, w: this._width, h: $.scene.offsetHeight || 340, plain: true };
+      if (this.timelines) this._reader.refresh();
       return;
     }
     Calm.show($.scene, "");
@@ -444,6 +447,7 @@ class WeatherCard extends HTMLElement {
     $.canvas.setAttribute("role", "img"); $.canvas.setAttribute("aria-label", [h.title, h.detail, h.num && `${h.num} ${h.of || ""}`].filter(Boolean).join(", "));
     this._paint(0);
     this._run();
+    if (this.timelines) this._reader.refresh();
   }
 
   /* The location name when nobody chose a title. An empty title takes its whole line away, time included. */
@@ -556,7 +560,7 @@ function editorOf(Card) {
         this._made = key;
         /* Sensors are open at the start only when some are missing */
         this._ready = this._ready === undefined ? Object.entries(S.sensors).every(([k, w]) => !w.main || this._config[k]) : this._ready;
-        this._form.schema = [{ name: "name", selector: { text: {} } }, calmForm(E), p.toggle("show_header"), ...S.form(p, data, this._ready), ...(S.focus ? [forecastForm(E)] : []), ...(S.says ? S.says(data) : Object.keys(S.groups)).map((g) => p.words(g, "mdi:format-text"))];
+        this._form.schema = [{ name: "name", selector: { text: {} } }, calmForm(E), p.toggle("show_header"), ...("touch_values" in S.defaults ? [touchForm()] : []), ...S.form(p, data, this._ready), ...(S.focus ? [forecastForm(E)] : []), ...(S.says ? S.says(data) : Object.keys(S.groups)).map((g) => p.words(g, "mdi:format-text"))];
         this._form.computeLabel = (s) => E[s.name] || (X[s.name] ? s.name.replace(/_/g, " ") : s.title || s.name);
         this._form.computeHelper = (s) => (X[s.name] ? `${E._default}: ${X[s.name]}` : Calm.help(E, s.name));
       }
@@ -575,7 +579,7 @@ function register(Card, lib) {
     const s = hass.states[id], found = discover(hass, S.sensors, id), offer = Object.entries(S.sensors).filter(([, w]) => w.main || w.offer).map(([k]) => found[k]);
     return s && offer.includes(id) ? { config: { type: `custom:${S.tag}`, ...(S.focus ? withWeather(hass, found) : found) } } : null;
   });
-  Card.lib = LIB[S.tag.slice(7, -5)] = { CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => [calmForm(S.editor[lang]), ...S.form(formParts(S, lang), { ...S.defaults, ...data }, true), ...(S.focus ? [forecastForm(S.editor[lang])] : [])], sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
+  Card.lib = LIB[S.tag.slice(7, -5)] = { CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => [calmForm(S.editor[lang]), ...("touch_values" in S.defaults ? [touchForm()] : []), ...S.form(formParts(S, lang), { ...S.defaults, ...data }, true), ...(S.focus ? [forecastForm(S.editor[lang])] : [])], sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
   customElements.define(S.tag, S.focus ? turning(Card, S.focus.about, S.focus) : Card);
   customElements.define(`${S.tag}-editor`, signed((S.editorOf || editorOf)(Card)));

@@ -610,6 +610,7 @@
       /* Home Assistant keeps the card alive while it hides itself */
       this.connectedWhileHidden = true;
       this.forget();
+      this._reader = new Reader(this, () => this._timelines(), () => EDITOR[this._lang()].timeline);
       const open = (e) => { const n = e.composedPath().find((q) => q.dataset && q.dataset.e); if (n) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: n.dataset.e } })); };
       root.addEventListener("click", open);
       root.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
@@ -656,7 +657,7 @@
     disconnectedCallback() {
       if (this._ro) this._ro.disconnect();
       if (this._io) this._io.disconnect();
-      clearInterval(this._timer); clearTimeout(this._late); cancelAnimationFrame(this._raf);
+      this._reader.stop(); clearInterval(this._timer); clearTimeout(this._late); cancelAnimationFrame(this._raf);
       this._raf = 0;
     }
 
@@ -818,10 +819,11 @@
       if (calmOf(c) === "paper") {
         /* Paper has hills instead of the landscape and the chart: the last hour, or the last months when it is quiet */
         $.scene.hidden = false; $.cap.hidden = $.chart.hidden = true; $.body.className = "body line"; $.body.style.background = ""; $.scene.setAttribute("aria-label", titleText);
-        Calm.show($.scene, Calm.svg("lightning", "paper", this._hills(m, Y, now, tz, calm), this._width, [titleText, detailText, num && `${num} ${of}`].filter(Boolean).join(", ")).html);
-        this._view = null;
+        Calm.show($.scene, Calm.svg("lightning", "paper", (this._paper = this._hills(m, Y, now, tz, calm)), this._width, [titleText, detailText, num && `${num} ${of}`].filter(Boolean).join(", ")).html);
+        this._view = null; this._reader.refresh();
         return;
       }
+      this._paper = null;
       Calm.show($.scene, "");
       const v = this._geometry(m, Y, now, tz, calm);
       $.cap.hidden = c.layout !== "both";
@@ -830,6 +832,7 @@
       this._view = v;
       this._paint(0);
       this._run();
+      this._reader.refresh();
     }
 
     /* The location name when nobody chose a title. An empty title takes its whole line away, time included. */
@@ -894,7 +897,7 @@
         const X = (t) => right - ((now - t) / (now - from)) * wide, slots = slotsOf(list, { from: calm ? from : from - size, now, size, X, Y: yOf, origin }), pitch = (wide / (now - from)) * size;
         const lines = (stripes ? [] : c.look === "line" && big ? [30, 20, CLOSE] : big || flat ? [20, CLOSE] : [CLOSE]).map((km) => ({ km, y: yOf(km) }));
         room = big ? v.up : 0;
-        v.chart = { big, top, gy, h, up: room, nowX: right, homeX: w - 25, slots, pitch, wave: Math.min(big ? 3.9 : 3, pitch * 0.25), lines, year: calm, hours, mode: `${calm} ${hours} ${size} ${big} ${w}` };
+        v.chart = { slotAt: (id) => origin + id * size, size, list, big, top, gy, h, up: room, nowX: right, homeX: w - 25, slots, pitch, wave: Math.min(big ? 3.9 : 3, pitch * 0.25), lines, year: calm, hours, mode: `${calm} ${hours} ${size} ${big} ${w}` };
         /* During a storm the cloud of the flat look hangs as low as the storm is close */
         if (flat && !calm) v.chart.edge = Array.from({ length: Math.ceil((w + 24) / 4) + 1 }, (_, i) => { const x = Math.min(right, i * 4 - 10); let a = 0, b = 1e-4; for (const s of slots) { const e = Math.exp(-(((s.x - x) / 28) ** 2)); a += e * (40 - Math.min(40, s.km === null ? 34 : s.km)); b += e; } return Math.max(big ? top - 6 : top, yOf(40 - a / Math.max(b, 0.8))); });
 
@@ -916,7 +919,25 @@
     _hills(m, Y, now, tz, calm) {
       const from = calm ? Y.from : now - HOUR, at = (t) => clamp((t - from) / (now - from)), R = 1000, hours = calm ? this._dates(Y, now, tz, (t) => at(t) * R, R * 0.92).map(([text, x]) => ({ text, x: x / R })) : [{ text: this._raw("axis_60"), x: 0 }, { text: this._raw("axis_30"), x: 0.5 }, { text: this._raw("axis_now"), x: 1 }];
       const list = calm ? Y.list.map((d) => ({ ...d, t: Math.min(now, d.t + DAY / 2) })) : this._strikes.filter((s) => s.t >= from);
-      return { km: [40, 20, 10].map((km) => [km, this._distance(km)]), strikes: list.filter((s) => s.km !== null && s.km !== undefined).slice(-160).map((s) => ({ x: at(s.t), km: s.km })), storm: m.active, hours };
+      return { km: [40, 20, 10].map((km) => [km, this._distance(km)]), strikes: list.filter((s) => s.km !== null && s.km !== undefined).slice(-160).map((s) => ({ x: at(s.t), km: s.km, t: s.t, n: s.n, day: calm })), storm: m.active, hours };
+    }
+
+    /* ---- Values on the timeline: src/touch.js ---- */
+    /* Every strike in the landscape, and every bolt of the chart */
+    _timelines() {
+      const { _view: v, _paper: p, _$: $ } = this, tz = this._tz, count = (n) => this._tr(n === 1 ? "strikes_one" : "strikes_many", { n: this._number(n) }), long = { weekday: "short", month: "short", day: "numeric" }, out = [];
+      if (p && $.scene._art) {
+        const W = this._width; out.push({ node: $.scene._art.firstElementChild, w: W, x0: 0, x1: W, y0: 20, y1: 150, free: true, reach: 34, stops: p.strikes.map((s) => ({ ...s, ...Calm.strike(s, W) })), read: (s) => ({ title: s.day ? this._day(s.t, tz, long) : this._time(s.t, tz), value: this._distance(s.km), notes: [count(s.n)], marks: Reader.ring(s.x, s.y, 8) }) });
+      }
+      if (!v) return out;
+      const line = this._config.look === "line", ink = line ? undefined : "#ffffff";
+      if (v.top && !$.scene.hidden) out.push({ node: $.sky, w: v.w, x0: 0, x1: v.w, y0: 96 + v.up, y1: SCENE + v.up, free: true, reach: 34, ink, stops: v.marks.filter((s) => s.age < 62).map((s) => ({ x: hourX(s.age), y: onGround(s.km) + v.up, s })), read: ({ x, y, s }) => ({ title: this._time(s.t, tz), value: this._distance(s.km), notes: [count(s.n)], marks: Reader.ring(x, y) }) });
+      const c = v.chart;
+      if (c && !$.chart.hidden) out.push({ node: $.bolts, w: v.w, x0: 0, x1: v.w, y0: c.top - 2 + c.up, y1: c.h + c.up, reach: Math.max(24, c.pitch), ink, stops: c.slots.map((s) => ({ x: s.x, s })), read: ({ x, s }) => {
+        const a = c.slotAt(s.id), own = c.list.filter((q) => q.n > 0 && q.t >= a && q.t < a + c.size).map((q) => q.t).sort((p1, p2) => p1 - p2), say = c.year ? (t) => this._day(t, tz, long) : (t) => this._time(t, tz), [t0, t1] = [say(own[0] ?? a), say(own[own.length - 1] ?? a)];
+        return { title: t0 === t1 ? t0 : `${t0} \u2013 ${t1}`, value: s.km === null ? "" : this._distance(s.km), notes: [count(s.n)], marks: Reader.line(x, c.top + c.up, s.y + c.up) + Reader.dot(x, s.y + c.up, "#ffc53d") };
+      } });
+      return out;
     }
 
     /* Months under a year, dates under less */
@@ -995,7 +1016,7 @@
     return [
       { name: "name", selector: { text: {} } },
       calmForm(E),
-      toggle("show_header"),
+      toggle("show_header"), touchForm(),
       { type: "expandable", title: E._sensors, icon: "mdi:flash", expanded: !ready, schema: [sensor("strikes_entity"), sensor("distance_entity"), sensor("time_entity", { device_class: "timestamp" })] },
       { type: "expandable", title: E._look, icon: "mdi:palette", expanded: ready, schema: [{ type: "grid", name: "", schema: ["look", "layout", "light", "motion", "language", "units"].map(choice) }] },
       { type: "expandable", title: E._show, icon: "mdi:format-list-bulleted", schema: [many("fields"), choice("quiet"), many("quiet_fields")] },

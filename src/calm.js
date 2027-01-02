@@ -209,6 +209,8 @@ const { Calm, calmOf, calmForm } = (() => {
     /* The options of a card with the ones that a calm look brings along */
     quiet: (config, own) => (calmOf(config) ? { ...config, ...own } : config),
     LOOKS, COLORS, PICTURES,
+    /* Where a strike stands on the hills of Paper */
+    strike: (s, W) => ({ x: 64 + s.x * (W - 94), y: 44 + (1 - Math.min(1, Math.sqrt(s.km / 45))) * 92 }),
     /* A picture as SVG */
     svg(name, look, data, width, label = "") { const W = Math.max(160, Math.round(width)), [h, body, day] = PICTURES[name](look, data, W), H = Math.ceil(h); return { H, day, html: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"${label ? ` role="img" aria-label="${esc(label)}"` : ""}>${body}</svg>` }; },
     /* A small line without words, 112 pixels wide */

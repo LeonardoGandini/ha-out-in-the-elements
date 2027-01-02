@@ -76,6 +76,7 @@ texts:
 | `forecast`    | boolean                                    | `true`                 | The last line about what comes next. A tap turns the card to the next days |
 | `forecast_days` | 2 to 16                                    | `7`                    | Days on the back, with today. Your service may know fewer |
 | `calm_elements` | `none`, `lines`, `paper` | `none` | A calmer look for many cards on one page: thin lines, or flat pale shapes. It replaces the other looks, and nothing moves |
+| `touch_values` | boolean | `true` | Values on the timeline: move the mouse over it, press with a finger and slide, or use the arrow keys |
 | `language`    | `auto`, or a [language](../../translations) such as `it` | `auto`                 | `auto` follows Home Assistant. 12 or 24 hours come from your Home Assistant profile |
 | `show_header` | boolean                                    | `true`                 | `false` hides title and time, same as an empty title |
 | `texts`       | object                                     |                        | See below |

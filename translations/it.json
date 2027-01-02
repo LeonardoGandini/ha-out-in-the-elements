@@ -666,6 +666,8 @@
       "calm_elements_paper": "Carta",
       "calm_elements_help": "Disegni tranquilli che non si muovono, per dashboard con tante card. Sostituiscono lo stile scelto sotto.",
       "name": "Titolo (vuoto = nessun titolo)",
+      "touch_values": "Valori sulla linea del tempo: muovi il mouse, o tieni premuto e scorri",
+      "timeline": "Linea del tempo",
       "show_header": "Mostra titolo e ora",
       "language": "Lingua",
       "units": "Unità",

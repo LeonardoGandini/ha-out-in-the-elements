@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import { openWith, pen, read } from './browser.mjs';
 
 const SIGNS = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }, BLOCK = /^(div|p|h[1-6]|header|section|ha-card)$/, plain = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (a, k) => SIGNS[k]);
-const fits = (n, q) => { const [, tag, more] = q.match(/^([\w-]*)((?:[.#][\w-]+|\[[\w-]+\])*)$/); return (!tag || n.localName === tag) && (more.match(/[.#[][\w-]+/g) || []).every((p) => (p[0] === '.' ? n.classList.contains(p.slice(1)) : p[0] === '#' ? n.id === p.slice(1) : p.slice(1) in n.attributes)); };
+const fits = (n, q) => { const [, tag, more] = q.match(/^([\w-]*)((?:[.#][\w-]+|\[[\w-]+(?:="[^"]*")?\])*)$/); return (!tag || n.localName === tag) && (more.match(/[.#[][\w-]+(?:="[^"]*")?/g) || []).every((p) => (p[0] === '.' ? n.classList.contains(p.slice(1)) : p[0] === '#' ? n.id === p.slice(1) : ((k, v) => k in n.attributes && (v === undefined || n.attributes[k] === v.slice(1, -1)))(...p.slice(1).split('=')))); };
 /* "a, b .c": one of the lists, each word inside of the one before */
 const found = (n, selector) => selector.split(',').some((one) => { const list = one.trim().split(/\s+/); let k = n; if (!fits(k, list.pop())) return false; while (list.length) { const q = list.pop(); do k = k.parentNode; while (k && !fits(k, q)); if (!k) return false; } return true; });
 

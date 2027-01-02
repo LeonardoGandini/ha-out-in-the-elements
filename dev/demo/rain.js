@@ -55,6 +55,12 @@ const RainDemo = (() => {
       if (q.period === "day") { S.days.forEach((d, i) => out.push({ start: midnight - (30 - i) * DAY, change: round(d * k) })); out.push({ start: midnight, change: round(today * k) }); }
       else if (kind === "dry") { const a = Math.floor((now - 192 * HOUR) / HOUR) * HOUR; for (let i = -40; i < 192; i++) out.push({ start: a + i * HOUR, change: round((spring[i] || 0) * k) }); }
       else for (let i = 24; i >= 1; i--) out.push({ start: Math.floor(now / HOUR) * HOUR - i * HOUR, change: round(at(-i + 0.5) * k) });
+      /* The days before that, each with a shower or two at its own hours */
+      if (q.period !== "day") {
+        const first = out[0].start, past = [];
+        S.days.forEach((d, i) => { if (d <= 0) return; const t0 = midnight - (30 - i) * DAY, a = Math.floor(hash(i + 2) * 15), n = 2 + Math.floor(hash(i + 7) * 4), two = d > 3, w = Array.from({ length: 24 }, (_, h) => (h >= a && h < a + n ? 0.5 + hash(i * 24 + h) : two && h >= a + n + 3 && h < a + n + 5 ? 0.35 : 0)), all = w.reduce((x, y) => x + y, 0); w.forEach((k2, h) => { const t = t0 + h * HOUR; if (k2 && t < first) past.push({ start: t, change: round((d * k2) / all * k) }); }); });
+        out.unshift(...past);
+      }
       return { [id]: out };
     };
     return { now, hass: { language, locale: { number_format: "language", time_format: "24" }, config: { ...place, unit_system: { length: inches ? "mi" : "km" } }, states, callWS } };

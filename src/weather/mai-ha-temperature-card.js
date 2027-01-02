@@ -18,7 +18,7 @@
     feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
     fields: FIELDS, calm_elements: Calm.LOOKS,
   };
-  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, calm_elements: "none", look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", forecast: true, forecast_days: 7 };
+  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, calm_elements: "none", look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7 };
   const OUT = /outdoor|outside|estern/;
   const SENSORS = {
     globe_entity: { offer: true, base: "temp", kind: [], must: true, yes: /black ?globe|globe ?temp|\bbgt\b|globo/, no: /wbgt|wet/ },
@@ -200,6 +200,27 @@
         hours: rolling ? this._hours(a, b, (t) => ((t - a) / (b - a)) * end, 0, m.tz, 6, m.now) : [6, 12, 18].map((h) => ({ x: (h / 24) * W, text: this._time(a + h * HOUR, m.tz, true) })),
         notes: !m.onlyTemp && !wet ? [m.wetNow, m.dewNow] : null,
       };
+    }
+
+    /* The three days at the same time of day. What is still to come is the forecast. */
+    timelines(v) {
+      const { m, data } = v, quiet = v.calm;
+      if (m.bare || (quiet ? !data : !v.main && !v.strips.length)) return [];
+      const X = quiet ? data.X : v.X, [a, b] = m.days[0], wide = v.w, top = quiet ? 4 : v.main ? v.main.y0 : v.strips[0].y, base = quiet ? 128 : v.base, ink = v.plain ? undefined : "#ffffff", E = EDITOR[this._lang()];
+      const T = m.onlyWet ? null : m.temps, H = m.onlyTemp ? null : m.wets, now = ((m.now - a) / (b - a)) * N, tones = quiet ? ["var(--c)", "var(--m)", "var(--l)"] : [m.onlyWet ? COOL : WARM, "#8a8f98", "#c3c7cd"];
+      const stops = Array.from({ length: N }, (_, i) => ({ x: clamp(X(i), 1, wide - 1), i })).filter(({ i }) => [T, H].some((l) => l && l.some((d) => known(d[i]))) || (m.ahead && known(m.ahead[i])));
+      return [{ node: quiet ? this._$.scene._art.firstElementChild : this._$.canvas, w: wide, x0: 0, x1: wide, y0: top, y1: base + 14, ink, stops, read: ({ x, i }) => {
+        const rows = [], marks = [Reader.line(x, top, base)];
+        m.names.forEach((label, d) => {
+          const t = T && T[d][i], h = H && H[d][i], next = !d && !known(t) && m.ahead ? m.ahead[i] : null, value = [known(t) ? this._deg(t) : known(next) ? this._deg(next) : "", known(h) ? `${this._number(h)}%` : ""].filter(Boolean).join(", ");
+          if (!value) return;
+          rows.push({ label: known(next) ? E._forecast : label, value, color: tones[d], dotted: known(next) });
+          if (v.main) { const q = m.onlyWet ? h : known(t) ? t : next; if (known(q)) marks.push(Reader.dot(x, v.main.Y(q), tones[d], d ? 3.2 : 4.5)); }
+          if (v.second && known(h)) marks.push(Reader.dot(x, v.second.Y(h), d ? tones[d] : COOL, d ? 2.6 : 3.8));
+        });
+        /* The moment of the last value is now, not the start of its quarter of an hour */
+        return { title: this._time(Math.floor(now) === i ? m.now : a + ((b - a) * i) / N, m.tz), rows, marks: marks.join("") };
+      } }];
     }
 
     _update() {

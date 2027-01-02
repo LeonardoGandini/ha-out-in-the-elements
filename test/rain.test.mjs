@@ -10,11 +10,12 @@ const pen = () => new Proxy({ measureText: () => ({ width: 40 }) }, {
   get: (o, k) => (k in o ? o[k] : (...a) => { for (const v of a) if (typeof v === 'number') assert.ok(Number.isFinite(v), `${String(k)}(${a.join(', ')})`); return k.toString().startsWith('create') ? { addColorStop() {} } : undefined; }),
   set: (o, k, v) => { o[k] = v; return true; },
 });
-const node = (id) => ({ id, style: {}, dataset: {}, classList: { toggle() {} }, hidden: false, innerHTML: '', width: 0, height: 0, setAttribute(k, v) { this[k] = v; }, getContext() { return (this.g = this.g || pen()); }, addEventListener() {}, querySelector() { return { style: {}, clientWidth: 200, scrollWidth: 240 }; }, offsetHeight: 89 });
+const node = (id) => ({ id, style: {}, dataset: {}, classList: { toggle() {} }, hidden: false, innerHTML: '', width: 0, height: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: 356, height: 400 }), contains: () => true, append(n) { n.parentNode = this; }, remove() {}, setAttribute(k, v) { this[k] = v; }, getContext() { return (this.g = this.g || pen()); }, addEventListener() {}, querySelector() { return { style: {}, clientWidth: 200, scrollWidth: 240, getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 66 }) }; }, offsetHeight: 89 });
 class FakeElement {
-  attachShadow() { const all = {}; const get = (k) => (all[k] = all[k] || node(k)); this.shadowRoot = { all, set innerHTML(v) {}, getElementById: get, querySelector: get, addEventListener() {} }; return this.shadowRoot; }
+  attachShadow() { const all = {}; const get = (k) => (all[k] = all[k] || node(k)); this.shadowRoot = { all, set innerHTML(v) {}, getElementById: get, querySelector: get, addEventListener() {}, append() {} }; return this.shadowRoot; }
   get isConnected() { return true; }
   dispatchEvent() {}
+  addEventListener() {}
 }
 const quiet = { info() {}, warn() {} };
 const context = {
@@ -165,6 +166,23 @@ test('the words match the weather', async () => {
   await has({}, { kind: 'rain', rate: 1.8, inches: true }, '0.07 in/h');
   await has({ units: 'mm' }, { kind: 'rain', rate: 1.8, inches: true }, 'mm/h');
   await has({ texts: { rain_light: 'Piove, governo ladro', now_peak: 'max {peak}, {week} this week' } }, { kind: 'rain', rate: 1.8 }, 'Piove, governo ladro', 'max 1.9, 26.9 mm this week');
+});
+
+test('a drop tells its exact time, and a day its hours', async () => {
+  const at = async (config, options) => { const { card, $ } = await draw(config, options); $.scene._art = { firstElementChild: node('art') }; return card._timelines().map((z) => ({ ...z, said: z.stops.map((s) => z.read(s)) })); }, flat = (r) => JSON.stringify(r.said).replace(/\u00a0/g, ' ');
+  const [chart, days] = await at({ layout: 'horizon' }, { kind: 'rain', rate: 1.8 });
+  assert.equal(days.stops.length, 30); assert.ok(chart.stops.length > 30);
+  for (const q of [...chart.said, ...days.said]) assert.ok(q.title && q.value && !/undefined|NaN|null|\{\w+\}/.test(JSON.stringify(q)), JSON.stringify(q));
+  // The last drop is the rain of now; between two showers it was dry; a wet day has its hours and its heaviest one
+  assert.match(chart.said.at(-1).value.replace(/\u00a0/g, ' '), /^1\.[89] mm\/h$/); assert.equal(chart.said[0].value, 'No rain'); assert.match(chart.said.find((q) => q.value !== 'No rain').title, /^\d\d:\d\d$/);
+  const wet = days.said.find((q) => q.value.startsWith('8.4')); assert.match(wet.title, /Dec/); assert.match(wet.notes[0], /^\d\d:00 \u2013 \d\d:00/); assert.match(wet.notes[1], /^Peak \d\d:00, /);
+  // A drop is as long as the time it stands for, and none is hidden: together they hold all the rain of the day
+  const sum = chart.said.reduce((s, q) => s + +((q.notes || [])[1] || '').split(', ').pop().replace(/[^\d.]/g, '') * (/, /.test((q.notes || [])[1] || '') ? 1 : 0), 0); near(sum, 17.4, 1.2);
+  // Longer charts come from the statistics, in hours and in days
+  for (const window of [72, 192]) assert.ok(/mm/.test(flat((await at({ layout: 'horizon', window }, { kind: 'rain' }))[0])), window);
+  for (const calm_elements of ['lines', 'paper']) assert.ok(flat((await at({ calm_elements }, { kind: 'rain', rate: 1.8 }))[0]).includes('mm/h'), calm_elements);
+  assert.ok(flat((await at({ layout: 'horizon', language: 'it' }, { kind: 'rain', rate: 1.8, inches: true }))[0]).includes('in/h'));
+  assert.equal((await at({}, { kind: 'rain' })).length, 0, 'the layers have no timeline');
 });
 
 test('an empty title takes its whole line away', async () => {
