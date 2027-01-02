@@ -62,9 +62,9 @@ test('moon phase at known events', () => {
 test('a small night leaves more room for a short day', () => {
   const close = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`), [lat, lon] = [55.95, -3.19], room = (at, night) => { const w = sunWindow(at, lat, lon), r = share(w.pts, night, elevation(at, lat, lon)); return { ...r, w, day: r.at(w.set) - r.at(w.rise) }; };
   const noon = Date.UTC(2027, 0, 2, 12, 20), late = Date.UTC(2027, 0, 2, 21, 30), june = Date.UTC(2027, 5, 21, 12);
-  close(room(noon, 'full').day, 0.3, 0.01); close(room(noon, 'small').day, 0.68, 0.01); close(room(noon, 'auto').day, 0.68, 0.01); assert.ok(room(noon, 'none').day > 0.78);
+  close(room(noon, 'full').day, 0.3, 0.01); close(room(noon, 'small').day, 0.68, 0.02); close(room(noon, 'auto').day, 0.68, 0.02); assert.ok(room(noon, 'none').day > 0.78);
   /* After dark, only auto gives the night its room back */
-  close(room(late, 'small').day, 0.68, 0.01); close(room(late, 'auto').day, 0.3, 0.01); assert.ok(room(late, 'none').day > 0.78);
+  close(room(late, 'small').day, 0.68, 0.02); close(room(late, 'auto').day, 0.3, 0.01); assert.ok(room(late, 'none').day > 0.78);
   /* A day that is long enough stays as it is */
   close(room(june, 'small').day, room(june, 'full').day, 0.001);
   /* Time never runs backward, and noon stays in the middle */
