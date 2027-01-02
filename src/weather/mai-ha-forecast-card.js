@@ -6,10 +6,10 @@
 {
   const { TEXTS, EDITOR, CARD } = wordsOf("forecast"), WINDS = wordsOf("wind").TEXTS, { SNOW, STORM, LINE } = Forecast;
   const OPTIONS = {
-    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES, look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], motion: MOTIONS, language: LANGUAGES,
+    calm_elements: Calm.LOOKS, forecast_color: Calm.HUES, look: ["landscape", "rows", "plain"], focus: ["all", "temperature", "wind", "rain", "sun", "moon", "lightning", "plants"], title_size: ["small", "medium", "large"], motion: MOTIONS, language: LANGUAGES,
     units: ["auto", "C", "F"], wind_units: ["auto", "km/h", "m/s", "mph", "kn", "bft"], rain_units: ["auto", "mm", "in"],
   };
-  const DEFAULTS = { calm_elements: "none", forecast_color: "none", look: "landscape", focus: "all", days: 7, hours: true, show_current: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true };
+  const DEFAULTS = { calm_elements: "none", forecast_color: "none", look: "landscape", focus: "all", days: 7, hours: true, show_current: true, motion: "full", language: "auto", units: "auto", wind_units: "auto", rain_units: "auto", show_header: true, title_size: "small", show_clock: true };
 
   /* The texts that can be changed. `next`, `back`, line_temperature and line_water belong to the last line of the other cards. */
   const GROUPS = {
@@ -447,7 +447,7 @@
   const weather = { name: "weather_entity", selector: { entity: { filter: [{ domain: "weather" }] } } };
   MaiHaForecastCard.spec = {
     tag: "mai-ha-forecast-card", card: CARD, texts: TEXTS, groups: GROUPS, says: ({ focus }) => [...(SAYS[focus] || [focus]), "values", "words"], editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: {},
-    form: (p) => [colorForm(p.E), p.toggle("show_current"), weather, p.choice("focus"), p.group("_look", "mdi:palette-outline", [p.choice("look"), p.number("days", 2, 16, 1), p.toggle("hours"), p.choice("motion"), p.choice("language")]), p.group("_units", "mdi:ruler", [p.grid(p.choice("units"), p.choice("wind_units"), p.choice("rain_units"))])],
+    form: (p) => [p.choice("title_size"), p.toggle("show_clock"), colorForm(p.E), p.toggle("show_current"), weather, p.choice("focus"), p.group("_look", "mdi:palette-outline", [p.choice("look"), p.number("days", 2, 16, 1), p.toggle("hours"), p.choice("motion"), p.choice("language")]), p.group("_units", "mdi:ruler", [p.grid(p.choice("units"), p.choice("wind_units"), p.choice("rain_units"))])],
   };
   /* Home Assistant offers the card for every weather service that has a forecast */
   const suggestion = (hass, id) => { const s = hass.states[id]; return s && id.startsWith("weather.") && ((s.attributes || {}).supported_features || 0) & 7 ? { config: { type: "custom:mai-ha-forecast-card", weather_entity: id } } : null; };

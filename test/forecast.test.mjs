@@ -229,3 +229,21 @@ test('the current temperature stands at the top, in big', async () => {
   const tall = (await draw({})).card._view.h; assert.equal(tall - (await draw({ show_current: false })).card._view.h, 84);
   const night = await draw({}, { scene: 'frost', change: now((s) => { s.state = 'partlycloudy'; }) }); assert.equal(night.card._view.m.head.now.cond, 'partlycloudy-night');
 });
+
+/* ---- One card per city ---- */
+test('the title comes in three sizes, and the clock can be off', async () => {
+  const html = (r) => r.$.hd.innerHTML, head = (r) => words(html(r)), all = { calm_elements: ['none', 'lines', 'paper'], look: ['landscape', 'rows', 'plain'] };
+  for (const focus of ['all', 'wind']) for (const calm_elements of all.calm_elements) for (const look of all.look) {
+    const at = (o) => draw({ focus, calm_elements, look, name: 'Milano', ...o }), why = [focus, calm_elements, look].join(), small = await at({}), same = await at({ title_size: 'small', show_clock: true });
+    assert.equal(html(small), html(same), why); assert.match(head(small), /14:30/, why); assert.ok(!html(small).includes('class="place"'), why);
+    for (const [title_size, font, more] of [['medium', 20, 12], ['large', 28, 20]]) {
+      const r = await at({ title_size }); assert.ok(html(r).startsWith('<div class="place"') && html(r).includes(`font-size:${font}px`), why); assert.match(head(r), /^Milano 14:30 /, why); assert.equal(head(r).split('Milano').length, 2, why);
+      if (calm_elements === 'none') assert.equal(r.card._view.h - small.card._view.h, more, why);
+      const quiet = await at({ title_size, show_clock: false }); assert.match(head(quiet), /^Milano /, why); assert.ok(!head(quiet).includes('14:30'), why);
+    }
+    const quiet = await at({ show_clock: false }); assert.ok(head(quiet).startsWith('Milano') && !head(quiet).includes('14:30'), why); if (calm_elements === 'none') assert.equal(quiet.card._view.h, small.card._view.h, why);
+  }
+  /* Without a title there is nothing to make bigger */
+  const none = await draw({ name: '', title_size: 'large' }), off = await draw({ show_header: false, title_size: 'large' }); for (const r of [none, off]) assert.ok(!html(r).includes('class="place"') && !head(r).includes('14:30'));
+  assert.ok(!html(await draw({ name: '<b>x', title_size: 'large' })).includes('<b>x')); await assert.rejects(draw({ title_size: 'huge' }), /title_size/);
+});

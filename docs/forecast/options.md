@@ -30,6 +30,16 @@ wind_units: kn
 hours: false
 ```
 
+One card per city, with the name in big and no clock:
+
+```yaml
+type: custom:mai-ha-forecast-card
+weather_entity: weather.YOUR_OTHER_CITY
+name: Milano
+title_size: large
+show_clock: false
+```
+
 On the back of another card, here the rain card with five days:
 
 ```yaml
@@ -46,6 +56,8 @@ forecast_days: 5
 | ---------------- | ------------------------------------------ | ------------- | ----------- |
 | `weather_entity` | a weather service                          |               | Where the forecast comes from. A new card starts with the first one it finds |
 | `name`           | text                                       | location name | Title. `""` takes the whole line away, time included |
+| `title_size`     | `small`, `medium`, `large`                 | `small`       | How big the title is. Useful with one card per city |
+| `show_clock`     | boolean                                    | `true`        | `false` hides the time next to the title |
 | `focus`          | `all`, `temperature`, `wind`, `rain`, `sun`, `moon`, `lightning`, `plants` | `all` | What the card is about. `moon` is about clear nights, `lightning` about storms, `plants` about rain and frost |
 | `look`           | `landscape`, `rows`, `plain`               | `landscape`   | The days next to each other, or one under the other. `plain` takes the colors of your theme |
 | `days`           | 2 to 16                                    | `7`           | Days to show, with today. Your service may know fewer |

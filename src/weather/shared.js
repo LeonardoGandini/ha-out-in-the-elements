@@ -40,6 +40,8 @@ function scale(stops, v) {
 }
 
 /* ---- Time in the Home Assistant time zone ---- */
+/* Letters and line of a bigger title, in pixels */
+const PLACE = { medium: { font: 20, line: 26 }, large: { font: 28, line: 34 } };
 const FORMATS = {};
 function parts(ms, tz) {
   const f = FORMATS[tz] || (FORMATS[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }));
@@ -217,7 +219,9 @@ const CSS = `
   .sub{font-size:13px;line-height:19px}.hd .sub{opacity:.93;text-wrap:balance}
   .big{font-size:26px;font-weight:500;line-height:33px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
   .num{font-size:18px;font-weight:500;line-height:30px;margin-top:5px;white-space:nowrap}
-  .hd.now{display:block}.now .row{display:flex;justify-content:space-between;align-items:center;gap:12px}.now .big{font-size:21px;line-height:27px;margin:0}
+  .hd.named{flex-wrap:wrap;gap:0 12px}.hd.named>.place{flex:1 0 100%;text-align:left}.hd.named>.place+div{flex:1 1 0;text-align:left}
+  .place{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:5px}.place b{min-width:0;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.place .sub{flex:none}
+  .hd.now{display:block}.hd.now>div{text-align:left}.now .row{display:flex;justify-content:space-between;align-items:center;gap:12px}.now .big{font-size:21px;line-height:27px;margin:0}
   .temp{display:flex;align-items:center;gap:12px;height:72px;margin:8px 0 12px}.temp svg{display:block;flex:none}.temp b{font-size:68px;font-weight:400;line-height:72px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
   .sky{text-align:right;font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis}.small .temp{gap:8px}.small .temp svg{width:56px;height:56px}.small .temp b{font-size:54px}
   .hd .num.tall{font-size:26px;line-height:33px;margin-top:2px;letter-spacing:-.01em}
@@ -420,15 +424,18 @@ class WeatherCard extends HTMLElement {
     Calm.dress(this, $.card, kind);
     $.scene.classList.toggle("plain", plain || !!calm);
 
-    const head = this._title(), h = m.head;
-    put($.hd, `<div${tap(h.id)}>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`
-      + `<div${tap(h.numId || h.id)}>${head ? `<div class="sub">${esc(this._time(now, tz))}</div>` : ""}${h.num ? `<div class="num${h.chip ? " tall" : ""}">${esc(h.num)}</div>${h.chip || `<div class="sub">${esc(h.of || "")}</div>`}` : ""}</div>`);
+    /* A bigger name of the place has a line of its own, and the clock can be off. Only the forecast card has these two options. */
+    const head = this._title(), h = m.head, size = (head && PLACE[c.title_size]) || null, clock = head && c.show_clock !== false ? esc(this._time(now, tz)) : "";
+    const place = size ? `<div class="place"${tap(h.id)}><b style="font-size:${size.font}px;line-height:${size.line}px">${esc(head)}</b>${clock && `<span class="sub">${clock}</span>`}</div>` : "";
+    put($.hd, place + `<div${tap(h.id)}>${head && !size ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`
+      + `<div${tap(h.numId || h.id)}>${head && !size ? `<div class="sub">${clock || "&nbsp;"}</div>` : ""}${h.num ? `<div class="num${h.chip ? " tall" : ""}">${esc(h.num)}</div>${h.chip || `<div class="sub">${esc(h.of || "")}</div>`}` : ""}</div>`);
     /* Something that stands between the headline and the picture, and is as high as it says */
     const strip = this.shadowRoot.getElementById("strip"); strip.hidden = !h.strip; put(strip, h.strip ? h.strip.html : "");
     /* With the current weather, everything stands below it: see the forecast card */
-    $.hd.classList.toggle("now", !!h.now); $.hd.classList.toggle("small", this._width < 345);
-    if (h.now) put($.hd, `<div${tap(h.id)}>${head ? `<div class="row sub"><span>${esc(head)}</span><span>${esc(this._time(now, tz))}</span></div>` : ""}<div class="row"><div class="temp">${calm ? Calm.sign(h.now.cond, 72, calm, h.now.color) : weatherSign(h.now.cond, 72)}<b>${esc(h.now.temp)}</b></div><div class="sky">${esc(h.now.sky)}<div class="sub">${esc(h.now.range)}</div></div></div><div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`);
+    $.hd.classList.toggle("named", !!size && !h.now); $.hd.classList.toggle("now", !!h.now); $.hd.classList.toggle("small", this._width < 345);
+    if (h.now) put($.hd, `${place}<div${tap(h.id)}>${head && !size ? `<div class="row sub"><span>${esc(head)}</span><span>${clock}</span></div>` : ""}<div class="row"><div class="temp">${calm ? Calm.sign(h.now.cond, 72, calm, h.now.color) : weatherSign(h.now.cond, 72)}<b>${esc(h.now.temp)}</b></div><div class="sky">${esc(h.now.sky)}<div class="sub">${esc(h.now.range)}</div></div></div><div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`);
     this._fit($.hd.querySelector(".big"), h.now ? 21 : 26);
+    if (size) { const b = $.hd.querySelector(".place b"), k = b.clientWidth / (b.scrollWidth || 1); if (k < 1) b.style.fontSize = `${Math.max(16, Math.floor(size.font * k * 2) / 2)}px`; }
 
     $.alert.hidden = !m.alert;
     if (m.alert) {
@@ -454,7 +461,7 @@ class WeatherCard extends HTMLElement {
     }
     Calm.show($.scene, "");
     /* Two big numbers on the right can be higher than the headline, and can leave it less room */
-    const top = Math.max((head ? 103 : 84) + (h.now ? 84 : 0), h.chip ? $.hd.offsetHeight + 12 : 0) + (h.strip ? h.strip.h : 0);
+    const top = Math.max((head ? 103 : 84) + (size ? size.line + 5 - 19 : 0) + (h.now ? 84 : 0), h.chip ? $.hd.offsetHeight + 12 : 0) + (h.strip ? h.strip.h : 0);
     const v = this.plan(m, { w: this._width, top, foot: cells.length ? Math.ceil(cells.length / 3) * 48 - 10 + 16 : 0, plain });
     this._view = { ...v, w: this._width, m, plain };
     $.scene.style.height = `${v.h}px`; $.fields.style.bottom = `${16 + (v.below || 0)}px`;
