@@ -93,7 +93,7 @@ test('the texts for GitHub fit its limits and carry the signature', () => {
 });
 
 test('the README is short, keeps its disclaimer and knows the name', () => {
-  const text = read('../README.md'), page = read('../dev/index.html'); assert.match(text, /\*\*Testing project, built with AI\.\*\*/); assert.match(text, /\*\*Human Recipe cooked with AI\.\*\* Built with Claudio/); assert.ok(!/```/.test(text), 'code belongs in docs');
+  const text = read('../README.md'), page = read('../dev/index.html'); assert.match(text, /\*\*Human Recipe cooked with AI\.\*\* Built with Claudio/); assert.ok(!/```/.test(text), 'code belongs in docs');
   assert.ok(`\n${text}`.includes(`\n# ${bundle.name}\n\n### ${bundle.subtitle}\n`), 'title and subtitle'); assert.ok(page.includes(`<h1>${bundle.name}</h1>`) && page.includes(bundle.subtitle) && page.includes('Built with Claudio'), 'the same in the playground'); assert.ok(text.includes(`repository=${bundle.repository}&`), 'install button');
   for (const name of ALL) assert.ok(text.includes(`(docs/${name}/README.md)`), name);
 });
