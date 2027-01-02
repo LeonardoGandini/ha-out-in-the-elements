@@ -5,6 +5,6 @@
   "topics": ["home-assistant", "hacs", "lovelace", "lovelace-custom-card", "dashboard", "weather", "weather-station", "ecowitt", "solar", "moon", "wind", "wind-rose", "rain", "lightning", "temperature", "humidity", "wbgt", "plants", "soil-moisture", "built-with-claudio"],
   "repository": "ha-out-in-the-elements",
   "file": "ha-out-in-the-elements.js",
-  "version": "0.6.9",
+  "version": "0.6.10",
   "homeassistant": "2024.11.0"
 }
