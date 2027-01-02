@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.6.8, January 2, 2027
 
 - **New pictures:** the README and the pages of the cards show what the cards look like today: the big current temperature in the forecast, the line about what comes next, the smaller night on the Sun card, the three places for feels like, the Calm Elements looks and the values on the timelines.
 - **Sun, no more empty strip:** without light, UV and forecast, the card had a thin empty strip at the bottom. It's gone.
