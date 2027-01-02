@@ -4,6 +4,10 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Forecast, one card per city:** the title can be small, medium or large, so you see at once which city a card is about. And you can hide the clock. Both are near the top of the settings, as **Title size** and **Show the clock**. Your cards stay as they are until you choose.
+
 ## 0.6.6, January 2, 2027
 
 - **Moon, read the values:** move the mouse over the horizon, or press and hold with a finger and slide, and the card shows how high the moon is at that time, where it stands and how cloudy it gets. On the moons of the month you see the phase, moonrise and moonset of each night. In the Calm Elements looks, too.
