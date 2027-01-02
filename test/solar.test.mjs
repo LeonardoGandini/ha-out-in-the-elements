@@ -11,7 +11,7 @@ const context = {
 };
 vm.runInNewContext(single('solar'), context);
 const Card = registry.get('mai-ha-solar-card');
-const { TEXTS, TEXT_GROUPS, elevation, clearSky, steady, sunDay, sunWindow, moon, moonPhase, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow, share, DEFAULTS } = Card.lib;
+const { TEXTS, TEXT_GROUPS, elevation, clearSky, steady, sunDay, sunWindow, moon, moonPhase, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow, roomFor, DEFAULTS } = Card.lib;
 
 const EDINBURGH = [55.9533, -3.1883, 'Europe/London'];
 const MILAN = [45.4642, 9.19, 'Europe/Rome'];
@@ -60,7 +60,7 @@ test('moon phase at known events', () => {
 });
 
 test('a small night leaves more room for a short day', () => {
-  const close = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`), [lat, lon] = [55.95, -3.19], room = (at, night) => { const w = sunWindow(at, lat, lon), r = share(w.pts, night, elevation(at, lat, lon)); return { ...r, w, day: r.at(w.set) - r.at(w.rise) }; };
+  const close = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`), [lat, lon] = [55.95, -3.19], room = (at, night) => { const w = sunWindow(at, lat, lon), r = roomFor(w.pts, night, elevation(at, lat, lon)); return { ...r, w, day: r.at(w.set) - r.at(w.rise) }; };
   const noon = Date.UTC(2027, 0, 2, 12, 20), late = Date.UTC(2027, 0, 2, 21, 30), june = Date.UTC(2027, 5, 21, 12);
   close(room(noon, 'full').day, 0.3, 0.01); close(room(noon, 'small').day, 0.68, 0.02); close(room(noon, 'auto').day, 0.68, 0.02); assert.ok(room(noon, 'none').day > 0.78);
   /* After dark, only auto gives the night its room back */
@@ -68,9 +68,9 @@ test('a small night leaves more room for a short day', () => {
   /* A day that is long enough stays as it is */
   close(room(june, 'small').day, room(june, 'full').day, 0.001);
   /* Time never runs backward, and noon stays in the middle */
-  for (const night of ['full', 'small', 'auto', 'none']) { const r = room(noon, night), x = r.w.pts.map((q) => r.at(q.t)); assert.ok(x.every((v, i) => !i || v >= x[i - 1])); close(r.at(r.w.noon), 0.5, 0.02); assert.equal(r.at(r.from), 0); close(r.at(r.to), 1, 1e-9); }
+  for (const night of ['full', 'small', 'auto', 'none']) { const r = room(noon, night), x = r.w.pts.map((q) => r.at(q.t)); assert.ok(x.every((v, i) => !i || v >= x[i - 1])); close(r.at(r.w.noon), 0.5, 0.02); assert.equal(r.at(r.from), 0); for (const q of r.pts) close(r.back(r.at(q.t)), q.t, 1); close(r.at(r.to), 1, 1e-9); }
   /* No sunrise, no sunset, or neither light nor dark: the chart stays whole */
-  for (const [at, la] of [[Date.UTC(2026, 11, 21, 11), 85], [Date.UTC(2026, 5, 21, 20), 69.6]]) for (const night of ['small', 'auto', 'none']) { const w = sunWindow(at, la, 18.9), r = share(w.pts, night, elevation(at, la, 18.9)); assert.equal(r.pts.length, w.pts.length); close(r.at(w.noon), 0.5, 0.01); }
+  for (const [at, la] of [[Date.UTC(2026, 11, 21, 11), 85], [Date.UTC(2026, 5, 21, 20), 69.6]]) for (const night of ['small', 'auto', 'none']) { const w = sunWindow(at, la, 18.9), r = roomFor(w.pts, night, elevation(at, la, 18.9)); assert.equal(r.pts.length, w.pts.length); close(r.at(w.noon), 0.5, 0.01); }
 });
 
 test('horizon window is 24 hours around solar noon', () => {

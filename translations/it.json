@@ -761,6 +761,9 @@
     "lunar": {
       "_moon": "Luna e mese",
       "horizon": "Mostra l'orizzonte lunare",
+      "moon_down": "Ore senza luna",
+      "moon_down_small": "Piccole, più spazio alla luna",
+      "moon_down_full": "Lunghe come sono",
       "month": "Mostra le fasi lunari",
       "month_style": "Stile delle fasi lunari",
       "strip": "Stile 1: tutto il mese",

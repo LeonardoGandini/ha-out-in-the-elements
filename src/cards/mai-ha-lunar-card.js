@@ -26,14 +26,15 @@
     language: LANGUAGES,
     calm_elements: Calm.LOOKS, forecast_color: Calm.HUES,
     month_style: ["strip", "week", "phases"],
+    moon_down: ["small", "full"],
     event_view: ["replace", "stack"],
     motion: ["calm", "full", "still"],
   };
   const MODES = ["both", "diagram", "effect", "off"];
   const FIELDS = ["moonrise", "moonset", "dark", "highest", "elevation", "azimuth", "distance", "age", "new", "full", "sunset", "sunrise", "clouds"];
   const DEFAULTS = {
-    language: "auto", calm_elements: "none", show_header: true, horizon: true, month: true, month_style: "strip", fields: ["moonrise", "moonset", "dark"], field_icons: false,
-    event_bar: true, wiki: true, event_days: 10, diagram_days: 3, event_view: "replace", event_color: "event", motion: "calm", preview_event: "none",
+    language: "auto", calm_elements: "none", show_header: true, horizon: true, moon_down: "small", month: true, month_style: "strip", fields: ["moonrise", "moonset", "dark"], field_icons: false,
+    event_bar: true, wiki: true, event_days: 10, diagram_days: 3, event_view: "replace", event_color: "event", motion: "calm", touch_values: true, preview_event: "none",
     clouds: true, aurora_from: 0, forecast: true, forecast_days: 7, forecast_color: "none",
   };
 
@@ -1364,6 +1365,7 @@
         b.addEventListener("click", () => { if (!ran) this._pickNight(this._night + d); ran = false; });
         b.addEventListener("contextmenu", (e) => e.preventDefault());
       }
+      this._reader = new Reader(this, () => this._timelines(), () => EDITOR[this._lang()].timeline);
     }
 
     /* ---- Home Assistant card API ---- */
@@ -1421,6 +1423,7 @@
       if (this._io) this._io.disconnect();
       clearInterval(this._timer); clearTimeout(this._back); clearTimeout(this._hold); cancelAnimationFrame(this._raf);
       this._raf = 0;
+      this._reader.stop();
       this._unsubscribe();
     }
 
@@ -1667,6 +1670,7 @@
         if (!calm) this._monthText(view, p);
       }
 
+      view.week = calm && c.month ? (calm === "paper" ? (horizon ? 134 : 14) : horizon ? 126 : 2) : 0;
       Calm.show(hz, calm && !hz.hidden ? Calm.svg("lunar", calm, {
         moon: horizon ? m : null, red: !!view.e && view.e.u2 <= now && now <= view.e.u3,
         week: c.month ? view.month.nights.slice(0, 7).map((q, i) => ({ name: i ? this._day(q.t, p.tz, { weekday: "short" }).replace(/^./, (a) => a.toUpperCase()) : this._raw("month_tonight"), text: `${Math.round(q.lit * 100)}%`, lit: q.lit, tilt: q.age > 180 !== p.lat < 0 ? 180 : 0, mark: view.marks.some((e) => e.i === i) })) : [],
@@ -1680,6 +1684,49 @@
       this._bake(view);
       this._paint(view);
       this._run();
+      this._reader.refresh();
+    }
+
+    /* ---- Values on the timeline: src/touch.js ---- */
+    _timelines() {
+      const v = this._view, $ = this._$, w = this._width, calm = calmOf(this._config), out = [];
+      if (!v) return out;
+      /* Along the way of the moon: how high, where, how bright, and how cloudy */
+      if (v.horizon && v.geo) {
+        const { X, Y, base, room } = v.geo, { lat, lon, tz } = v.p, size = DAY / 288, points = this._points();
+        out.push({ node: $.hz.querySelector("canvas"), w, x0: 0, x1: w, y0: 62, y1: base + 24, ink: "#ffffff", stops: Array.from({ length: 289 }, (_, i) => ({ x: clamp(X(room.from + i * size), 1, w - 1), t: room.from + i * size })), read: ({ x, t }) => {
+          const m = moon(t, lat, lon), cloud = this._config.clouds ? this._cloudAt(t) : null, y = Y(m.el), dark = v.sky.dark.some(([a, b]) => t >= a && t <= b);
+          /* Short, so that it fits above the path. The light of the moon hardly changes in a night, the clouds do. */
+          return { title: this._time(t, tz), value: cloud === null ? `${Math.round(m.lit * 100)}% ${this._raw("lit")}` : `${this._raw("field_clouds")} ${Math.round(cloud)}%`, notes: [dark ? this._raw("field_dark") : ""],
+            rows: [[this._raw("field_elevation"), `${this._number(m.el, 1)}°`], ...(dark ? [] : [[this._raw("field_azimuth"), `${Math.round(m.az)}° ${points[Math.round(m.az / 45) % 8]}`]])].map(([label, value]) => ({ label, value })),
+            marks: Reader.line(x, Math.min(base, y), Math.max(base, y)) + Reader.dot(x, y, "#f6ecca", 6) };
+        } });
+      }
+      /* The moons of the month, in every style */
+      if (calm ? v.week && !$.hz.hidden : v.month && !$.mo.hidden) {
+        const main = !calm && v.month.phases, list = main || v.month.nights, night = (i) => this._nightValues(v, list[i], main ? list[i].day : i, !!main);
+        if (calm) {
+          const n = 7, s = (w - 32) / n, y = v.week;
+          out.push({ node: $.hz.querySelector(".art svg"), w, x0: 0, x1: w, y0: y, y1: y + 88, stops: Array.from({ length: n }, (_, i) => ({ x: 16 + s * (i + 0.5), i })), read: ({ x, i }) => ({ ...night(i), marks: Reader.ring(x, y + (calm === "paper" ? 32 : 47), Math.min(17, s * 0.42)) }) });
+        } else if (this._config.month_style === "strip") {
+          const gap = this._gap();
+          out.push({ node: $.strip, w, x0: 0, x1: w, y0: 4, y1: 100, ink: "#ffd86b", stops: list.map((q, i) => ({ x: 16 + i * gap, i })), read: ({ x, i }) => ({ ...night(i), marks: Reader.ring(x, 41 + 19 * cos(list[i].age), Math.min(gap * 0.46, 7.5) + 4) }) });
+        } else {
+          const h = $.reel.offsetHeight, left = $.reel.scrollLeft;
+          out.push({ node: $.reel, w: $.reel.offsetWidth, x0: 0, x1: $.reel.offsetWidth, y0: 0, y1: h, ink: "#ffd86b", stops: [...$.reel.querySelectorAll("button")].map((b, i) => ({ x: b.offsetLeft - left + b.offsetWidth / 2, i })).filter((q) => q.x > 0 && q.x < $.reel.offsetWidth), read: ({ i }) => night(i) });
+        }
+      }
+      return out;
+    }
+    /* One night of the month: its phase, when the moon is up, and what else happens */
+    _nightValues(v, q, day, exact) {
+      const { p } = v, time = (t) => this._time(t, p.tz), up = this._once(`up${day}`, `${p.lat},${p.lon},${q.t}`, () => moonNight(q.t, p.lat, p.lon)), date = this._day(q.t, p.tz, { weekday: "short", month: "short", day: "numeric" });
+      const same = [["moon_new", v.month.fresh], ["moon_full", v.month.full]].find(([, t]) => t && dayNumber(t, p.tz) === dayNumber(q.t, p.tz));
+      return {
+        title: exact ? `${date}, ${time(q.t)}` : day ? date : this._raw("month_tonight"), value: `${Math.round(q.lit * 100)}%`,
+        notes: [this._raw(exact ? `moon_${q.id}` : same ? same[0] : moonPhase(q.age)), ...v.marks.filter((e) => e.i === day).map((e) => this._title(this._enrich(e.e, p), this._vars(e.e, p)))],
+        rows: up ? [{ label: this._raw("field_moonrise"), value: time(up.rise) }, { label: this._raw("field_moonset"), value: time(up.set) }] : [],
+      };
     }
 
     _field(f, now, p, m, n, rise, set) {
@@ -1784,9 +1831,11 @@
       if (v.horizon) {
         this._under = this._under || document.createElement("canvas"); this._over = this._over || document.createElement("canvas");
         const g = this._fit(this._under, w, h), o = this._fit(this._over, w, h), { pts, dark, times, peak } = v.sky, n = v.n, base = h - 60, { m, now, p } = v;
-        const X = (t) => ((t - n.start) / DAY) * w, slope = Math.min(base - (p.title ? 88 : 68), 66 + Math.max(0, peak) * 0.5) / Math.max(peak, 20), drop = 22, Y = (e) => (e >= 0 ? base - e * slope : base + drop * (1 - Math.exp((e * slope) / drop)));
-        const at = (x) => { const f = clamp((x / w) * 144, 0, 143.999), i = Math.floor(f); return { sun: lerp(pts[i].sun, pts[i + 1].sun, f - i), moon: lerp(pts[i].moon, pts[i + 1].moon, f - i) }; };
-        v.geo = { at, base };
+        const room = roomFor(pts.map((q) => ({ t: q.t, el: q.moon })), this._config.moon_down, m.el, 0.6);
+        /* A moon that stays low still gets a path to look at */
+        const X = (t) => room.at(t) * w, slope = Math.min(base - (p.title ? 88 : 68), 66 + Math.max(0, peak) * 0.5) / Math.max(peak, room.tight ? 10 : 20), drop = 22, Y = (e) => (e >= 0 ? base - e * slope : base + drop * (1 - Math.exp((e * slope) / drop)));
+        const at = (x) => { const f = clamp(((room.back(x / w) - n.start) / DAY) * 144, 0, 143.999), i = Math.floor(f); return { sun: lerp(pts[i].sun, pts[i + 1].sun, f - i), moon: lerp(pts[i].moon, pts[i + 1].moon, f - i) }; };
+        v.geo = { at, base, X, Y, room };
         /* The sky from noon to noon: each column has the color of its own hour */
         g.clearRect(0, 0, w, h);
         const hour = w / 24, soft = (x, k) => {
@@ -1802,7 +1851,7 @@
           g.fillRect(x, 0, 3.5, base);
         }
         g.save(); g.beginPath(); g.rect(0, 0, w, base); g.clip();
-        for (const t of [n.set, n.rise]) if (t !== null) { g.save(); g.translate(X(t), base); g.scale(1.5, 1); glow(g, 0, 0, hour * 3.4 + 20, "#ffb067", 0.6); g.restore(); }
+        for (const t of [n.set, n.rise]) if (t !== null) { g.save(); g.translate(X(t), base); g.scale(1.5, 1); glow(g, 0, 0, (X(t + HOUR) - X(t - HOUR)) * 1.7 + 20, "#ffb067", 0.6); g.restore(); }
         g.restore();
         /* The light of this moment over the whole night: pale by day, warm at dusk, dark at night */
         const mood = skyColors(m.sun), tone = g.createLinearGradient(0, 0, 0, base);
@@ -1832,9 +1881,11 @@
         if (s && near && sx < mx + 14 && sx + sw > mx - 14) sx = mx - 16 - sw > 0 ? mx - 16 - sw : mx + 16;
         if (r) txt(o, ra, rx, base + 17, 12, { w: 500 });
         if (s) txt(o, sa, sx, base + 17, 12, { w: 500 });
-        for (const t of [n.set, n.rise]) {
-          if (t === null) continue;
-          const q = time(t), tw = wide(o, q, 12), k = clamp(X(t) - (tw + 15) / 2, 14, w - tw - 29), ly = h - 11;
+        /* Sunset and sunrise, side by side when the short night leaves them no room */
+        const suns = [n.set, n.rise].filter((t) => t !== null).map((t) => { const q = time(t), tw = wide(o, q, 12); return { q, tw, k: clamp(X(t) - (tw + 15) / 2, 14, w - tw - 29) }; }), [sa1, sb1] = suns, lack = sb1 ? sa1.k + sa1.tw + 29 - sb1.k : 0;
+        if (lack > 0) { sa1.k = clamp(sa1.k - lack / 2, 14, w); sb1.k = sa1.k + sa1.tw + 29; if (sb1.k > w - sb1.tw - 29) { sb1.k = w - sb1.tw - 29; sa1.k = sb1.k - sa1.tw - 29; } }
+        for (const { q, k } of suns) {
+          const ly = h - 11;
           o.fillStyle = "#ffd45e"; o.beginPath(); o.arc(k + 5, ly - 1, 4.5, PI, TAU); o.fill(); o.fillRect(k - 1, ly, 12, 1.4);
           txt(o, q, k + 15, ly + 1, 12, { c: "rgba(255,255,255,.82)" });
         }
@@ -1894,7 +1945,7 @@
         g.save(); g.beginPath(); g.rect(0, 0, w, base); g.clip();
         const k = Math.round(w / 26);
         for (let i = 0; i <= k; i++) {
-          const x = (i / k) * w, c = this._cloudAt(v.n.start + (i / k) * DAY);
+          const x = (i / k) * w, c = this._cloudAt(v.geo.room.back(i / k));
           if (c !== null && c > 20) cloud(g, x + Math.sin(t * 0.12 + i * 2) * 7, 26 + rnd(i + 20) * (base - 62), 84 + rnd(i + 30) * 66, ((c - 20) / 80) * 0.72);
         }
         g.restore();
@@ -1955,15 +2006,16 @@
   function editorSchema(E, X) {
     const toggle = (name) => ({ name, selector: { boolean: {} } }), days = (name, max) => ({ name, selector: { number: { min: 0, max, step: 1, mode: "box" } } });
     const entity = (name, domain) => ({ name, selector: { entity: { filter: [{ domain }] } } });
-    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value, label: name === "language" && value !== "auto" ? languageName(value) : E[value] })) } } });
+    const choice = (name, list, own) => ({ name, selector: { select: { mode: "dropdown", custom_value: !!own, options: list.map((value) => ({ value, label: name === "language" && value !== "auto" ? languageName(value) : E[name === "moon_down" ? `moon_down_${value}` : value] })) } } });
     const texts = (group, icon) => ({ type: "expandable", name: "texts", title: E[`_t_${group}`], icon, schema: TEXT_GROUPS[group].map((name) => ({ name, selector: { text: {} } })) });
     return [
       { name: "name", selector: { text: {} } },
       calmForm(E),
+      touchForm(),
       toggle("show_header"),
       { type: "grid", name: "", schema: [choice("language", OPTIONS.language), choice("motion", OPTIONS.motion)] },
       { type: "expandable", title: E._moon, icon: "mdi:moon-waning-crescent", schema: [
-        toggle("horizon"), toggle("month"), choice("month_style", OPTIONS.month_style),
+        toggle("horizon"), choice("moon_down", OPTIONS.moon_down), toggle("month"), choice("month_style", OPTIONS.month_style),
         { name: "fields", selector: { select: { multiple: true, mode: "dropdown", options: FIELDS.map((value) => ({ value, label: X[`field_${value}`] })) } } },
         toggle("field_icons"),
       ] },

@@ -761,6 +761,9 @@
     "lunar": {
       "_moon": "Moon and month",
       "horizon": "Show the moon horizon",
+      "moon_down": "Hours without the moon",
+      "moon_down_small": "Small, more room for the moon",
+      "moon_down_full": "As long as they are",
       "month": "Show the moon phases",
       "month_style": "Moon phases style",
       "strip": "Style 1: whole month",

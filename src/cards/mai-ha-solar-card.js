@@ -179,27 +179,6 @@
     };
   }
 
-  /* How much of the width each part of the day gets. pts: the day as { t, el }, el: the height of the sun now.
-     full   every hour is as wide as the others
-     small  time runs faster the deeper the sun is, so the day gets two thirds of the width. Long summer days stay as they are.
-     auto   small while the sun is up, full after dark, and it opens slowly at dusk
-     none   only from first to last light
-     Gives back the part of the day to draw, where a moment is from 0 to 1, and how much the night has given away, 0 to 1. */
-  const DAY_SHARE = 0.68, soft = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-  function share(pts, night, el) {
-    const even = (list, tight) => { const a = list[0].t, b = list[list.length - 1].t; return { pts: list, from: a, to: b, at: (t) => clamp((t - a) / (b - a), 0, 1), tight }; };
-    const light = pts.filter((q) => q.el > -6), tight = night === "auto" ? soft(-9, -1, el) : night === "full" ? 0 : 1;
-    if (!light.length || !tight) return even(pts, 0);
-    if (night === "none") return even(pts.slice(Math.max(0, pts.indexOf(light[0]) - 1), pts.indexOf(light[light.length - 1]) + 2), 1);
-    const mid = pts.slice(1).map((q, i) => (q.el + pts[i].el) / 2), widths = (m) => mid.map((e) => m + (1 - m) * soft(-18, 1, e)), sum = (list) => list.reduce((a, b) => a + b, 0);
-    const day = (m) => { const w = widths(m); return sum(w.filter((_, i) => mid[i] > HORIZON)) / sum(w); };
-    let lo = 0.02, hi = 1;
-    if (day(1) < DAY_SHARE) for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (day(m) < DAY_SHARE) hi = m; else lo = m; }
-    const w = widths(1 + (hi - 1) * tight), all = sum(w), x = [0]; w.forEach((v) => x.push(x[x.length - 1] + v / all));
-    const a = pts[0].t, step = pts[1].t - a;
-    return { ...even(pts, tight), at: (t) => { const k = clamp((t - a) / step, 0, w.length), i = Math.min(w.length - 1, Math.floor(k)); return x[i] + (x[i + 1] - x[i]) * (k - i); } };
-  }
-
   /* Radiation on a flat surface under a cloudless sky, in W/m² (Haurwitz) */
   function clearSky(el) {
     const s = sin(el);
@@ -668,7 +647,7 @@
       const c = this._config, id = this._id, W = Math.max(250, this._width - 2), calm = calmOf(c), scene = !calm && c.horizon_style === "scene";
       const base = 122, H = 170, { el } = sky, peak = Math.max(win.peak, 1);
       /* Higher in summer, lower in winter, but never too flat to read */
-      const room = share(win.pts, c.night, el), high = clamp(peak / 65, 0, 1), rise = 50 + 56 * high + (1 - high) * 40 * room.tight, drop = 26, slope = rise / peak;
+      const room = roomFor(win.pts, c.night, el), high = clamp(peak / 65, 0, 1), rise = 50 + 56 * high + (1 - high) * 40 * room.tight, drop = 26, slope = rise / peak;
       const X = (t) => room.at(t) * W;
       /* Below the horizon the curve levels off, with the same slope at the crossing */
       const Y = (e) => (e >= 0 ? base - e * slope : base + drop * (1 - Math.exp((e * slope) / drop)));
@@ -717,7 +696,7 @@
       if (scene && sky.up) out += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(24 + 34 * clear)}" fill="url(#${id}g)" opacity="${n1(0.25 + 0.75 * clear)}" clip-path="url(#${id}u)"/>`;
       out += `<path d="${path}" class="hp"/><path d="M0 ${base}H${W}" class="hl"/>`;
       if (c.moon) {
-        const m = moon(now, p.lat, p.lon), free = c.night === "none" ? soft(0, -8, el) : 0, mx = clamp((X(win.noon + (m.ha / 360) * DAY) * (1 - free)) + (0.5 + m.ha / 360) * W * free, 14, W - 14);
+        const m = moon(now, p.lat, p.lon), free = c.night === "none" ? roomFor.soft(0, -8, el) : 0, mx = clamp((X(win.noon + (m.ha / 360) * DAY) * (1 - free)) + (0.5 + m.ha / 360) * W * free, 14, W - 14);
         const my = m.el >= 0 ? base - 12 - (m.el / 90) * 96 : base + 12 + (-m.el / 90) * 26;
         out += `<g transform="translate(${n1(mx)} ${n1(my)}) rotate(${n1(270 - m.limb)})" opacity="${m.el > HORIZON ? 1 : 0.5}">`
           + `<circle r="9" class="moon0"${sky.up ? ' style="opacity:.28"' : ""}/><path d="${moonShape(9, m.lit)}" class="moon1"/><g class="crater"><circle cx="3" cy="-3" r="1.9"/><circle cx="4" cy="3.4" r="1.2"/><circle cx="-2.6" cy="2" r="1.6"/></g></g>`;
@@ -835,7 +814,7 @@
     }
 
     _arc(W, day, now, el, uv, tr, tz) {
-      const low = Math.min(...day.pts.map((q) => q.el)), peak = Math.max(day.peak, 8), room = share(day.pts, this._config.night, el);
+      const low = Math.min(...day.pts.map((q) => q.el)), peak = Math.max(day.peak, 8), room = roomFor(day.pts, this._config.night, el);
       const H = 156, top = 20, base = 112, floor = 138;
       const X = (t) => room.at(t) * W;
       const slope = (base - top) / Math.max(peak, 25 - 12 * room.tight), drop = floor - base;
@@ -990,7 +969,7 @@
     }
   }
 
-  MaiHaSolarCard.lib = { CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, share, clearSky, steady, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
+  MaiHaSolarCard.lib = { CARD, TEXTS, TEXT_GROUPS, OPTIONS, FIELDS, DEFAULTS, elevation, sun, moon, moonPhase, sunWindow, roomFor, clearSky, steady, sunDay, uvBand, lightState, zonePos, uvAlert, inkOn, isBelow };
 
   if (!customElements.get(TAG)) {
     /* The line about tomorrow, and the forecast on the back: src/forecast.js */

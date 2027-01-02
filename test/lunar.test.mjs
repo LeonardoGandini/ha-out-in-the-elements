@@ -13,6 +13,9 @@ class Node {
   constructor() { this.style = { setProperty(k, v) { assert.ok(!/NaN|undefined/.test(v), `${k} ${v}`); } }; this.kids = {}; this.dataset = {}; this.classList = { toggle() {} }; this.attributes = {}; this.innerHTML = ''; this.ctx = paint(); }
   addEventListener() {}
   append(n) { n.parentNode = this; }
+  remove() {}
+  contains() { return true; }
+  getBoundingClientRect() { return { left: 0, top: 0, width: 420, height: 240 }; }
   setAttribute(k, v) { this.attributes[k] = v; }
   getAttribute(k) { return this.attributes[k]; }
   getContext() { return this.ctx; }
@@ -200,6 +203,24 @@ test('moon phases: three styles, in both languages', () => {
   const { phases: main } = card({ month_style: 'phases' }, hass(MILANO), now)._view.month;
   assert.deepEqual([...main].slice(0, 5).map((q) => q.id), ['last_quarter', 'new', 'first_quarter', 'full', 'last_quarter']);
   assert.throws(() => card({ month_style: 'big' }, hass(MILANO), now), /month_style/);
+});
+
+test('the horizon and the month tell their values', () => {
+  const now = at('2027-01-15 20:00'), off = { events: Object.fromEntries(EVENTS.map((id) => [id, 'off'])) }, zones = (config, t = now) => card({ ...off, ...config }, hass(EDINBURGH), t)._timelines();
+  const said = (z) => z.stops.map((s) => { const q = z.read(s), all = JSON.stringify(q); assert.ok(q.title && q.value && !/undefined|NaN|null/.test(all), all); return q; });
+  const [sky, month] = zones({}), a = said(sky), b = said(month); assert.equal(a.length, 289); assert.equal(b.length, 30);
+  /* The height crosses zero where the card says that the moon rises and sets */
+  const el = a.map((q) => parseFloat(q.rows[0].value.replace('\u2212', '-'))), down = a.find((q, i) => i && el[i - 1] > -0.8 && el[i] <= -0.8); assert.match(down.title, /^01:4\d$/);
+  assert.equal(b[0].title, 'Tonight'); assert.ok(b.some((q) => q.notes[0] === 'Full moon' && /^Fri 22 Jan|^Fri, Jan 22|^Fri, 22 Jan/.test(q.title))); assert.equal(Array.from(b[0].rows, (r) => r.value).join(' '), '10:28 01:45');
+  /* Main phases have their exact time, the calm looks their seven nights, and hidden parts nothing */
+  assert.equal(zones({ month: false }).length, 1); assert.equal(zones({ horizon: false }).length, 1); assert.equal(zones({ horizon: false, month: false }).length, 0);
+});
+
+test('a moon that is up only for a few hours gets more room', () => {
+  const part = (when, moon_down) => { const c = card({ moon_down, events: Object.fromEntries(EVENTS.map((id) => [id, 'off'])) }, hass(EDINBURGH), at(when)), { X } = c._view.geo, [r, s] = [c._view.sky.times.find((q) => q.up), c._view.sky.times.find((q) => !q.up)]; return (X(s.t) - X(r.t)) / c._width; };
+  const low = ['2027-06-18 23:30', 'full'], wide = ['2027-01-22 22:30', 'full'];
+  assert.ok(part(...low) < 0.3); assert.ok(Math.abs(part(low[0]) - 0.6) < 0.03); assert.ok(Math.abs(part(wide[0]) - part(...wide)) < 0.001, 'a long night with the moon stays as it is');
+  assert.throws(() => card({ moon_down: 'tiny' }, hass(EDINBURGH), at(low[0])), /moon_down/);
 });
 
 test('an empty title takes its line away and makes the card shorter', () => {
