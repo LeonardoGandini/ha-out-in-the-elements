@@ -42,6 +42,19 @@ const signed = (Editor) => class extends Editor {
 };
 console.info(`%c ${BUNDLE.name} %c ${BUNDLE.version} `, "background:#ffd95e;color:#0a1626", "background:#0a1626;color:#fff");
 
+/* The card picker of Home Assistant shows every card as it is, and its box gets as high as the card. So in there, and only in there, a card shows its upper
+   part, at one height for all, and fades out at the end. Landscape and Dial show all of it, but small. The way up leads out of every shadow root. */
+const THUMB = 240;
+const inPicker = (node) => { for (let n = node; (n = n.assignedSlot || n.parentNode || n.host);) if (/^hui-(card-picker|suggestion-card)$/.test(n.localName || "")) return true; return false; };
+const thumbnail = (Card, whole) => class extends Card {
+  connectedCallback() {
+    this._thumb = inPicker(this);
+    const on = (v) => (this._thumb ? v : ""), mask = on(whole ? "" : `linear-gradient(#000 ${THUMB - 56}px,transparent ${THUMB}px)`);
+    Object.assign(this.style, { maxHeight: on(`${THUMB}px`), overflow: on("hidden"), borderRadius: on("var(--ha-card-border-radius,12px)"), maskImage: mask, webkitMaskImage: mask });
+    super.connectedCallback();
+  }
+};
+
 /* A card in the card picker. Home Assistant tells its language only when the page is ready, so the name waits until somebody asks for it. */
 function addToPicker(CARD, entry) {
   const own = () => { const ha = document.querySelector && document.querySelector("home-assistant"), { locale, language } = (ha && ha.hass) || {}; return CARD[languageOf((locale && locale.language) || language || (document.documentElement || {}).lang)]; };

@@ -54,6 +54,19 @@ const signed = (Editor) => class extends Editor {
 };
 console.info(`%c ${BUNDLE.name} %c ${BUNDLE.version} `, "background:#ffd95e;color:#0a1626", "background:#0a1626;color:#fff");
 
+/* The card picker of Home Assistant shows every card as it is, and its box gets as high as the card. So in there, and only in there, a card shows its upper
+   part, at one height for all, and fades out at the end. Landscape and Dial show all of it, but small. The way up leads out of every shadow root. */
+const THUMB = 240;
+const inPicker = (node) => { for (let n = node; (n = n.assignedSlot || n.parentNode || n.host);) if (/^hui-(card-picker|suggestion-card)$/.test(n.localName || "")) return true; return false; };
+const thumbnail = (Card, whole) => class extends Card {
+  connectedCallback() {
+    this._thumb = inPicker(this);
+    const on = (v) => (this._thumb ? v : ""), mask = on(whole ? "" : `linear-gradient(#000 ${THUMB - 56}px,transparent ${THUMB}px)`);
+    Object.assign(this.style, { maxHeight: on(`${THUMB}px`), overflow: on("hidden"), borderRadius: on("var(--ha-card-border-radius,12px)"), maskImage: mask, webkitMaskImage: mask });
+    super.connectedCallback();
+  }
+};
+
 /* A card in the card picker. Home Assistant tells its language only when the page is ready, so the name waits until somebody asks for it. */
 function addToPicker(CARD, entry) {
   const own = () => { const ha = document.querySelector && document.querySelector("home-assistant"), { locale, language } = (ha && ha.hass) || {}; return CARD[languageOf((locale && locale.language) || language || (document.documentElement || {}).lang)]; };
@@ -1962,7 +1975,7 @@ const LIB = {};
 
   if (!customElements.get(TAG)) {
     /* The line about tomorrow, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaSolarCard, "sun", { edge: 16, ahead: true, plain: ({ _config: c }) => c.chart !== "horizon" || c.horizon_style === "plain" }));
+    customElements.define(TAG, thumbnail(turning(MaiHaSolarCard, "sun", { edge: 16, ahead: true, plain: ({ _config: c }) => c.chart !== "horizon" || c.horizon_style === "plain" })));
     customElements.define(`${TAG}-editor`, signed(MaiHaSolarCardEditor));
     addToPicker(CARD, {
       type: TAG,
@@ -4015,7 +4028,7 @@ const LIB = {};
 
   if (!customElements.get(TAG)) {
     /* The line about tonight, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaLunarCard, "moon", { floor: () => GROUND }));
+    customElements.define(TAG, thumbnail(turning(MaiHaLunarCard, "moon", { floor: () => GROUND })));
     customElements.define(`${TAG}-editor`, signed(MaiHaLunarCardEditor));
     addToPicker(CARD, {
       type: TAG,
@@ -5071,7 +5084,7 @@ const LIB = {};
 
   if (!customElements.get(TAG)) {
     /* The line about the next rain, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaRainCard, "rain", { floor: floorOf, units: (card) => ({ rain_units: card._inches() ? "in" : "mm" }) }));
+    customElements.define(TAG, thumbnail(turning(MaiHaRainCard, "rain", { floor: floorOf, units: (card) => ({ rain_units: card._inches() ? "in" : "mm" }) })));
     customElements.define(`${TAG}-editor`, signed(MaiHaRainCardEditor));
     addToPicker(CARD, {
       type: TAG,
@@ -6164,7 +6177,7 @@ const LIB = {};
 
   if (!customElements.get(TAG)) {
     /* The line about the next storm, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaLightningCard, "lightning", { floor: (card) => (card._view || {}).ground, plain: (card) => card._config.look === "line", units: (card) => ({ wind_units: card._miles() ? "mph" : "km/h" }) }));
+    customElements.define(TAG, thumbnail(turning(MaiHaLightningCard, "lightning", { floor: (card) => (card._view || {}).ground, plain: (card) => card._config.look === "line", units: (card) => ({ wind_units: card._miles() ? "mph" : "km/h" }) })));
     customElements.define(`${TAG}-editor`, signed(MaiHaLightningCardEditor));
     addToPicker(CARD, {
       type: TAG,
@@ -7581,7 +7594,7 @@ const LIB = {};
 
   if (!customElements.get(TAG)) {
     /* The line about frost and rain, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaPlantCard, "plants", { floor: (card) => (card._L ? (card._L.garden ? "#3b2418" : "#123f42") : "") }));
+    customElements.define(TAG, thumbnail(turning(MaiHaPlantCard, "plants", { floor: (card) => (card._L ? (card._L.garden ? "#3b2418" : "#123f42") : "") })));
     customElements.define(`${TAG}-editor`, signed(MaiHaPlantCardEditor));
     addToPicker(CARD, {
       type: TAG,
@@ -8190,7 +8203,7 @@ function register(Card, lib) {
   });
   Card.lib = LIB[S.tag.slice(7, -5)] = { CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => [calmForm(S.editor[lang]), ...("touch_values" in S.defaults ? [touchForm()] : []), ...S.form(formParts(S, lang), { ...S.defaults, ...data }, true), ...(S.focus ? [forecastForm(S.editor[lang])] : [])], sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
-  customElements.define(S.tag, S.focus ? turning(Card, S.focus.about, S.focus) : Card);
+  customElements.define(S.tag, thumbnail(S.focus ? turning(Card, S.focus.about, S.focus) : Card, S.whole));
   customElements.define(`${S.tag}-editor`, signed((S.editorOf || editorOf)(Card)));
   addToPicker(S.card, { type: S.tag, documentationURL: `https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/${S.tag.slice(7, -5)}/README.md`, getEntitySuggestion: suggestion });
 }
@@ -9611,8 +9624,10 @@ function soonOf(list, { now, tz, W, clock }) {
 /* ------------------------------------------------------------------ */
 /* No card is ever higher than this, whatever happens around it */
 const LIMIT = 4000;
+/* In the card picker it is a small picture of the wide layout, drawn this wide */
+const WIDE = 860;
 const STAGE = `
-  :host{display:block;font-family:var(--elements-font,inherit)}:host([fits]),:host([fits]) ha-card{height:100%}
+  :host{display:block;font-family:var(--elements-font,inherit)}:host([fits]),:host([fits]) ha-card{height:100%}:host([thumb]){height:${THUMB}px}:host([thumb]) ha-card{width:${WIDE}px;transform-origin:0 0}
   *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
   ha-card{position:relative;display:block;overflow:hidden;transition:none}
   .stage{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;transform-origin:0 0;color:#fff;background:#0b1a38}
@@ -9653,7 +9668,7 @@ class Dashboard extends WeatherCard {
 
   /* ---- Life cycle ---- */
   connectedCallback() {
-    this._place = null; super.connectedCallback(); this._ro.observe(this._$.card);
+    this._place = null; this.toggleAttribute("thumb", !!this._thumb); this._$.card.style.transform = ""; super.connectedCallback(); this._ro.observe(this._$.card);
     /* On a phone the window gets higher while somebody scrolls down. That is no reason to change anything. */
     this._again = () => { const p = this._place; if (!p || p.view !== window.innerWidth || !document.documentElement.scrollTop) this._space(); };
     window.addEventListener("resize", this._again); this._space();
@@ -9668,11 +9683,12 @@ class Dashboard extends WeatherCard {
      and the settings, never from the height that it has at the moment, and never from "100%": the card gallery, edit mode and the sections make their boxes
      as high as the card, plus a border or a bar. A card that follows its box there grows and grows. Only in a section with a fixed number of rows ("fits")
      the box has a height of its own: the card fills it, but never gets higher than these rows. */
-  _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => { const p = this._place; if (!p || p.w !== this._$.card.clientWidth) return this._space(); p.h = 0; this._show(); }); }
+  _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => { const p = this._place; if (!p || this._thumb || p.w !== this._$.card.clientWidth) return this._space(); p.h = 0; this._show(); }); }
   _show() { if (this.D) { this._paint(0); this._run(); } else this._update(); }
   _space() {
     const { card } = this._$, c = this._config, w = card.clientWidth; if (!c || !w || !this.isConnected) return;
-    const own = +c.height || 0, rows = own ? 0 : this._rows(), view = window.innerWidth, at = [view, window.innerHeight, own, rows].join(), now = Date.now(), old = this._place && this._place.at === at ? this._place : { since: now, turns: 0, hold: 0 }, { last } = old;
+    const small = this._thumb ? this.clientWidth / card.offsetWidth : 0; if (this._thumb && !small) return; if (small) card.style.transform = `scale(${small})`;
+    const own = small ? Math.round(THUMB / small) : +c.height || 0, rows = own ? 0 : this._rows(), view = window.innerWidth, at = [view, window.innerHeight, own, rows].join(), now = Date.now(), old = this._place && this._place.at === at ? this._place : { since: now, turns: 0, hold: 0 }, { last } = old;
     const p = (this._place = { ...old, at, view, w, own, rows, h: 0, edge: card.offsetHeight - card.clientHeight, fill: own || rows ? 0 : this._rest(w) });
     /* A scroll bar takes some of the width. That may change the height, and that may take the scroll bar away again, many times in a second: then the card stays as high as it was. */
     if (old.w && old.w !== w) {
@@ -9919,7 +9935,7 @@ const textsLike = (test) => Object.keys(TEXTS.en).filter((k) => test.test(k)), G
 };
 GROUPS.events = Object.keys(TEXTS.en).filter((k) => !GROUPS.weather.includes(k) && !GROUPS.sky.includes(k));
 /* looks: the choices that only this dashboard has */
-const specOf = (id, tag, looks, defaults) => ({ tag, card: wordsOf(id).CARD, texts: TEXTS, groups: GROUPS, editor: EDITOR, options: { ...looks, ...DASH.options }, defaults: { ...defaults, ...DASH.defaults }, sensors: DASH.sensors, form: formOf(Object.keys(looks)), editorOf: editorFor });
+const specOf = (id, tag, looks, defaults) => ({ tag, whole: true, card: wordsOf(id).CARD, texts: TEXTS, groups: GROUPS, editor: EDITOR, options: { ...looks, ...DASH.options }, defaults: { ...defaults, ...DASH.defaults }, sensors: DASH.sensors, form: formOf(Object.keys(looks)), editorOf: editorFor });
 
 /* The sky of the landscape: three sizes of moon, and the events. An event can take over the whole scene, join in at its true place,
    or stay a single line of text. V holds how much of each look is on (0 to 1), so that looks melt into each other. */
@@ -10745,7 +10761,7 @@ class Dial {
     }); const was = this.aside._html || "", html = aside.map((q) => `<span>${q}</span>`).join(""); put(this.aside, html); this.host.classList.toggle("two", aside.length > 1); /* the words below it move */ if (was !== html && fixed === null) { this.columns(K, V); this.labels(K, V, aside); }
   }
   /* Where words of the page stand */
-  inside(b, by = 0) { const { z } = this, box = this.host.getBoundingClientRect(); return [(b.left - box.left) / z - by, (b.top - box.top) / z, (b.right - box.left) / z + by, (b.bottom - box.top) / z]; }
+  inside(b, by = 0) { const box = this.host.getBoundingClientRect(), z = box.width / this.host.offsetWidth || this.z; return [(b.left - box.left) / z - by, (b.top - box.top) / z, (b.right - box.left) / z + by, (b.bottom - box.top) / z]; }
   wordsOf(nodes) { const r = document.createRange(); return [...nodes].flatMap((n) => { r.selectNodeContents(n); return [...r.getClientRects()]; }).map((b) => this.inside(b, 4)); }
   font() { return this.wide ? { big: clamp(this.R * 0.041, 14, 18), small: clamp(this.R * 0.035, 12, 15), hour: clamp(this.R * 0.038, 13, 17) } : { big: 14, small: 12, hour: 12 }; }
   say(g) {

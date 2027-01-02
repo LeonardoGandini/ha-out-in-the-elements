@@ -227,7 +227,7 @@ class Dial {
     }); const was = this.aside._html || "", html = aside.map((q) => `<span>${q}</span>`).join(""); put(this.aside, html); this.host.classList.toggle("two", aside.length > 1); /* the words below it move */ if (was !== html && fixed === null) { this.columns(K, V); this.labels(K, V, aside); }
   }
   /* Where words of the page stand */
-  inside(b, by = 0) { const { z } = this, box = this.host.getBoundingClientRect(); return [(b.left - box.left) / z - by, (b.top - box.top) / z, (b.right - box.left) / z + by, (b.bottom - box.top) / z]; }
+  inside(b, by = 0) { const box = this.host.getBoundingClientRect(), z = box.width / this.host.offsetWidth || this.z; return [(b.left - box.left) / z - by, (b.top - box.top) / z, (b.right - box.left) / z + by, (b.bottom - box.top) / z]; }
   wordsOf(nodes) { const r = document.createRange(); return [...nodes].flatMap((n) => { r.selectNodeContents(n); return [...r.getClientRects()]; }).map((b) => this.inside(b, 4)); }
   font() { return this.wide ? { big: clamp(this.R * 0.041, 14, 18), small: clamp(this.R * 0.035, 12, 15), hour: clamp(this.R * 0.038, 13, 17) } : { big: 14, small: 12, hour: 12 }; }
   say(g) {

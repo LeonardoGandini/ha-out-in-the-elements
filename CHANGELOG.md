@@ -4,6 +4,10 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Tidy previews when you add a card:** in the card picker of Home Assistant all cards now have the same, lower height. Tall cards show their upper part and fade out. Landscape and Dial show the whole picture, small. On your dashboards nothing changes.
+
 ## 0.6.2, January 2, 2027
 
 - **Temperature, feels like next to the real one:** it no longer has to be at the bottom. Choose **Small line** to have it right under the temperature, with both numbers bigger, or **Side by side** for two boxes of the same size. It keeps its own color, so you never mix up the two.

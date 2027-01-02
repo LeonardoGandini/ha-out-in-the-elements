@@ -2042,7 +2042,7 @@
 
   if (!customElements.get(TAG)) {
     /* The line about tonight, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaLunarCard, "moon", { floor: () => GROUND }));
+    customElements.define(TAG, thumbnail(turning(MaiHaLunarCard, "moon", { floor: () => GROUND })));
     customElements.define(`${TAG}-editor`, signed(MaiHaLunarCardEditor));
     addToPicker(CARD, {
       type: TAG,

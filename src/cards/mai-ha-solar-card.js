@@ -994,7 +994,7 @@
 
   if (!customElements.get(TAG)) {
     /* The line about tomorrow, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaSolarCard, "sun", { edge: 16, ahead: true, plain: ({ _config: c }) => c.chart !== "horizon" || c.horizon_style === "plain" }));
+    customElements.define(TAG, thumbnail(turning(MaiHaSolarCard, "sun", { edge: 16, ahead: true, plain: ({ _config: c }) => c.chart !== "horizon" || c.horizon_style === "plain" })));
     customElements.define(`${TAG}-editor`, signed(MaiHaSolarCardEditor));
     addToPicker(CARD, {
       type: TAG,

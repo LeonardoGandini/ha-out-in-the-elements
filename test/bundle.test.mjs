@@ -102,3 +102,17 @@ test('one font for all cards, as the docs say', () => {
   assert.match(read('../docs/fonts.md'), /\n {6}elements-font: "/);
   for (const file of [...CARDS.map((name) => `../src/cards/mai-ha-${name}-card.js`), '../src/weather/shared.js', '../src/dashboard/shared.js']) assert.ok(read(file).includes('var(--elements-font,inherit)'), file);
 });
+
+/* The box around a card in there gets as high as the card. On a dashboard and next to the settings nothing is cut. */
+test('in the card picker every card has the same height, and nowhere else', async () => {
+  const page = openPage(build()), { hass, now } = page.demo.Whole.make(), inside = (localName) => ({ nodeType: 11, host: { localName, nodeType: 1, style: {}, scrollTop: 0, parentNode: page.root } });
+  for (const tag of TAGS) {
+    const Card = page.registry.get(tag), card = new Card(), put = async (parent) => { card.parentNode = parent; card.connectedCallback(); for (let i = 0; i < 5; i++) await rest(); const { maxHeight, maskImage, overflow } = card.style; card.disconnectedCallback(); return [maxHeight, overflow, !!maskImage]; };
+    card.box = [283, 0]; card.previewNow = now; card.setConfig({ type: `custom:${tag}`, ...Card.getStubConfig(hass) }); card.hass = hass;
+    const whole = DASHBOARD.some((name) => tag === `mai-ha-${name}-card`);
+    for (const name of ['hui-card-picker', 'hui-suggestion-card']) same(await put(inside(name)), ['240px', 'hidden', !whole], `${tag} in ${name}`);
+    if (whole) assert.equal(card.shadowRoot.querySelector('ha-card').style.height, '240px', tag);
+    for (const name of ['hui-card', 'hui-dialog-edit-card']) same(await put(inside(name)), ['', '', false], `${tag} in ${name}`);
+    if (whole) assert.ok(parseFloat(card.shadowRoot.querySelector('ha-card').style.height) >= 600, tag);
+  }
+});

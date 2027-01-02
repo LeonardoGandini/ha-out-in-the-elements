@@ -1405,7 +1405,7 @@
 
   if (!customElements.get(TAG)) {
     /* The line about frost and rain, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaPlantCard, "plants", { floor: (card) => (card._L ? (card._L.garden ? "#3b2418" : "#123f42") : "") }));
+    customElements.define(TAG, thumbnail(turning(MaiHaPlantCard, "plants", { floor: (card) => (card._L ? (card._L.garden ? "#3b2418" : "#123f42") : "") })));
     customElements.define(`${TAG}-editor`, signed(MaiHaPlantCardEditor));
     addToPicker(CARD, {
       type: TAG,

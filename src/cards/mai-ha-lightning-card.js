@@ -1081,7 +1081,7 @@
 
   if (!customElements.get(TAG)) {
     /* The line about the next storm, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaLightningCard, "lightning", { floor: (card) => (card._view || {}).ground, plain: (card) => card._config.look === "line", units: (card) => ({ wind_units: card._miles() ? "mph" : "km/h" }) }));
+    customElements.define(TAG, thumbnail(turning(MaiHaLightningCard, "lightning", { floor: (card) => (card._view || {}).ground, plain: (card) => card._config.look === "line", units: (card) => ({ wind_units: card._miles() ? "mph" : "km/h" }) })));
     customElements.define(`${TAG}-editor`, signed(MaiHaLightningCardEditor));
     addToPicker(CARD, {
       type: TAG,

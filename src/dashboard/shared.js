@@ -285,8 +285,10 @@ function soonOf(list, { now, tz, W, clock }) {
 /* ------------------------------------------------------------------ */
 /* No card is ever higher than this, whatever happens around it */
 const LIMIT = 4000;
+/* In the card picker it is a small picture of the wide layout, drawn this wide */
+const WIDE = 860;
 const STAGE = `
-  :host{display:block;font-family:var(--elements-font,inherit)}:host([fits]),:host([fits]) ha-card{height:100%}
+  :host{display:block;font-family:var(--elements-font,inherit)}:host([fits]),:host([fits]) ha-card{height:100%}:host([thumb]){height:${THUMB}px}:host([thumb]) ha-card{width:${WIDE}px;transform-origin:0 0}
   *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
   ha-card{position:relative;display:block;overflow:hidden;transition:none}
   .stage{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;transform-origin:0 0;color:#fff;background:#0b1a38}
@@ -327,7 +329,7 @@ class Dashboard extends WeatherCard {
 
   /* ---- Life cycle ---- */
   connectedCallback() {
-    this._place = null; super.connectedCallback(); this._ro.observe(this._$.card);
+    this._place = null; this.toggleAttribute("thumb", !!this._thumb); this._$.card.style.transform = ""; super.connectedCallback(); this._ro.observe(this._$.card);
     /* On a phone the window gets higher while somebody scrolls down. That is no reason to change anything. */
     this._again = () => { const p = this._place; if (!p || p.view !== window.innerWidth || !document.documentElement.scrollTop) this._space(); };
     window.addEventListener("resize", this._again); this._space();
@@ -342,11 +344,12 @@ class Dashboard extends WeatherCard {
      and the settings, never from the height that it has at the moment, and never from "100%": the card gallery, edit mode and the sections make their boxes
      as high as the card, plus a border or a bar. A card that follows its box there grows and grows. Only in a section with a fixed number of rows ("fits")
      the box has a height of its own: the card fills it, but never gets higher than these rows. */
-  _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => { const p = this._place; if (!p || p.w !== this._$.card.clientWidth) return this._space(); p.h = 0; this._show(); }); }
+  _sized() { cancelAnimationFrame(this._soon); this._soon = requestAnimationFrame(() => { const p = this._place; if (!p || this._thumb || p.w !== this._$.card.clientWidth) return this._space(); p.h = 0; this._show(); }); }
   _show() { if (this.D) { this._paint(0); this._run(); } else this._update(); }
   _space() {
     const { card } = this._$, c = this._config, w = card.clientWidth; if (!c || !w || !this.isConnected) return;
-    const own = +c.height || 0, rows = own ? 0 : this._rows(), view = window.innerWidth, at = [view, window.innerHeight, own, rows].join(), now = Date.now(), old = this._place && this._place.at === at ? this._place : { since: now, turns: 0, hold: 0 }, { last } = old;
+    const small = this._thumb ? this.clientWidth / card.offsetWidth : 0; if (this._thumb && !small) return; if (small) card.style.transform = `scale(${small})`;
+    const own = small ? Math.round(THUMB / small) : +c.height || 0, rows = own ? 0 : this._rows(), view = window.innerWidth, at = [view, window.innerHeight, own, rows].join(), now = Date.now(), old = this._place && this._place.at === at ? this._place : { since: now, turns: 0, hold: 0 }, { last } = old;
     const p = (this._place = { ...old, at, view, w, own, rows, h: 0, edge: card.offsetHeight - card.clientHeight, fill: own || rows ? 0 : this._rest(w) });
     /* A scroll bar takes some of the width. That may change the height, and that may take the scroll bar away again, many times in a second: then the card stays as high as it was. */
     if (old.w && old.w !== w) {
@@ -593,4 +596,4 @@ const textsLike = (test) => Object.keys(TEXTS.en).filter((k) => test.test(k)), G
 };
 GROUPS.events = Object.keys(TEXTS.en).filter((k) => !GROUPS.weather.includes(k) && !GROUPS.sky.includes(k));
 /* looks: the choices that only this dashboard has */
-const specOf = (id, tag, looks, defaults) => ({ tag, card: wordsOf(id).CARD, texts: TEXTS, groups: GROUPS, editor: EDITOR, options: { ...looks, ...DASH.options }, defaults: { ...defaults, ...DASH.defaults }, sensors: DASH.sensors, form: formOf(Object.keys(looks)), editorOf: editorFor });
+const specOf = (id, tag, looks, defaults) => ({ tag, whole: true, card: wordsOf(id).CARD, texts: TEXTS, groups: GROUPS, editor: EDITOR, options: { ...looks, ...DASH.options }, defaults: { ...defaults, ...DASH.defaults }, sensors: DASH.sensors, form: formOf(Object.keys(looks)), editorOf: editorFor });

@@ -596,7 +596,7 @@ function register(Card, lib) {
   });
   Card.lib = LIB[S.tag.slice(7, -5)] = { CARD: S.card, TEXTS: S.texts, TEXT_GROUPS: S.groups, EDITOR: S.editor, OPTIONS: S.options, DEFAULTS: S.defaults, SENSORS: S.sensors, tidy: (v) => tidyConfig(S, v), findSensors: (hass, near) => discover(hass, S.sensors, near), suggestion, form: (lang, data = {}) => [calmForm(S.editor[lang]), ...("touch_values" in S.defaults ? [touchForm()] : []), ...S.form(formParts(S, lang), { ...S.defaults, ...data }, true), ...(S.focus ? [forecastForm(S.editor[lang])] : [])], sunAt, slots, range, around, vapor, dewPoint, wetBulb, heat, BASE, dayStart, parts, inkOn, languageName, languageOf, ...lib };
   if (customElements.get(S.tag)) return;
-  customElements.define(S.tag, S.focus ? turning(Card, S.focus.about, S.focus) : Card);
+  customElements.define(S.tag, thumbnail(S.focus ? turning(Card, S.focus.about, S.focus) : Card, S.whole));
   customElements.define(`${S.tag}-editor`, signed((S.editorOf || editorOf)(Card)));
   addToPicker(S.card, { type: S.tag, documentationURL: `https://github.com/LeonardoGandini/ha-out-in-the-elements/blob/main/docs/${S.tag.slice(7, -5)}/README.md`, getEntitySuggestion: suggestion });
 }

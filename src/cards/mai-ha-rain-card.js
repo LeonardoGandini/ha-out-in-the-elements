@@ -1044,7 +1044,7 @@
 
   if (!customElements.get(TAG)) {
     /* The line about the next rain, and the forecast on the back: src/forecast.js */
-    customElements.define(TAG, turning(MaiHaRainCard, "rain", { floor: floorOf, units: (card) => ({ rain_units: card._inches() ? "in" : "mm" }) }));
+    customElements.define(TAG, thumbnail(turning(MaiHaRainCard, "rain", { floor: floorOf, units: (card) => ({ rain_units: card._inches() ? "in" : "mm" }) })));
     customElements.define(`${TAG}-editor`, signed(MaiHaRainCardEditor));
     addToPicker(CARD, {
       type: TAG,
