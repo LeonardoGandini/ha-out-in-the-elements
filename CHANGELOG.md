@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.6.5, January 2, 2027
 
 - **One number per version, for the older ones, too:** the notes of all earlier updates now say their number only once.
 
