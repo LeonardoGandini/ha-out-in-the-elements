@@ -214,12 +214,17 @@ const CSS = `
   canvas{position:absolute;left:0;top:0;display:block}
   .hd{position:relative;display:flex;justify-content:space-between;gap:12px;padding:16px 16px 0;z-index:1}
   .hd>div{min-width:0}.hd>div+div{text-align:right;flex:none}
-  .sub{font-size:13px;line-height:19px}.hd .sub{opacity:.93}
+  .sub{font-size:13px;line-height:19px}.hd .sub{opacity:.93;text-wrap:balance}
   .big{font-size:26px;font-weight:500;line-height:33px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
   .num{font-size:18px;font-weight:500;line-height:30px;margin-top:5px;white-space:nowrap}
   .hd.now{display:block}.now .row{display:flex;justify-content:space-between;align-items:center;gap:12px}.now .big{font-size:21px;line-height:27px;margin:0}
   .temp{display:flex;align-items:center;gap:12px;height:72px;margin:8px 0 12px}.temp svg{display:block;flex:none}.temp b{font-size:68px;font-weight:400;line-height:72px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
   .sky{text-align:right;font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis}.small .temp{gap:8px}.small .temp svg{width:56px;height:56px}.small .temp b{font-size:54px}
+  .hd .num.tall{font-size:26px;line-height:33px;margin-top:2px;letter-spacing:-.01em}
+  .chip{display:inline-block;border-radius:14px;padding:0 10px;margin-top:2px;font-size:17px;line-height:26px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .strip{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0;box-sizing:border-box;height:82px;font-size:13px;line-height:19px}
+  .strip>div{min-width:0;border-radius:12px;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.16)}.plain .strip>div{background:color-mix(in srgb,var(--primary-text-color) 7%,transparent)}
+  .strip b{display:block;font-size:26px;font-weight:500;line-height:33px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
   .fields div{font-size:15px;font-weight:500;line-height:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .fields span{display:block;font-size:12px;font-weight:400;line-height:17px;overflow:hidden;text-overflow:ellipsis}
@@ -240,7 +245,7 @@ const CSS = `
   .msg{padding:16px;font-size:14px;line-height:1.45}
   [data-e]{cursor:pointer}:focus-visible{outline:2px solid #8fe0f5;outline-offset:2px}
 `;
-const BODY = `<ha-card><div class="alert" id="alert" hidden></div><div class="scene" id="scene"><canvas></canvas><div class="hd" id="hd"></div><div class="over" id="over" aria-hidden="true"></div><div class="fields" id="fields"></div></div><div class="msg" id="msg" hidden></div></ha-card>`;
+const BODY = `<ha-card><div class="alert" id="alert" hidden></div><div class="scene" id="scene"><canvas></canvas><div class="hd" id="hd"></div><div class="strip" id="strip" hidden></div><div class="over" id="over" aria-hidden="true"></div><div class="fields" id="fields"></div></div><div class="msg" id="msg" hidden></div></ha-card>`;
 const WARNING = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 2.5l8 14.5H2zM10 8v4M10 14.4v.1"/></svg>';
 const ALARM = { yellow: ["#f4c430", "#3d2c00"], orange: ["#f08a3c", "#3f1a00"], red: ["#cf3a3a", "#ffffff"], purple: ["#7e4fc0", "#ffffff"], blue: ["#2f74b5", "#ffffff"] };
 
@@ -417,7 +422,9 @@ class WeatherCard extends HTMLElement {
 
     const head = this._title(), h = m.head;
     put($.hd, `<div${tap(h.id)}>${head ? `<div class="sub">${esc(head)}</div>` : ""}<div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`
-      + `<div${tap(h.numId || h.id)}>${head ? `<div class="sub">${esc(this._time(now, tz))}</div>` : ""}${h.num ? `<div class="num">${esc(h.num)}</div><div class="sub">${esc(h.of || "")}</div>` : ""}</div>`);
+      + `<div${tap(h.numId || h.id)}>${head ? `<div class="sub">${esc(this._time(now, tz))}</div>` : ""}${h.num ? `<div class="num${h.chip ? " tall" : ""}">${esc(h.num)}</div>${h.chip || `<div class="sub">${esc(h.of || "")}</div>`}` : ""}</div>`);
+    /* Something that stands between the headline and the picture, and is as high as it says */
+    const strip = this.shadowRoot.getElementById("strip"); strip.hidden = !h.strip; put(strip, h.strip ? h.strip.html : "");
     /* With the current weather, everything stands below it: see the forecast card */
     $.hd.classList.toggle("now", !!h.now); $.hd.classList.toggle("small", this._width < 345);
     if (h.now) put($.hd, `<div${tap(h.id)}>${head ? `<div class="row sub"><span>${esc(head)}</span><span>${esc(this._time(now, tz))}</span></div>` : ""}<div class="row"><div class="temp">${calm ? Calm.sign(h.now.cond, 72, calm, h.now.color) : weatherSign(h.now.cond, 72)}<b>${esc(h.now.temp)}</b></div><div class="sky">${esc(h.now.sky)}<div class="sub">${esc(h.now.range)}</div></div></div><div class="big">${esc(h.title)}</div><div class="sub">${esc(h.detail || "")}</div></div>`);
@@ -446,7 +453,9 @@ class WeatherCard extends HTMLElement {
       return;
     }
     Calm.show($.scene, "");
-    const v = this.plan(m, { w: this._width, top: (head ? 103 : 84) + (h.now ? 84 : 0), foot: cells.length ? Math.ceil(cells.length / 3) * 48 - 10 + 16 : 0, plain });
+    /* Two big numbers on the right can be higher than the headline, and can leave it less room */
+    const top = Math.max((head ? 103 : 84) + (h.now ? 84 : 0), h.chip ? $.hd.offsetHeight + 12 : 0) + (h.strip ? h.strip.h : 0);
+    const v = this.plan(m, { w: this._width, top, foot: cells.length ? Math.ceil(cells.length / 3) * 48 - 10 + 16 : 0, plain });
     this._view = { ...v, w: this._width, m, plain };
     $.scene.style.height = `${v.h}px`; $.fields.style.bottom = `${16 + (v.below || 0)}px`;
     put($.over, (v.labels || []).map((q) => `<span class="${q.on || ""}" style="left:${n1(q.x)}px;top:${n1(q.y)}px${q.color ? `;color:${q.color}` : ""}">${esc(q.text)}</span>`).join(""));

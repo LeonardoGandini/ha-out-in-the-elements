@@ -9,16 +9,16 @@
   const FEELS = [[-27, "deadly_cold"], [-13, "very_cold"], [0, "cold"], [9, "chilly"], [16, "cool"], [26, "good"], [30, "warm"], [35, "hot"], [41, "very_hot"], [Infinity, "deadly_hot"]];
   const FIELDS = ["min", "max", "average", "dew", "humidity", "yesterday", "before", "shade", "sun", "feels_max", "feels_min", "globe", "wbgt", "radiant", "station", "wind"];
   const GROUPS = {
-    words: ["much_warmer", "warmer", "same", "colder", "much_colder", "damper", "drier", "level_freezing", "level_cold", "level_chilly", "level_mild", "level_warm", "level_hot", "detail_more", "detail_less", "detail_same", "detail_none", "note_air", "note_humidity", "note_max"],
+    words: ["much_warmer", "warmer", "same", "colder", "much_colder", "damper", "drier", "level_freezing", "level_cold", "level_chilly", "level_mild", "level_warm", "level_hot", "detail_more", "detail_less", "detail_same", "detail_none", "note_air", "note_feels", "note_humidity", "note_max"],
     feels: ["feels_like", ...FEELS.map(([, k]) => `feels_${k}`), "sun_adds", "sky_takes", "wind_takes", "damp_adds", "dry_takes", "why_none", "why_colder", "why_warmer", "why_station", "step_air", "step_sun", "step_sky", "step_humidity", "step_wind"],
     values: ["day_0", "day_1", "day_2", "last_0", "last_1", "last_2", "humidity", "dew", ...FIELDS.map((k) => `field_${k}`), "now"],
     alert: ["alert_title", "alert_msg", "alert_title_cold", "alert_msg_cold", "alert_title_frost", "alert_msg_frost"],
   };
   const OPTIONS = {
-    feels: ["sun", "shade", "station", "none"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
+    feels: ["sun", "shade", "station", "none"], feels_place: ["bottom", "line", "pair"], look: ["ridges", "lines", "stripes", "plain"], layout: ["both", "temperature", "humidity", "none"], window: ["day", "rolling"], motion: MOTIONS, language: LANGUAGES, units: ["auto", "C", "F"],
     fields: FIELDS, calm_elements: Calm.LOOKS, forecast_color: Calm.HUES,
   };
-  const DEFAULTS = { feels: "sun", steps: false, globe_size: 60, calm_elements: "none", look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7, forecast_color: "none" };
+  const DEFAULTS = { feels: "sun", feels_place: "bottom", steps: false, globe_size: 60, calm_elements: "none", look: "ridges", layout: "both", window: "day", motion: "full", language: "auto", units: "auto", show_header: true, days: true, fields: [], alert: true, heat_from: 35, cold_from: -13, frost: false, frost_from: 3, alert_color: "level", touch_values: true, forecast: true, forecast_days: 7, forecast_color: "none" };
   const OUT = /outdoor|outside|estern/;
   const SENSORS = {
     globe_entity: { offer: true, base: "temp", kind: [], must: true, yes: /black ?globe|globe ?temp|\bbgt\b|globo/, no: /wbgt|wet/ },
@@ -133,13 +133,21 @@
       /* The three days double as the legend, so each one gets the color of its line */
       const plain = c.look === "plain", calm = calmOf(c), ink = plain ? this._ink : "#ffffff", lines = calm ? ["var(--c)", "var(--m)", "var(--l)"] : [plain ? (onlyWet ? COOL : WARM) : onlyWet ? HUM : heat(t ?? 10), rgba(ink, plain ? 0.6 : 0.78), rgba(ink, 0.42)];
       const feels = felt && felt.value, hot = known(feels) && feels >= +c.heat_from, cold = known(feels) && feels <= +c.cold_from, frost = c.frost && known(t) && t <= +c.frost_from;
+      /* What it feels like can stand next to the air, too. A color of its own keeps the two apart. */
+      const place = felt && !onlyWet ? c.feels_place : "bottom", near = {}, press = (e) => (e ? ` data-e="${esc(e)}" role="button" tabindex="0"` : "");
+      if (place !== "bottom") {
+        const tone = heat(feels), own = calm === "lines" ? "background:none;box-shadow:inset 0 0 0 1.5px var(--c)" : calm ? "background:color-mix(in srgb,var(--c) 34%,var(--b))" : `background:${tone};color:${inkOn(tone)}`, air = calm === "lines" ? ' style="background:none;box-shadow:inset 0 0 0 1px var(--l)"' : "";
+        if (place === "line") near.chip = `<div class="chip"${press(felt.id)} style="${own}">${esc(this._tr("note_feels", { felt: this._deg(feels) }))}</div>`;
+        else Object.assign(near, { num: "", strip: { h: 82, html: `<div${press(id)}${air}>${esc(this._raw("step_air"))}<b>${esc(this._deg(t))}</b></div><div${press(felt.id)} style="${own}">${esc(this._raw("feels_like"))}<b>${esc(this._deg(feels))}</b></div>` } });
+      }
       const bar = (level, key) => ({ level, title: this._tr(`alert_title${key}`, vars), text: this._tr(`alert_msg${key}`, vars) });
       return {
         now, tz, days, temps, wets, t, h, onlyWet, onlyTemp, bare, names, felt, ahead: bare || onlyWet || c.window === "rolling" ? null : this._ahead(days[0], now, t),
         head: {
           title: word ? this._raw(word) : known(t) ? this._raw(`level_${LEVELS.find(([k]) => t <= k)[1]}`) : "-", detail: diff === null ? this._raw("detail_none") : this._tr(flat ? "detail_same" : diff > 0 ? "detail_more" : "detail_less", vars),
-          num: onlyWet ? wet(h) : this._deg(t, 1, true), of: onlyWet ? (known(t) ? this._deg(t, 1, true) : "") : felt ? this._raw("note_air") : known(h) ? this._tr("note_humidity", vars) : this._tr("note_max", vars), id,
+          num: onlyWet ? wet(h) : this._deg(t, 1, true), of: onlyWet ? (known(t) ? this._deg(t, 1, true) : "") : felt ? this._raw("note_air") : known(h) ? this._tr("note_humidity", vars) : this._tr("note_max", vars), id, ...near,
         },
+        part: place === "bottom",
         legend: c.days && !bare ? names.map((label, i) => ({ label, color: c.look === "stripes" && !calm ? null : lines[i], dotted: calm ? calm === "lines" && i === 1 : i === 2 && c.look !== "ridges", value: onlyWet ? span(W[i], wet) : span(R[i], (v) => this._deg(v, round)), id })) : [],
         extra: (c.fields || []).map((k) => ({ label: this._tr(`field_${k}`, vars), value: value[k], id: ids[k] || id })),
         wetNow: known(h) ? this._tr("humidity", vars) : "", dewNow: known(t) && known(h) ? this._tr("dew", vars) : "",
@@ -182,7 +190,7 @@
       const body = y + (m.bare ? (foot ? 12 : 0) : 32) + (foot || (m.bare ? 8 : 2));
       /* The part for what it feels like, below everything else: a flat field in the color of the heat */
       let part = null;
-      if (m.felt) {
+      if (m.felt && m.part) {
         const r = w < 340 ? 40 : 46, steps = c.steps && m.felt.steps.length > 1 ? 50 : 0, warm = heat(m.felt.value), tone = plain ? mix(this._paper, warm, 0.24) : mix(warm, "#0b1838", 0.52 * dark);
         const high = Math.max(2 * r + 26, this._words || 0);
         part = { y: body, h: high + steps, r, cx: w - 16 - r, cy: body + high / 2, steps, tone, ink: plain ? this._ink : inkOn(tone), up: sun > -0.8 };
@@ -225,7 +233,7 @@
 
     _update() {
       super._update();
-      const v = this._view, $ = this._$.feels, F = v && (v.part || v.calm) && v.m.felt;
+      const v = this._view, $ = this._$.feels, F = v && (v.part || (v.calm && v.m.part)) && v.m.felt;
       $.hidden = !F;
       if (!F) return;
       const { h, r, steps, ink } = v.part || { r: 26, steps: this._config.steps && F.steps.length > 1 }, text = this._deg(F.value);
@@ -322,7 +330,7 @@
     texts: TEXTS, groups: GROUPS, editor: EDITOR, options: OPTIONS, defaults: DEFAULTS, sensors: SENSORS,
     form: (p, c, ready) => [
       p.group("_sensors", "mdi:thermometer", ["temp_entity", "humidity_entity", "wind_entity", "globe_entity", "feels_entity", "wbgt_entity"].map(p.sensor), !ready),
-      p.group("_feels", "mdi:sun-thermometer-outline", [p.choice("feels"), p.toggle("steps"), p.number("globe_size", 20, 400, 1, "mm")], ready),
+      p.group("_feels", "mdi:sun-thermometer-outline", [p.choice("feels"), p.choice("feels_place"), p.toggle("steps"), p.number("globe_size", 20, 400, 1, "mm")], ready),
       p.group("_look", "mdi:palette-outline", [p.grid(p.choice("look"), p.choice("layout"), p.choice("window"), p.choice("units"), p.choice("motion"), p.choice("language"))], ready),
       p.group("_show", "mdi:format-list-bulleted", [p.toggle("days"), p.many("fields")]),
       p.group("_alert", "mdi:alert-outline", [p.toggle("alert"), p.grid(p.number("heat_from", 20, 60, 1, "°C"), p.number("cold_from", -50, 10, 1, "°C")), p.toggle("frost"), p.grid(p.number("frost_from", -10, 10, 0.5, "°C"), p.choice("alert_color", true))]),

@@ -109,7 +109,7 @@ test('is offered for its own sensors only', () => {
 /* ---- Every version of every card ---- */
 const LOOKS = {
   wind: { look: ['sky', 'plain'], layout: ['both', 'rose', 'chart'], rose: ['petals', 'trail'], window: [12, 24, 48, 168], units: ['auto', 'km/h', 'm/s', 'mph', 'kn', 'bft'] },
-  temperature: { look: ['ridges', 'lines', 'stripes', 'plain'], feels: ['sun', 'shade', 'station', 'none'], steps: [true, false], layout: ['both', 'temperature', 'humidity', 'none'], days: [true, false], window: ['day', 'rolling'], units: ['auto', 'C', 'F'] },
+  temperature: { look: ['ridges', 'lines', 'stripes', 'plain'], feels: ['sun', 'shade', 'station', 'none'], feels_place: ['bottom', 'line', 'pair'], steps: [true, false], layout: ['both', 'temperature', 'humidity', 'none'], days: [true, false], window: ['day', 'rolling'], units: ['auto', 'C', 'F'] },
 };
 const clean = (r, why) => { assert.ok(!/NaN|undefined|null|Infinity|\[object|\{\w+\}/.test(r.text), `${why}: ${r.text}`); assert.ok(r.card._view && r.card._view.h > 60 && r.card._view.h < 900, `${why}: height ${r.card._view && r.card._view.h}`); };
 
@@ -149,6 +149,16 @@ test('feels like works without the globe, and says so in its parts', async () =>
   const wind = await draw('temperature', { wind_entity: undefined }, {}); clean(wind, 'no wind');
   /* Cold air holds little water: no part to name at 88%, but it is not "the same as the air" either */
   const cold = await draw('temperature', {}, { season: 'frost', hour: 22, temp: -3.5, humid: 88, wind: 1.1, gust: 2 }); assert.match(cold.$.feels.innerHTML, /\d° colder than the air/);
+});
+
+test('feels like can stand next to the air', async () => {
+  const at = { season: 'summer', temp: 22 }, [bottom, line, pair] = await Promise.all(['bottom', 'line', 'pair'].map((feels_place) => draw('temperature', { feels_place }, at)));
+  const strip = (r) => r.card.shadowRoot.getElementById('strip');
+  assert.ok(strip(bottom).hidden && strip(line).hidden); assert.equal(strip(pair).hidden, false); assert.equal(bottom.$.feels.hidden, false); assert.doesNotMatch(bottom.$.hd.innerHTML, /chip/);
+  assert.match(line.$.hd.innerHTML, /22\u00a0°C<\/div><div class="chip"[^>]*>feels 2[6-9](\.\d)?°/); assert.match(strip(pair).innerHTML, /Air<b>22°<\/b>.*Feels like<b>2[6-9](\.\d)?°/); assert.doesNotMatch(pair.$.hd.innerHTML, /22/);
+  for (const r of [line, pair]) { assert.equal(r.$.feels.hidden, true); assert.ok(r.card._view.h < bottom.card._view.h); }
+  /* Without a value to show, the card is as it was */
+  for (const more of [{ feels: 'none' }, { layout: 'humidity' }]) for (const feels_place of ['line', 'pair']) { const r = await draw('temperature', { feels_place, ...more }, at); assert.ok(strip(r).hidden); assert.doesNotMatch(r.$.hd.innerHTML, /chip/); }
 });
 
 test('air and feels like are two values in two places', async () => {

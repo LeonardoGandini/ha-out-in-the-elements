@@ -4,6 +4,11 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
+## Next
+
+- **Temperature, feels like next to the real one:** it no longer has to be at the bottom. Choose **Small line** to have it right under the temperature, with both numbers bigger, or **Side by side** for two boxes of the same size. It keeps its own color, so you never mix up the two.
+- You find it in the settings of the card under **Feels like**, as **Place of feels like**. Your cards stay as they are until you choose. The globe and the reasons, such as "The wind takes 4°", only show at the bottom.
+
 ## 0.6.1, January 2, 2027
 
 - **Sun, more room for short days:** in winter the sun had only a small piece of the card. Now the dark hours are squeezed to the sides and the day gets about two thirds of the width, with a taller curve. Long summer days hardly change. Works with Horizon, Arc and the Calm Elements looks.

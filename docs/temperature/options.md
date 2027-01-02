@@ -69,6 +69,7 @@ layout: none
 | ------------- | ----------------------------------------- | ------------- | ----------- |
 | `name`        | text                                      | location name | Title. `""` takes the whole line away, time included |
 | `feels`       | `sun`, `shade`, `station`, `none`         | `sun`         | What it feels like: in the sun with the black globe, in the shade, as your station says, or hidden |
+| `feels_place` | `bottom`, `line`, `pair`                  | `bottom`      | Where it stands: at the bottom with the globe and the reasons, as a small line under the temperature, or side by side with it in two boxes. `steps` needs `bottom` |
 | `steps`       | boolean                                   | `false`       | How it adds up: air, sun, humidity, wind |
 | `globe_size`  | millimeters                               | `60`          | Diameter of your black globe. Ecowitt's has 60 mm, the classic one 150 mm |
 | `look`        | `ridges`, `lines`, `stripes`, `plain`     | `ridges`      | How the three days are drawn. `plain` takes the colors of your theme |
@@ -121,7 +122,7 @@ Leave a text out to keep the default in the chosen language. The visual editor l
 
 | Group      | Keys |
 | ---------- | ---- |
-| Title      | `much_warmer`, `warmer`, `same`, `colder`, `much_colder`, `damper`, `drier`, `level_freezing`, `level_cold`, `level_chilly`, `level_mild`, `level_warm`, `level_hot`, `detail_more`, `detail_less`, `detail_same`, `detail_none`, `note_air`, `note_humidity`, `note_max` |
+| Title      | `much_warmer`, `warmer`, `same`, `colder`, `much_colder`, `damper`, `drier`, `level_freezing`, `level_cold`, `level_chilly`, `level_mild`, `level_warm`, `level_hot`, `detail_more`, `detail_less`, `detail_same`, `detail_none`, `note_air`, `note_feels`, `note_humidity`, `note_max` |
 | Feels like | `feels_like`, `feels_deadly_cold`, `feels_very_cold`, `feels_cold`, `feels_chilly`, `feels_cool`, `feels_good`, `feels_warm`, `feels_hot`, `feels_very_hot`, `feels_deadly_hot`, `sun_adds`, `sky_takes`, `wind_takes`, `damp_adds`, `dry_takes`, `why_none`, `why_colder`, `why_warmer`, `why_station`, `step_air`, `step_sun`, `step_sky`, `step_humidity`, `step_wind` |
 | Values     | `day_0`, `day_1`, `day_2`, `last_0`, `last_1`, `last_2`, `humidity`, `dew`, `field_` plus the name of a value, such as `field_max`, `now` |
 | Bar        | `alert_title`, `alert_msg`, `alert_title_cold`, `alert_msg_cold`, `alert_title_frost`, `alert_msg_frost` |
