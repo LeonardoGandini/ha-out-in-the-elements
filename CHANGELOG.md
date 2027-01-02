@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.6.6, January 2, 2027
 
 - **Moon, read the values:** move the mouse over the horizon, or press and hold with a finger and slide, and the card shows how high the moon is at that time, where it stands and how cloudy it gets. On the moons of the month you see the phase, moonrise and moonset of each night. In the Calm Elements looks, too.
 - **Moon, a bigger curve for a short visit:** when the moon is up only for a few hours, as the full moon in summer, the hours without it shrink and its path gets more of the card. **Hours without the moon** in the settings brings the old width back.
