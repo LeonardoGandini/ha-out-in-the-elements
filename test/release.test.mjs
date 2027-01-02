@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bundle } from '../build.mjs';
-import { highest, newer, nextNumber, notesOf, number } from '../release.mjs';
+import { doubled, highest, newer, nextNumber, notesOf, number } from '../release.mjs';
 import { read } from './browser.mjs';
 
 test('numbers go up, the last part first', () => {
@@ -18,6 +18,10 @@ test('"Next" becomes the number and the date, and the notes of the release', () 
   for (const none of [`${top}${old}`, `${top}## Next\n\n${old}`]) assert.equal(number(none, '0.2.1', 'today', ['Add German', 'Fix the sun', 'Add German']), `${top}## 0.2.1, today\n\n- Add German\n- Fix the sun\n\n${old}`, 'nobody wrote anything');
   assert.match(number(top, '0.2.1', 'today'), /\n- Small repairs\n$/);
   const log = number(`${top}## Next\n\n- New.\n\n${old}`, '0.2.1', 'today'); assert.equal(notesOf(log, '0.2.1'), '- New.'); assert.equal(notesOf(log, '0.2.0'), '- **Plants:** old.'); assert.equal(notesOf(log, '0.2'), '');
+});
+
+test('only a title that repeats the number of its tag gets corrected', () => {
+  const list = [['v0.6.4', 'v0.6.4'], ['v0.6.3', '0.6.3'], ['v0.6.2', 'Feels like, next to the real one'], ['v0.6.1', ''], ['beta', 'eta'], ['v0.2.0', '0.2.0']].map(([tagName, name]) => ({ tagName, name })); assert.deepEqual(doubled(list), ['v0.6.3', 'v0.2.0']); assert.deepEqual(doubled([]), []);
 });
 
 test('the changelog has something about this version', () => {

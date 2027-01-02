@@ -36,6 +36,9 @@ export function number(log, version, date, titles = []) {
 export const notesOf = (log, version) => { const piece = pieces(log).find((p) => p.startsWith(`## ${version},`)); return piece ? body(piece) : ''; };
 
 /* ---- On GitHub ---- */
+/* HACS writes the title of a release behind its tag when the two differ ("v0.6.1 - 0.6.1"). These have their number as title, as all did up to 0.6.3. */
+export const doubled = (releases) => releases.filter(({ tagName, name }) => tagName === `v${name}`).map(({ tagName }) => tagName);
+
 function release() {
   const run = (command, ...args) => execFileSync(command, args, { cwd: here('./'), encoding: 'utf8', maxBuffer: 2 ** 28, stdio: ['ignore', 'pipe', 'inherit'] }), git = (...args) => run('git', ...args).trim();
   const taken = () => git('tag', '--list', 'v*').split('\n').filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag)).map((tag) => tag.slice(1)), main = () => git('ls-remote', 'origin', 'refs/heads/main').split(/\s/)[0], start = git('rev-parse', 'HEAD');
@@ -54,8 +57,8 @@ function release() {
   /* The release of the newest number. It may be missing from an earlier run that got stuck right here, so everything comes from the tag. */
   const version = highest(taken()), tag = `v${version}`, { file } = JSON.parse(run('git', 'show', `${tag}:bundle.json`)), path = join(mkdtempSync(join(tmpdir(), 'cards-')), file);
   try { return `${run('gh', 'release', 'view', tag, '--json', 'url', '--jq', '.url').trim()} is out already.`; } catch { /* not yet */ }
+  for (const old of doubled(JSON.parse(run('gh', 'release', 'list', '--limit', '200', '--json', 'tagName,name'))).reverse()) run('gh', 'release', 'edit', old, '--title', old);
   writeFileSync(path, run('git', 'show', `${tag}:dist/${file}`));
-  /* HACS writes the title behind the tag when the two differ ("v0.6.1 - 0.6.1"), so they are the same */
   return run('gh', 'release', 'create', tag, path, '--verify-tag', '--title', tag, '--notes', notesOf(run('git', 'show', `${tag}:CHANGELOG.md`), version) || version).trim();
 }
 
