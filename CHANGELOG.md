@@ -4,7 +4,7 @@ Every version has its number, and the Marketplace (HACS) tells you when there is
 
 <!-- What comes next goes right below this, under "## Next". GitHub turns that into the number and the date: see docs/development.md. -->
 
-## Next
+## 0.6.9, January 2, 2027
 
 - **Forecast, a country flag next to the title:** handy with one card per city. Choose the country in the settings under **Country flag**: every country of the ISO list, plus Kosovo, England, Scotland and Wales. It's off until you choose one.
 - The flag comes in full colors, softer, or in the color of the card. It can be a rectangle or round, and stand before or after the title.
